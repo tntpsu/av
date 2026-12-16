@@ -64,6 +64,15 @@ def analyze(recording, *, case_id, surface_path, regime, output):
                 import yaml
 
                 actors = yaml.safe_load(track)["traffic_actors"]
+                from tools.lane_traffic_source import native_lane_traffic
+                schema_path = "vehicle/lane_traffic_desired_speed_schema"
+                schema = f[schema_path][first] if schema_path in f else 0
+                if not np.isfinite(schema) or schema not in (0, 1):
+                    raise ValueError("Unsupported recorded driver preference source")
+                observed_desired = schema == 1
+                if observed_desired:
+                    native_lane_traffic(f, first, int(f["ground_truth/lane_count"][first]))
+                actor_desired = f["vehicle/traffic_actor_desired_speed_mps"] if observed_desired else None
                 tr = LaneTraffic()
                 for j, a in enumerate(actors):
                     delta = actor_s[first, j] - own[first]
@@ -72,6 +81,7 @@ def analyze(recording, *, case_id, surface_path, regime, output):
                         np.copysign(max(0.0, abs(delta) - 5.465), delta),
                         float(actor_v[first, j]),
                         ahead=delta >= 0,
+                        desired_speed_mps=float(actor_desired[first, j]) if observed_desired else None,
                     )
                 blocked = not mobil_terms(
                     LaneChangeConfig.from_config(cfg),

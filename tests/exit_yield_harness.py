@@ -75,6 +75,8 @@ def run(track, cfg, *, enabled=True, requested=True, duration=80.0, dt=0.05, req
                 math.copysign(max(0.0, abs(a.station) - 4.465), a.station),
                 av,
                 ahead=a.station >= 0,
+                desired_speed_mps=(a.profile.speed_at(t)
+                                   if all(x.reaction == "idm" for x in actors) else None),
             )
             current_actors.append(
                 YieldActor(
@@ -154,6 +156,7 @@ def run(track, cfg, *, enabled=True, requested=True, duration=80.0, dt=0.05, req
                 prep.get("lane_sequence_distance_m", 0.0),
                 tuple(current_actors),
                 1.01,
+                desired_speed_schema=1 if all(a.reactive for a in current_actors) else 0,
                 requested=active and enabled,
                 changing=d.state == "changing",
                 finished=row["state"] == "missed_exit" or physical == 2 and d.state != "changing",

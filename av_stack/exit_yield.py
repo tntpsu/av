@@ -143,6 +143,7 @@ class ExitYieldRuntime:
             requested=bool(row.get("requested")),
             supported=bool(owner._lane_model.lane_change_permitted),
             changing=changing,
+            desired_speed_schema=raw.get("gtLaneDesiredSpeedSchema", 0),
             finished=bool(
                 r.committed
                 or r.missed

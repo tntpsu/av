@@ -181,3 +181,17 @@ def test_delayed_completion_is_graded_at_its_original_frame(tmp_path, fault):
         report = analyze(path, tmp_path / "out")
         assert report["forecasts"][0]["frame"] == 0
         assert report["scored_future_points"] == 2
+
+
+def test_driver_source_tags_are_read_from_the_original_native_epoch(tmp_path):
+    p = tmp_path / "source.h5"
+    recording(p, "executed_keep")
+    with h5py.File(p, "r+") as f:
+        f["vehicle/lane_traffic_desired_speed_schema"] = [1, 0, 0]
+        rows = [json.loads(x) for x in f["control/route_intent_json"][:]]
+        rows[0]["coordination_prediction"]["source_desired_speed_schema"] = 1
+        f["control/route_intent_json"][:] = [json.dumps(x) for x in rows]
+    r = analyze(p, tmp_path / "out")
+    forecast = r["forecasts"][0]
+    assert forecast["source_desired_speed_schema"] == forecast["native_desired_speed_schema"] == 1
+    assert forecast["frame"] == 0 and forecast["scored_points"] == 2

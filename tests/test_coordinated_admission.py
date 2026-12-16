@@ -33,6 +33,20 @@ def setup(scene):
             current_speed=12.0, reference_velocity=12.0, dt=0.05, current_curvature=0.0
         )
     b["trafficActorStationM"] = [1000.0 + 50 * i for i in range(24)]
+    # Reproduce the new native nearest-actor pairing from these current
+    # fixture actors. The real dispatcher decodes this table as well.
+    b["gtLaneDesiredSpeedSchema"] = 1
+    for side in ("Leader", "Follower"):
+        for field in ("GapM", "SpeedMps", "DesiredSpeedMps"):
+            b["gtLane" + side + field] = [-1.] * 3
+    for i, lane in enumerate(r.yield_runtime.lanes):
+        delta = b["trafficActorStationM"][i] - obs.station_m
+        side = "Leader" if delta >= 0 else "Follower"
+        gaps = b["gtLane" + side + "GapM"]
+        if gaps[lane] < 0 or abs(delta) < gaps[lane]:
+            gaps[lane] = abs(delta)
+            b["gtLane" + side + "SpeedMps"][lane] = b["trafficActorSpeedMps"][i]
+            b["gtLane" + side + "DesiredSpeedMps"][lane] = b["trafficActorDesiredSpeedMps"][i]
     r.yield_runtime.planner.reset()
     assert r.speed_constraint(o, b, 12.0, 12.0)["cap_mps"] is None
     target, permitted = r.prepare_lane(o, b)
@@ -43,7 +57,9 @@ def setup(scene):
         final_longitudinal_owner_code="speed_governor",
         final_longitudinal_target_mps=12.0,
     )
-    obs = replace(obs, speed_mps=12.0, permitted=permitted, mandatory_target_lane=target)
+    from behavior.lane_change import LaneTraffic
+    obs = replace(obs, speed_mps=12.0, permitted=permitted, mandatory_target_lane=target,
+                  traffic=LaneTraffic.from_gt_lane_table(b, range_offset_m=r.config["acc"]["radar_range_offset_m"]))
     runtime = r.coordination_runtime
     # Synthetic qualification only inside unit tests. Native startup cannot
     # create one: it must use the independent source-bound receipt loader.
@@ -93,6 +109,9 @@ def test_complete_candidate_can_prepare_before_the_old_navigation_window(scene):
     "fault",
     [
         "qualification",
+        "legacy_preferences",
+        "boolean_preferences",
+        "missing_current_preferences",
         "road",
         "history",
         "camera_uncertainty",
@@ -112,6 +131,17 @@ def test_unknown_or_ineligible_candidate_retains_the_existing_owner(scene, fault
     road = True
     if fault == "qualification":
         runtime.qualification = None
+    elif fault == "boolean_preferences":
+        b["gtLaneDesiredSpeedSchema"] = True
+        r.yield_runtime.current_observation = replace(
+            r.yield_runtime.current_observation, desired_speed_schema=True
+        )
+    elif fault == "legacy_preferences":
+        b["gtLaneDesiredSpeedSchema"] = 0
+    elif fault == "missing_current_preferences":
+        r.yield_runtime.current_observation = replace(
+            r.yield_runtime.current_observation, desired_speed_schema=0
+        )
     elif fault == "road":
         road = False
     elif fault == "history":
@@ -147,6 +177,8 @@ def test_unknown_or_ineligible_candidate_retains_the_existing_owner(scene, fault
     )
     assert runtime.admission(o, obs, g, b, reference, fv, road) is obs
     assert runtime.assessment["result"] == "unavailable"
+    if fault in ("legacy_preferences", "missing_current_preferences", "boolean_preferences"):
+        assert runtime.assessment["reason"] == "current_driver_preferences_unavailable"
     assert (
         pickle.dumps(
             (o.controller, o.acc_controller, o.acc_sensor, planner, r.yield_runtime.planner)

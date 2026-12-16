@@ -37,6 +37,7 @@ class YieldObservation:
     supported: bool = True
     changing: bool = False
     finished: bool = False
+    desired_speed_schema: int = 0
 
 
 class ExitYieldPlanner:
@@ -88,6 +89,8 @@ class ExitYieldPlanner:
             speed_constraint_only=True,
             lane_change_authority=False,
             forecast_model="current_constant_speed_gap_search_only",
+            desired_speed_schema=(obs.desired_speed_schema
+                if type(obs.desired_speed_schema) is int and obs.desired_speed_schema in (0, 1) else None),
             assistance="complete_current_root_simulator_traffic",
             **extra,
         )
@@ -111,6 +114,10 @@ class ExitYieldPlanner:
             type(v) is not int or v < 0 for v in (o.current_lane, o.target_lane)
         ):
             raise ValueError("Immutable traffic and explicit lanes required")
+        if type(o.desired_speed_schema) is not int or o.desired_speed_schema not in (0, 1):
+            raise ValueError("Unsupported current driver preference source")
+        if o.desired_speed_schema == 1 and any(not isinstance(a, YieldActor) or not a.reactive for a in o.actors):
+            raise ValueError("Observed IDM driver preference source is incomplete")
         ids = set()
         for a in o.actors:
             if not isinstance(a, YieldActor) or not a.id or a.id in ids:
@@ -131,7 +138,8 @@ class ExitYieldPlanner:
             # Native center station has a1m projection bound. Include the
             # actual2x4.5m actor body against the4.43m ego and own-state bound.
             gap = max(0.0, abs(delta) - 4.465 - o.position_bound_m)
-            result.add(a.lane, gap if delta >= 0 else -gap, a.speed_mps, ahead=delta >= 0)
+            result.add(a.lane, gap if delta >= 0 else -gap, a.speed_mps, ahead=delta >= 0,
+                       desired_speed_mps=a.desired_speed_mps if o.desired_speed_schema == 1 and a.reactive else None)
         return result
 
     def _safe(self, o, station, speed, actors, seconds=0.0):
@@ -321,11 +329,17 @@ class ExitYieldPlanner:
         center = self._center(o, lead, rear)
         recovery = max(0.0, match - o.speed_mps) ** 2 / (2 * self.accel)
         matching = o.changing or o.station_m - center <= recovery + o.position_bound_m
-        desired = max(floor, match) if matching else floor
+        desired = min(float(normal_target), max(floor, match) if matching else floor)
         if not o.changing and not self._rear_safe(
             o, desired, self.cfg.max_duration_s + self.cfg.confirm_s
         ):
             return self._clear(o, "current_lane_follower_would_brake_hard")
+        # The normal safety owner already clips the applied reference. Keep
+        # this inactive proposal synchronized to that ceiling so its later
+        # release cannot expose a wound-up speed/acceleration state.
+        if self.cap > float(normal_target):
+            self.cap = float(normal_target)
+            self.cap_accel = 0.0
         self._slew(desired, dt)
         cap = min(float(normal_target), max(0.0, self.cap))
         tr = self._traffic(o, o.station_m, target)
@@ -335,6 +349,8 @@ class ExitYieldPlanner:
             "selected_behind_gap",
             cap,
             desired_cap_mps=desired,
+            normal_target_mps=float(normal_target),
+            reference_cap_mps=self.cap,
             predicted_ready_s=predicted_ready,
             target_gap_currently_safe=current_terms.safe,
             current_front_gap_bound_m=None

@@ -62,3 +62,18 @@ def test_selection_uses_only_original_current_source_and_keeps_bad_futures():
     assert grade_errors(selected, policy)  # The bad future is retained and fails.
     report["forecasts"][0]["source_station_bound_m"] = None
     assert select_source_domain(report, errors, domain, policy) == ([], set())
+
+
+@pytest.mark.parametrize("fault", [None, "source", "native", "missing", "boolean"])
+def test_current_future_driver_sources_must_match_without_filtering_bad_futures(fault):
+    from tools.coordination_qualification import driver_source_failures
+    p = dict(frame=7, scored_points=20, source_desired_speed_schema=1,
+             native_desired_speed_schema=1)
+    if fault == "source": p["source_desired_speed_schema"] = 0
+    elif fault == "native": p["native_desired_speed_schema"] = 0
+    elif fault == "missing": del p["source_desired_speed_schema"]
+    elif fault == "boolean": p["source_desired_speed_schema"] = True
+    report = dict(forecasts=[p])
+    assert driver_source_failures(report, {7}, 1) == ([] if fault is None else [7])
+    assert driver_source_failures(report, {7}) == []  # Legacy contract unchanged.
+    assert report["forecasts"][0]["scored_points"] == 20

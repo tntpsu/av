@@ -3957,5 +3957,22 @@
     "prevention": "Fresh native cases for stale-then-expiry and subsequent fresh-command restoration",
     "detection_method": "Actual row1077 failure and original native trace source audit",
     "validation": "C16 full 7799 PASS, isolated timing/scoring/comfort/fresh Unity51 PASS, six fresh models33096 correlated qualified points zero violations, actual CI294 PASS; enabled fast-rear refusal exercised but exit NOT_MET, retained"
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "cea9a4680094f05e948d72c03c8f31bdcba3f47b",
+    "commit_summary": "Use a finite transient behind-slot for a lead at or above free-flow speed",
+    "issue": "The equilibrium denominator clamp places a faster-car gap hundreds of metres behind it, preventing a reachable yield proposal",
+    "deduction_eliminated": "Four old-source regression failures resolved; 164 focused checks pass, fresh native qualification pending",
+    "tracks_affected": [
+      "fast_rear_future_unsafe",
+      "B05 exit gap search"
+    ],
+    "root_cause": "A steady equal-speed following objective was applied to an opening lead when ego is already at its free-flow ceiling",
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "prevention": "Equal/faster-lead reachable-slot and IDM-demand regressions plus current-follower and clear-gap controls; independent fresh model and enabled exit checks",
+    "detection_method": "Retained C16 enabled drive, exact original JSON/HDF source timeline and old-source failing regressions",
+    "detection_delay_iterations": 0
   }
 ]

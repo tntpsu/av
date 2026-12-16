@@ -34,7 +34,10 @@ MODEL_SOURCES = (
     "av_stack/lane_model.py",
     "av_stack/orchestrator.py",
     "av_stack/exit_coordination.py",
+    "av_stack/exit_yield.py",
     "unity/AVSimulation/Assets/Scripts/AVBridge.cs",
+    "unity/AVSimulation/Assets/Scripts/CarController.cs",
+    "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs",
 )
 
 
@@ -120,7 +123,14 @@ def verify_qualification(raw, config, *, root=None, require_current_sources=True
         recorded_identity.get("config_sha256") != identity["config_sha256"]
         or require_current_sources
         and recorded_identity != identity
-        or set(recorded_identity.get("source_sha256", {})) != set(MODEL_SOURCES)
+        or set(recorded_identity.get("source_sha256", {})) not in (
+            [set(MODEL_SOURCES)] if require_current_sources else
+            [set(MODEL_SOURCES), set(MODEL_SOURCES) - {
+                "av_stack/exit_yield.py",
+                "unity/AVSimulation/Assets/Scripts/CarController.cs",
+                "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs",
+            }]
+        )
         or any(
             not isinstance(v, str) or len(v) != 64 or any(c not in "0123456789abcdef" for c in v)
             for v in recorded_identity.get("source_sha256", {}).values()

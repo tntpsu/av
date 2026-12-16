@@ -107,3 +107,32 @@ def test_incomplete_or_reused_evidence_cannot_enable_the_model(packet, fault):
     path.write_text(json.dumps(value))
     with pytest.raises(ValueError):
         load_qualification(path, cfg)
+
+
+@pytest.mark.parametrize("source", [
+    "av_stack/exit_yield.py",
+    "unity/AVSimulation/Assets/Scripts/CarController.cs",
+    "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs",
+])
+def test_current_driver_adapter_and_native_pairing_are_bound(packet, source):
+    cfg, path, value = packet
+    value["model_identity"]["source_sha256"][source] = "e" * 64
+    path.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match="changed"):
+        load_qualification(path, cfg)
+
+
+def test_legacy_identity_is_diagnostic_only_and_cannot_authorize(packet):
+    from behavior.coordination_evidence import verify_qualification
+    cfg, path, value = packet
+    for name in ("av_stack/exit_yield.py",
+                 "unity/AVSimulation/Assets/Scripts/CarController.cs",
+                 "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs"):
+        del value["model_identity"]["source_sha256"][name]
+    raw = json.dumps(value).encode()
+    with pytest.raises(ValueError, match="changed"):
+        verify_qualification(raw, cfg)
+    assert verify_qualification(raw, cfg, require_current_sources=False)
+    del value["model_identity"]["source_sha256"]["behavior/lane_change.py"]
+    with pytest.raises(ValueError, match="changed"):
+        verify_qualification(json.dumps(value).encode(), cfg, require_current_sources=False)

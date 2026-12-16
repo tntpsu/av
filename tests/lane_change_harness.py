@@ -110,7 +110,7 @@ class LaneChangeTrace:
         "t", "speed", "rfo", "y_ref", "e_ref", "d_origin", "target", "physical", "state", "reason", "incentive", "margin", "progress", "duration",
         "kappa_ref", "heading_ref", "steering", "regime", "lmpc_fallback", "acc_active", "acc_state", "owner", "radar_gap", "lead_lane", "min_actor_gap",
         "throttle", "brake", "collided", "station", "length", "abort_clearance", "abort_turnaround", "rear_gap",
-        "in_lane_predicted", "lt_lead_gap", "lt_lead_speed")})          # 2026-12-02: the in-time guard's prediction; Unity's per-lane leader table (centre-to-centre, −1 none)
+        "in_lane_predicted", "lt_lead_gap", "lt_lead_speed", "lt_desired_schema", "lt_lead_desired", "lt_fol_gap", "lt_fol_speed", "lt_fol_desired")})          # 2026-12-02: the in-time guard's prediction; Unity's per-lane leader table (centre-to-centre, −1 none)
     lanes: int = 3
     lane_width_m: float = 3.6
     origin_lane: int = 2
@@ -190,6 +190,10 @@ class LaneChangeTrace:
             f.create_dataset("control/lane_change_in_lane_predicted_s", data=self.col("in_lane_predicted").astype(np.float32))
             f.create_dataset("vehicle/lane_traffic_leader_gap_m", data=np.array(self.cols["lt_lead_gap"], dtype=np.float32).reshape(-1, 4))
             f.create_dataset("vehicle/lane_traffic_leader_speed_mps", data=np.array(self.cols["lt_lead_speed"], dtype=np.float32).reshape(-1, 4))
+            f.create_dataset("vehicle/lane_traffic_desired_speed_schema", data=np.array(self.cols["lt_desired_schema"], dtype=np.int32))
+            for name, key in [("leader_desired_speed_mps", "lt_lead_desired"), ("follower_gap_m", "lt_fol_gap"),
+                              ("follower_speed_mps", "lt_fol_speed"), ("follower_desired_speed_mps", "lt_fol_desired")]:
+                f.create_dataset("vehicle/lane_traffic_" + name, data=np.array(self.cols[key], dtype=np.float32).reshape(-1, 4))
             f.create_dataset("control/lane_change_station_m", data=self.col("station").astype(np.float32))
             f.create_dataset("control/lane_change_curvature_ref", data=self.col("kappa_ref").astype(np.float32))
             f.create_dataset("control/regime", data=self.col("regime").astype(np.int8))
@@ -352,11 +356,13 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     for i in range(n_frames):
         # ── actors and the traffic view (exact gaps) ─────────────────────────────────────────────────────────────
         traffic = LaneTraffic()
+        observed_desired = all(a.reaction == "idm" for a in actors)
         for a in actors:
             # 2026-11-16: an IDM actor's ACTUAL speed — Unity's lane table reports `TrackWaypointFollower.CurrentSpeed`. The profile (its DESIRED speed)
             # made a reactive follower look exactly like a scripted one to MOBIL (commit-past at the same frame, progress 0.323 at accel 8); with the
             # actual speed it is 0.8 s / +0.10 later (0.423) — Unity's L3b → L3c moved +1.3 s / +0.13 (0.42 → 0.555–0.572).
-            traffic.add(a.lane, _gt_relative_station(a.station, u, station_quantisation_m), a.v if (a.reaction == "idm" and math.isfinite(a.v)) else a.profile.speed_at(t))
+            traffic.add(a.lane, _gt_relative_station(a.station, u, station_quantisation_m), a.v if (a.reaction == "idm" and math.isfinite(a.v)) else a.profile.speed_at(t),
+                        desired_speed_mps=a.profile.speed_at(t) if observed_desired else None)
         state, ref = plant_lat.observe()
         d_origin = float(ref["gt_cross_track_road_frame_at_car_m"])          # car offset vs the ORIGIN lane centre, +right
         rfo = c_origin + d_origin
@@ -471,6 +477,17 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
             if 0 <= int(_lane) < 4:
                 _lg[int(_lane)] = float(_nb.gap_m) + _off; _ls[int(_lane)] = float(_nb.speed_mps)
         c["lt_lead_gap"].append(_lg); c["lt_lead_speed"].append(_ls)
+        _ld = [-1.0] * 4; _fg = [-1.0] * 4; _fs = [-1.0] * 4; _fd = [-1.0] * 4
+        for _lane, _nb in traffic.leaders.items():
+            if 0 <= int(_lane) < 4 and _nb.desired_speed_mps is not None:
+                _ld[int(_lane)] = _nb.desired_speed_mps
+        for _lane, _nb in traffic.followers.items():
+            if 0 <= int(_lane) < 4:
+                _fg[int(_lane)] = _nb.gap_m + _off; _fs[int(_lane)] = _nb.speed_mps
+                if _nb.desired_speed_mps is not None: _fd[int(_lane)] = _nb.desired_speed_mps
+        c["lt_desired_schema"].append(1 if observed_desired else 0)
+        c["lt_lead_desired"].append(_ld); c["lt_fol_gap"].append(_fg)
+        c["lt_fol_speed"].append(_fs); c["lt_fol_desired"].append(_fd)
         c["kappa_ref"].append(kappa_ref); c["heading_ref"].append(hdg); c["steering"].append(cmd); c["regime"].append(last_regime)
         c["lmpc_fallback"].append(1 if out.get("mpc_fallback_active", False) else 0)
         c["acc_active"].append(float(acc_out.acc_active)); c["acc_state"].append(acc_state); c["owner"].append(owner)

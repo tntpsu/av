@@ -79,6 +79,21 @@ def select_source_domain(report, errors, domain, policy):
     return [e for e in errors if e["source_frame"] in sources], sources
 
 
+def driver_source_failures(report, source_frames, required_schema=None):
+    """Judge source parity without dropping observations or changing errors."""
+    if required_schema is None:
+        return []  # Original archived contracts remain unchanged.
+    if type(required_schema) is not int or required_schema != 1:
+        raise ValueError("Unsupported prospective driver source requirement")
+    return [
+        p["frame"] for p in report["forecasts"]
+        if p["frame"] in source_frames and p["scored_points"] > 0 and any(
+            type(p.get(k)) is not int or p[k] != required_schema
+            for k in ("source_desired_speed_schema", "native_desired_speed_schema")
+        )
+    ]
+
+
 def qualify(plan_path, output):
     plan_path, output = Path(plan_path).resolve(), Path(output).resolve()
     if output.exists():
@@ -134,6 +149,11 @@ def qualify(plan_path, output):
         )
         maximum_horizon = max((e["horizon_s"] for e in errors), default=0.0)
         cell_fail = []
+        driver_failures = driver_source_failures(
+            report, eligible_sources, contract.get("required_driver_desired_speed_schema")
+        )
+        if driver_failures:
+            cell_fail.append("current_future_driver_source_parity")
         if report.get("truth_basis") != "native_body_position_in_source_bound_straight_root_chart":
             cell_fail.append("native_body_truth_frame")
         contexts = report.get("producer_model_contexts", [])
@@ -171,6 +191,7 @@ def qualify(plan_path, output):
             observed_future_points=len(observed_errors),
             outside_current_source_domain_points=len(observed_errors) - len(errors),
             qualified_source_frames=sorted(eligible_sources),
+            driver_source_mismatch_frames=driver_failures,
             scored_roles=roles,
             maximum_scored_horizon_s=maximum_horizon,
             physical_report_sha256=file_sha(directory / "assessment/report.json"),

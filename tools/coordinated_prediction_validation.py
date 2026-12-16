@@ -266,6 +266,11 @@ def analyze(recording, output):
                 outside_domain_points=0,
                 source_speed_mps=first["speed_mps"],
                 source_free_flow_mps=p.get("source_free_flow_mps"),
+                source_desired_speed_schema=p.get("source_desired_speed_schema"),
+                native_desired_speed_schema=(
+                    int(f["vehicle/lane_traffic_desired_speed_schema"][frame])
+                    if "vehicle/lane_traffic_desired_speed_schema" in f else 0
+                ),
                 source_max_actor_desired_mps=max(
                     (a.get("desired_speed_mps", float("inf")) for a in first["actors"]), default=0.0
                 ),

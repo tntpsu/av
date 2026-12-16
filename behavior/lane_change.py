@@ -46,6 +46,9 @@ class Neighbour:
     """A vehicle ahead of or behind the ego in some lane: bumper-to-bumper gap (≥ 0; 0 = alongside / overlapping) and its road speed."""
     gap_m: float
     speed_mps: float
+    # Declared current simulator IDM driver preference, never a future schedule.
+    # None preserves the legacy model for unobserved/unsupported sources.
+    desired_speed_mps: Optional[float] = None
 
 
 @dataclass
@@ -59,17 +62,22 @@ class LaneTraffic:
     def follower(self, lane: int) -> Optional[Neighbour]:
         return self.followers.get(int(lane))
 
-    def add(self, lane: int, signed_gap_m: float, speed_mps: float, ahead: Optional[bool] = None) -> None:
+    def add(self, lane: int, signed_gap_m: float, speed_mps: float, ahead: Optional[bool] = None,
+            *, desired_speed_mps: Optional[float] = None) -> None:
         """signed_gap_m: bumper gap, + ahead of the ego, − behind (`ahead` overrides the sign — an alongside actor whose clipped gap is 0 keeps
         its side). The nearest per lane and side wins."""
         lane = int(lane)
+        if desired_speed_mps is not None:
+            desired_speed_mps = float(desired_speed_mps)
+            if not math.isfinite(desired_speed_mps) or desired_speed_mps < 0:
+                raise ValueError("Finite nonnegative observed driver desired speed required")
         if ahead is None:
             ahead = signed_gap_m >= 0.0
         gap = abs(float(signed_gap_m))
         book = self.leaders if ahead else self.followers
         cur = book.get(lane)
         if cur is None or gap < cur.gap_m:
-            book[lane] = Neighbour(gap, float(speed_mps))
+            book[lane] = Neighbour(gap, float(speed_mps), desired_speed_mps)
 
     @staticmethod
     def lane_from_offset(lane_offset_m: float, lane_count: int, lane_width_m: float) -> int:
@@ -116,11 +124,28 @@ class LaneTraffic:
             except (TypeError, ValueError):
                 return []
         lg, ls, fg, fs = _row("gtLaneLeaderGapM"), _row("gtLaneLeaderSpeedMps"), _row("gtLaneFollowerGapM"), _row("gtLaneFollowerSpeedMps")
+        schema = vsd.get("gtLaneDesiredSpeedSchema", 0)
+        if type(schema) is not int or schema not in (0, 1):
+            raise ValueError("Unsupported lane traffic desired-speed schema")
+        ld, fd = _row("gtLaneLeaderDesiredSpeedMps"), _row("gtLaneFollowerDesiredSpeedMps")
+        if schema == 1:
+            n = len(lg)
+            if not n or any(len(a) != n for a in (ls, fg, fs, ld, fd)):
+                raise ValueError("Complete paired lane traffic metadata required")
+            for gaps, speeds, desired in ((lg, ls, ld), (fg, fs, fd)):
+                for gap, speed, preference in zip(gaps, speeds, desired):
+                    if (not all(math.isfinite(x) for x in (gap, speed, preference))
+                            or gap < -1 or -1 < gap < 0
+                            or gap >= 0 and (speed < 0 or preference < 0)
+                            or gap == -1 and (speed != -1 or preference != -1)):
+                        raise ValueError("Invalid paired lane traffic desired-speed metadata")
         for lane in range(len(lg)):
             if lg[lane] >= 0.0 and lane < len(ls):
-                tr.add(lane, max(0.0, lg[lane] - float(range_offset_m)), ls[lane], ahead=True)
+                tr.add(lane, max(0.0, lg[lane] - float(range_offset_m)), ls[lane], ahead=True,
+                       desired_speed_mps=ld[lane] if schema == 1 else None)
             if lane < len(fg) and fg[lane] >= 0.0 and lane < len(fs):
-                tr.add(lane, max(0.0, fg[lane] - float(range_offset_m)), fs[lane], ahead=False)
+                tr.add(lane, max(0.0, fg[lane] - float(range_offset_m)), fs[lane], ahead=False,
+                       desired_speed_mps=fd[lane] if schema == 1 else None)
         return tr
 
 
@@ -316,20 +341,22 @@ def mobil_terms(cfg: LaneChangeConfig, v: float, v0: float, from_lane: int, to_l
     a_c_new = _idm(p, v, v0, lead_n)
     # new follower: today behind lead_n (or free); after the change behind the ego
     if fol_n is not None:
+        follower_v0 = fol_n.desired_speed_mps if fol_n.desired_speed_mps is not None else v0
         if lead_n is not None:
-            a_n = idm_acceleration(p, fol_n.speed_mps, v0, fol_n.gap_m + car_length_m + lead_n.gap_m, fol_n.speed_mps - lead_n.speed_mps)
+            a_n = idm_acceleration(p, fol_n.speed_mps, follower_v0, fol_n.gap_m + car_length_m + lead_n.gap_m, fol_n.speed_mps - lead_n.speed_mps)
         else:
-            a_n = idm_acceleration(p, fol_n.speed_mps, v0, FREE_GAP_M, 0.0)
-        a_n_after = idm_acceleration(p, fol_n.speed_mps, v0, fol_n.gap_m, fol_n.speed_mps - v)
+            a_n = idm_acceleration(p, fol_n.speed_mps, follower_v0, FREE_GAP_M, 0.0)
+        a_n_after = idm_acceleration(p, fol_n.speed_mps, follower_v0, fol_n.gap_m, fol_n.speed_mps - v)
     else:
         a_n = a_n_after = idm_acceleration(p, v, v0, FREE_GAP_M, 0.0)
     # old follower: today behind the ego; after the change behind lead_c (or free)
     if fol_o is not None:
-        a_o = idm_acceleration(p, fol_o.speed_mps, v0, fol_o.gap_m, fol_o.speed_mps - v)
+        follower_v0 = fol_o.desired_speed_mps if fol_o.desired_speed_mps is not None else v0
+        a_o = idm_acceleration(p, fol_o.speed_mps, follower_v0, fol_o.gap_m, fol_o.speed_mps - v)
         if lead_c is not None:
-            a_o_after = idm_acceleration(p, fol_o.speed_mps, v0, fol_o.gap_m + car_length_m + lead_c.gap_m, fol_o.speed_mps - lead_c.speed_mps)
+            a_o_after = idm_acceleration(p, fol_o.speed_mps, follower_v0, fol_o.gap_m + car_length_m + lead_c.gap_m, fol_o.speed_mps - lead_c.speed_mps)
         else:
-            a_o_after = idm_acceleration(p, fol_o.speed_mps, v0, FREE_GAP_M, 0.0)
+            a_o_after = idm_acceleration(p, fol_o.speed_mps, follower_v0, FREE_GAP_M, 0.0)
     else:
         a_o = a_o_after = 0.0
     d_ego = a_c_new - a_c

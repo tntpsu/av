@@ -551,6 +551,7 @@ def rollout(
         model="identified_point_mass_production_longitudinal_acc_radar_and_current_idm_traffic",
         future_speed_owners="production_copies" if future is not None else "static_ceiling_only",
         future_yield_owner="production_copy" if policy is not None else "matching_reference_only",
+        source_desired_speed_schema=yield_observation.desired_speed_schema if policy is not None else None,
         missing_qualification=[
             "future_model_error_envelope",
             "continuation_recovery",

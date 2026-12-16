@@ -136,3 +136,22 @@ def test_custom_actor_dynamics_cannot_use_global_idm_forecast(scene):
     assert r.speed_constraint(o, b, 8.2, 12.0)["cap_mps"] is None
     assert r.yield_runtime.last["reason"] == "unmodeled_native_actor_dynamics"
     assert r._monitor_epoch is None  # unsupported advice cannot advance route timers
+
+
+def test_current_native_driver_source_is_bound_into_the_yield_observation(scene):
+    r,o,b=inputs(scene)
+    b['gtLaneDesiredSpeedSchema']=1
+    plan=r.speed_constraint(o,b,8.2,12.)
+    current=r.yield_runtime.current_observation
+    assert current.desired_speed_schema==plan['desired_speed_schema']==1
+    table=r.yield_runtime.planner._traffic(current,current.station_m,current.actors)
+    assert table.follower(2).desired_speed_mps==9.
+
+
+def test_legacy_yield_observation_retains_unobserved_driver_preferences(scene):
+    r,o,b=inputs(scene)
+    r.speed_constraint(o,b,8.2,12.)
+    current=r.yield_runtime.current_observation
+    assert current.desired_speed_schema==0
+    table=r.yield_runtime.planner._traffic(current,current.station_m,current.actors)
+    assert table.follower(2).desired_speed_mps is None

@@ -12997,6 +12997,9 @@ class AVStack:
                 vehicle_state_dict.get('wheelContactForce', [0.0, 0.0, 0.0, 0.0]),
                 dtype=np.float32,
             ),
+            gt_lane_desired_speed_schema=int(vehicle_state_dict.get('gtLaneDesiredSpeedSchema', 0) or 0),
+            gt_lane_leader_desired_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderDesiredSpeedMps')),
+            gt_lane_follower_desired_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerDesiredSpeedMps')),
             gt_lane_leader_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderGapM')),            # Phase 4 (2026-11-14): the GT per-lane traffic table
             gt_lane_leader_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderSpeedMps')),
             gt_lane_follower_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerGapM')),

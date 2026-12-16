@@ -308,6 +308,13 @@ class ExitCoordinationRuntime:
             ).safe
         ):
             return o
+        current_yield = r.yield_runtime.current_observation if r.yield_runtime is not None else None
+        if (type(raw.get("gtLaneDesiredSpeedSchema")) is not int
+                or raw["gtLaneDesiredSpeedSchema"] != 1 or current_yield is None
+                or type(current_yield.desired_speed_schema) is not int
+                or current_yield.desired_speed_schema != 1):
+            self.assessment["reason"] = "current_driver_preferences_unavailable"
+            return o
         try:
             assessment_wall_start = time.monotonic()
             if current_source is not None and not current_source():

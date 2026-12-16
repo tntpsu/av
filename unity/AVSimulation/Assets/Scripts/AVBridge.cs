@@ -2855,8 +2855,7 @@ private float? lastCarT = null;
     private void PopulateLaneTrafficTable(VehicleState state)
     {
         int n = groundTruthReporter != null ? Mathf.Max(1, groundTruthReporter.GetLaneCount()) : 1;
-        float[] lg = new float[n], ls = new float[n], fg = new float[n], fs = new float[n];
-        for (int i = 0; i < n; i++) { lg[i] = -1f; ls[i] = -1f; fg[i] = -1f; fs[i] = -1f; }
+        var table = new LaneTrafficTable(n);
         if (carController != null && groundTruthReporter != null)
         {
             Transform carTx = carController.transform; Vector3 fwd = carTx.forward;
@@ -2869,11 +2868,13 @@ private float? lastCarT = null;
                 if (!TryActorArcDelta(a, carTx, fwd, out d, out off, out actorHeading)) continue;
                 int lane = ActorLaneIndex(a, off, actorHeading);
                 if (lane < 0 || lane >= n) continue;
-                if (d >= 0f) { if (lg[lane] < 0f || d < lg[lane]) { lg[lane] = d; ls[lane] = f.CurrentSpeed; } }
-                else { float g = -d; if (fg[lane] < 0f || g < fg[lane]) { fg[lane] = g; fs[lane] = f.CurrentSpeed; } }
+                table.Consider(lane, d, f.CurrentSpeed, f.DesiredSpeed, f.reactionIdm);
             }
         }
-        state.gtLaneLeaderGapM = lg; state.gtLaneLeaderSpeedMps = ls; state.gtLaneFollowerGapM = fg; state.gtLaneFollowerSpeedMps = fs;
+        state.gtLaneLeaderGapM = table.LeaderGap; state.gtLaneLeaderSpeedMps = table.LeaderSpeed;
+        state.gtLaneFollowerGapM = table.FollowerGap; state.gtLaneFollowerSpeedMps = table.FollowerSpeed;
+        state.gtLaneLeaderDesiredSpeedMps = table.LeaderDesired; state.gtLaneFollowerDesiredSpeedMps = table.FollowerDesired;
+        state.gtLaneDesiredSpeedSchema = table.DesiredSpeedSchema;
     }
 
     private const float TrafficBumperOffsetM = 4.43f;   // centre-to-centre → bumper gap (= acc.radar_range_offset_m)
