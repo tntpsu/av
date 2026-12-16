@@ -31,6 +31,13 @@ public sealed class EgoLaneSignal
     private void Build()
     {
         if (parent == null) return;
+        Vector3 scale=parent.lossyScale;
+        if (scale.x<=0 || scale.y<=0 || scale.z<=0) throw new InvalidOperationException("Positive ego scale required for meter-sized indicators");
+        var anchor=new GameObject("EgoLaneSignalVisual").transform;
+        anchor.SetParent(parent,false);
+        // The actual car prefab is scaled1.85x1x4. Cancel that scale so these
+        // positions/sizes remain meters in the car's rotating physical frame.
+        anchor.localScale=new Vector3(1/scale.x,1/scale.y,1/scale.z);
         lamps = new GameObject[4];
         Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
         if (shader == null) throw new InvalidOperationException("A signal material is required");
@@ -39,7 +46,7 @@ public sealed class EgoLaneSignal
         material.EnableKeyword("_EMISSION");
         for (int i=0;i<4;i++)
         {
-            var go = new GameObject("EgoLaneSignal"+i); go.transform.SetParent(parent,false);
+            var go = new GameObject("EgoLaneSignal"+i); go.transform.SetParent(anchor,false);
             go.transform.localPosition = new Vector3(i<2 ? -0.88f : 0.88f,0.35f,i%2==0 ? -2f : 2f);
             go.transform.localScale = new Vector3(0.12f,0.08f,0.1f);
             // Primitive geometry only: no added collider or Rigidbody.

@@ -5,24 +5,24 @@
       "passed": 7904,
       "skipped": 16,
       "xfailed": 8,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/full-python-r1.log",
-      "sha256": "d98c2feb6338c5284e14d8f5c07e31a838093940038298c2686f2a651b0ce098"
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/full-python-r3.log",
+      "sha256": "d7da8dcb504bc5b61d09825340d79b418634131ff7334cff2576a298483292b0"
     },
     "isolated_timing": {
       "passed": 4,
       "xpassed": 1,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/isolated-timing-r1.log",
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/isolated-timing-r3.log",
       "sha256": "f3694896879ba359a00643c7c16aa11ce28ea6f1f20caa4234dec4d709636451"
     },
     "golden_scoring_comfort": {
       "passed": 66,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/golden-scoring-comfort-r1.log",
-      "sha256": "6957414121bd164db711434111745b17a098ab55b6a64b58ea71224389c2392c"
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/golden-scoring-comfort-r3.log",
+      "sha256": "1b28670413c71448745185e7c7ba5a5ccaa9f5f632d88157c4e530ec180b05c6"
     },
     "native_editmode": {
-      "passed": 112,
-      "xml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/native-editmode-r4.xml",
-      "sha256": "4349962deac22c566ad5bdb919f723ed2205cb55a8e2156db66283ed42246807"
+      "passed": 115,
+      "xml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/native-editmode-r8.xml",
+      "sha256": "211859b48c739a3561f55fbf688ea8eff62ce74ac4968148261a9ebdbe42f5a7"
     },
     "affected_python": {
       "passed": 104,
@@ -31,8 +31,8 @@
     },
     "mechanism_grader": {
       "passed": 10,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/mechanism-grader-r1.log",
-      "sha256": "50520cb20af53f698a73aade5fceb857211dcb6b21ce3d6b57484271a324ed59"
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/mechanism-grader-r2.log",
+      "sha256": "44ea6193b8300ae043ae1199b0b811bfc159db35a4f39e40ae97043cdb30f607"
     },
     "ssd_guards": {
       "passed": 5,
@@ -42,5 +42,7 @@
   },
   "native_drives": 0,
   "fresh_prediction_qualification": false,
-  "new_exit_authority": false
+  "new_exit_authority": false,
+  "signal_source": "native_station_probe_only",
+  "planner_signal_command_integration": false
 }

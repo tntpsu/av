@@ -120,12 +120,6 @@ public class DriverGapResponseTests
         finally {UnityEngine.Object.DestroyImmediate(ego);}
     }
 
-    [Test]
-    public void LegacyCommandsCannotAccidentallySignalLaneZero()
-    {
-        var command=JsonUtility.FromJson<ControlCommand>("{\"target_lane_index\":2,\"throttle\":0.1}");
-        Assert.AreEqual(0,command.indicator_schema);
-    }
     [TestCase("scripted","same","constant",1)]
     [TestCase("idm","opposite","constant",1)]
     [TestCase("idm","same","hard_brake",1)]
@@ -165,6 +159,64 @@ public class DriverGapResponseTests
             Assert.AreEqual(0,bridge.trafficActors.Count);
         }
         finally {UnityEngine.Object.DestroyImmediate(bridgeObject);UnityEngine.Object.DestroyImmediate(rgObject);UnityEngine.Object.DestroyImmediate(gtObject);}
+    }
+
+    [TestCase(0f)] [TestCase(37f)] [TestCase(-90f)]
+    public void ActualScaledCarPrefabKeepsIndicatorsInsideThePhysicalFootprint(float yaw)
+    {
+        var prefab=UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/CarPrefab.prefab");
+        var ego=(GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(prefab);
+        try
+        {
+            ego.transform.position=Vector3.zero;ego.transform.rotation=Quaternion.Euler(0,yaw,0);
+            int colliders=ego.GetComponentsInChildren<Collider>(true).Length;
+            var signal=new EgoLaneSignal(ego.transform);signal.Set(2,1);
+            var anchor=ego.transform.Find("EgoLaneSignalVisual");
+            Assert.Less(Vector3.Distance(anchor.lossyScale,Vector3.one),1e-5f);
+            float visualHalfWidth=0;
+            foreach(var renderer in ego.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if(!renderer.enabled || renderer.transform.IsChildOf(anchor)) continue;
+                var mesh=renderer.GetComponent<MeshFilter>();if(mesh==null || mesh.sharedMesh==null) continue;
+                var b=mesh.sharedMesh.bounds;
+                for(int k=0;k<8;k++)
+                {
+                    Vector3 corner=b.center+Vector3.Scale(b.extents,new Vector3((k&1)==0?-1:1,(k&2)==0?-1:1,(k&4)==0?-1:1));
+                    Vector3 world=mesh.transform.TransformPoint(corner)-ego.transform.position;
+                    visualHalfWidth=Mathf.Max(visualHalfWidth,Mathf.Abs(Vector3.Dot(world,ego.transform.right)));
+                }
+            }
+            foreach(var filter in anchor.GetComponentsInChildren<MeshFilter>(true))
+            {
+                Vector3 rel=Quaternion.Inverse(ego.transform.rotation)*(filter.transform.position-ego.transform.position);
+                Assert.AreEqual(.88f,Mathf.Abs(rel.x),1e-5f);Assert.AreEqual(.35f,rel.y,1e-5f);Assert.AreEqual(2,Mathf.Abs(rel.z),1e-5f);
+                Vector3 size=filter.transform.lossyScale;
+                Assert.Less(Vector3.Distance(size,new Vector3(.12f,.08f,.1f)),1e-5f);
+                Assert.LessOrEqual(Mathf.Abs(rel.x)+size.x/2,.95f);
+                // A target-lane observer's ray to this exterior face stays
+                // outside every actual visual mesh, including front/rear views.
+                Assert.Greater(Mathf.Abs(rel.x)+size.x/2,visualHalfWidth);
+                Assert.LessOrEqual(Mathf.Abs(rel.z)+size.z/2,2.215f);
+            }
+            Assert.AreEqual(colliders,ego.GetComponentsInChildren<Collider>(true).Length);
+            // Actual visual bounds are retained in NUnit output for placement review.
+            foreach(var r in ego.GetComponentsInChildren<MeshRenderer>(true))
+                if(r.enabled && !r.name.StartsWith("EgoLaneSignal")) Debug.Log("SignalPrefabVisualBounds "+r.name+" "+r.bounds);
+        }
+        finally {UnityEngine.Object.DestroyImmediate(ego);}
+    }
+
+    [Test]
+    public void InvalidSignalDirectionCannotMutateIndicationOrCreateVisuals()
+    {
+        var ego=new GameObject("invalid-signal");
+        try
+        {
+            var signal=new EgoLaneSignal(ego.transform);
+            Assert.Throws<ArgumentException>(()=>signal.Set(2,0));
+            Assert.AreEqual(-1,signal.TargetLane);Assert.AreEqual(0,ego.transform.childCount);
+        }
+        finally {UnityEngine.Object.DestroyImmediate(ego);}
     }
 
 }

@@ -2346,14 +2346,6 @@ private float? lastCarT = null;
                         command.trace_seq,
                         command.feedback_deadline_enabled ? command.feedback_deadline_physics_s : -1
                     );
-                    if (command.indicator_schema == 1 && driverSignalProbeLane < 0)
-                    {
-                        if (command.indicator_target_lane_index >= 0 && (groundTruthReporter == null ||
-                            command.indicator_target_lane_index >= groundTruthReporter.GetLaneCount()))
-                            throw new ArgumentException("Invalid indicated lane");
-                        if (egoLaneSignal == null) egoLaneSignal = new EgoLaneSignal(carController.transform);
-                        egoLaneSignal.Set(command.indicator_target_lane_index, command.indicator_direction);
-                    }
                     // T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the planner's target lane drives the selected lane (GT fields + radar association).
                     if (command.target_lane_index >= 0 && groundTruthReporter != null)
                     {
@@ -3671,9 +3663,6 @@ public class ControlCommand
     // Scene lighting: sun altitude in degrees (0=horizon, 90=overhead, -1=no change)
     public float sun_altitude_deg = -1.0f;
     public float sun_azimuth_deg = -1.0f;
-    public int indicator_schema = 0; // absent legacy command must not activate lane zero
-    public int indicator_target_lane_index = -1;
-    public int indicator_direction = 0;
     public int target_lane_index = -1;  // T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Read now, drives the radar's lane from Phase 3
     public float rolling_start_speed_mps = 0.0f;  // T-CAP-ROLLING-START (2026-11-25): > 0 = start the drive at this speed on the first command carrying it; 0 = a standing start
 }

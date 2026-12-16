@@ -1,11 +1,15 @@
 # C24 bounded nearby-driver response experiment
 
-Surrounding drivers can react to an observable ego indication by smoothly changing their preferred speed to open, hold or close a gap. The original IDM remains responsible for following/braking; stable actor identity and position are retained. This candidate is opt-in and has no new exit authority.
+Surrounding drivers can react to a visible native signal probe by smoothly changing preferred speed to open, hold or close a gap. The existing IDM still controls actual following/braking. Actor identities and motion remain continuous. This is opt-in world-mechanism work with no new exit authority.
 
-Local checks pass:7904Python,112native,104affected,4isolated timing(+existingXPASS),66golden scoring/comfort,10mechanism-grader and5SSD guards. A new189-file native player and independent unlaunched backup are byte-verified against215native inputs. Initial Python reporting/count assumptions, historical-source test and EditMode fixture-lifecycle failures are retained in the workspace; r4native and full frozen checks pass.
+Current local checks pass:7904Python(16skip/8xfail),115fresh native,104affected,4isolated timing(+existingXPASS),66golden scoring/comfort,10mechanism-grader and5SSD guards. A new189-file player and independent unlaunched backup are byte-verified against215native inputs.
 
-The free-road preference invariant is extended only for bounded response actors using its prospectively derived IDM comparison bound; old traffic retains its exact0.1m/s allowance. No forecast error envelope, ego safety/scoring threshold, confirmation timer, controller gain or perception model is changed.
+Review corrected the actual scaled-prefab indicator geometry. Actual-prefab checks verify meter dimensions, exterior-face visibility and conservative1.9x4.43m footprint containment at three headings, without added colliders. The unused signal-command shortcut was removed: planner-generated signals must later share actual command acceptance/expiry receipts. Native steering/braking command processing and payload remain the C23 path. All earlier unlaunched builds and development failures are retained.
 
-Next: exact-head CI, then eight120s matched no-request world-mechanism drives (off/open/hold/close, awake/asleep), all original physical/camera/uncertainty/scoring gates. Prediction hypotheses/error qualification and exit integration remain pending. Full B05 remains pending before B06. C23 remains frozen.
+Legacy traffic retains its exact0.1m/s free-road preference allowance. Response-capable actors add the prospectively derived IDM comparison bound for braking lag under declared preference-rate limits. No ego safety/scoring threshold, forecast error envelope, controller gain or perception model changes. Fixed-preference admission rejects response-enabled actors before their preferences change.
 
-[Plan](../../../docs/plans/driver-gap-response-c24-2026-12-16.md) · [Local checks](local-checks.json)
+Eight120s matched no-request drives are prepared: off/open/hold/close, awake/asleep, same three actors/road. Probe1000m and adjacent start325m isolate the response after ego startup/settling; retired probe600m fixtures remain unacquired. All original full physical/camera/uncertainty/scoring/command/cadence gates apply. Exact corrected-head CI and native captures remain pending.
+
+Driver-response prediction uncertainty, accepted-command signal integration and traffic-exit use remain separate next steps. Full B05 remains pending before B06; C23 remains frozen.
+
+[Plan](../../../docs/plans/driver-gap-response-c24-2026-12-16.md) · [Current checks](local-checks.json) · [Source boundary](source-boundary-review.json)

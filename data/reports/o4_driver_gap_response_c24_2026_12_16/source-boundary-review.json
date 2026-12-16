@@ -1,0 +1,12 @@
+{
+  "native_command_payload_equal_to_c23": true,
+  "signal_source": "explicit_station_probe",
+  "planner_signal_commands": false,
+  "expired_driving_command_handling_changed": false,
+  "geometry": "Meter anchor cancels actual1.85x1x4prefab scale; three headings/exterior visual-face/footprint/no-added-collider checks pass",
+  "superseded_players": "All unlaunched predecessor apps/backups retained in workspace artifacts",
+  "native_drives": 0,
+  "current_native_tests": 115,
+  "full_python": 7904,
+  "new_exit_authority": false
+}
