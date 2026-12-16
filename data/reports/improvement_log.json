@@ -4105,5 +4105,25 @@
     "detection_method": "Retained original helper exception, unmet source-start coverage and failed two-car traffic control; corrected19/28/18helper checks and fresh three-car controls",
     "detection_delay_iterations": 3,
     "validation": "14model/18drivingchecksPASS; all original failures and unrun arms retained; no unchanged native retry or error-bound calibration"
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "6b1b5d35b51fa4cd66840cb56cb975b5b164ce53",
+    "commit_summary": "Bound nearby-driver responses and exclude their changing preferences from fixed-speed admission",
+    "issue": "Signal-driven preferred-speed changes invalidate the fixed-desired-speed domain and the old nondecreasing-preference free-road invariant.",
+    "deduction_eliminated": "No ego safety/scoring or forecast error thresholds changed; responsive traffic remains experimental with no new exit authority.",
+    "tracks_affected": [
+      "response_off",
+      "response_open",
+      "response_hold",
+      "response_close"
+    ],
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "root_cause": "The former surrounding-driver model had no bounded response to an observable ego indication; model identity also omitted the actual actor follower/configuration sources.",
+    "prevention": "Keep latent driver traits audit-only, record same-epoch public observations, derive braking-lag bounds from IDM and declared preference-rate limits, source-bind native actor dynamics and reject unqualified new departures.",
+    "detection_method": "Source review,105/112fresh native checks, retained count/historical-source/EditMode fixture failures,104affected and7904full Python regressions",
+    "detection_delay_iterations": 0,
+    "validation": "112native,7904Python,4isolated timing+existingXPASS,66golden,10grader and5SSD guards PASS. Fresh native world-mechanism drives and uncertainty/integration remain pending."
   }
 ]
