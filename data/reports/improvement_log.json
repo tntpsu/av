@@ -4068,6 +4068,24 @@
     "prevention": "Source371 regressions, current-speed closing-rear projection within existing bounds, explicit prospective branch coverage and unchanged full admission/recovery checks",
     "detection_method": "Fresh enabled C21 failure and HDF/JSON source371 versus396 timeline; reject two origin-lead-only diagnostic variants before qualification",
     "detection_delay_iterations": 2,
-    "validation": "118affectedPASS; full7869PASS16skip8xfail; isolated4PASS+existingXPASS;66golden scoring/comfortPASS;8storage/domain guards and9extra coverage testsPASS;55native passes reused under207dependency/189file equality. Fresh8model/CI/enabled evidence pending."
+    "validation": "Ten fresh models PASS46407future observations/zero violations; exact CI299PASS. Fastrear,ordinary,recovery(road-plane grading correction),blocked,late safetyPASS. Default heavy available-gapNOT_MET0commit/noexit with434originlead12 braking vetoes, camera99.1875%,all5sigma100%. All16raw/1102artifacts verified;8unrun. Original grades/coverage-binding failures retained."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "cdbb8250227733b5e3a6bbc90432b13a48553586",
+    "commit_summary": "Retain origin-lane forward lead while the angled body still overlaps that lane",
+    "issue": "Rounded centre-lane association discards the origin-lane lead midway through a lane change, changing longitudinal prediction while the body still occupies the old lane.",
+    "deduction_eliminated": "No new native driving credit yet; all original timing/model/physical/scoring gates unchanged",
+    "tracks_affected": [
+      "default_heavy_available_gap",
+      "forward_radar_lane_change"
+    ],
+    "root_cause": "A discrete centre-lane proxy replaced continuous body occupancy in native selection/confidence and the mirrored predictor.",
+    "process_stage": "design",
+    "process_sub": "state-discretization",
+    "prevention": "Rotated rectangular-footprint association in both producer and predictor; signed/yawed/cleared-body/visibility regressions and prospectively bound native coverage",
+    "detection_method": "Fresh C22 failed heavy exit HDF and JSON causal timeline; original source136 forecast loses lead12 at offset1.8365m",
+    "detection_delay_iterations": 0,
+    "validation": "101affectedPASS;7880fullPASS16skip8xfail;4isolatedPASS+existingXPASS;66goldenPASS;80freshnativePASS;14storage/anticipation and11coverage-helperPASS. Independent209-input/189-file native artifacts verified. Fresh12model/exact-headCI/enabled evidence pending."
   }
 ]
