@@ -5,24 +5,24 @@
       "passed": 7904,
       "skipped": 16,
       "xfailed": 8,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/full-python-r3.log",
-      "sha256": "d7da8dcb504bc5b61d09825340d79b418634131ff7334cff2576a298483292b0"
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/full-python-r4.log",
+      "sha256": "1a4f5d2257788f9a506b53fead6502722bd3b79da4cab622c77f5dbe58ae1557"
     },
     "isolated_timing": {
       "passed": 4,
       "xpassed": 1,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/isolated-timing-r3.log",
-      "sha256": "f3694896879ba359a00643c7c16aa11ce28ea6f1f20caa4234dec4d709636451"
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/isolated-timing-r4.log",
+      "sha256": "64d90a59feee03a4f944737564ccd095c5b15d77652c02420381e071dc6d20cd"
     },
     "golden_scoring_comfort": {
       "passed": 66,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/golden-scoring-comfort-r3.log",
-      "sha256": "1b28670413c71448745185e7c7ba5a5ccaa9f5f632d88157c4e530ec180b05c6"
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/golden-scoring-comfort-r4.log",
+      "sha256": "ce93fac095a9243629ffb2e2746cb1b5abcd448d9d666331149cdb662a926fa0"
     },
     "native_editmode": {
-      "passed": 115,
-      "xml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/native-editmode-r8.xml",
-      "sha256": "211859b48c739a3561f55fbf688ea8eff62ce74ac4968148261a9ebdbe42f5a7"
+      "passed": 121,
+      "xml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/native-editmode-r10.xml",
+      "sha256": "623556979c6481bd79adfe2168e1e386c26c0adba926e707527a921592af5c37"
     },
     "affected_python": {
       "passed": 104,
@@ -44,5 +44,7 @@
   "fresh_prediction_qualification": false,
   "new_exit_authority": false,
   "signal_source": "native_station_probe_only",
-  "planner_signal_command_integration": false
+  "planner_signal_command_integration": false,
+  "native_build_inputs": 215,
+  "native_test_fixture_dependencies": 1
 }

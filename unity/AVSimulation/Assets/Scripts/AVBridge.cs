@@ -2751,11 +2751,10 @@ private float? lastCarT = null;
         TrackConfig trackCfg = rg.ActiveTrackConfig;
         if (trackCfg == null)
             return;
-        driverSignalProbeLane = trackCfg.driverSignalProbeLane;
-        driverSignalProbeStationM = trackCfg.driverSignalProbeStationM;
-        if (driverSignalProbeLane >= 0 && (driverSignalProbeLane >= groundTruthReporter.GetLaneCount() ||
-            float.IsNaN(driverSignalProbeStationM) || float.IsInfinity(driverSignalProbeStationM) || driverSignalProbeStationM < 0))
-            throw new ArgumentException("A valid explicit native signal probe station/lane is required");
+        // Validate authored geometry, not the reporter's temporary startup layout.
+        if (trackCfg.driverSignalProbeLane >= 0 && (trackCfg.lanes <= 0 || trackCfg.driverSignalProbeLane >= trackCfg.lanes ||
+            float.IsNaN(trackCfg.driverSignalProbeStationM) || float.IsInfinity(trackCfg.driverSignalProbeStationM) || trackCfg.driverSignalProbeStationM < 0))
+            throw new ArgumentException("A valid explicit authored signal probe station/lane is required");
         List<LeadVehicleConfig> actorCfgs = new List<LeadVehicleConfig>();
         if (trackCfg.leadVehicle != null && trackCfg.leadVehicle.enabled)
             actorCfgs.Add(trackCfg.leadVehicle);
@@ -2765,6 +2764,8 @@ private float? lastCarT = null;
         // This world-mechanism candidate has no qualified prediction/admission model yet.
         if (hasGapResponseActors && trackCfg.laneChangePermitted)
             throw new ArgumentException("Experimental driver responses require lane changes disabled until their prediction domain is qualified");
+        driverSignalProbeLane = trackCfg.driverSignalProbeLane;
+        driverSignalProbeStationM = trackCfg.driverSignalProbeStationM;
         if (actorCfgs.Count == 0)
         {
             if (showDebugInfo) Debug.Log("AVBridge: no traffic actor enabled — skipping spawn.");

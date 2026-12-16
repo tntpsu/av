@@ -61,6 +61,9 @@ public class LeadVehicle : MonoBehaviour
         bool              trackLoop,
         int               actorIndex = 0)
     {
+        // Public initialization is also used by native authoring checks before
+        // play-mode Awake dispatch. Resolve the required components idempotently.
+        if (_profiler == null || _follower == null) Awake();
         // Wire speed profiler
         _profiler.Initialise(cfg);
 
@@ -170,7 +173,7 @@ public class LeadVehicle : MonoBehaviour
         // We clone it here to avoid shared-asset mutation.
         GameObject tmp = GameObject.CreatePrimitive(PrimitiveType.Cube);
         Mesh mesh = tmp.GetComponent<MeshFilter>().sharedMesh;
-        Destroy(tmp);
+        if (Application.isPlaying) Destroy(tmp); else DestroyImmediate(tmp);
 
         // Scale UVs/verts to desired box dimensions
         Mesh scaled = new Mesh();

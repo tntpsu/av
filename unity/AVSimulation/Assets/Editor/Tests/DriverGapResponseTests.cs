@@ -219,4 +219,50 @@ public class DriverGapResponseTests
         finally {UnityEngine.Object.DestroyImmediate(ego);}
     }
 
+    [Test]
+    public void AuthoredThreeLaneTrafficSpawnsBeforeReporterLayoutInitialization()
+    {
+        var road=new GameObject("authored-startup-road");var root=new GameObject("startup-bridge");var gtObject=new GameObject("startup-gt");AVBridge bridge=null;
+        try
+        {
+            string repo=System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,"../../.."));
+            var cfg=TrackLoader.LoadFromText(System.IO.File.ReadAllText(System.IO.Path.Combine(repo,"tests/fixtures/driver_response_startup.yml")));
+            var rg=road.AddComponent<RoadGenerator>();rg.generateOnStart=false;
+            rg.SetConnectedReportingPath(TrackBuilder.BuildPath(cfg,Vector3.zero),cfg);
+            var gt=gtObject.AddComponent<GroundTruthReporter>();Assert.AreEqual(2,gt.GetLaneCount());
+            bridge=root.AddComponent<AVBridge>();bridge.groundTruthReporter=gt;
+            typeof(AVBridge).GetMethod("SpawnLeadVehicle",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(bridge,null);
+            Assert.AreEqual(3,bridge.trafficActors.Count);
+            Assert.AreEqual(2,(int)typeof(AVBridge).GetField("driverSignalProbeLane",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(bridge));
+            var f=bridge.trafficActors[1].GetComponent<TrackWaypointFollower>();
+            Assert.AreEqual(2,f.laneIndex);Assert.AreEqual(3.6f,f.laneOffsetM,1e-5f);Assert.IsTrue(f.GapResponse.Capable);
+            Assert.AreEqual(325,f.ArcDistance,1e-4f);Assert.AreEqual(3.6f,bridge.trafficActors[1].transform.position.x,1e-4f);
+            Assert.AreEqual(2,gt.GetLaneCount()); // still uninitialized: the authored track alone validated the probe
+        }
+        finally
+        {
+            if(bridge!=null) foreach(var actor in bridge.trafficActors) if(actor!=null) UnityEngine.Object.DestroyImmediate(actor.gameObject);
+            UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(road);UnityEngine.Object.DestroyImmediate(gtObject);
+        }
+    }
+
+    [TestCase(3,3,1000f)] [TestCase(0,0,1000f)] [TestCase(3,2,-1f)]
+    [TestCase(3,2,float.NaN)] [TestCase(3,2,float.PositiveInfinity)]
+    public void InvalidAuthoredProbeCannotPartiallyEnableTheSignal(int lanes,int target,float station)
+    {
+        var road=new GameObject("invalid-probe-road");var root=new GameObject("invalid-probe-bridge");AVBridge bridge=null;
+        try
+        {
+            var rg=road.AddComponent<RoadGenerator>();rg.generateOnStart=false;
+            typeof(RoadGenerator).GetField("activeTrackConfig",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).SetValue(rg,
+                new TrackConfig {lanes=lanes,driverSignalProbeLane=target,driverSignalProbeStationM=station});
+            bridge=root.AddComponent<AVBridge>();
+            var ex=Assert.Throws<System.Reflection.TargetInvocationException>(()=>typeof(AVBridge).GetMethod("SpawnLeadVehicle",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(bridge,null));
+            Assert.IsInstanceOf<ArgumentException>(ex.InnerException);
+            Assert.AreEqual(-1,(int)typeof(AVBridge).GetField("driverSignalProbeLane",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(bridge));
+            Assert.AreEqual(0,bridge.trafficActors.Count);
+        }
+        finally {UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(road);}
+    }
+
 }
