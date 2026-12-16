@@ -238,6 +238,29 @@ class ExitYieldPlanner:
                 return lead.id, None if rear is None else rear.id, tau
         return None
 
+    def _closing_rear_risk(self, o, target, normal_target):
+        """Current-speed gap-search warning, never departure authority."""
+        if o.desired_speed_schema != 1:
+            return None
+        rear = max((a for a in target if a.station_m < o.station_m),
+                   key=lambda a: a.station_m, default=None)
+        speed = min(o.speed_mps, float(normal_target))
+        if rear is None or rear.speed_mps <= speed:
+            return None
+        remaining = o.distance_to_decision_m - o.required_lane_distance_m
+        horizon = min(self.cfg.max_duration_s + self.cfg.confirm_s,
+                      remaining / max(o.speed_mps, float(normal_target), .5))
+        for k in range(1, math.floor(horizon / .25) + 1):
+            seconds = .25 * k
+            station = o.station_m + speed * seconds
+            if rear.station_m + rear.speed_mps * seconds >= station:
+                break
+            terms = self._safe(o, station, speed, target, seconds)
+            if not terms.safe and terms.unsafe_reason == 'unsafe_follower':
+                return dict(actor_id=rear.id, time_s=seconds,
+                            model='current_constant_speed_gap_search_only')
+        return None
+
     def _ordinary_gap_time(self, o, target, normal_target):
         """Decline optional slowing when ordinary progress clears traffic.
 
@@ -331,9 +354,12 @@ class ExitYieldPlanner:
             return self._clear(o, "unsupported_traffic_reaction", "unavailable")
         current_terms = self._safe(o, o.station_m, o.speed_mps, target)
         predicted_ready = None
+        anticipated = None
         if self.pair is None:
             if current_terms.safe:
-                return self._clear(o, "gap_already_available")
+                anticipated = self._closing_rear_risk(o, target, normal_target)
+                if anticipated is None:
+                    return self._clear(o, "gap_already_available")
             ordinary_ready = self._ordinary_gap_time(o, target, normal_target)
             if ordinary_ready is not None:
                 result = self._clear(o, "ordinary_motion_opens_gap")
@@ -352,6 +378,8 @@ class ExitYieldPlanner:
                 station_m=o.station_m,
                 speed_mps=o.speed_mps,
                 unsafe_reason=current_terms.unsafe_reason,
+                current_gap_safe=current_terms.safe,
+                anticipated_follower_risk=anticipated,
             )
         by_id = {a.id: a for a in target}
         lead = by_id.get(self.pair[0])
