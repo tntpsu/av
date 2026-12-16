@@ -3993,7 +3993,7 @@
     "prevention": "Pair gap/speed/current desired from the same native actor; explicit versioned complete source and source-bound qualification.",
     "detection_method": "Original D18 frame369 native/HDF replay; old-source failing regressions",
     "detection_delay_iterations": 1,
-    "validation": "65 current admission/dispatch/reference checks, full7837PASS16skip8xfail, isolated4PASS+existingXPASS, scoring/comfort66PASS, freshUnity55PASS. C19 fresh model and enabled driving pending."
+    "validation": "C19 full7837/isolated/scoring/freshUnity55PASS and actualCI296PASS. First shadow physicalPASS/camera99.6638/all5sigma100; modelNOT_MET515component violations from one source372 among5003points; five other models/allenabledUNRUN.63artifacts retained; C20 isolates negative-reference-reset flaw."
   },
   {
     "date": "2026-12-15",
@@ -4012,6 +4012,25 @@
     "prevention": "Keep private matching target/state synchronized to applied normal cap and verify release under existing acceleration/jerk limits.",
     "detection_method": "Deterministic held/drop/release test; old-source7.4-to12 jump",
     "detection_delay_iterations": 1,
-    "validation": "65 current admission/dispatch/reference checks, full7837PASS16skip8xfail, isolated4PASS+existingXPASS, scoring/comfort66PASS, freshUnity55PASS. C19 fresh model and enabled driving pending."
+    "validation": "C19 full7837/isolated/scoring/freshUnity55PASS and actualCI296PASS. First shadow physicalPASS/camera99.6638/all5sigma100; modelNOT_MET515component violations from one source372 among5003points; five other models/allenabledUNRUN.63artifacts retained; C20 isolates negative-reference-reset flaw."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "2dd4af7972ec2194dfba46d889e1a986bb8ae903",
+    "commit_summary": "Preserve valid negative yielding-reference acceleration during stronger-limit synchronization",
+    "issue": "C19 repeatedly reset braking progress when a normal ACC cap fell slightly; one keep forecast stayed near8 while actual ego slowed to6.",
+    "deduction_eliminated": "No native qualification credit yet; unchanged physical/model/scoring gates",
+    "tracks_affected": [
+      "awake_yield_behind",
+      "fast_rear_close_approach",
+      "braking_follow"
+    ],
+    "root_cause": "Ceiling synchronization zeroed negative acceleration as well as unserved positive acceleration, stalling the private braking ramp at one jerk increment.",
+    "process_stage": "implementation",
+    "process_sub": "wrong-formula",
+    "prevention": "Directional state synchronization with dynamic falling-limit regressions and unchanged ceiling-release/jerk checks",
+    "detection_method": "Fresh C19 model qualification failure; HDF/JSON source372 timeline, then four failing old-source regressions",
+    "detection_delay_iterations": 0,
+    "validation": "141affectedPASS; full7837PASS20skip8xfail, four reports-dir rendering smokes restored and separatelyPASS; isolated4PASS+existingXPASS;66scoring/comfortPASS;55native tests reused under207dependency/189file equality. Fresh six-model/CI/enableddriving pending."
   }
 ]
