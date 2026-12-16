@@ -4049,6 +4049,25 @@
     "prevention": "Current-source bounded ordinary-progress choice with unknown/fast/front/selected-pair negatives and explicit fresh branch coverage in both display regimes",
     "detection_method": "C20 native control failure; HDF source285 current geometry and source-bound projection, three failing old-source regressions",
     "detection_delay_iterations": 0,
-    "validation": "Full7857PASS16skip8xfail, affected134and88PASS, isolated4PASS+existingXPASS,66scoring/comfortPASS;55native tests reused after207dependency/189file equality. Exact-headCI/eightfreshmodels/enabledcontrols pending."
+    "validation": "All8freshmodelsPASS37416correlatedfuturepoints/0violations; exactCI298PASS. EnabledfastrearNOT_MET0commit/noexit, camera99.8468%,all5sigma100%,actual named rear witness371. Speed preparation begins1.26s after that risk. All9raw/713artifacts retained;13other safety armsUNRUN; no unchanged retry. Original missing risk3 grading setup restored through explicit offline addendum without source/raw/gate changes."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "7c979b7c5e7b3d666f4f16904b15155a5d2238e5",
+    "commit_summary": "Prepare an exit gap before a currently closing rear makes the measured gap unsafe",
+    "issue": "Full departure sees named future rear risk while the current-gap-only speed owner waits1.26s longer; the later supported opportunity is missed.",
+    "deduction_eliminated": "No native qualification credit yet; every existing physical/model/scoring gate remains",
+    "tracks_affected": [
+      "fast_rear_close_approach",
+      "braking_follow",
+      "ordinary_gap_control"
+    ],
+    "root_cause": "A safe current MOBIL gap short-circuited speed preparation despite a closing follower becoming unsafe inside the existing maneuver horizon.",
+    "process_stage": "design",
+    "process_sub": "state-discretization",
+    "prevention": "Source371 regressions, current-speed closing-rear projection within existing bounds, explicit prospective branch coverage and unchanged full admission/recovery checks",
+    "detection_method": "Fresh enabled C21 failure and HDF/JSON source371 versus396 timeline; reject two origin-lead-only diagnostic variants before qualification",
+    "detection_delay_iterations": 2,
+    "validation": "118affectedPASS; full7869PASS16skip8xfail; isolated4PASS+existingXPASS;66golden scoring/comfortPASS;8storage/domain guards and9extra coverage testsPASS;55native passes reused under207dependency/189file equality. Fresh8model/CI/enabled evidence pending."
   }
 ]
