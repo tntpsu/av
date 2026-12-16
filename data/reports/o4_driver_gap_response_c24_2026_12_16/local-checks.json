@@ -40,12 +40,16 @@
       "sha256": "26dfca29e4c047069436026b27e0cb1b1fc0bbbbdc54cfb6ad4d25b014ec011a"
     }
   },
-  "native_drives": 0,
+  "native_drives": 8,
   "fresh_prediction_qualification": false,
   "new_exit_authority": false,
   "signal_source": "native_station_probe_only",
   "planner_signal_command_integration": false,
   "native_build_inputs": 215,
   "native_test_fixture_dependencies": 1,
-  "retained_failed_native_drives": 2
+  "retained_failed_native_drives": 2,
+  "world_mechanism_status": "PASS",
+  "runtime_ci_run": 305,
+  "runtime_head": "1a400ed32f52a3a0c8d4d31c897eddd182d4c3ce",
+  "world_outcome": "outcome/summary.json"
 }

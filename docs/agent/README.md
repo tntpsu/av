@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-16 — C23 targeted traffic exits and controls pass; full B05 pending. Previous: C23 local checkpoint.
+**Last updated:** 2026-12-16 — C24 bounded-driver world checkpoint PASS; prediction/integration next. Previous: C23 targeted exits/controls PASS.
+
+**C24 driver-response experiment:** All eight targeted off/open/hold/close native drives passed awake/asleep on frozen runtime 1a400ed (CI 305). Minimum camera availability was 99.813919%, all five empirical three-sigma checks reached 100%, and the minimum scored layer was 99.786914. All three actors retained stable identities and continuous motion. Outward signal lenses fixed the lamp/paint interference; all three earlier failed attempts and their raw/source snapshots remain retained. Required checks passed: 7,904 Python, 127 native, 66 golden scoring/comfort and isolated timing. This closes the world-mechanism checkpoint. Response prediction uncertainty, command-coupled signaling and exit use are next; full B05 remains pending before B06. No promotion or merge. [Outcome](../../data/reports/o4_driver_gap_response_c24_2026_12_16/outcome/README.md).
 
 **Traffic exit C23 targeted PASS:** Both dense exits, all14 safety/control drives and all4 matched blocked-lane comparisons pass awake/asleep. Fourteen fresh models pass (68,544 future observations/zero envelope violations); exact runtimeCI300 and required local7880Python/80native/timing/scoring checks PASS. Minimum driving camera availability99.565007%, all5sigma at least100.000000%. All33raw retained, including the unqualified two-car fixture; original extra visibility-coverage failures remain explicit. Full B05 remains open for genuine follower hazard, multi-lane/curved preparation and separate full qualification before B06. [Evidence](../../data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/README.md).
 

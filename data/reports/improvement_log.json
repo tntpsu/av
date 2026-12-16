@@ -4183,6 +4183,8 @@
     "process_sub": "signal-routing",
     "prevention": "Verify outward lens surfaces from both external observers and actual own camera at both signal sides and rotated actual-prefab poses, then require original full driving gates.",
     "detection_method": "Original native images with stored lane fit points, causal reason timeline, canonical cadence report and actual-prefab triangle-facing regressions",
-    "detection_delay_iterations": 0
+    "detection_delay_iterations": 0,
+    "native_validation_outcome": "All8fresh targeted world-mechanism cases PASS awake/asleep on runtime1a400ed/CI305; no response-aware exit authority.",
+    "native_evidence": "data/reports/o4_driver_gap_response_c24_2026_12_16/outcome/summary.json"
   }
 ]
