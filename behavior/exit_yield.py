@@ -339,7 +339,10 @@ class ExitYieldPlanner:
         # release cannot expose a wound-up speed/acceleration state.
         if self.cap > float(normal_target):
             self.cap = float(normal_target)
-            self.cap_accel = 0.0
+            # Keep valid braking progress toward a lower yield target. Only
+            # unserved positive acceleration can wind up behind this ceiling;
+            # clearing negative state repeatedly stalls the braking ramp.
+            self.cap_accel = min(0.0, self.cap_accel)
         self._slew(desired, dt)
         cap = min(float(normal_target), max(0.0, self.cap))
         tr = self._traffic(o, o.station_m, target)
