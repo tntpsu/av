@@ -4165,5 +4165,24 @@
     "detection_method": "Original actor-count grade raised; native player log and complete HDF arrays showed0actors; real-spawn121native regression checks",
     "detection_delay_iterations": 0,
     "validation": "7904Python/121native/4timing+existingXPASS/66golden PASS. Independent player/backup:189files,215build inputs+1native test fixture. New-head CI/fresh driving pending; raw failed attempts retained."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "e39cdf9e07147d138d0ed443f82367e8d05334c5",
+    "commit_summary": "Render vehicle signal lenses only toward exterior traffic",
+    "issue": "The new all-sided amber cube appeared among right-lane paint fit points when blinking; the real3-actor control failed camera availability and score gates.",
+    "deduction_eliminated": "Native geometry regression fixed; original failed drive retained and fresh driving impact still pending.",
+    "tracks_affected": [
+      "driver_gap_response_c24_off",
+      "driver_gap_response_c24_open",
+      "driver_gap_response_c24_hold",
+      "driver_gap_response_c24_close"
+    ],
+    "root_cause": "A primitive emissive box included inward/top faces visible from the camera inside the actual scaled car prefab; nearby-driver visibility alone did not catch own-camera interference.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Verify outward lens surfaces from both external observers and actual own camera at both signal sides and rotated actual-prefab poses, then require original full driving gates.",
+    "detection_method": "Original native images with stored lane fit points, causal reason timeline, canonical cadence report and actual-prefab triangle-facing regressions",
+    "detection_delay_iterations": 0
   }
 ]
