@@ -3973,6 +3973,45 @@
     "process_sub": "missing-physics",
     "prevention": "Equal/faster-lead reachable-slot and IDM-demand regressions plus current-follower and clear-gap controls; independent fresh model and enabled exit checks",
     "detection_method": "Retained C16 enabled drive, exact original JSON/HDF source timeline and old-source failing regressions",
-    "detection_delay_iterations": 0
+    "detection_delay_iterations": 0,
+    "validation": "C17 full7805/isolated/scoring pass, six fresh models31296 correlated points zero errors, actualCI295PASS. Original fast-rear whole-drive physicallyPASS, additional named-rear attributionNOT_MET; closerD18NOT_MET. All artifacts retained."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "71241df5bcbe991e3d1ad90d8efeb9eb0a84f14f",
+    "commit_summary": "Consistent current/future driver physics and synchronized yielding reference",
+    "issue": "Current-gap follower IDM used ego desired12 for a native rear driver whose current desired15 was already used by the future model.",
+    "deduction_eliminated": "No native driving credit yet; existing scoring/comfort gates preserved",
+    "tracks_affected": [
+      "fast_rear_close_approach",
+      "o4_yield_behind_exit",
+      "braking_follow"
+    ],
+    "root_cause": "Missing same-actor driver preference through native current-lane table and replay.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Pair gap/speed/current desired from the same native actor; explicit versioned complete source and source-bound qualification.",
+    "detection_method": "Original D18 frame369 native/HDF replay; old-source failing regressions",
+    "detection_delay_iterations": 1,
+    "validation": "65 current admission/dispatch/reference checks, full7837PASS16skip8xfail, isolated4PASS+existingXPASS, scoring/comfort66PASS, freshUnity55PASS. C19 fresh model and enabled driving pending."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "71241df5bcbe991e3d1ad90d8efeb9eb0a84f14f",
+    "commit_summary": "Consistent current/future driver physics and synchronized yielding reference",
+    "issue": "Yield matching reference accumulated behind a stronger speed ceiling and jumped on release.",
+    "deduction_eliminated": "No native driving credit yet; existing scoring/comfort gates preserved",
+    "tracks_affected": [
+      "fast_rear_close_approach",
+      "o4_yield_behind_exit",
+      "braking_follow"
+    ],
+    "root_cause": "Private reference state was not synchronized with the actually applied stronger cap.",
+    "process_stage": "design",
+    "process_sub": "state-discretization",
+    "prevention": "Keep private matching target/state synchronized to applied normal cap and verify release under existing acceleration/jerk limits.",
+    "detection_method": "Deterministic held/drop/release test; old-source7.4-to12 jump",
+    "detection_delay_iterations": 1,
+    "validation": "65 current admission/dispatch/reference checks, full7837PASS16skip8xfail, isolated4PASS+existingXPASS, scoring/comfort66PASS, freshUnity55PASS. C19 fresh model and enabled driving pending."
   }
 ]
