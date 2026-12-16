@@ -94,6 +94,25 @@ def driver_source_failures(report, source_frames, required_schema=None):
     ]
 
 
+def ordinary_gap_coverage(report, source_frames, rows):
+    """Count actual qualified source epochs exercising optional-cap refusal."""
+    samples = {}
+    for forecast in report["forecasts"]:
+        frame = forecast["frame"]
+        if frame not in source_frames or forecast["scored_points"] <= 0:
+            continue
+        if not 0 <= frame < len(rows):
+            raise ValueError("Original ordinary-gap source row missing")
+        proposal = rows[frame].get("yield_plan") or {}
+        if (proposal.get("reason") == "ordinary_motion_opens_gap"
+                and proposal.get("cap_mps") is None
+                and proposal.get("lane_change_authority") is False):
+            samples[frame] = forecast["source_time_s"]
+    span = max(samples.values()) - min(samples.values()) if samples else 0.0
+    return dict(pass_coverage=len(samples) >= 2 and span >= 0.5,
+                qualified_source_frames=sorted(samples), span_s=span)
+
+
 def qualify(plan_path, output):
     plan_path, output = Path(plan_path).resolve(), Path(output).resolve()
     if output.exists():
@@ -149,6 +168,14 @@ def qualify(plan_path, output):
         )
         maximum_horizon = max((e["horizon_s"] for e in errors), default=0.0)
         cell_fail = []
+        ordinary = None
+        if cell["case"]["id"] == contract.get("ordinary_gap_control_case_id"):
+            import h5py
+            with h5py.File(recording["path"], "r") as original:
+                rows = [json.loads(x) for x in original["control/route_intent_json"][:]]
+            ordinary = ordinary_gap_coverage(report, eligible_sources, rows)
+            if not ordinary["pass_coverage"]:
+                cell_fail.append("ordinary_gap_control_not_exercised")
         driver_failures = driver_source_failures(
             report, eligible_sources, contract.get("required_driver_desired_speed_schema")
         )
@@ -192,6 +219,7 @@ def qualify(plan_path, output):
             outside_current_source_domain_points=len(observed_errors) - len(errors),
             qualified_source_frames=sorted(eligible_sources),
             driver_source_mismatch_frames=driver_failures,
+            ordinary_gap_coverage=ordinary,
             scored_roles=roles,
             maximum_scored_horizon_s=maximum_horizon,
             physical_report_sha256=file_sha(directory / "assessment/report.json"),

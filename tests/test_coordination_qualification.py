@@ -77,3 +77,22 @@ def test_current_future_driver_sources_must_match_without_filtering_bad_futures(
     assert driver_source_failures(report, {7}, 1) == ([] if fault is None else [7])
     assert driver_source_failures(report, {7}) == []  # Legacy contract unchanged.
     assert report["forecasts"][0]["scored_points"] == 20
+
+
+@pytest.mark.parametrize("fault", [None, "flag_only", "one_source", "outside_domain", "duplicate_role"])
+def test_new_ordinary_gap_branch_requires_actual_distinct_qualified_source_epochs(fault):
+    from copy import deepcopy
+    from tools.coordination_qualification import ordinary_gap_coverage
+    p=lambda i,t:dict(frame=i,source_time_s=t,scored_points=10)
+    forecasts=[p(0,1.),p(1,1.5)]
+    rows=[dict(yield_plan=dict(reason="ordinary_motion_opens_gap",cap_mps=None,
+                              lane_change_authority=False)) for _ in range(2)]
+    sources={0,1}
+    if fault=="flag_only":rows[1]["yield_plan"]["cap_mps"]=6.
+    elif fault=="one_source":forecasts=forecasts[:1]
+    elif fault=="outside_domain":sources={0}
+    elif fault=="duplicate_role":forecasts=[forecasts[0],forecasts[0]]
+    report=dict(forecasts=forecasts);before=deepcopy(report)
+    result=ordinary_gap_coverage(report,sources,rows)
+    assert result["pass_coverage"] is (fault is None)
+    assert report==before  # This coverage check never removes bad futures.

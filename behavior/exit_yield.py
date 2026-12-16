@@ -238,6 +238,36 @@ class ExitYieldPlanner:
                 return lead.id, None if rear is None else rear.id, tau
         return None
 
+    def _ordinary_gap_time(self, o, target, normal_target):
+        """Decline optional slowing when ordinary progress clears traffic.
+
+        No crossing is authorized here. Use only an observed current driver
+        source, target cars already behind within the position bound, and no
+        current origin-lane leader. Project each rear car at the greater of
+        its actual/current desired speed; keep ordinary ego progress at the
+        smaller of current speed and the existing stronger target.
+        """
+        if o.desired_speed_schema != 1 or not target:
+            return None
+        low = min(o.speed_mps, float(normal_target))
+        high = max(o.speed_mps, float(normal_target))
+        if any(a.lane == o.current_lane and
+               a.station_m >= o.station_m - o.position_bound_m for a in o.actors):
+            return None
+        if any(a.station_m >= o.station_m - o.position_bound_m or
+               max(a.speed_mps, a.desired_speed_mps) >= low for a in target):
+            return None
+        upper = tuple(YieldActor(a.id, a.lane, a.station_m,
+                                 max(a.speed_mps, a.desired_speed_mps),
+                                 a.desired_speed_mps, a.reactive) for a in target)
+        remaining = o.distance_to_decision_m - o.required_lane_distance_m
+        horizon = min(PREDICT_HORIZON_S, remaining / max(high, 0.5))
+        for k in range(1, math.floor(horizon / 0.25) + 1):
+            tau = 0.25 * k
+            if self._safe(o, o.station_m + low * tau, low, upper, tau).safe:
+                return tau
+        return None
+
     def _slew(self, desired, dt):
         # Critically damped reference, with its time scale derived from the
         # existing acceleration/jerk limits. Do not snap acceleration to zero
@@ -304,6 +334,13 @@ class ExitYieldPlanner:
         if self.pair is None:
             if current_terms.safe:
                 return self._clear(o, "gap_already_available")
+            ordinary_ready = self._ordinary_gap_time(o, target, normal_target)
+            if ordinary_ready is not None:
+                result = self._clear(o, "ordinary_motion_opens_gap")
+                result.update(ordinary_gap_ready_s=ordinary_ready,
+                              normal_target_mps=float(normal_target),
+                              target_gap_currently_safe=False)
+                return result
             selected = self._select(o, target, floor)
             if selected is None:
                 return self._clear(o, "no_reachable_behind_gap")
