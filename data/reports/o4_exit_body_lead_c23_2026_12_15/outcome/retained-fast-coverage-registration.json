@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-12-16T05:06:09.802055+00:00",
+  "status": "ADDITIVE_GRADING_COMPLETENESS_REGISTRATION",
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23/plan.json",
+  "plan_sha256": "78ea225b411197e20f13c8fe83cb6f33ed7f37fc8ebbe1015d18fcc44dc1c944",
+  "original_requirement": "Original ten cells retain actual-fast coverage; anticipatory positives require >=2 qualified epochs over>=0.5s with actual actor speed>=13.5m/s, as C22 supplemental check",
+  "original_helper": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/check_supplemental_coverage.py",
+  "original_helper_sha256": "68b7b3676d7b5bf8a0c74ac173f4ef5aaff53188ebd96cb05352f06c8d016bfe",
+  "reason": "Frozen incremental checker preserves the braking-family fast check; add a separate unchanged original supplemental fast-actor audit on anticipatory positives before enabled driving. No source/raw/qualification file edits or native retry.",
+  "helper_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_retained_fast_coverage.py": "7ca413e6a4915180fa400c85e0e6f3666193642fb992a2f3616e489d2683bd82",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_retained_fast_coverage.py": "414a37679a1eb8c11dd77203618983e7ab0eabc8751d65a08d929e9def459efd"
+  },
+  "no_future_error_filtering": true,
+  "no_numeric_gate_change": true,
+  "required_before_enabled": true
+}

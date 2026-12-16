@@ -1,5 +1,7 @@
 # Retain the origin-lane lead until the body clears
 
+Latest: [C23 targeted driving and model outcome](outcome/README.md). The checkpoint below is the pre-capture record.
+
 C22 passes ten fresh models (46,407 future observations, zero envelope violations), exact CI299, and five relevant safety cases. The sixth default 24-actor available-gap drive remains NOT_MET: zero commits/no exit, 99.1875% camera availability, all five empirical three-sigma measures 100%. All 434 departure candidates fail predicted braking against the origin-lane lead traffic/12. The predictor/native radar discarded that lead when the car centre crossed the divider, although the body still occupied its old lane. No cap or anticipatory branch was active in that failed drive. [Retained outcome](c22-outcome/summary.json).
 
 C23 uses body-occupied and selected lanes for forward-lead association in both native producer and coupled predictor. It projects the existing 1.9m by 4.43m rectangular footprint into road-right at the current angle. Nearest selection still precedes the existing range, heading and visibility checks. No controller gain, actor behavior, safety threshold, timing bar or sensor cone changes.
