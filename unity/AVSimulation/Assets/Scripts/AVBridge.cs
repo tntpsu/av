@@ -2821,8 +2821,34 @@ private float? lastCarT = null;
         return Mathf.Clamp(Mathf.RoundToInt(lateralOffset / w + (n - 1) * 0.5f), 0, n - 1);
     }
 
-    /// <summary>Phase 4 (2026-11-14): the forward radar's candidate among N actors — a collided actor first, else the nearest ahead in the ego's physical
-    /// or target lane, else the nearest ahead anywhere (a single-actor track reproduces the pre-Phase-4 behaviour: that actor, whatever its lane).</summary>
+    // Project the existing rectangular plan-view footprint onto road-right.
+    // Native pose includes yaw/roll; the straight-level predictor uses its 2D yaw.
+    public static float ProjectedBodyHalfWidth(Vector3 egoRight, Vector3 egoForward, float roadHeadingDeg)
+    {
+        float heading = roadHeadingDeg * Mathf.Deg2Rad;
+        Vector3 roadRight = new Vector3(Mathf.Cos(heading), 0f, -Mathf.Sin(heading));
+        return EgoHalfWidthM * Mathf.Abs(Vector3.Dot(egoRight, roadRight)) +
+            TrafficBumperOffsetM * 0.5f * Mathf.Abs(Vector3.Dot(egoForward, roadRight));
+    }
+
+    public static bool BodyOverlapsLane(float egoOffset, float laneCenter, float laneWidth,
+        float bodyHalfWidth = EgoHalfWidthM)
+    {
+        return laneWidth > 0f && Mathf.Abs(egoOffset - laneCenter) < laneWidth * 0.5f + bodyHalfWidth;
+    }
+
+    public static float ForwardRadarLaneOffsetDelta(float leadOffset, float selectedOffset,
+        float physicalOffset, float egoOffset, float leadLaneCenter, float laneWidth,
+        float bodyHalfWidth = EgoHalfWidthM)
+    {
+        float delta = Mathf.Min(Mathf.Abs(leadOffset - selectedOffset), Mathf.Abs(leadOffset - physicalOffset));
+        if (BodyOverlapsLane(egoOffset, leadLaneCenter, laneWidth, bodyHalfWidth))
+            delta = Mathf.Min(delta, Mathf.Abs(leadOffset - leadLaneCenter));
+        return delta;
+    }
+
+    /// <summary>Collided actor first, then nearest ahead in a body-occupied or selected lane,
+    /// else nearest ahead anywhere. Visibility is applied after selection.</summary>
     private LeadVehicle SelectForwardRadarCandidate()
     {
         if (trafficActors.Count <= 1 || carController == null || groundTruthReporter == null)
@@ -2831,13 +2857,11 @@ private float? lastCarT = null;
             if (a != null && a.CollisionDetected) return a;
         Transform carTx = carController.transform; Vector3 fwd = carTx.forward;
         int egoLane = groundTruthReporter.GetSelectedLaneIndex();
-        int physLane = -1;
         float h1, h2, h3, egoOff, egoArc;
-        if (groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carTx.position, fwd, out h1, out h2, out h3, out egoOff, out egoArc))
-        {
-            int n = Mathf.Max(1, groundTruthReporter.GetLaneCount()); float w = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
-            physLane = Mathf.Clamp(Mathf.RoundToInt(egoOff / w + (n - 1) * 0.5f), 0, n - 1);
-        }
+        bool egoFrameValid = groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carTx.position, fwd, out h1, out h2, out h3, out egoOff, out egoArc);
+        int laneCount = Mathf.Max(1, groundTruthReporter.GetLaneCount());
+        float laneWidth = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
+        float bodyHalfWidth = ProjectedBodyHalfWidth(carTx.right, fwd, h1);
         LeadVehicle bestLane = null, bestAny = null; float dLane = float.MaxValue, dAny = float.MaxValue;
         foreach (LeadVehicle a in trafficActors)
         {
@@ -2845,7 +2869,9 @@ private float? lastCarT = null;
             if (a == null || !TryActorArcDelta(a, carTx, fwd, out d, out off, out actorHeading) || d <= 0f) continue;
             int lane = ActorLaneIndex(a, off, actorHeading);
             if (d < dAny) { dAny = d; bestAny = a; }
-            if ((lane == egoLane || lane == physLane) && d < dLane) { dLane = d; bestLane = a; }
+            bool bodyLane = egoFrameValid && lane >= 0 && lane < laneCount &&
+                BodyOverlapsLane(egoOff, groundTruthReporter.GetLaneCenterOffsetForLane(lane), laneWidth, bodyHalfWidth);
+            if ((lane == egoLane || bodyLane) && d < dLane) { dLane = d; bestLane = a; }
         }
         return bestLane != null ? bestLane : (bestAny != null ? bestAny : trafficActors[0]);
     }
@@ -3251,12 +3277,16 @@ private float? lastCarT = null;
             {
                 state.radar_fwd_target_lane_offset_m = leadRoadLateralOffset;
                 float expectedLaneOffset = groundTruthReporter.GetCurrentLaneCenterOffsetMeters();
-                // Phase 3 (2026-11-12): the scale is ONE lane width (== roadWidth/2 bit for bit on two-lane roads), and during a lane change
-                // a lead in the car's PHYSICAL lane counts as same-lane too (the selected lane is the planner's target), so the ACC keeps
-                // the old lead until the car has crossed the divider and picks up the new lane's lead at once.
+                // A lane still occupied by our body remains relevant after the
+                // centre crosses the divider. Use the same body-overlap rule as
+                // candidate selection and retain the selected-lane association.
                 float laneWidth = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
                 float physicalLaneOffset = groundTruthReporter.GetLaneCenterOffsetForLane(groundTruthReporter.GetLaneIndexAtOffset(egoRoadLateralOffset));
-                float laneDelta = Mathf.Min(Mathf.Abs(leadRoadLateralOffset - expectedLaneOffset), Mathf.Abs(leadRoadLateralOffset - physicalLaneOffset));
+                int leadLane = groundTruthReporter.GetLaneIndexAtOffset(leadRoadLateralOffset);
+                float leadLaneCenter = groundTruthReporter.GetLaneCenterOffsetForLane(leadLane);
+                float laneDelta = ForwardRadarLaneOffsetDelta(leadRoadLateralOffset, expectedLaneOffset,
+                    physicalLaneOffset, egoRoadLateralOffset, leadLaneCenter, laneWidth,
+                    ProjectedBodyHalfWidth(carTx.right, egoForward, egoRoadHeadingDeg));
                 state.radar_fwd_target_same_lane_confidence = Mathf.Clamp01(
                     1.0f - (laneDelta / laneWidth)
                 );

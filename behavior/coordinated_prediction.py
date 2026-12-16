@@ -25,6 +25,8 @@ NATIVE_RADAR_MAX_RANGE_M = 250.0
 NATIVE_RADAR_ASSOCIATION_HALF_ANGLE_DEG = 12.0
 NATIVE_RADAR_HEADING_DELTA_MAX_DEG = 60.0
 NATIVE_RADAR_MIN_ARC_AHEAD_M = 1.0
+NATIVE_EGO_HALF_WIDTH_M = 0.95
+NATIVE_EGO_HALF_LENGTH_M = 4.43 / 2
 
 
 def predicted_forward_radar(actors, station, speed, offset, heading, lane_count, lane_width, target_lane):
@@ -32,13 +34,17 @@ def predicted_forward_radar(actors, station, speed, offset, heading, lane_count,
 
     Native selection precedes visibility: an out-of-cone closest candidate
     produces no return rather than a fallback to another visible actor. Both
-    physical and selected lanes are candidates. Within this2D domain, the
+    body-occupied and selected lanes are candidates. Within this2D domain, the
     native hold cannot extend the12-degree association cone: its azimuth
     confidence beyond12degrees is below0.35 with18-degree scaling. Random
     sensor noise and future tracking error retain their qualified envelopes.
     """
-    physical = max(0, min(lane_count-1, round(offset/lane_width+(lane_count-1)/2)))
-    front = min((a for a in actors if a.station_m > station and a.lane in (physical,target_lane)),
+    body_half_width = (NATIVE_EGO_HALF_WIDTH_M * abs(math.cos(heading))
+                       + NATIVE_EGO_HALF_LENGTH_M * abs(math.sin(heading)))
+    front = min((a for a in actors if a.station_m > station and
+                 (a.lane == target_lane or
+                  abs(offset-lane_center_offset(a.lane,lane_count,lane_width))
+                  < lane_width/2 + body_half_width)),
                 key=lambda a:a.station_m, default=None)
     empty = dict(radar_fwd_detected=False,radar_fwd_distance_m=0.,
                  radar_fwd_range_rate_mps=0.,radar_fwd_snr=0.)

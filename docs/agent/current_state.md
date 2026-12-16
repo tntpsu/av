@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-15 — C21 models/CI pass; enabled exit NOT_MET; C22 anticipatory gap preparation locally checked.
+**Last updated:** 2026-12-15 — C23 body-lead correction locally checked; C22 dense exit NOT_MET. Previous: C22 anticipatory preparation.
+
+**Body-occupied lead retention:** C22 passes ten models (46,407 future observations/zero violations), exact CI299 and five safety cases; default dense available-gap exit remains NOT_MET, with 434 predicted braking vetoes against origin-lane lead12. The radar drops that lead when the centre crosses the divider while the body still occupies its old lane. C23 corrects native/predicted association using the existing rotated footprint. Local 7,880 Python/80 fresh native and required timing/scoring checks PASS; fresh twelve-model, exact-head CI and enabled driving remain pending. All16C22raw/1102artifacts retained. Full B05 remains open before B06. [Evidence](../../data/reports/o4_exit_body_lead_c23_2026_12_15/README.md); [plan](../plans/exit-body-lead-c23-2026-12-15.md).
 
 **Anticipatory exit preparation:** C21 passes8freshmodels(37,416correlated observations/zero violations) and exactCI298, but its enabled fast-rear drive makes0commits/noexit despite99.8468%camera and all5sigma100%. Source371 sees the actual named future rear risk while speed preparation waits another1.26s for current-gap unsafety. C22 starts the existing lowering-only gap search earlier from current closing-rear projection, with every departure/recovery gate unchanged. All required local checks pass; fresh model/CI/enabled evidence is pending. All9raw/713artifacts retained;13enabled arms and full B05 remain open. [Evidence](../../data/reports/o4_exit_anticipated_gap_c22_2026_12_15/README.md); [plan](../plans/exit-anticipated-gap-c22-2026-12-15.md).
 
