@@ -5,24 +5,24 @@
       "passed": 7904,
       "skipped": 16,
       "xfailed": 8,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/full-python-r4.log",
-      "sha256": "1a4f5d2257788f9a506b53fead6502722bd3b79da4cab622c77f5dbe58ae1557"
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/full-python-r5.log",
+      "sha256": "53f1f141cb9d134cb2f3298b29b5ff9a88c219ba144a8e1f12608c78af868df0"
     },
     "isolated_timing": {
       "passed": 4,
       "xpassed": 1,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/isolated-timing-r4.log",
-      "sha256": "64d90a59feee03a4f944737564ccd095c5b15d77652c02420381e071dc6d20cd"
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/isolated-timing-r5.log",
+      "sha256": "4e4997d4b4688edd6ccd425d7e849d51b4a057f2010c8de05b036fc59e664c6f"
     },
     "golden_scoring_comfort": {
       "passed": 66,
-      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/golden-scoring-comfort-r4.log",
-      "sha256": "ce93fac095a9243629ffb2e2746cb1b5abcd448d9d666331149cdb662a926fa0"
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/golden-scoring-comfort-r5.log",
+      "sha256": "caa2d6ae7a86f0bfaa26dab54396fd09e6f443f7492b70d43cc838dccbc4039b"
     },
     "native_editmode": {
-      "passed": 121,
-      "xml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/native-editmode-r10.xml",
-      "sha256": "623556979c6481bd79adfe2168e1e386c26c0adba926e707527a921592af5c37"
+      "passed": 127,
+      "xml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/native-editmode-r11.xml",
+      "sha256": "492807d1648bff226dcf928d4f731f320fd3aab0d47575e062fb038e2afcdf97"
     },
     "affected_python": {
       "passed": 104,
@@ -46,5 +46,6 @@
   "signal_source": "native_station_probe_only",
   "planner_signal_command_integration": false,
   "native_build_inputs": 215,
-  "native_test_fixture_dependencies": 1
+  "native_test_fixture_dependencies": 1,
+  "retained_failed_native_drives": 2
 }

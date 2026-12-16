@@ -44,24 +44,34 @@ public sealed class EgoLaneSignal
         var material = new Material(shader); Color amber = new Color(1f,0.55f,0f);
         material.color = amber; material.SetColor("_BaseColor",amber); material.SetColor("_EmissionColor",amber*3);
         material.EnableKeyword("_EMISSION");
+        // Exterior lenses emit outward. Explicit back-face culling prevents
+        // the camera inside the vehicle from seeing an inward glowing surface.
+        material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
         for (int i=0;i<4;i++)
         {
             var go = new GameObject("EgoLaneSignal"+i); go.transform.SetParent(anchor,false);
             go.transform.localPosition = new Vector3(i<2 ? -0.88f : 0.88f,0.35f,i%2==0 ? -2f : 2f);
             go.transform.localScale = new Vector3(0.12f,0.08f,0.1f);
             // Primitive geometry only: no added collider or Rigidbody.
-            go.AddComponent<MeshFilter>().sharedMesh = BoxMesh();go.AddComponent<MeshRenderer>().sharedMaterial=material;
+            go.AddComponent<MeshFilter>().sharedMesh = LensMesh(i<2 ? -1 : 1, i%2==0 ? -1 : 1);go.AddComponent<MeshRenderer>().sharedMaterial=material;
             lamps[i]=go;
         }
     }
 
-    private static Mesh BoxMesh()
+    private static Mesh LensMesh(int side, int end)
     {
+        // Wraparound front/rear and side lenses, at the same exterior corners
+        // and within the same physical footprint. There is no luminous top or
+        // inward face: the old all-sided cube appeared as paint in our camera.
         var mesh = new Mesh();
         mesh.vertices = new[] {new Vector3(-.5f,-.5f,-.5f),new Vector3(.5f,-.5f,-.5f),
             new Vector3(.5f,.5f,-.5f),new Vector3(-.5f,.5f,-.5f),new Vector3(-.5f,-.5f,.5f),
             new Vector3(.5f,-.5f,.5f),new Vector3(.5f,.5f,.5f),new Vector3(-.5f,.5f,.5f)};
-        mesh.triangles = new[] {0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,2,3,7,2,7,6,0,4,7,0,7,3,1,2,6,1,6,5};
+        int[] sideFace = side < 0 ? new[] {0,4,7,0,7,3} : new[] {1,2,6,1,6,5};
+        int[] endFace = end < 0 ? new[] {0,2,1,0,3,2} : new[] {4,5,6,4,6,7};
+        var triangles = new int[12];
+        Array.Copy(sideFace,0,triangles,0,6); Array.Copy(endFace,0,triangles,6,6);
+        mesh.triangles = triangles;
         mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
     }
 

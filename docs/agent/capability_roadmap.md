@@ -1,8 +1,8 @@
 # Driving behaviors and capability roadmap
 
-Updated 2026-12-15. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
+Updated 2026-12-16. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
-**Active next slice:** Finish the exit refusal/recovery baseline before broader traffic reactions. Fast-rear coverage requires new actor 15 motion qualification after a private radar visibility correction. Then bind multi-lane/curved preparation, add bounded open/hold/close gap responses with matching prediction and uncertainty, and prepare the separate full release. [Current plan](../plans/exit-radar-forecast-2026-12-15.md).
+**Active next slice:** C23 targeted dense exits and refusal/recovery checks passed. C24 now adds bounded open/hold/close driver reactions. Finish native mechanism evidence, then kinematics-based multi-hypothesis prediction/uncertainty and accepted-command signal integration before using reactions in an exit. The original lamp/camera failure remains retained; a corrected outward lens needs fresh driving evidence. B05 still requires genuine own-follower hazard, bound multi-lane/curved preparation and separate full qualification before B06 on-ramps. [Plan](../plans/driver-gap-response-c24-2026-12-16.md).
 
 ## How work is selected
 

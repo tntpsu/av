@@ -206,6 +206,46 @@ public class DriverGapResponseTests
         finally {UnityEngine.Object.DestroyImmediate(ego);}
     }
 
+    [TestCase(0f,-1)] [TestCase(37f,-1)] [TestCase(-90f,-1)]
+    [TestCase(0f,1)] [TestCase(37f,1)] [TestCase(-90f,1)]
+    public void ExteriorLensesFaceNearbyDriversAndNeverTheActualOwnCamera(float yaw,int side)
+    {
+        var prefab=UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/CarPrefab.prefab");
+        var ego=(GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(prefab);
+        try
+        {
+            ego.transform.position=new Vector3(20,3,-18);
+            ego.transform.rotation=Quaternion.Euler(0,yaw,0);
+            var signal=new EgoLaneSignal(ego.transform);signal.Set(side<0?0:2,side);
+            var eye=ego.GetComponentInChildren<Camera>(true).transform.position;
+            var anchor=ego.transform.Find("EgoLaneSignalVisual");
+            int faces=0;
+            foreach(var filter in anchor.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if(!filter.gameObject.activeSelf) continue;
+                var renderer=filter.GetComponent<MeshRenderer>();
+                Assert.AreEqual((float)UnityEngine.Rendering.CullMode.Back,renderer.sharedMaterial.GetFloat("_Cull"));
+                var mesh=filter.sharedMesh;var vertices=mesh.vertices;var triangles=mesh.triangles;
+                Assert.AreEqual(12,triangles.Length,"Two exterior lens faces only");
+                float end=Mathf.Sign(Vector3.Dot(filter.transform.position-ego.transform.position,ego.transform.forward));
+                var outside=ego.transform.position+ego.transform.right*(side*8)+ego.transform.forward*(end*20)+ego.transform.up;
+                for(int i=0;i<triangles.Length;i+=3)
+                {
+                    Vector3 a=filter.transform.TransformPoint(vertices[triangles[i]]);
+                    Vector3 b=filter.transform.TransformPoint(vertices[triangles[i+1]]);
+                    Vector3 c=filter.transform.TransformPoint(vertices[triangles[i+2]]);
+                    Vector3 normal=Vector3.Cross(b-a,c-a).normalized;var centre=(a+b+c)/3;
+                    Assert.Less(Vector3.Dot(normal,eye-centre),-.1f,"Own camera must see only the culled back of each lens");
+                    Assert.Greater(Vector3.Dot(normal,outside-centre),1f,"Exterior observer must see the luminous face");
+                    Assert.Less(Mathf.Abs(Vector3.Dot(normal,ego.transform.up)),1e-5f,"No luminous top surface");
+                    faces++;
+                }
+            }
+            Assert.AreEqual(8,faces);
+        }
+        finally {UnityEngine.Object.DestroyImmediate(ego);}
+    }
+
     [Test]
     public void InvalidSignalDirectionCannotMutateIndicationOrCreateVisuals()
     {
