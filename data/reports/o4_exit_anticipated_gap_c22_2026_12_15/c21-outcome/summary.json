@@ -1,0 +1,32 @@
+{
+  "runtime_head": "418485a4da4dbab4adb6a0230489a8c1660016cb",
+  "model_status": "PASS",
+  "model_cells": 8,
+  "correlated_future_points": 37416,
+  "envelope_violations": 0,
+  "ci_status": "PASS",
+  "ci_run": 49700897599,
+  "enabled_status": "NOT_MET",
+  "failures": [
+    "body_not_in_exit_lane_before_no_cross_boundary",
+    "physical_exit_not_completed",
+    "original_whole_drive_gates_not_passed"
+  ],
+  "physical_exit": false,
+  "commits": [],
+  "camera_pct": 99.84680199157411,
+  "all_five_sigma_pct": {
+    "station": 100.0,
+    "lateral": 100.0,
+    "body": 100.0,
+    "lateral_velocity": 100.0,
+    "course": 100.0
+  },
+  "named_rear_witnesses": [
+    371
+  ],
+  "remaining_safety_cells_unrun": 13,
+  "retained_raw": 9,
+  "retained_artifacts": 713,
+  "full_b05_complete": false
+}

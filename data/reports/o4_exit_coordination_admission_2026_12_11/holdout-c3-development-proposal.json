@@ -1,0 +1,59 @@
+{
+  "status": "DEVELOPMENT_PROPOSAL_ONLY",
+  "qualified": false,
+  "policy": {
+    "horizon_s": 12,
+    "own_station_m": 0.1,
+    "own_station_rate_mps": 0.4,
+    "own_station_accel_mps2": 0,
+    "own_speed_mps": 1.2,
+    "own_speed_rate_mps2": 0,
+    "actor_station_m": 1,
+    "actor_station_rate_mps": 0.05,
+    "actor_station_accel_mps2": 0,
+    "actor_speed_mps": 0.15,
+    "actor_speed_rate_mps2": 0.01
+  },
+  "calibration": [
+    {
+      "case": "asleep_available_gap",
+      "points": 6430,
+      "violations": 0,
+      "maximum_absolute_speed_error_mps": 0.5413488069837911
+    },
+    {
+      "case": "asleep_braking_follow",
+      "points": 5357,
+      "violations": 0,
+      "maximum_absolute_speed_error_mps": 0.6617719164503235
+    },
+    {
+      "case": "asleep_yield_behind",
+      "points": 5084,
+      "violations": 0,
+      "maximum_absolute_speed_error_mps": 0.3239567584592127
+    },
+    {
+      "case": "awake_available_gap",
+      "points": 6391,
+      "violations": 0,
+      "maximum_absolute_speed_error_mps": 0.9298357773875896
+    },
+    {
+      "case": "awake_braking_follow",
+      "points": 5527,
+      "violations": 0,
+      "maximum_absolute_speed_error_mps": 0.487843276580616
+    },
+    {
+      "case": "awake_yield_behind",
+      "points": 5089,
+      "violations": 0,
+      "maximum_absolute_speed_error_mps": 0.47267568787972003
+    }
+  ],
+  "maximum_observed_speed_error_mps": 0.9298357773875896,
+  "policy_rationale": "Unmodeled controller/traffic phase transient on consumed C2 peaks0.929836m/s. Use conservative1.2m/s speed error, retaining all other declared errors and unchanged physical/source/braking/time/comfort/scoring bars. C1/C2 readiness probes preserve useful pre-window candidates in both regimes.",
+  "independent_partition": "All18 earlier recordings excluded; six new cells required before admission.",
+  "storage": "Await approval of concrete cache cleanup or supplied destination before freezing/acquiring."
+}

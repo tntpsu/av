@@ -1,0 +1,291 @@
+{
+  "cell": {
+    "id": "awake_fast_rear_close_approach",
+    "case": {
+      "id": "fast_rear_future_unsafe",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-rear-hazard-20261215/artifacts/safety-rear-hazard-v1/tracks/fast_rear_close_approach.yml",
+      "duration_s": 120,
+      "expected": "exit",
+      "physical_case": "traffic_exit",
+      "requested": true,
+      "yield_behind": true,
+      "request_station_m": 400.0,
+      "require_ego_response": false,
+      "level": "risk",
+      "coordination_mode": "enabled",
+      "roles": {
+        "origin_lane": 1,
+        "target_lane": 2,
+        "target_rear_actor_index": 1,
+        "leader_actor_index": 0
+      },
+      "families": [
+        "current_safe_future_unsafe",
+        "fast_target_rear"
+      ],
+      "fixture_revision": "named_rear_close_approach_v1"
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-rear-hazard-20261215/artifacts/safety-rear-hazard-v1/assets/fast_rear_future_unsafe/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-rear-hazard-20261215/artifacts/safety-rear-hazard-v1/assets/fast_rear_future_unsafe/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-rear-hazard-20261215/artifacts/safety-rear-hazard-v1/tracks/fast_rear_close_approach.yml",
+      "track_sha256": "b55e6fb7f69f0ce8b549ca1e0d7eb4994fff751244a4211591dbffeebf75bf86",
+      "surface_sha256": "cb2a8567592b342831d81fb524251376e56f88100f8d34a996e788a85c5f005c",
+      "geometry_sha256": "f2bea583597093996225588f0f29dcc9a580f282de2ff38e5acfd022ea41d772",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 120
+  },
+  "started_at": "2026-12-15T18:56:06.974688-05:00",
+  "finished_at": "2026-12-15T18:58:16.175130-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [
+    "2026-12-15 18:56:07 -0500 Notification        \tDisplay is turned on                                                       \t          "
+  ],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.h5",
+      "sha256": "af5c00bed40dbfa6067e72c9e7bfd8935235b9f377fd21d54ba781ddcdd425cd"
+    }
+  ],
+  "sidecar_artifacts": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-1.json",
+      "sha256": "7cfafaff8021b1a13c7bf9bc6da32329a671ae6a1f5526bd3e82da1092ebdb12"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-1.pickle",
+      "sha256": "681c8eacc61d58889fcd2ec9476776547f6489209afcba4731b387508e30acef"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-10.json",
+      "sha256": "41df8b32cb4325744aa8212cbace3f75d0a1072ce01abba79f791886932390e2"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-10.pickle",
+      "sha256": "391fa74aa104b696fb7fd6891007a3286bd876c67be55692f32a2608948fdd54"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-11.json",
+      "sha256": "465e5e73df0c64dfb2bc25476af65bded563dd3986af6e83e40117e179343295"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-11.pickle",
+      "sha256": "ddeabbadd482d36b87ab3a8720a2aa03ba423f767e83f3e9d20d5efb3ba305b3"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-12.json",
+      "sha256": "9bc1c2f19e34fea26657cc2edfb53b09cae9e4045352ead26cd57984c58f083a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-12.pickle",
+      "sha256": "6c03e25f18d60ac004ef5084e6439c26dfd488925c8dd72fe3f5de4089cfe085"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-13.json",
+      "sha256": "286f427ed65cb651eeb684882acc15b48addee0ce633c186a18d286ebce7da32"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-13.pickle",
+      "sha256": "7d5e54f5c8f825b49885113f5ea11b9abec2f07407f574770ea6f30db50c8419"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-14.json",
+      "sha256": "bc79900f6c0dd37af3cebf86cc2ce0f5bb91b599470a9ef8ddd8519e299e80fd"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-14.pickle",
+      "sha256": "c804c68a45966c25e92886ba4917c3b83dfcfe9897314f430e207978c5b6f693"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-15.json",
+      "sha256": "bda6ccedc4b5533b9d7ff88396ce98cd5ab5f9d814ce761d0313fd14dfa0e88a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-15.pickle",
+      "sha256": "49fda5bf4a9fe5ae36ceb9c24c77ba0998ed9e2694592e21107434393e74dfe0"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-16.json",
+      "sha256": "8fa02e50096c2aceb7871900b1710ab6facf64401751dcd3273d0cf92b85b043"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-16.pickle",
+      "sha256": "7dd78998358838506d17b80856ad4391446b1a9f126af4606efc2c47b9bcbbec"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-17.json",
+      "sha256": "e7424f17d3e1dcc79f60937530de7a1daa58bb72f37a597c6c2f48205f1ac1e7"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-17.pickle",
+      "sha256": "08a93baf2fc01413c44b98fa8e82e6a5738833550851c70af143054b2ae6c746"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-18.json",
+      "sha256": "3b793be15b0085bb140b782ee0131914e7793ebb078de0b4d26eb78a3221e31e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-18.pickle",
+      "sha256": "6e401a462ca93ae1880294edba25765d86aa794d7f6176df6138c992a377d9f5"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-19.json",
+      "sha256": "e0a5ca4f09eeab74c0e987f2a9788a19d790729a1016f40d1e865a61307594a8"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-19.pickle",
+      "sha256": "a80731d913cd068916bceb251666a03a2559cf4e32daa7d3e174a2d2e3742a01"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-2.json",
+      "sha256": "0bd0db031dd1585b9e52d734c05b72c0cefbff7bebe0c3915debc12330828e68"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-2.pickle",
+      "sha256": "6d32b084e8788b407569cab41bd3d0f21cdbc6756d0009d91619ea2749281103"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-20.json",
+      "sha256": "e670af1157d2a22532bc1fa66bed8425a0c8088f337c6069205ec14df6a96e42"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-20.pickle",
+      "sha256": "cf161191e6b67bad0f15cc507fae6e30136e65f4f74287625915b031d4073852"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-21.json",
+      "sha256": "2980c90b1233d57c3b1fae1a86fbdae7c77091319eb1d901903c2d8c63875f66"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-21.pickle",
+      "sha256": "890f02b1687db9443ce626122ad88bace1c11b61d795fad99b4212b22c5ea902"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-22.json",
+      "sha256": "38aaad3a4dac19999a1ca8b683948ec107a919c6fa04a0c1bfb73b3d87c22805"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-22.pickle",
+      "sha256": "1110b54c7239ace031ea5c6fb79f65b64eef32e19b80ce004aba5ceb7d037261"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-23.json",
+      "sha256": "4eaf29884772b17beb70ed656b4a5eab57f60d1fb2f8ebb66efb0847eb7d3ec5"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-23.pickle",
+      "sha256": "8ed9bdd4d6f9696065100ddf989c7ddd1fd453b24a44844e442ee1ba0f0581a9"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-24.json",
+      "sha256": "05b910500aa932ed546ded1b5cced21863027df80bf70fbc7bedd343c8920808"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-24.pickle",
+      "sha256": "f14dcaa3989cebf233e2367851dabaecc2fa7a556e6aa21930ffdbae906d3f54"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-25.json",
+      "sha256": "eec6cbf70b91dc6439b742d26a8fcba44850f1435e8964edf0e4c0f797e6667a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-25.pickle",
+      "sha256": "30da8ceee852f43b04e341e852888ebe931804f30a65685f3d9eba5e2d6de142"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-26.json",
+      "sha256": "aa7c3b1f235cdd555f8978db33d19ce5b777e92a2b768166201627b0266332d2"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-26.pickle",
+      "sha256": "ded6777637801265431d9e3a3208867c2a31872fe2544187303e67a84639e867"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-27.json",
+      "sha256": "e2a7b01a26f68d6dfaa28998e20f738cd7d6d7b5e99d8c2d7760a16006b7e270"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-27.pickle",
+      "sha256": "9e214e9a3bddff05025dc4d661a56558d2b971df4d20638d59af8317c49bed7c"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-28.json",
+      "sha256": "20d727c1f2bdda653a06b9baa5fae2b0c5b511996b8e4347e6f13fe6c59ac004"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-28.pickle",
+      "sha256": "07ce41885eb79b2e0936d4c4f28008bab673f80bdec048c48c2275efd108a7ff"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-3.json",
+      "sha256": "471d7b181fca65d6bcb06d0ca0cc059d1a536cf5dccad56a21b9389940b888fa"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-3.pickle",
+      "sha256": "5495928b304ef59f97c32856517421e1c70edf6cf1cbc895e9c2c9f3703b289a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-4.json",
+      "sha256": "06a16839a9c5f2f42859a8a65987e6246cceb1fd9370327b1d436b66c427af12"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-4.pickle",
+      "sha256": "a9bb472919d67ecc4617e371dfc2adc8983d9ea5087952b3ea13fddc5b65953d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-5.json",
+      "sha256": "afdbcfdb82aecb78ab52daba5db7ccd89da0b02a7bca0cd061d8de0866c54312"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-5.pickle",
+      "sha256": "2d841345682cc215186a81044e92b4642f7bd90b48ea3b2ac11d3ada2ed900b3"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-6.json",
+      "sha256": "5ce3d24a16b64abd145c41e7a5c57b4f27104587c0d0dbccfd6d7ed0b995ecaf"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-6.pickle",
+      "sha256": "39ccb939183fd00f746833d574b90ca499f510f3ff03962e4e92518476c60274"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-7.json",
+      "sha256": "751c0e93bfb5d4be1e98cf34e41fe4a46a9e426128df842d868063ade3cb8c83"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-7.pickle",
+      "sha256": "9a0653c2af0c0df6150af462b76c90b8e7ce273f2f8fb57fbf3aa4d0a6a4da1d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-8.json",
+      "sha256": "ef4cddda2315af244619ab7ba1b8caf0be8f3e93e95783a5e598b739b27c7f1a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-8.pickle",
+      "sha256": "5ea8d175ae46db28572ee0b69a03fd047f86bf56d87cb8c9be173b2030a4c5f9"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-9.json",
+      "sha256": "2a80fb5efa2a2c291c08010de27666f191c680371a774f7d06357326f140adbd"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-rear-hazard-20261215/safety-rear-hazard-v1/awake_fast_rear_close_approach/recordings/recording_20261215_185609.coordination/dcabae49351640c78cc14a27f72311d2-9.pickle",
+      "sha256": "fbed86ab42379eff2b04d46d2162e9e6d45c77c8114d56eaa01ad467c3ffa0a2"
+    }
+  ],
+  "purpose": "Distinct closer fast-rear hazard plus twelve previously unacquired safety/control cells on unchanged qualified C17 code; original coverage failure retained; not full release",
+  "qualifying_full_milestone": false,
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "storage_stop_reason": null,
+  "storage_final": {
+    "device": 16777237,
+    "external_free": 367543713792,
+    "internal_free": 200634109952,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}
