@@ -28,3 +28,12 @@ After selective evidence passes, register separate bounded departure integration
 ## Status
 
 Implementation d049c57 passes389focused checks,8,290full Python checks,4isolated timing checks plus the existing timingXPASS,and66scoring/comfort goldens. The8prospective120-second native cells are prepared;221native inputs and189private-player files match the retained143native-test evidence. Exact-head CI and fresh captures remain pending. No C27 native capture or qualification credit yet. Full matrix and actual traffic exit remain pending.
+
+
+## First native result and current-source correction
+
+Original source322c070/CI314 is frozen unchanged with1,553independent source files. Awake open-on and matched open-off PASS(6,240future comparisons each);on slows9.5105to6.0454m/s and the named blocker passes67.499976s,while off retains it behind. Awake hold-on physically slows9.4277to6.0513m/s and the named blocker passes65.079977s,with all original driving gates PASS,but the model isNOT_MET402violations/6,199points. Stop applied;awake close and four screen-off cells remain unrun. All raw/sidecars/receipts and failed predictions are retained.
+
+At96.079965958to96.319965873s the240ms gap exceeds the unchanged200ms history limit. Native logs also show208ms camera capture and112ms Update gaps. Forecast history correctly stays unavailable;the experimental speed owner was unintentionally coupled to it and permanently released its proposal on later fresh own-camera/current-traffic sources. Correction84dacbd separates those owners only for the explicit preparation experiment. The existing speed planner still rejects its own gap,and may recover only on fresh current data. Exact maximum own/actor speed limits and missing camera/actor refusals remain. Forecast history is not reset,guessed or granted admission;the native timing hiccup is not claimed fixed. Five meaningful guards and147affected checks pass;current full suite/CI/new native validation remain pending.
+
+The original grader has a reporting-only initial-relative-role scalar naming the last episode role. Every per-episode role and gate is correct;the original report remains unchanged and the attempt summary explicitly annotates this. Correct future report metadata prospectively without changing any gate.

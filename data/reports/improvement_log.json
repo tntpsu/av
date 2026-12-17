@@ -4292,5 +4292,22 @@
     "prevention": "Bind development authority, window, speed policy, source/world identity and complete conditional physical forecasts prospectively;verify live resolver,ACC,rear safety and expiry.",
     "detection_method": "Code-path audit and actual runtime-to-speed-resolver/private forecast integration checks;original budget AST equality.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-17",
+    "commit": "84dacbd7f6bb2a99eff0a41b47f165fb71ba34f1",
+    "commit_summary": "Keep bounded speed preparation on fresh data after response-history loss",
+    "issue": "C27 held-response native case physically passes but402future speed comparisons fail after a240ms source gap latches history unavailable and permanently clears experimental speed preparation.",
+    "deduction_eliminated": "None yet;fresh corrective model/driving evidence pending. Original failed drive retained.",
+    "tracks_affected": [
+      "C27 held-response controlled slowdown",
+      "future bounded speed preparation"
+    ],
+    "root_cause": "The latent-response observer owned admission to a speed proposal that only needs complete current kinematics. Fresh own state could not restore the proposal.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Separate current source and causal-history owners;reproduce actual gap,retain exact speed/cadence/source negatives and keep forecast unavailable after history loss.",
+    "detection_method": "Frozen native future-error/source journal correlation;before-fix gap regression fails;new recovery and exact domain guards pass.",
+    "detection_delay_iterations": 0
   }
 ]

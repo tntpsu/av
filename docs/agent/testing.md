@@ -1,6 +1,8 @@
 # AV validation workflow
 
-**Last updated:** 2026-12-13 — candidate 8 exact actor validation optimization; qualification pending. Previous: 2026-12-13 — C7 first shadow drive NOT_MET; native sensor gap retained.
+**Last updated:** 2026-12-17 — C27 native hold forecast NOT_MET;current-source correction in validation.
+
+**C27 current-source correction in validation:** Two awake120s speed-preparation/signal-only comparison cases PASS. The held-response run physically slows and lets the same blocker pass,with original physical/source/camera/scoring gates PASS,but402of6,199future comparisons exceed the original speed limit. A240ms source gap correctly latches response prediction unavailable;the experimental speed owner then also remains unavailable on every later fresh source. Corrective84dacbd separates only bounded current-kinematics preparation from that history,retaining original200ms planner/domain/source gates and blocked prediction/admission.147affected checks and5final gap guards PASS;full/CI/fresh corrected native pending. The native208ms camera gap/112ms Update hiccup is retained,not claimed fixed. Five original cells unrun;no B05 qualification or promotion. [Evidence](../../data/reports/o4_response_preparation_c27_2026_12_17/attempt1/summary.json) · [Plan](../plans/response-preparation-c27-2026-12-17.md).
 
 **Candidate 8 implementation:** Actor validation keeps every original finite/type/nonnegative/identity/lane check while reducing dispatch; lane geometry is prepared within one assessment. Twenty SHA-bound saved inputs retain equal complete trajectories and assessments. Timing under a live remote-display workload is diagnostic only. The native scheduling probe ruled out the proposed child-completion delay, so its runtime change was removed. C7 native sensor-gap failure remains unresolved and preserved. Fresh model, enabled-exit and full qualification remain pending. [Plan](../plans/traffic-exit-c8-2026-12-13.md).
 
