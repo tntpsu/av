@@ -1,0 +1,12 @@
+{
+  "status": "FRESH_MODEL_QUALIFICATION_REQUIRED",
+  "prior_receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/independent-qualification/qualification.json",
+  "changed_sources": {
+    "av_stack/orchestrator.py": {
+      "prior": "e27ad6670f9e67a7822aa521b66971c2de10920dfc7c684635c771b464e41b94",
+      "current": "ea58698f4fbceaef3397a5e10afa348c9d8c8ab6b4f09ffac6f1d08c5bd8915d"
+    }
+  },
+  "reuse_allowed": false,
+  "prior_source_still_qualified": true
+}

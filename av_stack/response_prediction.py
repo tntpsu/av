@@ -1,0 +1,272 @@
+"""Current-kinematics response forecasts; unqualified traffic cannot depart."""
+from dataclasses import asdict,replace
+from copy import deepcopy
+import math
+import time
+
+from av_stack.exit_coordination import ExitCoordinationRuntime
+from av_stack.lane_change_reference import LaneChangePath,TwoPhaseReturnPath
+from av_stack.lane_model import lane_center_offset
+from behavior.coordinated_prediction import MotionInput,SpeedOwners,FirstControl
+from behavior.exit_yield import YieldActor,YieldObservation,ExitYieldPlanner
+from behavior.response_observation import decode_observation
+from behavior.response_hypotheses import ResponseHistory,forecast_all_modes
+from behavior.lane_change import CoordinatedTiming,change_duration_s,mobil_terms,LaneTraffic
+from response_prediction_contract import config,load_domain
+
+
+class ResponseYieldRuntime:
+    """Gap search uses observed kinematics; private response traits stay excluded."""
+    def __init__(self,route):
+        self.route=route;settings=config(route.cfg.get('response_prediction'))
+        self.domain,self.lanes=load_domain(settings)
+        actors=[a for a in route.track.get('traffic_actors',[]) if a.get('enabled',True)]
+        if route.track.get('lead_vehicle',{}).get('enabled',False):actors.insert(0,route.track['lead_vehicle'])
+        if len(actors)!=len(self.lanes):raise ValueError('Complete registered response traffic required')
+        for (identity,base),lane,actor in zip(self.domain.base_preferences,self.lanes,actors):
+            profile=actor.get('speed_profile',{})
+            # Domain admission only. No mode, future timing, current native
+            # preference or response phase enters a forecast or a decision.
+            if actor.get('reaction')!='idm' or actor.get('travel_direction','same')!='same' or actor.get('lane')!=lane or profile.get('type','constant')!='constant' or profile.get('speed_mps',20.)!=base:
+                raise ValueError('Response model requires declared constant-base same-direction IDM traffic')
+            expected=route.lane_cfg.idm
+            for key,default,value in [('idm_time_headway_s',1.5,expected.time_headway_s),('idm_min_gap_m',2.,expected.min_gap_m),('idm_max_accel_mps2',2.,expected.max_accel_mps2),('idm_comfortable_decel_mps2',3.,expected.comfortable_decel_mps2)]:
+                if actor.get(key,default)!=value:raise ValueError('Unsupported fixed IDM traits')
+        lon=route.config['control']['longitudinal']
+        self.planner=ExitYieldPlanner(route.lane_cfg,reference_accel_mps2=lon['speed_loop_max_mps2'],reference_jerk_mps3=lon['max_jerk'],max_epoch_gap_s=route.settings.max_unobserved_s)
+        self.control_enabled=settings['mode']=='enabled' and route.cfg['yield_behind']
+        self.current_observation=None;self.decision_observation=None
+        self.last=dict(state='idle',reason='initial',cap_mps=None);self.unsupported_model_lanes=set()
+
+    def unavailable(self,reason):
+        self.current_observation=self.decision_observation=None;self.planner.reset()
+        self.last=dict(state='unavailable',reason=str(reason),cap_mps=None,speed_constraint_only=True,lane_change_authority=False)
+        return self.last
+
+    def step(self,owner,raw,normal_target,free_flow):
+        r=self.route
+        try:
+            o=decode_observation(raw,owner._camera_lane_snapshot,actor_lanes=self.lanes,lane_count=owner._lane_model.lane_count,
+                allow_probe=config(r.cfg['response_prediction'])['mode']=='shadow')
+            r.coordination_runtime.response_history.update(o)
+            self.decision_observation=o
+            row=r._route_row(owner,raw);r.last_intent=row
+            if not row.get('source_available'):return self.unavailable('camera_or_route_unavailable')
+            actors=tuple(YieldActor(a.id,a.lane,a.station_m,a.speed_mps,base,True) for a,(_,base) in zip(o.actors,self.domain.base_preferences))
+            preparation=row.get('preparation') or {};distance=preparation.get('lane_sequence_distance_m')
+            decision=getattr(owner,'_lane_change_decision',None);state=getattr(decision,'state','')
+            self.current_observation=YieldObservation(o.time_s,o.own_station_m,o.own_speed_mps,float(free_flow),o.physical_lane,r.required_lane,
+                r.connection.decision_station_m-o.own_station_m,float(distance or 0.),actors,
+                1.+3*math.sqrt(float(owner._camera_lane_snapshot['covariance'][0][0])),requested=bool(row.get('requested')),
+                supported=bool(owner._lane_model.lane_change_permitted),changing=state=='changing',desired_speed_schema=0,
+                finished=bool(r.committed or r.missed or r.aborted or state=='abort'))
+            if not self.control_enabled:
+                self.last=dict(state='idle',reason='response_model_observation_only',cap_mps=None,speed_constraint_only=True,lane_change_authority=False)
+            else:self.last=self.planner.step(self.current_observation,normal_target)
+            return self.last
+        except (ValueError,KeyError,TypeError,IndexError) as error:return self.unavailable(error)
+
+
+class ResponseCoordinationRuntime(ExitCoordinationRuntime):
+    """The original staging/worker interface with a complete response union."""
+    def __init__(self,route):
+        from behavior.coordination_evidence import model_config,model_identity
+        self.route=route;self.settings=config(route.cfg['response_prediction'])
+        self.domain=route.yield_runtime.domain;self.response_history=ResponseHistory(self.domain)
+        self.history=[];self.last_sample=-math.inf;self.last_state=None;self.last_signal_sequence=-1
+        self.last=self.unavailable('initial_absence');self.worker=self.recovery_worker=self.ready=self.waiting=None
+        self.qualification=self.qualification_packet=self.assessment=None
+        self.has_unqualified_gap_responses=True
+        self.model_configuration=deepcopy(model_config(route.config));self.model_identity=model_identity(self.model_configuration)
+        from av_stack.signal_experiment import load_experiment
+        self.signal_experiment=load_experiment(route,self.settings)
+        if self.settings['mode']=='enabled':
+            from behavior.response_evidence import load_qualification
+            self.qualification=load_qualification(self.settings['qualification_path'],route.config,self.domain)
+            from pathlib import Path
+            self.qualification_packet=Path(self.settings['qualification_path']).read_text()
+            import hashlib
+            if hashlib.sha256(self.qualification_packet.encode()).hexdigest()!=self.qualification.receipt_sha256:
+                raise ValueError('Response qualification changed during initialization')
+            from av_stack.coordination_recovery_worker import InitialRecoveryWorker
+            self.recovery_worker=InitialRecoveryWorker()
+
+    def indication_request(self,owner):
+        model=getattr(owner,'_lane_model',None)
+        snapshot=getattr(owner,'_camera_lane_snapshot',None) or {}
+        count=getattr(model,'lane_count',None)
+        if type(count) is not int or count<1:return None
+        if self.signal_experiment is not None:
+            return self.signal_experiment.request(self,owner)
+        target=-1;side=0;physical=snapshot.get('physical_lane_index')
+        ready=self.response_history.last is not None and self.response_history.unavailable_reason is None
+        current=self.route.yield_runtime.current_observation
+        ready=ready and current is not None and current.time_s==self.response_history.last.time_s==snapshot.get('input_physics_time_s')
+        ready=ready and self.response_history.last.own_speed_mps>=self.route.lane_cfg.min_speed_ratio*float(getattr(owner,'original_target_speed',12.))
+        decision=getattr(owner,'_lane_change_decision',None);state=getattr(decision,'state','')
+        r=self.route
+        if ready and snapshot.get('local_candidate_eligible') and r.estimator.road_id==r.topology.root_road_id and bool(model.lane_change_permitted) and r.last_intent.get('requested') and not(r.committed or r.missed or r.aborted) and state!='abort' and type(physical) is int:
+            path=getattr(decision,'path',None)
+            if state=='changing' and path is not None:
+                target=path.to_lane;side=1 if path.to_lane>path.from_lane else -1
+            elif physical!=r.required_lane:
+                target=physical+(1 if r.required_lane>physical else -1);side=1 if target>physical else -1
+        return dict(schema='lane_indication_request_v1',target_lane=int(target),side=side,lane_count=count)
+
+    def planner_traffic(self,raw):
+        """Current gap confirmation must not retain a native preference proxy."""
+        current=self.route.yield_runtime.current_observation
+        observed=self.response_history.last
+        if (current is not None and observed is not None and current.time_s==observed.time_s
+            and observed.unity_frame==raw.get('unityFrameCount') and self.response_history.unavailable_reason is None):
+            seeds=self.response_history.freeze();bases=dict(self.domain.base_preferences)
+            traffic=LaneTraffic()
+            for actor in current.actors:
+                preference=(min(s.response.preference(bases[actor.id]) for s in seeds)
+                    if actor.id==self.domain.responder_id else bases[actor.id])
+                delta=actor.station_m-current.station_m
+                gap=max(0.,abs(delta)-4.465-current.position_bound_m)
+                traffic.add(actor.lane,gap if delta>=0 else -gap,actor.speed_mps,ahead=delta>=0,desired_speed_mps=preference)
+            return traffic
+        # Preserve the active path/abort owner's measured kinematics when the
+        # response history is unavailable. New departure admission stays shut.
+        allowed=('gtLaneLeaderGapM','gtLaneLeaderSpeedMps','gtLaneFollowerGapM','gtLaneFollowerSpeedMps')
+        kinematics={k:raw.get(k) for k in allowed}
+        return LaneTraffic.from_gt_lane_table(kinematics,range_offset_m=self.route.config['acc']['radar_range_offset_m'])
+
+    def admission(self,owner,observation,gov,raw,reference,frame_values,road_permitted,
+                  *,first_control=None,actual_command=None,current_source=None,deadline_wall_s=None):
+        from types import SimpleNamespace
+        from behavior.response_options import evaluate_union
+        r=self.route;o=observation
+        self.assessment=dict(schema_version='exit_coordination_decision_v1',time_s=o.t,
+            result='unavailable',reason='driver_response_domain_not_qualified',command_authority=False,
+            model_qualification_sha256=None)
+        state=getattr(getattr(owner,'_lane_change_decision',None),'state','')
+        if state in ('changing','abort'):return observation
+        # This closes both ordinary MOBIL and mandatory new departures. Active
+        # changes and reachable recovery keep their existing execution owner.
+        blocked=replace(o,coordinated_departure_required=True,coordinated_timing=None)
+        if self.qualification is None:return blocked
+        self.assessment['reason']='outside_supported_response_admission'
+        if (not road_permitted or not r.last_intent.get('requested') or not r.last_intent.get('source_available')
+            or r.committed or r.missed or r.aborted or o.current_target!=o.physical_lane
+            or abs(r.required_lane-o.physical_lane)!=1 or o.speed_mps<r.lane_cfg.min_speed_ratio*o.free_flow_speed_mps
+            or not mobil_terms(r.lane_cfg,o.speed_mps,o.free_flow_speed_mps,o.physical_lane,r.required_lane,o.traffic).safe):return blocked
+        if max(float(getattr(owner,'_track_ego_initial_speed_mps',0.) or 0.),float(raw.get('egoInitialSpeedMps',0.) or 0.))>0:
+            self.assessment['reason']='cold_rolling_camera_initialization_not_qualified';return blocked
+        try:
+            started=time.monotonic()
+            if first_control is None or actual_command is None or current_source is None or deadline_wall_s is None:
+                raise ValueError('Published current command and original staged deadline required')
+            job=self.snapshot(owner,o,SimpleNamespace(state='keep',reason='candidate'),gov,raw,first_control)
+            if job is None:raise ValueError(self.last['reason'])
+            design=max(o.speed_mps,o.free_flow_speed_mps,.5)
+            duration,_=change_duration_s(r.lane_cfg,o.lane_width_m,design,o.kappa_horizon)
+            if not math.isfinite(duration) or duration>r.lane_cfg.max_duration_s:raise ValueError('Production path budget unavailable')
+            path=LaneChangePath.minimum_jerk(o.station_m,lane_center_offset(o.physical_lane,o.lane_count,o.lane_width_m),
+                lane_center_offset(r.required_lane,o.lane_count,o.lane_width_m),duration*design,o.physical_lane,r.required_lane,
+                design_speed_mps=design,t0=o.t)
+            job['input']=replace(job['input'],path=path,target_lane=r.required_lane)
+            if not self.qualification.supports(job['input']):raise ValueError('Outside qualified speed domain')
+            covariance=owner._camera_lane_snapshot['covariance']
+            envelope=self.qualification.envelope(3*math.sqrt(float(covariance[0][0])))
+            lateral=3*math.sqrt(float(covariance[1][1]))+r.lane_cfg.abort_tracking_margin_m
+            deadline=owner._camera_lane_snapshot.get('feedback_deadline_physics_s')
+            if type(deadline) not in (int,float) or not math.isfinite(deadline):raise ValueError('Current native feedback deadline required')
+            limit=min(deadline_wall_s,started+max(0.,deadline-o.t))
+            result=evaluate_union(job,context=dict(envelope=envelope,lateral_bound_m=lateral,
+                deadline_station_m=r.connection.decision_station_m,crossing_permitted=True),deadline_wall_s=limit,
+                current_source=current_source,actual_command=actual_command,recovery_worker=self.recovery_worker)
+            coverage=r.last_intent.get('traffic',{})
+            if not all(coverage.get(k) for k in ('fresh','front','side','rear')):raise ValueError('Current complete traffic coverage required')
+            passed=result['result']=='conditional_pass'
+            self.assessment.update(result='pass' if passed else 'blocked',reason='all_response_departures_and_origin_holds' if passed else 'response_union_blocked',
+                model_qualification_sha256=self.qualification.receipt_sha256,branches=result['branches'],
+                primary=result['primary'],recovery=result['recovery'],path=asdict(path),first_control=asdict(first_control),
+                source_unity_frame_count=raw['unityFrameCount'],source_recording_frame=job['source_recording_frame'],
+                lateral_bound_m=lateral,assessment_wall_ms=1000*(time.monotonic()-started),
+                confirmation_basis='current_measured_gap_then_fresh_trajectory',retained_modes=['open','hold','close'])
+            prepared=replace(blocked,permitted=True,mandatory_target_lane=r.required_lane)
+            if not passed:return prepared
+            timing=CoordinatedTiming(o.t,o.station_m,o.speed_mps,o.free_flow_speed_mps,o.physical_lane,r.required_lane,
+                o.lane_count,o.lane_width_m,path.length_m,result['target_lane_time_s'],self.qualification.receipt_sha256)
+            r.last_intent.update(state='prepare_exit',reason='qualified_response_union_candidate')
+            return replace(prepared,coordinated_timing=timing)
+        except Exception as error:
+            self.assessment.update(result='unavailable',reason='assessment_unavailable:'+str(error))
+            return blocked
+
+    def snapshot(self,owner,obs,decision,gov,raw,first):
+        r=self.route;y=r.yield_runtime;current=y.current_observation
+        if (current is None or current.time_s!=obs.t or not isinstance(first,FirstControl)
+            or not current.supported and (y.control_enabled or decision.state in ('changing','abort'))
+            or not r.last_intent.get('source_available')):
+            self.last=self.unavailable('current_kinematics_and_first_command_required',obs.t);return
+        seeds=self.response_history.freeze()
+        if self.signal_experiment is not None and (seeds[0].signal_origin!='accepted_command'
+            or decision.state in ('changing','abort') or obs.physical_lane!=self.signal_experiment.program.physical_lane):
+            self.last=self.unavailable('signal_experiment_requires_accepted_command_keep_lane',obs.t);return
+        if seeds[0].target_lane<0 and all(s.response.phase==0 for s in seeds):
+            # A current idle source cannot know a later own signal/probe. This
+            # is a prospective current-input domain, not future-error selection.
+            self.last=self.unavailable('no_current_indication_or_response_episode',obs.t);return
+        if (r.missed or r.committed or r.aborted) and decision.state!='abort':return
+        if r.estimator.road_id!=r.topology.root_road_id:return
+        if decision.state in ('changing','abort'):
+            path=decision.path
+            if not isinstance(path,(LaneChangePath,TwoPhaseReturnPath)) or obs.station_m<path.u0 or path.finished(obs.station_m):return
+            role='executed_recovery' if decision.state=='abort' else 'executed_commit' if decision.reason=='committed' else 'executed_continuation'
+        else:
+            center=lane_center_offset(obs.physical_lane,obs.lane_count,obs.lane_width_m)
+            path=LaneChangePath.minimum_jerk(obs.station_m,center,center,self.domain.maximum_own_speed_mps*12.+obs.lane_width_m,
+                obs.physical_lane,obs.physical_lane,design_speed_mps=max(obs.speed_mps,.5),t0=obs.t)
+            role='executed_keep'
+        curve=r.network.curves[r.topology.root_road_id]
+        if any(s.curvature_right_per_m!=0 for s in curve.segments if s.start_m<=path.u0+path.length_m and s.end_m>=obs.station_m):return
+        profile=getattr(owner,'_velocity_profile_base',None)
+        if profile is None or profile.is_loop:return
+        if not (6.<=obs.speed_mps<=self.domain.maximum_own_speed_mps):return
+        cap=y.planner.cap if y.control_enabled else None;pair=y.planner.pair
+        inp=MotionInput(obs.t,obs.station_m,obs.speed_mps,obs.free_flow_speed_mps,obs.lane_count,obs.lane_width_m,
+            path.from_lane,path.to_lane,current.actors,path,tuple(self.history),
+            tuple((float(s),float(v)) for s,v in zip(profile.stations_m,profile.speeds_mps)),cap,
+            float(y.planner.cap_accel) if cap is not None else 0.,pair[0] if cap is not None and pair else None,first)
+        owners=dict(longitudinal=owner.controller.longitudinal_controller,acc=owner.acc_controller,sensor=owner.acc_sensor,
+            lane_cfg=r.lane_cfg,config=r.config,speed_owners=SpeedOwners(owner.speed_governor,owner._velocity_profiler,profile,
+                owner._velocity_profile,owner.original_target_speed,owner._velocity_profiler_shadow_mode))
+        if y.control_enabled:owners.update(yield_policy=y.planner,yield_observation=replace(current,finished=True) if decision.state=='abort' else current)
+        recorder=getattr(owner,'recorder',None)
+        if recorder is None or not getattr(recorder,'output_file',None):return
+        return dict(input=inp,owners=owners,role=role,response_seeds=seeds,
+            response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else None,
+            response_signal_experiment_sha256=self.signal_experiment.sha256 if self.signal_experiment is not None else None,
+            response_signal_policy=('keep_signal_program' if self.signal_experiment is not None else 'cancel_at_source' if decision.state=='abort' else
+                'probe_physical_lane' if seeds[0].signal_origin=='native_probe' else 'path_completion'),
+            source_unity_frame_count=raw['unityFrameCount'],source_recording_frame=recorder.frame_count,
+            observation_period_s=r.lane_cfg.confirm_s,model_configuration=self.model_configuration,model_identity=self.model_identity)
+
+    def note(self,owner,obs,decision,gov,raw,first):
+        if self.response_history.last is not None:
+            seq=self.response_history.last.indication.last_event_seq
+            if seq!=self.last_signal_sequence:self.last_state=None;self.last_signal_sequence=seq
+        return super().note(owner,obs,decision,gov,raw,first)
+
+
+def calculate_response_snapshot(job):
+    from dataclasses import asdict
+    result=forecast_all_modes(job['input'],job['response_seeds'],owners=job['owners'],signal_policy=job['response_signal_policy'],signal_program=job.get('response_signal_program'),horizon_s=12.)
+    for value in result['forecasts'].values():
+        value.update(role=job['role'],path=asdict(job['input'].path))
+        value['trace']=[dict(**{k:v for k,v in point.items() if k!='actors'},actors=[asdict(a) for a in point['actors']]) for point in value['trace']]
+    result.update(schema_version='coupled_motion_prediction_v1',response_schema_version=result['schema_version'],
+        state='shadow',role=job['role'],path=asdict(job['input'].path),source_station_m=job['input'].station_m,
+        source_speed_mps=job['input'].speed_mps,source_free_flow_mps=job['input'].free_flow_mps,
+        source_unity_frame_count=job['source_unity_frame_count'],source_recording_frame=job['source_recording_frame'],
+        model_configuration=job['model_configuration'],model_identity=job['model_identity'],first_control=asdict(job['input'].first_control),
+        response_signal_origin=job['response_seeds'][0].signal_origin,
+        response_signal_policy=job['response_signal_policy'],
+        response_signal_program=asdict(job['response_signal_program']) if job.get('response_signal_program') is not None else None,
+        response_signal_experiment_sha256=job.get('response_signal_experiment_sha256'),
+        observation_period_s=job['observation_period_s'])
+    return result

@@ -61,6 +61,8 @@ public class ControlCommandTrace
         batch.reporting_road_id=roadId;batch.connected_track_sha256=trackSha;dirty=true;
     }
 
+    public bool PhysicsSourceAvailable => batch.physics_source_available;
+
     public string EventsJson {
         get {
             if (dirty) { cachedJson = JsonUtility.ToJson(batch); dirty = false; }
@@ -114,7 +116,8 @@ public class ControlCommandTrace
 
     public void SuppressPhysics()
     {
-        copiedSession = ""; copiedSeq = 0;
+        // Retain the discarded command's cause identity for a later deadline
+        // event. Suppression never grants it physics-source availability.
         suppressionReason = "stale_command_fallback";
     }
 
@@ -133,7 +136,7 @@ public class ControlCommandTrace
     {
         batch.physics_av_owned = copiedOwns;
         batch.physics_source_available = copiedOwns && !String.IsNullOrEmpty(copiedSession) && copiedSeq > 0 &&
-                                         suppressionReason != "camera_feedback_deadline_exceeded";
+                                         String.IsNullOrEmpty(suppressionReason);
         batch.active_physics_session = copiedSession;
         batch.active_physics_command_seq = copiedSeq;
         batch.latest_physics_time_s = physics;
@@ -141,7 +144,7 @@ public class ControlCommandTrace
         batch.physics_mode = !String.IsNullOrEmpty(suppressionReason) ? suppressionReason :
                              (!copiedOwns ? "manual" : (batch.physics_source_available ? "av" : "missing_trace"));
         dirty = true;
-        if (suppressionReason == "camera_feedback_deadline_exceeded") return;
+        if (!String.IsNullOrEmpty(suppressionReason)) return;
         if (physicsSession == copiedSession && physicsSeq == copiedSeq) return;
         physicsSession = copiedSession; physicsSeq = copiedSeq;
         Add("physics_input", copiedSession, copiedSeq, simulation, physics, frame, fixedStep, steering, throttle, brake, copiedDeadline);

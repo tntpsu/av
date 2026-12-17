@@ -1,0 +1,148 @@
+from copy import deepcopy
+import numpy as np
+import pytest
+from causal_grader import Facts, grade_facts, measured_duration
+
+POLICY = dict(minimum_response_duration_s=.5, max_epoch_gap_s=.2, fast_rear_closing_mps=2.,
+              b_safe_mps2=3., native_accel_roundoff_mps2=.001, recovery_speed_gain_mps=1., abort_progress_max=.5)
+ROLES = dict(origin_lane=1, target_lane=2, target_rear_actor_index=1, current_lane_follower_actor_index=2)
+
+
+def facts():
+    t = np.arange(21) * .1
+    own = 300 + t * 8
+    station = np.array([own + 50, own - 30, own - 20]).T
+    speed = np.full((21, 3), 8.)
+    speed[:, 1] = 10.
+    kind = np.zeros((21, 3)); kind[:, 2] = 2
+    rows = [dict(_owner='acc', yield_plan={}) for _ in t]
+    rows[5]['yield_plan']['reason'] = 'current_lane_follower_would_brake_hard'
+    ev = [dict(frame=15, kind='commit', **{'from': 1, 'to': 2})]
+    return Facts(t, np.ones(21, bool), own, np.full(21, 8.), station, speed,
+                 np.full((21, 3), -1.), kind, np.ones((21, 3)), (1, 2, 1), rows, ev,
+                 future_unsafe_frames=(6,), follower_constraint_frames=(5,))
+
+
+def grade(f, family='fast_rear_future_unsafe', **kw):
+    return grade_facts(f, family, ROLES, POLICY, kw.pop('base_status', 'PASS'), **kw)
+
+
+def test_fast_rear_requires_actual_speed_and_independent_future_replay():
+    r = grade(facts())
+    assert r['status'] == 'PASS'
+    assert r['qualification_credit'] is False
+    assert r['metrics']['fast_rear_stimulus']['longest_s'] >= .5
+
+
+@pytest.mark.parametrize('change', ['slow_rear', 'ahead', 'short', 'no_replay', 'source_unavailable', 'unsafe_commit'])
+def test_fast_rear_named_challenge_cannot_be_earned_from_flags_alone(change):
+    f = facts()
+    if change == 'slow_rear': f.actor_speed[:, 1] = 8.5
+    elif change == 'ahead': f.actor_station[:, 1] = f.own_station + 20
+    elif change == 'short': f.actor_speed[3:, 1] = 8
+    elif change == 'no_replay': f.future_unsafe_frames = ()
+    elif change == 'source_unavailable':
+        f.eligible[:] = False; f.future_unsafe_frames = (); f.follower_constraint_frames = ()
+    else: f.events[0]['frame'] = 6
+    assert grade(f)['status'] == 'NOT_MET'
+
+
+def test_sparse_clock_hole_does_not_become_fast_rear_duration():
+    r = measured_duration([0, .1, 10, 10.1], [True] * 4, .2)
+    assert r['total_s'] == pytest.approx(.2)
+    assert r['longest_s'] == pytest.approx(.1)
+
+
+def test_duplicate_epoch_does_not_count_twice_or_extend_the_last_sample():
+    r = measured_duration([0, 0, .1, .1, .2], [True] * 5, .2)
+    assert r['total_s'] == pytest.approx(.2)
+
+
+@pytest.mark.parametrize('times', [[0, -.1], [0, np.nan], [0, np.inf]])
+def test_invalid_native_clock_is_rejected(times):
+    with pytest.raises(ValueError): measured_duration(times, [True, True], .2)
+
+
+def test_follower_requires_reproduced_constraint_and_preserves_normal_owner():
+    r = grade(facts(), 'follower_limited_yield')
+    assert r['status'] == 'PASS'
+    assert r['metrics']['named_follower_response']['total_s'] >= .5
+
+
+@pytest.mark.parametrize('change', ['missing_reason', 'no_replay', 'route_override', 'no_response', 'hard_brake'])
+def test_follower_causal_negatives(change):
+    f = facts()
+    if change == 'missing_reason': f.rows[5]['yield_plan'] = {}
+    elif change == 'no_replay': f.follower_constraint_frames = ()
+    elif change == 'route_override': f.rows[5]['_owner'] = 'exit_yield'
+    elif change == 'no_response': f.actor_leader_kind[:, 2] = 1
+    else: f.actor_accel[5, 2] = -3.1
+    assert grade(f, 'follower_limited_yield')['status'] == 'NOT_MET'
+
+
+def recovery():
+    f = facts()
+    f.events = [dict(frame=5, kind='commit', **{'from': 1, 'to': 2}),
+                dict(frame=10, kind='abort', abort_clearance_m=.2, progress=.2, **{'from': 2, 'to': 1})]
+    f.actor_speed[:6, 1] = 8.
+    f.unsafe_target_frames = (10,)
+    f.origin_body_returned = True
+    return f
+
+
+def test_actually_exercised_recovery_is_separate_from_supported_forecast_coverage():
+    r = grade(recovery(), 'post_commit_recovery')
+    assert r['status'] == 'PASS'
+    assert r['new_motion_model_recovery_coverage'] is False
+
+
+@pytest.mark.parametrize('change', ['avoidance_only', 'abort_before_commit', 'no_acceleration', 'safe_target', 'outside_reachable', 'bad_clearance', 'no_return', 'wrong_lane'])
+def test_recovery_causal_negatives(change):
+    f = recovery()
+    if change == 'avoidance_only': f.events = []
+    elif change == 'abort_before_commit': f.events[1]['frame'] = 3
+    elif change == 'no_acceleration': f.actor_speed[:, 1] = 8.
+    elif change == 'safe_target': f.unsafe_target_frames = ()
+    elif change == 'outside_reachable': f.events[1]['progress'] = .7
+    elif change == 'bad_clearance': f.events[1]['abort_clearance_m'] = -.01
+    elif change == 'no_return': f.origin_body_returned = False
+    else: f.events[1]['to'] = 0
+    assert grade(f, 'post_commit_recovery')['status'] == 'NOT_MET'
+
+
+def test_causal_pass_cannot_reclassify_a_failed_whole_drive():
+    r = grade(facts(), base_status='NOT_MET', diagnostic_only=True)
+    assert r['causal_stimulus_pass'] is True
+    assert r['status'] == 'NOT_MET'
+    assert r['qualification_credit'] is False
+
+
+@pytest.mark.parametrize('change', ['missing_actor', 'nan_actor', 'negative_actor', 'unknown_reaction', 'unknown_leader', 'bad_witness'])
+def test_invalid_or_incomplete_actor_source_never_becomes_an_empty_gap(change):
+    f = facts()
+    if change == 'missing_actor': f.actor_station = f.actor_station[:, :2]
+    elif change == 'nan_actor': f.actor_station[5, 1] = np.nan
+    elif change == 'negative_actor': f.actor_station[5, 1] = -1.
+    elif change == 'unknown_reaction': f.actor_reaction[5, 1] = 4
+    elif change == 'unknown_leader': f.actor_leader_kind[5, 1] = 4
+    else: f.future_unsafe_frames = (100,)
+    with pytest.raises(ValueError): grade(f)
+
+
+def test_wrong_named_actor_lane_is_rejected():
+    f = facts(); f.lanes = (1, 0, 1)
+    with pytest.raises(ValueError): grade(f)
+
+
+def test_unknown_lane_identity_cannot_be_treated_as_a_free_lane():
+    f=facts();f.lanes=(1,7,1)
+    with pytest.raises(ValueError,match='lane identity'):grade(f)
+
+
+def test_body_outside_original_chart_is_not_a_completed_return():
+    from types import SimpleNamespace
+    from causal_grader import origin_contains_body
+    def outside(*args):raise ValueError('No perpendicular foot')
+    network=SimpleNamespace(topology=SimpleNamespace(root_road_id='main'),curves={'main':SimpleNamespace(project=outside,road=SimpleNamespace(length_m=1000.))})
+    recording={'vehicle/position':np.array([[0.,0.,0.]]),'vehicle/rotation':np.array([[0.,0.,0.,1.]])}
+    assert origin_contains_body(recording,network,1,{'safety':{'car_width':1.9}}) is False

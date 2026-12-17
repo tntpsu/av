@@ -120,6 +120,11 @@ public class AVBridge : MonoBehaviour
     // forward radar's CANDIDATE, chosen per frame among them (nearest ahead in the ego's physical or target lane; the one actor on a single-actor track).
     public List<LeadVehicle> trafficActors = new List<LeadVehicle>();
     private float trackTotalLengthM = 0f;
+    private EgoLaneSignal egoLaneSignal;
+    private bool indicationRendererBound;
+    private int driverSignalProbeLane = -1;
+    private float driverSignalProbeStationM = -1f;
+    private bool hasGapResponseActors;
     private int lastAppliedTargetLaneIndex = -1;   // Phase 4: the planner's target lane as last applied (its change = the ego's commit)
     private bool trackIsLoop = true;
     [Tooltip("SphereCast sphere radius (m). Controls detection cone width at distance.")]
@@ -864,6 +869,7 @@ private float? lastCarT = null;
     
     private void OnDestroy()
     {
+        if(indicationRendererBound && carController!=null)carController.AppliedIndication.Changed-=SetAppliedIndicationVisual;
         // Unregister editor update callback and clean up pending requests
         #if UNITY_EDITOR
         EditorApplication.update -= OnEditorUpdate;
@@ -1012,6 +1018,7 @@ private float? lastCarT = null;
 
     void FixedUpdate()
     {
+        UpdateDriverGapResponses();
         UpdateReactiveTrafficLeaders();
         if (!useFixedUpdateBridgeLoop)
         {
@@ -2332,6 +2339,7 @@ private float? lastCarT = null;
                         connectedReportingRoad.SelectReportingRoad(command.route_road_id,command.route_connection_id,command.route_track_sha256,groundTruthReporter);
                         carController.SetReportingRoadContext(connectedReportingRoad.CurrentRoadId,connectedReportingRoad.TrackSha256);
                     }
+                    if(command.indication_enabled) EnsureIndicationRenderer();
                     cameraFeedbackPollingActive = command.feedback_deadline_enabled;
                     carController.SetAVControls(
                         command.steering,
@@ -2339,7 +2347,9 @@ private float? lastCarT = null;
                         command.brake,
                         command.trace_session,
                         command.trace_seq,
-                        command.feedback_deadline_enabled ? command.feedback_deadline_physics_s : -1
+                        command.feedback_deadline_enabled ? command.feedback_deadline_physics_s : -1,
+                        command.indication_enabled,command.indication_target_lane,command.indication_side,
+                        groundTruthReporter!=null ? groundTruthReporter.GetLaneCount() : 0
                     );
                     // T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the planner's target lane drives the selected lane (GT fields + radar association).
                     if (command.target_lane_index >= 0 && groundTruthReporter != null)
@@ -2746,11 +2756,21 @@ private float? lastCarT = null;
         TrackConfig trackCfg = rg.ActiveTrackConfig;
         if (trackCfg == null)
             return;
+        // Validate authored geometry, not the reporter's temporary startup layout.
+        if (trackCfg.driverSignalProbeLane >= 0 && (trackCfg.lanes <= 0 || trackCfg.driverSignalProbeLane >= trackCfg.lanes ||
+            float.IsNaN(trackCfg.driverSignalProbeStationM) || float.IsInfinity(trackCfg.driverSignalProbeStationM) || trackCfg.driverSignalProbeStationM < 0))
+            throw new ArgumentException("A valid explicit authored signal probe station/lane is required");
         List<LeadVehicleConfig> actorCfgs = new List<LeadVehicleConfig>();
         if (trackCfg.leadVehicle != null && trackCfg.leadVehicle.enabled)
             actorCfgs.Add(trackCfg.leadVehicle);
         foreach (LeadVehicleConfig ac in trackCfg.trafficActors)
             if (ac != null && ac.enabled) actorCfgs.Add(ac);
+        hasGapResponseActors = actorCfgs.Exists(a => DriverGapResponse.ParseMode(a.gapResponseMode) != DriverGapResponse.Mode.Off);
+        // This world-mechanism candidate has no qualified prediction/admission model yet.
+        if (hasGapResponseActors && trackCfg.laneChangePermitted)
+            throw new ArgumentException("Experimental driver responses require lane changes disabled until their prediction domain is qualified");
+        driverSignalProbeLane = trackCfg.driverSignalProbeLane;
+        driverSignalProbeStationM = trackCfg.driverSignalProbeStationM;
         if (actorCfgs.Count == 0)
         {
             if (showDebugInfo) Debug.Log("AVBridge: no traffic actor enabled — skipping spawn.");
@@ -2821,8 +2841,34 @@ private float? lastCarT = null;
         return Mathf.Clamp(Mathf.RoundToInt(lateralOffset / w + (n - 1) * 0.5f), 0, n - 1);
     }
 
-    /// <summary>Phase 4 (2026-11-14): the forward radar's candidate among N actors — a collided actor first, else the nearest ahead in the ego's physical
-    /// or target lane, else the nearest ahead anywhere (a single-actor track reproduces the pre-Phase-4 behaviour: that actor, whatever its lane).</summary>
+    // Project the existing rectangular plan-view footprint onto road-right.
+    // Native pose includes yaw/roll; the straight-level predictor uses its 2D yaw.
+    public static float ProjectedBodyHalfWidth(Vector3 egoRight, Vector3 egoForward, float roadHeadingDeg)
+    {
+        float heading = roadHeadingDeg * Mathf.Deg2Rad;
+        Vector3 roadRight = new Vector3(Mathf.Cos(heading), 0f, -Mathf.Sin(heading));
+        return EgoHalfWidthM * Mathf.Abs(Vector3.Dot(egoRight, roadRight)) +
+            TrafficBumperOffsetM * 0.5f * Mathf.Abs(Vector3.Dot(egoForward, roadRight));
+    }
+
+    public static bool BodyOverlapsLane(float egoOffset, float laneCenter, float laneWidth,
+        float bodyHalfWidth = EgoHalfWidthM)
+    {
+        return laneWidth > 0f && Mathf.Abs(egoOffset - laneCenter) < laneWidth * 0.5f + bodyHalfWidth;
+    }
+
+    public static float ForwardRadarLaneOffsetDelta(float leadOffset, float selectedOffset,
+        float physicalOffset, float egoOffset, float leadLaneCenter, float laneWidth,
+        float bodyHalfWidth = EgoHalfWidthM)
+    {
+        float delta = Mathf.Min(Mathf.Abs(leadOffset - selectedOffset), Mathf.Abs(leadOffset - physicalOffset));
+        if (BodyOverlapsLane(egoOffset, leadLaneCenter, laneWidth, bodyHalfWidth))
+            delta = Mathf.Min(delta, Mathf.Abs(leadOffset - leadLaneCenter));
+        return delta;
+    }
+
+    /// <summary>Collided actor first, then nearest ahead in a body-occupied or selected lane,
+    /// else nearest ahead anywhere. Visibility is applied after selection.</summary>
     private LeadVehicle SelectForwardRadarCandidate()
     {
         if (trafficActors.Count <= 1 || carController == null || groundTruthReporter == null)
@@ -2831,13 +2877,11 @@ private float? lastCarT = null;
             if (a != null && a.CollisionDetected) return a;
         Transform carTx = carController.transform; Vector3 fwd = carTx.forward;
         int egoLane = groundTruthReporter.GetSelectedLaneIndex();
-        int physLane = -1;
         float h1, h2, h3, egoOff, egoArc;
-        if (groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carTx.position, fwd, out h1, out h2, out h3, out egoOff, out egoArc))
-        {
-            int n = Mathf.Max(1, groundTruthReporter.GetLaneCount()); float w = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
-            physLane = Mathf.Clamp(Mathf.RoundToInt(egoOff / w + (n - 1) * 0.5f), 0, n - 1);
-        }
+        bool egoFrameValid = groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carTx.position, fwd, out h1, out h2, out h3, out egoOff, out egoArc);
+        int laneCount = Mathf.Max(1, groundTruthReporter.GetLaneCount());
+        float laneWidth = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
+        float bodyHalfWidth = ProjectedBodyHalfWidth(carTx.right, fwd, h1);
         LeadVehicle bestLane = null, bestAny = null; float dLane = float.MaxValue, dAny = float.MaxValue;
         foreach (LeadVehicle a in trafficActors)
         {
@@ -2845,7 +2889,9 @@ private float? lastCarT = null;
             if (a == null || !TryActorArcDelta(a, carTx, fwd, out d, out off, out actorHeading) || d <= 0f) continue;
             int lane = ActorLaneIndex(a, off, actorHeading);
             if (d < dAny) { dAny = d; bestAny = a; }
-            if ((lane == egoLane || lane == physLane) && d < dLane) { dLane = d; bestLane = a; }
+            bool bodyLane = egoFrameValid && lane >= 0 && lane < laneCount &&
+                BodyOverlapsLane(egoOff, groundTruthReporter.GetLaneCenterOffsetForLane(lane), laneWidth, bodyHalfWidth);
+            if ((lane == egoLane || bodyLane) && d < dLane) { dLane = d; bestLane = a; }
         }
         return bestLane != null ? bestLane : (bestAny != null ? bestAny : trafficActors[0]);
     }
@@ -2855,8 +2901,7 @@ private float? lastCarT = null;
     private void PopulateLaneTrafficTable(VehicleState state)
     {
         int n = groundTruthReporter != null ? Mathf.Max(1, groundTruthReporter.GetLaneCount()) : 1;
-        float[] lg = new float[n], ls = new float[n], fg = new float[n], fs = new float[n];
-        for (int i = 0; i < n; i++) { lg[i] = -1f; ls[i] = -1f; fg[i] = -1f; fs[i] = -1f; }
+        var table = new LaneTrafficTable(n);
         if (carController != null && groundTruthReporter != null)
         {
             Transform carTx = carController.transform; Vector3 fwd = carTx.forward;
@@ -2869,11 +2914,116 @@ private float? lastCarT = null;
                 if (!TryActorArcDelta(a, carTx, fwd, out d, out off, out actorHeading)) continue;
                 int lane = ActorLaneIndex(a, off, actorHeading);
                 if (lane < 0 || lane >= n) continue;
-                if (d >= 0f) { if (lg[lane] < 0f || d < lg[lane]) { lg[lane] = d; ls[lane] = f.CurrentSpeed; } }
-                else { float g = -d; if (fg[lane] < 0f || g < fg[lane]) { fg[lane] = g; fs[lane] = f.CurrentSpeed; } }
+                table.Consider(lane, d, f.CurrentSpeed, f.DesiredSpeed, f.reactionIdm);
             }
         }
-        state.gtLaneLeaderGapM = lg; state.gtLaneLeaderSpeedMps = ls; state.gtLaneFollowerGapM = fg; state.gtLaneFollowerSpeedMps = fs;
+        state.gtLaneLeaderGapM = table.LeaderGap; state.gtLaneLeaderSpeedMps = table.LeaderSpeed;
+        state.gtLaneFollowerGapM = table.FollowerGap; state.gtLaneFollowerSpeedMps = table.FollowerSpeed;
+        state.gtLaneLeaderDesiredSpeedMps = table.LeaderDesired; state.gtLaneFollowerDesiredSpeedMps = table.FollowerDesired;
+        state.gtLaneDesiredSpeedSchema = table.DesiredSpeedSchema;
+    }
+
+    private void SetAppliedIndicationVisual(int target,int side) { if(egoLaneSignal!=null) egoLaneSignal.Set(target,side); }
+
+    private void EnsureIndicationRenderer()
+    {
+        if(carController==null)return;
+        if(egoLaneSignal==null)egoLaneSignal=new EgoLaneSignal(carController.transform);
+        if(!indicationRendererBound){carController.AppliedIndication.Changed+=SetAppliedIndicationVisual;indicationRendererBound=true;}
+    }
+
+    private void UpdateDriverGapResponses()
+    {
+        if (groundTruthReporter == null || carController == null) return;
+        if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null && !carController.AppliedIndication.EverRequested) return;
+        EnsureIndicationRenderer();
+        Transform ego = carController.transform;
+        float h1,h2,h3,off,station;
+        if (!groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(ego.position,ego.forward,out h1,out h2,out h3,out off,out station))
+        {
+            if (egoLaneSignal != null) egoLaneSignal.Set(-1,0);
+            return;
+        }
+        int n = groundTruthReporter.GetLaneCount();
+        float w = groundTruthReporter.GetLaneWidthMeters();
+        int physicalLane = Mathf.Clamp(Mathf.RoundToInt(off/w + (n-1)*.5f),0,n-1);
+        if (driverSignalProbeLane >= 0)
+        {
+            if (egoLaneSignal == null) egoLaneSignal = new EgoLaneSignal(ego);
+            if (station >= driverSignalProbeStationM && physicalLane != driverSignalProbeLane)
+                egoLaneSignal.Set(driverSignalProbeLane,driverSignalProbeLane > physicalLane ? 1 : -1);
+            else egoLaneSignal.Set(-1,0);
+            carController.AppliedIndication.UseProbe(egoLaneSignal.TargetLane,egoLaneSignal.Side,Time.fixedTimeAsDouble,Time.frameCount);
+        }
+        else if(carController.AppliedIndication.EverRequested)
+        {
+            if(egoLaneSignal==null) egoLaneSignal=new EgoLaneSignal(ego);
+            egoLaneSignal.Set(carController.AppliedIndication.TargetLane,carController.AppliedIndication.Side);
+        }
+        if (egoLaneSignal != null) egoLaneSignal.Step(Time.fixedDeltaTime);
+        if (!hasGapResponseActors) return;
+        foreach (LeadVehicle actor in trafficActors)
+        {
+            var f = actor != null ? actor.GetComponent<TrackWaypointFollower>() : null;
+            if (f == null || f.GapResponse == null || !f.GapResponse.Capable) continue;
+            float delta,actorOff,heading;
+            bool ok = TryActorArcDelta(actor,ego,ego.forward,out delta,out actorOff,out heading);
+            int lane = ok ? ActorLaneIndex(actor,actorOff,heading) : -1;
+            f.GapResponse.Observe(ok && egoLaneSignal != null && egoLaneSignal.TargetLane >= 0,
+                egoLaneSignal != null ? egoLaneSignal.TargetLane : -1,lane,
+                ok && Mathf.Abs(lane-physicalLane)==1,delta);
+        }
+    }
+
+    [Serializable] private class DriverResponseActorObservation
+    {
+        public int actorId,phase,role;
+        public bool capable;
+        public double baseDesiredMps,effectiveDesiredMps,ageS,offsetMps,offsetRateMps2;
+        public double deltaMps,delayS,rateMps2,jerkMps3,rangeM,idmMaxAccelMps2;
+    }
+    [Serializable] private class DriverResponseObservation
+    {
+        public int schema=1,unityFrameCount,targetLane=-1,side;
+        public bool signalProbe,lit;
+        public double signalAgeS;
+        public DriverResponseActorObservation[] actors;
+    }
+    [Serializable] private class DriverResponseAudit
+    {
+        public int schema=1,unityFrameCount;
+        public int[] actorIds,modes;
+    }
+
+    private void PopulateDriverResponseState(VehicleState state)
+    {
+        if(carController!=null && carController.AppliedIndication.EverRequested)
+            state.egoAppliedIndicationJson=carController.AppliedIndication.Snapshot(Time.fixedTimeAsDouble,state.unityFrameCount);
+        if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null) return;
+        int m=trafficActors.Count;
+        var packet=new DriverResponseObservation {unityFrameCount=state.unityFrameCount,
+            signalProbe=driverSignalProbeLane>=0, actors=new DriverResponseActorObservation[m]};
+        var audit=new DriverResponseAudit {unityFrameCount=state.unityFrameCount,actorIds=new int[m],modes=new int[m]};
+        if (egoLaneSignal != null)
+        {
+            packet.targetLane=egoLaneSignal.TargetLane;packet.side=egoLaneSignal.Side;
+            packet.signalAgeS=egoLaneSignal.AgeS;packet.lit=egoLaneSignal.Lit;
+        }
+        for (int i=0;i<m;i++)
+        {
+            var f=trafficActors[i]!=null ? trafficActors[i].GetComponent<TrackWaypointFollower>() : null;
+            if(f==null) throw new InvalidOperationException("Stable response actor identity required");
+            var r=f.GapResponse;
+            packet.actors[i]=new DriverResponseActorObservation {actorId=i,capable=r!=null && r.Capable,
+                baseDesiredMps=f.BaseDesiredSpeed,effectiveDesiredMps=f.DesiredSpeed,
+                phase=r!=null?r.Phase:0,role=r!=null?r.Role:0,ageS=r!=null?r.AgeS:0,
+                offsetMps=r!=null?r.OffsetMps:0,offsetRateMps2=r!=null?r.OffsetRateMps2:0,
+                idmMaxAccelMps2=f.idmMaxAccelMps2,deltaMps=r!=null?r.DeltaMps:0,delayS=r!=null?r.DelayS:0,rateMps2=r!=null?r.RateMps2:0,
+                jerkMps3=r!=null?r.JerkMps3:0,rangeM=r!=null?r.RangeM:0};
+            audit.actorIds[i]=i;audit.modes[i]=r!=null?(int)r.AuditMode:0;
+        }
+        state.trafficDriverResponseObservationJson=JsonUtility.ToJson(packet);
+        state.trafficDriverResponseAuditJson=JsonUtility.ToJson(audit);
     }
 
     private const float TrafficBumperOffsetM = 4.43f;   // centre-to-centre → bumper gap (= acc.radar_range_offset_m)
@@ -2955,6 +3105,7 @@ private float? lastCarT = null;
         state.trafficActorReaction = r; state.trafficActorSpeedMps = v; state.trafficActorDesiredSpeedMps = v0;
         state.trafficActorIdmAccelMps2 = acc; state.trafficActorLeaderGapM = gap; state.trafficActorLeaderKind = kind;
         state.trafficActorStationM = station;
+        PopulateDriverResponseState(state);
     }
 
     private static float HeadingDegFromDirection(Vector3 dir)
@@ -3250,12 +3401,16 @@ private float? lastCarT = null;
             {
                 state.radar_fwd_target_lane_offset_m = leadRoadLateralOffset;
                 float expectedLaneOffset = groundTruthReporter.GetCurrentLaneCenterOffsetMeters();
-                // Phase 3 (2026-11-12): the scale is ONE lane width (== roadWidth/2 bit for bit on two-lane roads), and during a lane change
-                // a lead in the car's PHYSICAL lane counts as same-lane too (the selected lane is the planner's target), so the ACC keeps
-                // the old lead until the car has crossed the divider and picks up the new lane's lead at once.
+                // A lane still occupied by our body remains relevant after the
+                // centre crosses the divider. Use the same body-overlap rule as
+                // candidate selection and retain the selected-lane association.
                 float laneWidth = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
                 float physicalLaneOffset = groundTruthReporter.GetLaneCenterOffsetForLane(groundTruthReporter.GetLaneIndexAtOffset(egoRoadLateralOffset));
-                float laneDelta = Mathf.Min(Mathf.Abs(leadRoadLateralOffset - expectedLaneOffset), Mathf.Abs(leadRoadLateralOffset - physicalLaneOffset));
+                int leadLane = groundTruthReporter.GetLaneIndexAtOffset(leadRoadLateralOffset);
+                float leadLaneCenter = groundTruthReporter.GetLaneCenterOffsetForLane(leadLane);
+                float laneDelta = ForwardRadarLaneOffsetDelta(leadRoadLateralOffset, expectedLaneOffset,
+                    physicalLaneOffset, egoRoadLateralOffset, leadLaneCenter, laneWidth,
+                    ProjectedBodyHalfWidth(carTx.right, egoForward, egoRoadHeadingDeg));
                 state.radar_fwd_target_same_lane_confidence = Mathf.Clamp01(
                     1.0f - (laneDelta / laneWidth)
                 );
@@ -3511,6 +3666,9 @@ private float? lastCarT = null;
 [System.Serializable]
 public class ControlCommand
 {
+    public bool indication_enabled = false;
+    public int indication_target_lane = -1;
+    public int indication_side = 0;
     public string route_road_id = "";
     public string route_connection_id = "";
     public string route_track_sha256 = "";
