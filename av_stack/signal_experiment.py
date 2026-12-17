@@ -24,14 +24,13 @@ class SignalExperiment:
         p=self.program;target=-1
         snap=getattr(owner,'_camera_lane_snapshot',None) or {}
         model=getattr(owner,'_lane_model',None)
-        observed=runtime.response_history.last
-        current=runtime.route.yield_runtime.current_observation
         decision=getattr(owner,'_lane_change_decision',None)
         now=snap.get('input_physics_time_s');deadline=snap.get('feedback_deadline_physics_s')
-        if (runtime.response_history.unavailable_reason is None and observed is not None and current is not None
-            and current.time_s==observed.time_s==now
-            and observed.indication.origin=='accepted_command'
-            and type(now) in (int,float) and math.isfinite(now)
+        # The current camera/control source owns our planned intention. A
+        # background response observation may lag; it cannot turn that valid
+        # intention into an explicit fresh cancellation. Prediction remains
+        # independently source-bound and never gains departure authority.
+        if (type(now) in (int,float) and math.isfinite(now) and now>=0
             and snap.get('local_candidate_eligible') is True
             and snap.get('physical_lane_index')==p.physical_lane
             and getattr(model,'physical_lane_index',None)==p.physical_lane
@@ -40,7 +39,7 @@ class SignalExperiment:
             and getattr(model,'lane_change_permitted',None) is False
             and getattr(decision,'state','keep') in ('keep','keeping')
             and getattr(owner,'_lane_change_path',None) is None
-            and runtime.route.last_intent.get('source_available') is True
+            and runtime.route.estimator.road_id==runtime.route.topology.root_road_id
             and not any((runtime.route.committed,runtime.route.missed,runtime.route.aborted))
             and type(deadline) in (int,float) and math.isfinite(deadline) and now<=deadline):
             target=p.target_at(now)

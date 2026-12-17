@@ -71,8 +71,8 @@ def test_actual_intention_uses_declared_native_clock_and_expiry(registered,time_
     assert request['experiment_owner']=='signal_only_development'
     assert pickle.dumps(o)==before
 
-@pytest.mark.parametrize('fault',['stale','source','epoch','deadline','physical','selected_lane','road','changing','path','history','committed','origin','missing_epoch'])
-def test_missing_current_owner_or_camera_support_cancels_experimental_intent(registered,fault):
+@pytest.mark.parametrize('fault',['stale','deadline','physical','selected_lane','road','changing','path','committed','missing_epoch'])
+def test_missing_current_own_camera_or_execution_owner_cancels_experimental_intent(registered,fault):
     r,_,_=registered;rt=r.coordination_runtime;o=owner_at(rt,10.)
     if fault=='stale':o._camera_lane_snapshot['local_candidate_eligible']=False
     elif fault=='source':r.last_intent['source_available']=False
