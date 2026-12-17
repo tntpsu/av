@@ -4186,5 +4186,23 @@
     "detection_delay_iterations": 0,
     "native_validation_outcome": "All8fresh targeted world-mechanism cases PASS awake/asleep on runtime1a400ed/CI305; no response-aware exit authority.",
     "native_evidence": "data/reports/o4_driver_gap_response_c24_2026_12_16/outcome/summary.json"
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "9947b6a7dc9497d5f682b9956898f18f5ae5a7ed",
+    "commit_summary": "Model uncertain driver responses and gate coordinated departures",
+    "issue": "The bounded response world had no planner-safe uncertain motion model or accepted-indication history; the old current-gap adapter also exposed native driver preference.",
+    "deduction_eliminated": "No native score or exit improvement claimed; implementation and targeted regressions only.",
+    "tracks_affected": [
+      "C25 response prediction design",
+      "future response-aware traffic exits"
+    ],
+    "root_cause": "Fixed-preference prediction and gap confirmation did not represent delayed conditional driver response and actual own indication ownership.",
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "prevention": "Keep all conditional modes with private owners; test hidden-field poisoning through actual confirmation/staging, full departure/cancellation and one original source/deadline; qualify independently before authority.",
+    "detection_method": "Native law corpus, real production-route fixtures, complete conditional safety tests, common command/HDF round trips",
+    "detection_delay_iterations": 0,
+    "validation": "143 native PASS; 68 affected runtime/writer checks PASS; full regression/isolated timing/golden/CI/native design in progress; native departure prohibition retained."
   }
 ]
