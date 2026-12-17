@@ -4204,5 +4204,22 @@
     "detection_method": "Native law corpus, real production-route fixtures, complete conditional safety tests, common command/HDF round trips",
     "detection_delay_iterations": 0,
     "validation": "143 native PASS; 68 affected runtime/writer checks PASS; full regression/isolated timing/golden/CI/native design in progress; native departure prohibition retained."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "46a2ffb46fe6a4e365de9e73980cf0c1eb1f5a6d",
+    "commit_summary": "Guard response indication metadata before lane initialization",
+    "issue": "The new shared indication request assumed a lane model already existed during startup and could reuse an older response epoch after source loss.",
+    "deduction_eliminated": "Preflight correction only; no native driving credit claimed.",
+    "tracks_affected": [
+      "C25 response-prediction startup and source loss"
+    ],
+    "root_cause": "Shared command metadata is also emitted before camera lane initialization and during unavailable observation transitions.",
+    "process_stage": "implementation",
+    "process_sub": "wrong-config",
+    "prevention": "Test absent/None lane state and require the current response/camera epoch before a fresh signal request.",
+    "detection_method": "Common writer preflight and explicit startup/source-loss regressions",
+    "detection_delay_iterations": 0,
+    "validation": "Earlier full implementation8144Python/143native/isolated timing/66golden PASS; final guarded-source full regression and CI pending. Native source unchanged; no native captures attempted."
   }
 ]
