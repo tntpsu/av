@@ -12,6 +12,8 @@ End goal: signal lawful intent, observe traffic motion, adjust speed to a real o
 - Conditional braking uses the registered law's physical rate bound to enclose preference between endpoints, including float conversion. Fixed drivers retain their original constant-preference validation. No acceptance threshold or error envelope was increased.
 - The read-only validator retains all raw branches and future errors, scoring one truth branch bound before acquisition. It never loads archived controller snapshots.
 
+Read-only response sampling requires a current actually applied indication or an already evolving response episode. It does not generate an idle forecast and then pretend to know an unannounced later own indication/probe. This is an original-current-input selection, registered before acquisition; all future errors from eligible sources remain. Actual recovery uses cancellation at its source, including any native delivery mismatch under the original error bars. It does not hold the old signal until the return path finishes.
+
 ## Validation sequence and current boundary
 
 1. Finish affected Python/native checks, full Python regression with SSD historical inputs, isolated solve timing, all66golden scoring/comfort checks and exact-head CI. Keep all failed fixtures and logs.

@@ -199,6 +199,11 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             or not current.supported and (y.control_enabled or decision.state in ('changing','abort'))
             or not r.last_intent.get('source_available')):
             self.last=self.unavailable('current_kinematics_and_first_command_required',obs.t);return
+        seeds=self.response_history.freeze()
+        if seeds[0].target_lane<0 and all(s.response.phase==0 for s in seeds):
+            # A current idle source cannot know a later own signal/probe. This
+            # is a prospective current-input domain, not future-error selection.
+            self.last=self.unavailable('no_current_indication_or_response_episode',obs.t);return
         if (r.missed or r.committed or r.aborted) and decision.state!='abort':return
         if r.estimator.road_id!=r.topology.root_road_id:return
         if decision.state in ('changing','abort'):
@@ -215,7 +220,6 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         profile=getattr(owner,'_velocity_profile_base',None)
         if profile is None or profile.is_loop:return
         if not (6.<=obs.speed_mps<=self.domain.maximum_own_speed_mps):return
-        seeds=self.response_history.freeze()
         cap=y.planner.cap if y.control_enabled else None;pair=y.planner.pair
         inp=MotionInput(obs.t,obs.station_m,obs.speed_mps,obs.free_flow_speed_mps,obs.lane_count,obs.lane_width_m,
             path.from_lane,path.to_lane,current.actors,path,tuple(self.history),
@@ -228,7 +232,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         recorder=getattr(owner,'recorder',None)
         if recorder is None or not getattr(recorder,'output_file',None):return
         return dict(input=inp,owners=owners,role=role,response_seeds=seeds,
-            response_signal_policy='probe_physical_lane' if seeds[0].signal_origin=='native_probe' else 'path_completion',
+            response_signal_policy=('cancel_at_source' if decision.state=='abort' else
+                'probe_physical_lane' if seeds[0].signal_origin=='native_probe' else 'path_completion'),
             source_unity_frame_count=raw['unityFrameCount'],source_recording_frame=recorder.frame_count,
             observation_period_s=r.lane_cfg.confirm_s,model_configuration=self.model_configuration,model_identity=self.model_identity)
 

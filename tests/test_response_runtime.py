@@ -156,3 +156,27 @@ def test_an_old_response_epoch_cannot_start_fresh_intention(scene,legacy_scene):
     assert r.coordination_runtime.indication_request(o)['target_lane']==2
     r.yield_runtime.unavailable('lost_current_source')
     assert r.coordination_runtime.indication_request(o)['target_lane']==-1
+
+
+def test_current_idle_source_is_not_scored_against_an_unannounced_future_signal(scene,legacy_scene):
+    from behavior.response_hypotheses import ResponseHistory
+    r,o,raw,gov,obs=setup(scene,legacy_scene);runtime=r.coordination_runtime
+    old=runtime.response_history.last
+    indication=replace(old.indication,target_lane=-1,side=0,episode_start_s=None,change_time_s=0.,
+        last_event_seq=0,dropped_before_seq=0,events=())
+    h=ResponseHistory(runtime.domain);h.update(replace(old,indication=indication));runtime.response_history=h
+    job=runtime.snapshot(o,obs,SimpleNamespace(state='keep',reason='keep'),gov,raw,FirstControl(12.,0.,'FREE_FLOW',0.,False))
+    assert job is None and runtime.last['reason']=='no_current_indication_or_response_episode'
+
+
+def test_executed_recovery_forecast_cancels_intention_at_its_source(scene,legacy_scene):
+    from behavior.lane_change import abort_reachable,change_duration_s
+    from av_stack.lane_change_reference import LaneChangePath
+    r,o,raw,gov,obs=setup(scene,legacy_scene)
+    path=LaneChangePath.minimum_jerk(390.,0.,3.6,65.,1,2,design_speed_mps=12.,t0=9.)
+    _,remaining=change_duration_s(r.lane_cfg,3.6,12.,None)
+    reachable,_,_,back=abort_reachable(r.lane_cfg,path,obs.station_m,0.,1,3.6,12.,remaining,t=obs.t)
+    assert reachable
+    decision=SimpleNamespace(state='abort',reason='aborted_follower',path=back)
+    job=r.coordination_runtime.snapshot(o,obs,decision,gov,raw,FirstControl(12.,0.,'FREE_FLOW',0.,False))
+    assert job['role']=='executed_recovery' and job['response_signal_policy']=='cancel_at_source'
