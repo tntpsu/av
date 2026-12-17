@@ -9,6 +9,7 @@ import json
 import math
 
 from physics_clock_contract import parse_physics_clock
+from behavior.response_policy import ORIGINAL_POLICY
 
 
 def number(value, name, *, minimum=0.):
@@ -169,6 +170,12 @@ def decode_observation(raw, camera_state, *, actor_lanes, lane_count, allow_prob
     mean = camera_state.get('mean')
     if not isinstance(mean, (list, tuple)) or len(mean) != 4:
         raise ValueError('Joint camera/localization state required')
+    covariance=camera_state.get('covariance')
+    if not isinstance(covariance,(list,tuple)) or not covariance or not isinstance(covariance[0],(list,tuple)) or not covariance[0]:
+        raise ValueError('Current assisted station uncertainty required')
+    bound=3*math.sqrt(number(covariance[0][0],'own station variance'))
+    if bound>ORIGINAL_POLICY['own_station_m']:
+        raise ValueError('Current station uncertainty outside registered source budget')
     indication = decode_indication(raw.get('egoAppliedIndicationJson'), time_s=now,
         unity_frame=frame, lane_count=lane_count, allow_probe=allow_probe)
     return ResponseObservation(now, frame, clock.clock.fixed_delta_time_s,

@@ -9,6 +9,7 @@ import math
 
 from behavior.driver_response_model import DriverResponse, ResponseBounds, ResponseMode, finite
 from behavior.response_observation import ResponseObservation
+from behavior.response_policy import ORIGINAL_POLICY
 
 MODES = (ResponseMode.OPEN, ResponseMode.HOLD, ResponseMode.CLOSE)
 
@@ -65,6 +66,7 @@ class ResponseHistory:
         self.responses = {mode: DriverResponse(mode, domain.bounds) for mode in MODES}
         self.unavailable_reason = None
         self.active_target = -1
+        self.same_body_station_interval = None
 
     def _reject(self, reason):
         self.unavailable_reason = reason
@@ -85,6 +87,8 @@ class ResponseHistory:
             if observation.indication.target_lane >= 0 or observation.indication.last_event_seq!=0:
                 self._reject('History must precede the actual indication episode')
             self.last = observation
+            b=ORIGINAL_POLICY['own_station_m']
+            self.same_body_station_interval=(observation.own_station_m-b,observation.own_station_m+b)
             self.fixed_dt_s = observation.fixed_dt_s
             return
         if observation.fixed_dt_s != self.fixed_dt_s:
@@ -93,8 +97,20 @@ class ResponseHistory:
         if dt < 0 or observation.unity_frame < old.unity_frame:
             self._reject('Out-of-order response source history')
         if dt == 0:
-            if observation != old:
+            # A new image may refine the assisted station for the same native
+            # body sample. It is an estimate revision, not elapsed physics.
+            # Render-frame metadata may advance without another fixed step;
+            # every native kinematic and causal indication field must agree.
+            indication=replace(observation.indication,unity_frame=old.indication.unity_frame)
+            native=replace(observation,own_station_m=old.own_station_m,
+                           unity_frame=old.unity_frame,indication=indication)
+            b=ORIGINAL_POLICY['own_station_m']
+            lower=max(self.same_body_station_interval[0],observation.own_station_m-b)
+            upper=min(self.same_body_station_interval[1],observation.own_station_m+b)
+            if native!=old or lower>upper:
                 self._reject('Contradictory response state at one body epoch')
+            self.same_body_station_interval=(lower,upper)
+            self.last=observation
             return
         if dt > self.domain.maximum_source_gap_s:
             self._reject('Response source history gap exceeded')
@@ -116,6 +132,8 @@ class ResponseHistory:
         if self.active_target!=now.target_lane:
             self._reject('Current indication lacks its observed transition')
         self.last = observation
+        b=ORIGINAL_POLICY['own_station_m']
+        self.same_body_station_interval=(observation.own_station_m-b,observation.own_station_m+b)
 
     def _observe(self,old,new,time_s):
         previous=next(a for a in old.actors if a.id==self.domain.responder_id)

@@ -23,7 +23,7 @@ def scene():
         trafficActorStationM=[400.,250.],trafficActorSpeedMps=[9.,9.],trafficActorReaction=[1.,1.],
         egoAppliedIndicationJson=json.dumps(receipt))
     camera=dict(local_candidate_eligible=True,input_physics_time_s=10.,physical_lane_index=1,
-        mean=[300.,0.,0.,0.])
+        mean=[300.,0.,0.,0.],covariance=[[1e-6,0.,0.,0.],[0.,1e-6,0.,0.],[0.,0.,1e-6,0.],[0.,0.,0.,1e-6]])
     return raw,camera
 
 

@@ -42,6 +42,7 @@ C23_MODEL_SOURCES = (
 
 
 MODEL_SOURCES = C23_MODEL_SOURCES + (
+    "behavior/response_policy.py",
     "behavior/coordinated_assessment.py",
     "behavior/response_braking.py",
     "behavior/coordinated_options.py",
