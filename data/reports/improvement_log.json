@@ -4309,5 +4309,22 @@
     "prevention": "Separate current source and causal-history owners;reproduce actual gap,retain exact speed/cadence/source negatives and keep forecast unavailable after history loss.",
     "detection_method": "Frozen native future-error/source journal correlation;before-fix gap regression fails;new recovery and exact domain guards pass.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-17",
+    "commit": "71c97b4741da1d2b4435e485a6cba6288b0960ac",
+    "commit_summary": "Feed buffered native observations into passive response history",
+    "issue": "Corrected C27 opening case drives safely withzeroerrors/2121points butloseslaterphase/expirycoverage whencontroller220ms gap skipsfiveactualsamples alreadyadmittedforown camera.",
+    "deduction_eliminated": "No fresh qualification claimed;17new guards and92existing checks pass;full/CI/native pending.",
+    "tracks_affected": [
+      "C27 bounded speed preparation",
+      "response-observer source ingestion"
+    ],
+    "root_cause": "Response history was owned by controller cadence rather than actual admitted native observations.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/missing-wiring",
+    "prevention": "Observe every eligible real buffered receipt atits owncamera/bodyepoch;keep originalgap/domain/uncertainty/actual-event checks and test missing/future/conflicting data.",
+    "detection_method": "Retained native frame1560:five measured samples admittedforcamera,zero response continuation after69.399975to69.619975;old-wiringcontrol reproducesgap withsamefiveinputs.",
+    "detection_delay_iterations": 0
   }
 ]
