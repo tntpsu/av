@@ -84,7 +84,7 @@ def completed_artifact(reference, recording):
     return prediction
 
 
-def analyze(recording, output):
+def analyze(recording, output, *, project_prediction=None):
     path = Path(recording)
     out = Path(output)
     if out.exists():
@@ -195,6 +195,8 @@ def analyze(recording, output):
                 ):
                     raise ValueError("Background original native frame mismatch")
                 prediction = completed_artifact(prediction, path)
+                if project_prediction is not None:
+                    prediction = project_prediction(prediction)
                 first = prediction["trace"][0]
                 mean = feedback[source_frame].get("mean")
                 if not mean or abs(first["station_m"] - mean[0]) > 1e-8:
@@ -215,6 +217,8 @@ def analyze(recording, output):
                     ):
                         raise ValueError("Background actor state differs from original source")
                 frame = source_frame
+            if project_prediction is not None and isinstance(prediction,dict) and 'graded_truth_branch' not in prediction:
+                prediction = project_prediction(prediction)
             observations.append((frame, prediction))
             if isinstance(prediction, dict) and prediction.get("continuation_forecast"):
                 child = dict(prediction["continuation_forecast"])

@@ -2602,6 +2602,7 @@ class VehicleState(BaseModel):
     gtLaneFollowerGapM: list[float] = []
     gtLaneFollowerSpeedMps: list[float] = []
     # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor — reaction (0 scripted / 1 idm), speed, desired speed, IDM accel, leader bumper gap (-1 none), leader kind (0/1 actor/2 ego)
+    egoAppliedIndicationJson: str = ""
     trafficDriverResponseObservationJson: str = ""
     trafficDriverResponseAuditJson: str = ""
     trafficActorReaction: list[float] = []
@@ -2625,6 +2626,9 @@ class VehicleState(BaseModel):
 
 class ControlCommand(BaseModel):
     """Control command to Unity."""
+    indication_enabled: bool = False
+    indication_target_lane: int = -1
+    indication_side: int = 0
     steering: float  # -1.0 to 1.0
     throttle: float  # -1.0 to 1.0
     brake: float     # 0.0 to 1.0

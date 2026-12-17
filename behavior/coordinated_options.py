@@ -14,7 +14,9 @@ def assessment_arguments(job, *, envelope, lateral_bound_m, deadline_station_m, 
         lane_count=observation.lane_count, lane_width_m=observation.lane_width_m,
         lateral_bound_m=lateral_bound_m, deadline_station_m=deadline_station_m,
         crossing_permitted=crossing_permitted, source_verified=True,
-        free_flow_mps=observation.free_flow_mps, straight_road=True)
+        free_flow_mps=observation.free_flow_mps, straight_road=True,
+        response_domain=(job['owners']['driver_response'].seed.domain
+            if job['owners'].get('driver_response') is not None else None))
 
 
 def initial_recovery(job, arguments, *, horizon_s=None):
@@ -31,6 +33,9 @@ def initial_recovery(job, arguments, *, horizon_s=None):
     if recovery_owners.get('yield_observation') is not None:
         recovery_owners['yield_observation'] = replace(
             recovery_owners['yield_observation'], finished=True)
+    response = recovery_owners.get('driver_response')
+    if response is not None:
+        recovery_owners['driver_response'] = response.for_recovery()
     prediction = rollout(recovery_input, **recovery_owners, horizon_s=horizon_s)
     prediction.update(path=asdict(back), role='counterfactual_recovery')
     assessment = assess(prediction=prediction, path=back, recovery=True,
@@ -148,6 +153,9 @@ def evaluate(
         recovery_owners["yield_observation"] = replace(
             recovery_owners["yield_observation"], finished=True
         )
+    response = recovery_owners.get('driver_response')
+    if response is not None:
+        recovery_owners['driver_response'] = response.for_recovery()
     recovery = rollout(recovery_input, **recovery_owners, horizon_s=primary["trace"][-1]["time_s"])
     recovery.update(path=asdict(back), role="counterfactual_recovery")
     recovery_assessment = assess(

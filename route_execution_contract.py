@@ -4,7 +4,7 @@ import math
 
 SCHEMA='exit_route_execution_v1'
 STATES=frozenset(('approach','prepare_exit','exit_selected','exit_following','missed_exit','abort','unavailable'))
-CONFIG_KEYS=frozenset(('enabled','mode','connection_id','requested','request_station_m','track_path','track_sha256','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','yield_behind','coordination_mode','coordination_qualification'))
+CONFIG_KEYS=frozenset(('enabled','mode','connection_id','requested','request_station_m','track_path','track_sha256','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','yield_behind','coordination_mode','coordination_qualification','response_prediction'))
 
 
 def resolved_exit_config(raw):
@@ -17,6 +17,11 @@ def resolved_exit_config(raw):
     if type(result['yield_behind']) is not bool:raise ValueError('Explicit yield flag required')
     if result['coordination_mode']!='off' and not result['yield_behind']:raise ValueError('Coordination requires the current yield observation adapter')
     if result['coordination_mode']=='enabled' and not isinstance(result.get('coordination_qualification'),str):raise ValueError('Enabled coordination requires independent model qualification')
+    if 'response_prediction' in result:
+        from response_prediction_contract import config as response_config
+        result['response_prediction']=response_config(result['response_prediction'])
+        if result['response_prediction']['mode']!='off' and result['coordination_mode']!='off':
+            raise ValueError('One coordinated departure owner required')
     result.setdefault('requested',True);result.setdefault('request_station_m',0.)
     if type(result['requested']) is not bool:raise ValueError('Explicit exit request flag required')
     if not result['enabled']:return result

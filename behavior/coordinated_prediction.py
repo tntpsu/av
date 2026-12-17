@@ -330,6 +330,7 @@ def rollout(
     yield_policy=None,
     yield_observation=None,
     stop_after_interval=None,
+    driver_response=None,
 ):
     """Copy only the supplied owners; never step or alter live objects."""
     o = observation
@@ -372,7 +373,12 @@ def rollout(
     )
     reference.cap = o.cap_mps
     reference.cap_accel = o.cap_accel_mps2
-    actors = o.actors
+    response = deepcopy(driver_response)
+    if response is not None:
+        from behavior.response_hypotheses import ConditionalDriver
+        if type(response) is not ConditionalDriver:
+            raise ValueError("Explicit private conditional driver model required")
+    actors = o.actors if response is None else response.bind(o)
     lane_centers = tuple(lane_center_offset(lane, o.lane_count, o.lane_width_m)
                          for lane in range(o.lane_count))
     s, v = o.station_m, o.speed_mps
@@ -531,6 +537,8 @@ def rollout(
             break
         previous_finished = o.path.finished(s)
         next_v = model.step(v, throttle, brake, 0.0, step)
+        if response is not None:
+            actors = response.advance(actors, s, offset, o, step)
         actors, last_demand = actor_step(actors, s, v, offset, o, lane_cfg, step,
                                        lane_centers=lane_centers)
         s += 0.5 * (v + next_v) * step

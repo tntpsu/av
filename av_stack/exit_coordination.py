@@ -24,6 +24,9 @@ from av_stack.prediction_worker import PredictionWorker
 def calculate_snapshot(blob):
     """Runs only in the background process on already serialized owners."""
     job = pickle.loads(blob)
+    if job.get('response_seeds') is not None:
+        from av_stack.response_prediction import calculate_response_snapshot
+        return calculate_response_snapshot(job)
     inp, owners, role = job["input"], job["owners"], job["role"]
     started = time.monotonic()
     result = rollout(inp, **owners)
@@ -675,6 +678,13 @@ class StagedAdmission:
             'lane_count', 'lane_width_m', 'lane_change_permitted')}
         value['traffic'] = {k: v for k, v in raw.items()
                             if k.startswith(('trafficActor', 'gtLane'))}
+        from av_stack.response_prediction import ResponseCoordinationRuntime
+        runtime=getattr(getattr(owner,'_exit_route_runtime',None),'coordination_runtime',None)
+        if isinstance(runtime,ResponseCoordinationRuntime):
+            value['traffic']={k:raw.get(k) for k in ('trafficActorStationM','trafficActorSpeedMps',
+                'trafficActorReaction','gtLaneLeaderGapM','gtLaneLeaderSpeedMps',
+                'gtLaneFollowerGapM','gtLaneFollowerSpeedMps')}
+        value['applied_indication'] = raw.get('egoAppliedIndicationJson')
         value['speed_mps'] = raw.get('speed')
         value.update(camera=getattr(owner, '_camera_accepted_camera', None),
                      native_frame=raw.get('unityFrameCount'),

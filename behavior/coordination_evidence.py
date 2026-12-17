@@ -42,6 +42,24 @@ C23_MODEL_SOURCES = (
 
 
 MODEL_SOURCES = C23_MODEL_SOURCES + (
+    "behavior/coordinated_assessment.py",
+    "behavior/response_braking.py",
+    "behavior/coordinated_options.py",
+    "behavior/response_options.py",
+    "av_stack/coordination_recovery_worker.py",
+    "av_stack/exit_route.py",
+    "route_execution_contract.py",
+    "av_stack/response_prediction.py",
+    "behavior/response_evidence.py",
+    "response_prediction_contract.py",
+    "indication_contract.py",
+    "bridge/client.py",
+    "bridge/server.py",
+    "unity/AVSimulation/Assets/Scripts/AppliedLaneIndication.cs",
+    "unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs",
+    "behavior/driver_response_model.py",
+    "behavior/response_observation.py",
+    "behavior/response_hypotheses.py",
     "unity/AVSimulation/Assets/Scripts/DriverGapResponse.cs",
     "unity/AVSimulation/Assets/Scripts/EgoLaneSignal.cs",
     "unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs",
@@ -64,13 +82,14 @@ def file_sha(path):
 
 def model_config(config):
     if "lane_change" in config and "behavior" not in config:
-        return {
-            key: config[key] for key in ("control", "acc", "trajectory", "safety", "lane_change")
-        }
-    return {
-        **{key: config[key] for key in ("control", "acc", "trajectory", "safety")},
-        "lane_change": config["behavior"]["lane_change"],
-    }
+        result={key:config[key] for key in ("control","acc","trajectory","safety","lane_change")}
+        if "response_domain_sha256" in config:result["response_domain_sha256"]=config["response_domain_sha256"]
+        return result
+    result={**{key:config[key] for key in ("control","acc","trajectory","safety")},
+            "lane_change":config["behavior"]["lane_change"]}
+    response=config.get("behavior",{}).get("route_intent",{}).get("response_prediction") or {}
+    if response.get("mode","off")!="off":result["response_domain_sha256"]=response["domain_sha256"]
+    return result
 
 
 def model_identity(config, root=None):

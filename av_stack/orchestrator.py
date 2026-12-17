@@ -5568,6 +5568,9 @@ class AVStack:
         route = getattr(self, '_exit_route_runtime', None)
         if route is not None:
             snapshot['route'] = route.command_context()
+            from av_stack.response_prediction import ResponseCoordinationRuntime
+            if isinstance(route.coordination_runtime,ResponseCoordinationRuntime):
+                snapshot['indication_request']=route.coordination_runtime.indication_request(self)
         path = getattr(self, '_lane_change_path', None)
         planner_origin = getattr(getattr(self, '_lane_change_planner', None), 'origin_lane', -1)
         snapshot['origin_lane_index'] = (int(planner_origin) if planner_origin >= 0 else int(path.from_lane)) if path is not None else None
@@ -9561,7 +9564,11 @@ class AVStack:
         # follower) when the player reports it and the arm says so; the single forward-radar candidate (Phase 3, `radar_candidate`) otherwise.
         _lc_cfg = ((self.config or {}).get('behavior') or {}).get('lane_change', {}) if isinstance(self.config, dict) else {}
         _traffic_src = str((_lc_cfg or {}).get('traffic_source', 'gt_lane_table') or 'gt_lane_table')
-        if _traffic_src == 'gt_lane_table' and vehicle_state_dict.get('gtLaneLeaderGapM'):
+        from av_stack.response_prediction import ResponseCoordinationRuntime
+        response_runtime=getattr(getattr(self,'_exit_route_runtime',None),'coordination_runtime',None)
+        if isinstance(response_runtime,ResponseCoordinationRuntime):
+            traffic=response_runtime.planner_traffic(vehicle_state_dict)
+        elif _traffic_src == 'gt_lane_table' and vehicle_state_dict.get('gtLaneLeaderGapM'):
             traffic = LaneTraffic.from_gt_lane_table(vehicle_state_dict, range_offset_m=range_off)
         else:
             traffic = LaneTraffic.from_radar_candidate(vehicle_state_dict, lane_count=model.lane_count, lane_width_m=model.lane_width_m,
@@ -13004,6 +13011,7 @@ class AVStack:
             gt_lane_leader_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderSpeedMps')),
             gt_lane_follower_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerGapM')),
             gt_lane_follower_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerSpeedMps')),
+            ego_applied_indication_json=str(vehicle_state_dict.get('egoAppliedIndicationJson', '') or ''),
             traffic_driver_response_observation_json=str(vehicle_state_dict.get('trafficDriverResponseObservationJson', '') or ''),
             traffic_driver_response_audit_json=str(vehicle_state_dict.get('trafficDriverResponseAuditJson', '') or ''),
             traffic_actor_reaction=actor_array(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor

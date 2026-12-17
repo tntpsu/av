@@ -121,6 +121,7 @@ public class AVBridge : MonoBehaviour
     public List<LeadVehicle> trafficActors = new List<LeadVehicle>();
     private float trackTotalLengthM = 0f;
     private EgoLaneSignal egoLaneSignal;
+    private bool indicationRendererBound;
     private int driverSignalProbeLane = -1;
     private float driverSignalProbeStationM = -1f;
     private bool hasGapResponseActors;
@@ -868,6 +869,7 @@ private float? lastCarT = null;
     
     private void OnDestroy()
     {
+        if(indicationRendererBound && carController!=null)carController.AppliedIndication.Changed-=SetAppliedIndicationVisual;
         // Unregister editor update callback and clean up pending requests
         #if UNITY_EDITOR
         EditorApplication.update -= OnEditorUpdate;
@@ -2337,6 +2339,7 @@ private float? lastCarT = null;
                         connectedReportingRoad.SelectReportingRoad(command.route_road_id,command.route_connection_id,command.route_track_sha256,groundTruthReporter);
                         carController.SetReportingRoadContext(connectedReportingRoad.CurrentRoadId,connectedReportingRoad.TrackSha256);
                     }
+                    if(command.indication_enabled) EnsureIndicationRenderer();
                     cameraFeedbackPollingActive = command.feedback_deadline_enabled;
                     carController.SetAVControls(
                         command.steering,
@@ -2344,7 +2347,9 @@ private float? lastCarT = null;
                         command.brake,
                         command.trace_session,
                         command.trace_seq,
-                        command.feedback_deadline_enabled ? command.feedback_deadline_physics_s : -1
+                        command.feedback_deadline_enabled ? command.feedback_deadline_physics_s : -1,
+                        command.indication_enabled,command.indication_target_lane,command.indication_side,
+                        groundTruthReporter!=null ? groundTruthReporter.GetLaneCount() : 0
                     );
                     // T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the planner's target lane drives the selected lane (GT fields + radar association).
                     if (command.target_lane_index >= 0 && groundTruthReporter != null)
@@ -2918,10 +2923,20 @@ private float? lastCarT = null;
         state.gtLaneDesiredSpeedSchema = table.DesiredSpeedSchema;
     }
 
+    private void SetAppliedIndicationVisual(int target,int side) { if(egoLaneSignal!=null) egoLaneSignal.Set(target,side); }
+
+    private void EnsureIndicationRenderer()
+    {
+        if(carController==null)return;
+        if(egoLaneSignal==null)egoLaneSignal=new EgoLaneSignal(carController.transform);
+        if(!indicationRendererBound){carController.AppliedIndication.Changed+=SetAppliedIndicationVisual;indicationRendererBound=true;}
+    }
+
     private void UpdateDriverGapResponses()
     {
         if (groundTruthReporter == null || carController == null) return;
-        if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null) return;
+        if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null && !carController.AppliedIndication.EverRequested) return;
+        EnsureIndicationRenderer();
         Transform ego = carController.transform;
         float h1,h2,h3,off,station;
         if (!groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(ego.position,ego.forward,out h1,out h2,out h3,out off,out station))
@@ -2938,6 +2953,12 @@ private float? lastCarT = null;
             if (station >= driverSignalProbeStationM && physicalLane != driverSignalProbeLane)
                 egoLaneSignal.Set(driverSignalProbeLane,driverSignalProbeLane > physicalLane ? 1 : -1);
             else egoLaneSignal.Set(-1,0);
+            carController.AppliedIndication.UseProbe(egoLaneSignal.TargetLane,egoLaneSignal.Side,Time.fixedTimeAsDouble,Time.frameCount);
+        }
+        else if(carController.AppliedIndication.EverRequested)
+        {
+            if(egoLaneSignal==null) egoLaneSignal=new EgoLaneSignal(ego);
+            egoLaneSignal.Set(carController.AppliedIndication.TargetLane,carController.AppliedIndication.Side);
         }
         if (egoLaneSignal != null) egoLaneSignal.Step(Time.fixedDeltaTime);
         if (!hasGapResponseActors) return;
@@ -2976,6 +2997,8 @@ private float? lastCarT = null;
 
     private void PopulateDriverResponseState(VehicleState state)
     {
+        if(carController!=null && carController.AppliedIndication.EverRequested)
+            state.egoAppliedIndicationJson=carController.AppliedIndication.Snapshot(Time.fixedTimeAsDouble,state.unityFrameCount);
         if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null) return;
         int m=trafficActors.Count;
         var packet=new DriverResponseObservation {unityFrameCount=state.unityFrameCount,
@@ -3643,6 +3666,9 @@ private float? lastCarT = null;
 [System.Serializable]
 public class ControlCommand
 {
+    public bool indication_enabled = false;
+    public int indication_target_lane = -1;
+    public int indication_side = 0;
     public string route_road_id = "";
     public string route_connection_id = "";
     public string route_track_sha256 = "";

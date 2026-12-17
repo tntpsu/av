@@ -1,0 +1,23 @@
+# C25 — conditional response prediction and exit integration
+
+End goal: signal lawful intent, observe traffic motion, adjust speed to a real opening and depart only when the complete path and fallback pass under every still-consistent response. The original error, delivery, confirmation, body, braking, camera, uncertainty, comfort and scoring limits remain unchanged. C24 world-mechanism success alone cannot authorize an exit.
+
+## Implemented in this candidate
+
+- The Python response law matches independently exported native output for32cases/3,232sampled states, including both relative roles, delay/ramp/settled cancellation, return, passing and repeated indication.
+- Current decisions consume complete stable assisted actor kinematics, camera-backed ego state, original native clocks and actually applied own-indication transitions. Hidden mode, current actor preference, response phase/age/offset/capable bit and future scripts are excluded, with poisoning regressions. Static bounds and base preferences are explicit hashed simulator assumptions, not human-driver estimates.
+- Unknown response retains opening, holding and closing. Each forecast owns private controller/response state. No observational pruning is claimed. A missing transition or ambiguous activation role/range is unsupported.
+- The common command writer carries intention with its existing identity/deadline. Only a fresh owned physics application starts or changes intention. A brief feedback pause holds the previously accepted signal with its original event/identity/deadline and `source_fresh:false`; it does not renew driving authority. Fresh cancellation/manual override clears it. The renderer follows actual application synchronously.
+- Qualification-gated admission assesses every full conditional departure and independent origin hold/cancel under one absolute feedback deadline, current source and published first command. A favorable branch alone cannot pass. Active change/abort execution retains its existing owner. Recovery cancels response intention at its source; it does not wait for a synthetic hold path to end.
+- Conditional braking uses the registered law's physical rate bound to enclose preference between endpoints, including float conversion. Fixed drivers retain their original constant-preference validation. No acceptance threshold or error envelope was increased.
+- The read-only validator retains all raw branches and future errors, scoring one truth branch bound before acquisition. It never loads archived controller snapshots.
+
+## Validation sequence and current boundary
+
+1. Finish affected Python/native checks, full Python regression with SSD historical inputs, isolated solve timing, all66golden scoring/comfort checks and exact-head CI. Keep all failed fixtures and logs.
+2. Freeze a private player and independent backup plus source/config/assets/helpers. Selective read-only native design: open/hold/close,120s each, awake/asleep. Three constant-base same-direction IDM actors, one potential responder, no requested exit, road lane changes disabled, explicit native station probe. These are development drives and cannot qualify accepted-command departures.
+3. Design a separate, prospectively bounded non-authoritative characterization contract before permitting native departure/recovery experiments. No unqualified response model may authorize its own validation. The current candidate deliberately retains the native departure prohibition; no characterization escape hatch is accepted by configuration.
+4. Freeze new independent accepted-command whole-drive holdouts for all response signs, initial relative roles and keep/departure/recovery families in both display regimes. The reader requires36unique cells, original error policy, current model/domain identity, actual executed phases, physical/source passes and development-disjoint hashes. This prospective coverage requirement is not an executable campaign yet.
+5. Only then remove the temporary native prohibition through a matching source-bound qualified boundary and run targeted response-aware exits: opening, holding, closing, a large unknown gap, worst-case refusal, post-commit recovery, no-request and off controls. Preserve first-qualified-opportunity and current-gap confirmation evidence.
+
+Full B05 still needs genuine own-lane follower hazard, multiple lane preparation, curved preparation and the separately frozen full highway matrix; B06 on-ramps follow that gate. Protect existing01:30–05:30America/New_Yorkjobs. Do not turn this selective design into full milestone qualification or displace scheduled jobs. Front/side/rear traffic remains explicit simulator assistance; this adds no sensors or real object perception. No merge/default promotion.

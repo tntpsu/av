@@ -61,6 +61,8 @@ public class ControlCommandTrace
         batch.reporting_road_id=roadId;batch.connected_track_sha256=trackSha;dirty=true;
     }
 
+    public bool PhysicsSourceAvailable => batch.physics_source_available;
+
     public string EventsJson {
         get {
             if (dirty) { cachedJson = JsonUtility.ToJson(batch); dirty = false; }

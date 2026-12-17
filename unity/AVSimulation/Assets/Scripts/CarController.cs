@@ -198,6 +198,7 @@ public class CarController : MonoBehaviour
 
     // AV control inputs (set by AVBridge)
     private readonly ControlCommandTrace commandTrace = new ControlCommandTrace();
+    public readonly AppliedLaneIndication AppliedIndication = new AppliedLaneIndication();
     private readonly CameraFeedbackDeadline cameraFeedbackDeadline = new CameraFeedbackDeadline();
     private double pendingCameraFeedbackDeadline = -1, copiedCameraFeedbackDeadline = -1;
     private float avSteering = 0f;
@@ -1018,6 +1019,7 @@ public class CarController : MonoBehaviour
         commandTrace.CopyInput(commandTraceOwnsControls, Time.timeAsDouble, Time.fixedTimeAsDouble,
                                Time.frameCount, Time.inFixedTimeStep, steerInput, throttleInput, brakeInput);
 
+        if (AppliedIndication.EverRequested) AppliedIndication.CopyInput(commandTraceOwnsControls);
         UpdateGroundTruthCache();
     }
 
@@ -1488,6 +1490,7 @@ public class CarController : MonoBehaviour
         }
         commandTrace.UsePhysics(Time.timeAsDouble, Time.fixedTimeAsDouble, Time.frameCount,
                                 Time.inFixedTimeStep, steerInput, throttleInput, brakeInput);
+        if (AppliedIndication.EverRequested) AppliedIndication.UsePhysics(commandTrace.PhysicsSourceAvailable,Time.fixedTimeAsDouble,Time.frameCount);
         float adjustedSteerInput = steerInput;
         if (currentSpeed < 0.1f && Mathf.Abs(steerInput) > 0.3f)
         {
@@ -1808,13 +1811,14 @@ public class CarController : MonoBehaviour
     /// </summary>
     public void SetReportingRoadContext(string roadId,string trackSha) { commandTrace.SetReportingRoad(roadId,trackSha); }
 
-    public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1)
+    public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1, bool indicationEnabled = false, int indicationTargetLane = -1, int indicationSide = 0, int indicationLaneCount = 0)
     {
         avSteering = Mathf.Clamp(steering, -1f, 1f);
         avThrottle = Mathf.Clamp(throttle, -1f, 1f);
         avBrake = Mathf.Clamp01(brake);
         lastAvCommandTime = Time.time;
         pendingCameraFeedbackDeadline = feedbackDeadlinePhysicsS;
+        AppliedIndication.Receive(indicationEnabled,indicationTargetLane,indicationSide,traceSession,traceSeq,feedbackDeadlinePhysicsS,indicationLaneCount);
         commandTrace.Receive(traceSession, traceSeq, Time.timeAsDouble, Time.fixedTimeAsDouble,
                              Time.frameCount, Time.inFixedTimeStep, avSteering, avThrottle, avBrake, feedbackDeadlinePhysicsS);
     }
@@ -2241,6 +2245,7 @@ public class VehicleState
     public float[] gtLaneFollowerSpeedMps = new float[0];
     // T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor (index = traffic_actors order): reaction (0 scripted / 1 idm), speed, desired speed v0,
     // IDM accel, bumper gap to its leader (−1 none), leader kind (0 none / 1 actor / 2 ego)
+    public string egoAppliedIndicationJson = "";
     public string trafficDriverResponseObservationJson = "";
     public string trafficDriverResponseAuditJson = "";
     public float[] trafficActorReaction = new float[0];

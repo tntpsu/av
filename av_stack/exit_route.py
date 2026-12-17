@@ -24,7 +24,7 @@ class ExitRouteRuntime:
     def __init__(self,config,track_path):
         from route_execution_contract import resolved_exit_config
         self.cfg=resolved_exit_config(config['behavior']['route_intent']);self.config=config;self.track_path=Path(track_path).resolve()
-        allowed={'enabled','mode','connection_id','requested','request_station_m','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','track_path','track_sha256','yield_behind','coordination_mode','coordination_qualification'}
+        allowed={'enabled','mode','connection_id','requested','request_station_m','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','track_path','track_sha256','yield_behind','coordination_mode','coordination_qualification','response_prediction'}
         if set(self.cfg)-allowed or self.cfg.get('enabled') is not True or self.cfg.get('mode')!='exit':raise ValueError('Explicit exit configuration required')
         if type(self.cfg.get('requested',True)) is not bool:raise ValueError('Explicit route request flag required')
         raw=self.track_path.read_bytes();self.track_yaml_source=raw.decode('utf-8');self.track_sha256=hashlib.sha256(raw).hexdigest();self.track=yaml.safe_load(raw)
@@ -51,10 +51,15 @@ class ExitRouteRuntime:
         self._monitor_epoch=None;self._monitor_row=None;self._traffic_ready=False;self._pending_images=[]
         self._decision_diagnostics=None
         self._prediction_context=None
-        from av_stack.exit_yield import ExitYieldRuntime
-        self.yield_runtime=ExitYieldRuntime(self) if self.cfg['yield_behind'] else None
-        from av_stack.exit_coordination import ExitCoordinationRuntime
-        self.coordination_runtime=ExitCoordinationRuntime(self) if self.cfg['coordination_mode']!='off' else None
+        if (self.cfg.get('response_prediction') or {}).get('mode','off')!='off':
+            from av_stack.response_prediction import ResponseYieldRuntime,ResponseCoordinationRuntime
+            self.yield_runtime=ResponseYieldRuntime(self)
+            self.coordination_runtime=ResponseCoordinationRuntime(self)
+        else:
+            from av_stack.exit_yield import ExitYieldRuntime
+            self.yield_runtime=ExitYieldRuntime(self) if self.cfg['yield_behind'] else None
+            from av_stack.exit_coordination import ExitCoordinationRuntime
+            self.coordination_runtime=ExitCoordinationRuntime(self) if self.cfg['coordination_mode']!='off' else None
 
     def close(self):
         runtime=getattr(self,'coordination_runtime',None)

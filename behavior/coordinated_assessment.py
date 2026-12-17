@@ -168,7 +168,8 @@ def _assess_timeline(
     straight_road,
     recovery=False,
     continuation=False,
-    existing_acc_hold=False
+    existing_acc_hold=False,
+    response_domain=None
 ):
     """Assess actual model motion with evolving actor states on one timeline.
 
@@ -303,8 +304,13 @@ def _assess_timeline(
         ] != initial_ids:
             raise ValueError("Actor identity changes inside prediction")
         for a, b in zip(before["actors"], after["actors"]):
-            if a["lane"] != b["lane"] or a["desired_speed_mps"] != b["desired_speed_mps"]:
-                raise ValueError("Unsupported actor lane/desired-speed change")
+            if response_domain is None:
+                if a["lane"] != b["lane"] or a["desired_speed_mps"] != b["desired_speed_mps"]:
+                    raise ValueError("Unsupported actor lane/desired-speed change")
+                braking_preference=a["desired_speed_mps"]
+            else:
+                from behavior.response_braking import minimum_preference
+                braking_preference=minimum_preference(response_domain,a,b,dt)
             center = lane_centers[a["lane"]]
             if hi < center - 1.0 or lo > center + 1.0:
                 continue
@@ -326,7 +332,7 @@ def _assess_timeline(
             if rlo > 0:
                 demand = idm_acceleration(cfg.idm, vmax, free_flow_mps, gap, vmax - avmin)
             else:
-                demand = idm_acceleration(cfg.idm, avmax, a["desired_speed_mps"], gap, avmax - vmin)
+                demand = idm_acceleration(cfg.idm, avmax, braking_preference, gap, avmax - vmin)
             margin = demand + cfg.b_safe_mps2
             minimum_braking = margin if minimum_braking is None else min(minimum_braking, margin)
             note("traffic_braking", margin >= 0, "actor:" + a["id"], start)
@@ -447,7 +453,7 @@ def assess(
     *, prediction, path, envelope, cfg, lane_count, lane_width_m,
     lateral_bound_m, deadline_station_m, crossing_permitted, source_verified,
     free_flow_mps, straight_road, recovery=False, continuation=False,
-    existing_acc_hold=False,
+    existing_acc_hold=False,response_domain=None,
 ):
     """Full diagnostic/replay assessment, including complete row validation."""
     arguments = dict(path=path, envelope=envelope, cfg=cfg, lane_count=lane_count,
@@ -455,7 +461,7 @@ def assess(
         deadline_station_m=deadline_station_m, crossing_permitted=crossing_permitted,
         source_verified=source_verified, free_flow_mps=free_flow_mps,
         straight_road=straight_road, recovery=recovery, continuation=continuation,
-        existing_acc_hold=existing_acc_hold)
+        existing_acc_hold=existing_acc_hold,response_domain=response_domain)
     trace = list(prediction['trace'])
     if len(trace) < 2 or trace[0]['time_s'] != 0:
         raise ValueError('Complete motion timeline required')
