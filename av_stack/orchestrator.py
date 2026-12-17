@@ -5028,7 +5028,8 @@ class AVStack:
             try:
                 estimator = self._camera_lane_estimator()
                 since = estimator.sensors[-1].time_s if estimator.sensors else 0.
-                latest = self.bridge.get_latest_vehicle_state(own_history_after_physics_s=since)
+                from av_stack.response_capture import request_options
+                latest = self.bridge.get_latest_vehicle_state(**request_options(self,since))
                 if isinstance(latest, dict):
                     from physics_clock_contract import parse_physics_clock
                     current = parse_physics_clock(raw_vehicle_state.get('physicsClockJson'), expected_kind='vehicle')
@@ -5401,9 +5402,12 @@ class AVStack:
             epoch = clock.clock.physics_time_s
             if (cursor < epoch <= upper and (include_endpoint or epoch < through_physics_s)):
                 rows.append((epoch, own))
+        from av_stack.response_capture import observe as observe_response
+        route=getattr(self,'_exit_route_runtime',None)
         count = 0
-        for epoch, own in sorted(rows, key=lambda row: row[0]):
+        for epoch, own in sorted(rows, key=lambda row:(row[0],row[1]['unityFrameCount'])):
             if epoch <= cursor:
+                if epoch==cursor:observe_response(route,own,estimator,epoch)
                 continue
             # Validate independent inputs before changing the odometer. The
             # actual station is still supplied by the existing localization owner.
@@ -5420,6 +5424,7 @@ class AVStack:
                 admitted = sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
                 added = estimator.add_sensor(admitted)
             count += int(added)
+            observe_response(route,own,estimator,admitted.time_s)
             cursor = admitted.time_s
         return count
 
@@ -5436,7 +5441,8 @@ class AVStack:
         since = estimator.sensors[-1].time_s
         if current.clock.physics_time_s <= since:
             return 0
-        response = self.bridge.get_latest_vehicle_state(own_history_after_physics_s=since)
+        from av_stack.response_capture import request_options
+        response = self.bridge.get_latest_vehicle_state(**request_options(self,since))
         if not isinstance(response, dict):
             return 0
         return self._camera_lane_admit_own_history(response, after_physics_s=since,
@@ -5759,7 +5765,8 @@ class AVStack:
             if _camera_lane_mode(self):
                 estimator = self._camera_lane_estimator()
                 since = estimator.sensors[-1].time_s if estimator.sensors else 0.
-                vehicle_state_dict = self.bridge.get_latest_vehicle_state(own_history_after_physics_s=since)
+                from av_stack.response_capture import request_options
+                vehicle_state_dict = self.bridge.get_latest_vehicle_state(**request_options(self,since))
             else:
                 vehicle_state_dict = self.bridge.get_latest_vehicle_state()
         except Exception as _exc:

@@ -471,12 +471,15 @@ class UnityBridgeClient:
         except requests.RequestException:
             return None
     
-    def _sync_get_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None) -> Optional[Dict]:
+    def _sync_get_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:
         """GET /api/vehicle/state/latest using the given Session (thread-local for parallel fetch)."""
+        if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
+            raise ValueError('Response history requires an explicit own-history cursor')
         try:
             kwargs = {'timeout': 0.5}
             if own_history_after_physics_s is not None:
                 kwargs['params'] = {'own_history_after_physics_s': float(own_history_after_physics_s)}
+                if include_response_history:kwargs['params']['include_response_history']=True
             response = session.get(f"{self.base_url}/api/vehicle/state/latest", **kwargs)
             response.raise_for_status()
             return response.json()
@@ -489,16 +492,20 @@ class UnityBridgeClient:
         except requests.RequestException:
             return None
 
-    def get_latest_vehicle_state(self, *, own_history_after_physics_s=None) -> Optional[Dict]:
+    def get_latest_vehicle_state(self, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:
         """
         Get latest vehicle state from Unity.
 
         Returns:
             Vehicle state dictionary or None if not available
         """
+        if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
+            raise ValueError('Response history requires an explicit own-history cursor')
         if own_history_after_physics_s is None:
             return self._sync_get_latest_vehicle_state(self.session)
-        return self._sync_get_latest_vehicle_state(self.session, own_history_after_physics_s=own_history_after_physics_s)
+        options=dict(own_history_after_physics_s=own_history_after_physics_s)
+        if include_response_history:options['include_response_history']=True
+        return self._sync_get_latest_vehicle_state(self.session,**options)
 
     def _sync_get_latest_sync_packet(self, session: requests.Session) -> Optional[Dict]:
         """GET /api/sim/packet/latest using the given Session."""

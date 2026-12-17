@@ -233,6 +233,8 @@ class ExitRouteRuntime:
             self.reset();owner._camera_lane_estimator_instance=self.estimator;owner._camera_lane_layout=self.layout();owner._camera_accepted_camera=None
         _,sample=self.estimator.add_raw(raw);owner._camera_latest_sensor=sample
         if sensor_only:
+            from av_stack.response_capture import observe
+            observe(self,raw,self.estimator,sample.time_s)
             # The early call only supplies causal history before inference.
             # No controller reads a prediction from this discarded return.
             return None
@@ -276,6 +278,8 @@ class ExitRouteRuntime:
             planner=getattr(owner,'_lane_change_planner',None)
             if planner is not None and planner.state=='prepare':
                 planner.prepare_lane=-1;planner.prepare_since=float('nan')
+        from av_stack.response_capture import observe
+        observe(self,raw,self.estimator,sample.time_s,snapshot=snapshot)
         owner._camera_lane_snapshot=snapshot;return snapshot
 
     def ready(self,owner):

@@ -97,6 +97,7 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         from behavior.coordination_evidence import model_config,model_identity
         self.route=route;self.settings=config(route.cfg['response_prediction'])
         self.domain=route.yield_runtime.domain;self.response_history=ResponseHistory(self.domain)
+        self.history_capture=dict(receipts=0,accepted=0,unique_body_epochs=0,last_source_time_s=None,last_source_unity_frame=None,last_error=None)
         self.history=[];self.last_sample=-math.inf;self.last_state=None;self.last_signal_sequence=-1
         self.last=self.unavailable('initial_absence');self.worker=self.recovery_worker=self.ready=self.waiting=None
         self.qualification=self.qualification_packet=self.assessment=None
@@ -119,6 +120,26 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
                 raise ValueError('Response qualification changed during initialization')
             from av_stack.coordination_recovery_worker import InitialRecoveryWorker
             self.recovery_worker=InitialRecoveryWorker()
+
+    def observe_source(self,raw,camera,*,lane_count):
+        """Observe real buffered inputs, without stepping a speed or lane owner."""
+        stats=self.history_capture;stats['receipts']+=1
+        try:
+            now=camera.get('input_physics_time_s');capture=camera.get('observation_time_s');deadline=camera.get('feedback_deadline_physics_s')
+            if (not all(type(v) in (int,float) and math.isfinite(v) for v in (now,capture,deadline))
+                or not 0<=capture<=now<=deadline):
+                raise ValueError('Causal fresh camera receipt required for response history')
+            o=decode_observation(raw,camera,actor_lanes=self.route.yield_runtime.lanes,lane_count=lane_count,
+                allow_probe=self.settings['mode']=='shadow')
+            old=self.response_history.last
+            self.response_history.update(o)
+            stats['accepted']+=1
+            stats['unique_body_epochs']+=int(old is None or o.time_s>old.time_s)
+            stats.update(last_source_time_s=o.time_s,last_source_unity_frame=o.unity_frame,last_error=None)
+            return True
+        except (ValueError,KeyError,TypeError,IndexError) as error:
+            stats['last_error']=str(error)
+            return False
 
     def indication_request(self,owner):
         model=getattr(owner,'_lane_model',None)
@@ -271,6 +292,7 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         recorder=getattr(owner,'recorder',None)
         if recorder is None or not getattr(recorder,'output_file',None):return
         return dict(input=inp,owners=owners,role=role,response_seeds=seeds,
+            response_history_capture=deepcopy(self.history_capture),
             response_preparation_window=self.preparation_experiment.window if self.preparation_experiment is not None else None,
             response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else None,
             response_signal_experiment_sha256=self.signal_experiment.sha256 if self.signal_experiment is not None else None,
@@ -297,6 +319,7 @@ def calculate_response_snapshot(job):
         source_speed_mps=job['input'].speed_mps,source_free_flow_mps=job['input'].free_flow_mps,
         source_unity_frame_count=job['source_unity_frame_count'],source_recording_frame=job['source_recording_frame'],
         model_configuration=job['model_configuration'],model_identity=job['model_identity'],first_control=asdict(job['input'].first_control),
+        response_history_capture=job.get('response_history_capture'),
         response_preparation_window=asdict(job['response_preparation_window']) if job.get('response_preparation_window') is not None else None,
         response_speed_policy='existing_exit_yield_current_kinematics_schema0' if job.get('response_preparation_window') is not None else None,
         response_signal_origin=job['response_seeds'][0].signal_origin,

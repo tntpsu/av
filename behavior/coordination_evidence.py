@@ -56,6 +56,7 @@ MODEL_SOURCES = C23_MODEL_SOURCES + (
     "av_stack/exit_route.py",
     "route_execution_contract.py",
     "av_stack/response_prediction.py",
+    "av_stack/response_capture.py",
     "behavior/response_evidence.py",
     "response_prediction_contract.py",
     "indication_contract.py",
