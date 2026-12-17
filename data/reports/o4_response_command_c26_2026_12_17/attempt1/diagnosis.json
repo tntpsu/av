@@ -1,0 +1,122 @@
+{
+  "status": "ORIGINAL_NATIVE_MODEL_NOT_MET",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-20261217/signal-design/awake_open_behind_c26/recordings/recording_20261217_131303.h5",
+    "sha256": "e5652dac1d82c7d22e173d319e65d44229ef6610ea1c7922cb3953ae8fa32d1c"
+  },
+  "physical_status": "PASS",
+  "model_scored_points": 26640,
+  "model_violations": 17434,
+  "native_transition_count": 160,
+  "expected_transition_count": 4,
+  "unexpected_cancel_requests_during_planned_signal": 79,
+  "all_unexpected_cancel_requests_camera_eligible": true,
+  "native_clock_identity_mismatches": 0,
+  "startup_receipt_empty_rows": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "examples": [
+    {
+      "command_seq": 1866,
+      "time": 70.07997517006802,
+      "eligible": true,
+      "physical": 1,
+      "target": 1,
+      "reason": "image_updated",
+      "image_reason": "image_updated",
+      "route": {
+        "road_id": "main",
+        "connection_id": "exit_1",
+        "track_sha256": "71e87569e60030c6d68da1f4dd3a5310b3bc3b278e2e4a308980e74dcb68a9e5",
+        "command_road_id": "main",
+        "handoff": null,
+        "road_membership_verified": false,
+        "physical_exit_qualified": false
+      },
+      "state_time": 70.07997517006802
+    },
+    {
+      "command_seq": 1869,
+      "time": 70.17997513463719,
+      "eligible": true,
+      "physical": 1,
+      "target": 1,
+      "reason": "image_updated",
+      "image_reason": "image_updated",
+      "route": {
+        "road_id": "main",
+        "connection_id": "exit_1",
+        "track_sha256": "71e87569e60030c6d68da1f4dd3a5310b3bc3b278e2e4a308980e74dcb68a9e5",
+        "command_road_id": "main",
+        "handoff": null,
+        "road_membership_verified": false,
+        "physical_exit_qualified": false
+      },
+      "state_time": 70.17997513463719
+    },
+    {
+      "command_seq": 1877,
+      "time": 70.51997501417233,
+      "eligible": true,
+      "physical": 1,
+      "target": 1,
+      "reason": "image_updated",
+      "image_reason": "image_updated",
+      "route": {
+        "road_id": "main",
+        "connection_id": "exit_1",
+        "track_sha256": "71e87569e60030c6d68da1f4dd3a5310b3bc3b278e2e4a308980e74dcb68a9e5",
+        "command_road_id": "main",
+        "handoff": null,
+        "road_membership_verified": false,
+        "physical_exit_qualified": false
+      },
+      "state_time": 70.51997501417233
+    },
+    {
+      "command_seq": 1881,
+      "time": 70.69997495039682,
+      "eligible": true,
+      "physical": 1,
+      "target": 1,
+      "reason": "image_updated",
+      "image_reason": "image_updated",
+      "route": {
+        "road_id": "main",
+        "connection_id": "exit_1",
+        "track_sha256": "71e87569e60030c6d68da1f4dd3a5310b3bc3b278e2e4a308980e74dcb68a9e5",
+        "command_road_id": "main",
+        "handoff": null,
+        "road_membership_verified": false,
+        "physical_exit_qualified": false
+      },
+      "state_time": 70.69997495039682
+    },
+    {
+      "command_seq": 1885,
+      "time": 70.83997490079365,
+      "eligible": true,
+      "physical": 1,
+      "target": 1,
+      "reason": "image_updated",
+      "image_reason": "image_updated",
+      "route": {
+        "road_id": "main",
+        "connection_id": "exit_1",
+        "track_sha256": "71e87569e60030c6d68da1f4dd3a5310b3bc3b278e2e4a308980e74dcb68a9e5",
+        "command_road_id": "main",
+        "handoff": null,
+        "road_membership_verified": false,
+        "physical_exit_qualified": false
+      },
+      "state_time": 70.83997490079365
+    }
+  ],
+  "remaining_original_cells": "5UNRUN",
+  "archived_snapshots_loaded": false
+}

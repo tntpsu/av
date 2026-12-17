@@ -4257,5 +4257,23 @@
     "detection_method": "Original HDF reason timeline and causal history replay:181same-body refinements, max5.47e-9m; native fields unchanged.",
     "detection_delay_iterations": 0,
     "validation": "187 affected checks PASS; full regression/CI and corrected fresh model captures pending. Native source/player unchanged; no threshold relaxed. Follow-up: corrected runtime f527385/CI309 PASS; full8166 plus4restored report checks,isolated timing,66golden/comfort and28capture guards PASS. Six fresh read-only native-probe checks PASS awake/asleep:61,002correlated future comparisons,zero original-envelope violations. No independent model or new exit authority; original failed capture retained."
+  },
+  {
+    "date": "2026-12-17",
+    "commit": "4fa2804b9cc9d8e445e85eea56f85400ae49d1aa",
+    "commit_summary": "Keep fresh own signal intention independent of prediction observation ordering",
+    "issue": "First actual-command development drive repeatedly cancelled/restarted the signal despite valid own camera support;model envelope failed.",
+    "deduction_eliminated": "No native correction credit yet. Original physical PASS and model NOT_MET preserved.",
+    "tracks_affected": [
+      "C26 accepted-command signal-only opening behind",
+      "future actual-command signal development"
+    ],
+    "root_cause": "Signal-only intention was gated on prediction-observation and route-row readiness,so publication ordering could emit fresh explicit cancellations.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Keep own intention owned by fresh own camera/control state;independently validate prediction history and departure authority. Regress actual fresh-source data under lagged/unavailable prediction ordering.",
+    "detection_method": "Native actual-transition/journal analysis:160actual transitions vs4planned,79fresh camera-eligible cancellation requests during signal-on;four pre-fix ordering regressions fail.",
+    "detection_delay_iterations": 0,
+    "validation": "296affectedPASS;full/CI and corrected fresh native checks pending. Native/controller/CNN/thresholds unchanged."
   }
 ]
