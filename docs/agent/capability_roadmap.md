@@ -2,7 +2,7 @@
 
 Updated 2026-12-17. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
-**Active next slice:** Validate actual buffered observation capture after the C27 response-history coverage failure. Preserve original200ms camera/model limits and all actual-event/uncertainty gates;new17source/API guards pass. Thenfinish both display regimes and controlled departure/return characterization,independentwhole-driveholdouts and robustresponse-awareexits. B05 remainsactivebeforeB06. [Evidence](../../data/reports/o4_response_preparation_c27_2026_12_17/attempt2/summary.json).
+**Active next slice:** Complete the C27 controlled-slowdown evidence, then independently bounded departure/return characterization. Opening and holding awake cases now PASS on `46d165f`/CI317 (12,000 future comparisons, zero violations). The comparison acquisition is invalid after remote display interaction and a native source gap; its diagnostic failures remain retained. Awake closing and four screen-off cases remain unrun. Review that interruption before registering any replacement; preserve all existing gates. Then finish independent whole-drive response qualification and robust exits. B05 remains active before B06. [Checkpoint](../../data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/summary.json).
 
 ## How work is selected
 
