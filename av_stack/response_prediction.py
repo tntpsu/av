@@ -53,7 +53,16 @@ class ResponseYieldRuntime:
         try:
             o=decode_observation(raw,owner._camera_lane_snapshot,actor_lanes=self.lanes,lane_count=owner._lane_model.lane_count,
                 allow_probe=config(r.cfg['response_prediction'])['mode']=='shadow')
-            r.coordination_runtime.response_history.update(o)
+            history=r.coordination_runtime.response_history
+            try:history.update(o)
+            except ValueError:
+                # Causal history remains latched unavailable for prediction and
+                # admission. The bounded development speed owner uses current
+                # source kinematics, not a response hypothesis or private phase.
+                if self.preparation_experiment is None:raise
+            if (o.own_speed_mps>self.domain.maximum_own_speed_mps
+                or any(a.speed_mps>self.domain.maximum_actor_speed_mps for a in o.actors)):
+                return self.unavailable('Response source exceeds its registered speed domain')
             self.decision_observation=o
             row=r._route_row(owner,raw);r.last_intent=row
             if not row.get('source_available'):return self.unavailable('camera_or_route_unavailable')
@@ -72,7 +81,9 @@ class ResponseYieldRuntime:
                     supported=experiment.source_valid(r.coordination_runtime,owner)))
                 self.last=self.planner.step(experiment.window.apply(self.current_observation),normal_target)
                 self.last.update(experiment_owner='signal_and_lowering_only_development',
-                    preparation_experiment_sha256=experiment.sha256,preparation_window=asdict(experiment.window))
+                    preparation_experiment_sha256=experiment.sha256,preparation_window=asdict(experiment.window),
+                    response_history_available=history.unavailable_reason is None,
+                    response_history_reason=history.unavailable_reason)
             elif not self.control_enabled:
                 self.last=dict(state='idle',reason='response_model_observation_only',cap_mps=None,speed_constraint_only=True,lane_change_authority=False)
             else:self.last=self.planner.step(self.current_observation,normal_target)
