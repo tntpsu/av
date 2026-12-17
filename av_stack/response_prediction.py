@@ -90,9 +90,14 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             self.recovery_worker=InitialRecoveryWorker()
 
     def indication_request(self,owner):
-        model=owner._lane_model;snapshot=owner._camera_lane_snapshot
+        model=getattr(owner,'_lane_model',None)
+        snapshot=getattr(owner,'_camera_lane_snapshot',None) or {}
+        count=getattr(model,'lane_count',None)
+        if type(count) is not int or count<1:return None
         target=-1;side=0;physical=snapshot.get('physical_lane_index')
         ready=self.response_history.last is not None and self.response_history.unavailable_reason is None
+        current=self.route.yield_runtime.current_observation
+        ready=ready and current is not None and current.time_s==self.response_history.last.time_s==snapshot.get('input_physics_time_s')
         ready=ready and self.response_history.last.own_speed_mps>=self.route.lane_cfg.min_speed_ratio*float(getattr(owner,'original_target_speed',12.))
         decision=getattr(owner,'_lane_change_decision',None);state=getattr(decision,'state','')
         r=self.route
@@ -102,7 +107,7 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
                 target=path.to_lane;side=1 if path.to_lane>path.from_lane else -1
             elif physical!=r.required_lane:
                 target=physical+(1 if r.required_lane>physical else -1);side=1 if target>physical else -1
-        return dict(schema='lane_indication_request_v1',target_lane=int(target),side=side,lane_count=int(model.lane_count))
+        return dict(schema='lane_indication_request_v1',target_lane=int(target),side=side,lane_count=count)
 
     def planner_traffic(self,raw):
         """Current gap confirmation must not retain a native preference proxy."""

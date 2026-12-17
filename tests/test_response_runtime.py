@@ -142,3 +142,17 @@ def test_shadow_flag_cannot_enable_live_response_speed_preparation(scene):
     cfg=deepcopy(scene[0]);cfg['behavior']['route_intent']['yield_behind']=True
     r=ExitRouteRuntime(cfg,scene[1])
     assert r.coordination_runtime.qualification is None and not r.yield_runtime.control_enabled
+
+
+@pytest.mark.parametrize('owner',[SimpleNamespace(),SimpleNamespace(_lane_model=None,_camera_lane_snapshot=None)])
+def test_startup_without_a_lane_model_cannot_crash_common_command_metadata(owner):
+    from av_stack.response_prediction import ResponseCoordinationRuntime
+    runtime=ResponseCoordinationRuntime.__new__(ResponseCoordinationRuntime)
+    assert runtime.indication_request(owner) is None
+
+
+def test_an_old_response_epoch_cannot_start_fresh_intention(scene,legacy_scene):
+    r,o,raw,gov,obs=setup(scene,legacy_scene)
+    assert r.coordination_runtime.indication_request(o)['target_lane']==2
+    r.yield_runtime.unavailable('lost_current_source')
+    assert r.coordination_runtime.indication_request(o)['target_lane']==-1
