@@ -4263,7 +4263,7 @@
     "commit": "4fa2804b9cc9d8e445e85eea56f85400ae49d1aa",
     "commit_summary": "Keep fresh own signal intention independent of prediction observation ordering",
     "issue": "First actual-command development drive repeatedly cancelled/restarted the signal despite valid own camera support;model envelope failed.",
-    "deduction_eliminated": "No native correction credit yet. Original physical PASS and model NOT_MET preserved.",
+    "deduction_eliminated": "Awake targeted signal correction confirmed;no screen-off,independent model,new speed/departure or B05 qualification credit.",
     "tracks_affected": [
       "C26 accepted-command signal-only opening behind",
       "future actual-command signal development"
@@ -4274,6 +4274,6 @@
     "prevention": "Keep own intention owned by fresh own camera/control state;independently validate prediction history and departure authority. Regress actual fresh-source data under lagged/unavailable prediction ordering.",
     "detection_method": "Native actual-transition/journal analysis:160actual transitions vs4planned,79fresh camera-eligible cancellation requests during signal-on;four pre-fix ordering regressions fail.",
     "detection_delay_iterations": 0,
-    "validation": "296affectedPASS;full/CI and corrected fresh native checks pending. Native/controller/CNN/thresholds unchanged."
+    "validation": "296affectedPASS;full/CI and corrected fresh native checks pending. Native/controller/CNN/thresholds unchanged. Follow-up runtime a7c3b16/CI312:full8239,timing,66golden PASS;three awake native command cases PASS22080correlatedpoints/zero violations andexactly4transitions each underregistered v3;42evaluator guards. Three screen-off cases pending active Jump Desktop. Original failed drive and v2 false echo mismatch preserved."
   }
 ]

@@ -2,7 +2,7 @@
 
 Updated 2026-12-16. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
-**Active next slice:** C25 response hypotheses and the gated planner integration are implemented. Six fresh opening/holding/closing native-probe checks pass awake/asleep (61,002 correlated comparisons; zero original-envelope violations). This is targeted read-only development evidence. Build and validate actual-command signaling/cancellation, lowering-only speed preparation and independently bounded departure/recovery characterization, then development-disjoint holdouts before enabling robust response-aware exits. Native private mode/preference/phase remain audit-only. B05's follower/preparation/full-release obligations still precede B06. [Next plan](../plans/response-exit-characterization-c26-2026-12-16.md).
+**Active next slice:** C26 actual-command signal start/cancel/resignal passes three awake development cases (opening behind,holding behind,closing ahead),22,080correlated future comparisons with zero original-envelope violations. Finish three frozen screen-off cases when Jump Desktop disconnects. Next implement/validate actual lowering-only speed preparation and complete source/first-command policy parity,then independent bounded departures/returns,new whole-drive holdouts and robust response-aware exits. These signal-only checks grant no new speed or departure authority. Full B05 still precedes B06 on-ramps. [Plan](../plans/response-exit-characterization-c26-2026-12-16.md).
 
 ## How work is selected
 
