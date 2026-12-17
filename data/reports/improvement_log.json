@@ -4221,5 +4221,23 @@
     "detection_method": "Common writer preflight and explicit startup/source-loss regressions",
     "detection_delay_iterations": 0,
     "validation": "Earlier full implementation8144Python/143native/isolated timing/66golden PASS; final guarded-source full regression and CI pending. Native source unchanged; no native captures attempted."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "1e394de6de2398ad9b2ae97a050772c7755ca326",
+    "commit_summary": "Bind response forecasts to current indication and cancellation",
+    "issue": "An idle conditional forecast cannot predict a future unannounced own signal; executed recovery must cancel the old intention at its source.",
+    "deduction_eliminated": "Prospective contract correction before any native acquisition; no data or original errors filtered.",
+    "tracks_affected": [
+      "C25 current-episode model design",
+      "future recovery qualification"
+    ],
+    "root_cause": "Current-source conditional intent and actual recovery cancellation were not explicit in the new observation sampler.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Register current-episode source eligibility before acquisition, keep every eligible future error, and test actual recovery cancellation independently of path completion.",
+    "detection_method": "Pre-acquisition conditional-execution review and 74 real model/route/source/validation regressions",
+    "detection_delay_iterations": 0,
+    "validation": "74 affected checks PASS. Required final-source full local/CI checks pending; native source/player unchanged; no native captures attempted."
   }
 ]
