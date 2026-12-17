@@ -35,11 +35,16 @@ class ResponseYieldRuntime:
         lon=route.config['control']['longitudinal']
         self.planner=ExitYieldPlanner(route.lane_cfg,reference_accel_mps2=lon['speed_loop_max_mps2'],reference_jerk_mps3=lon['max_jerk'],max_epoch_gap_s=route.settings.max_unobserved_s)
         self.control_enabled=settings['mode']=='enabled' and route.cfg['yield_behind']
+        self.preparation_experiment=None;self.preparation_context=None
         self.current_observation=None;self.decision_observation=None
         self.last=dict(state='idle',reason='initial',cap_mps=None);self.unsupported_model_lanes=set()
 
+    @property
+    def speed_control_active(self):
+        return self.control_enabled or self.preparation_experiment is not None
+
     def unavailable(self,reason):
-        self.current_observation=self.decision_observation=None;self.planner.reset()
+        self.current_observation=self.decision_observation=None;self.preparation_context=None;self.planner.reset()
         self.last=dict(state='unavailable',reason=str(reason),cap_mps=None,speed_constraint_only=True,lane_change_authority=False)
         return self.last
 
@@ -60,7 +65,15 @@ class ResponseYieldRuntime:
                 1.+3*math.sqrt(float(owner._camera_lane_snapshot['covariance'][0][0])),requested=bool(row.get('requested')),
                 supported=bool(owner._lane_model.lane_change_permitted),changing=state=='changing',desired_speed_schema=0,
                 finished=bool(r.committed or r.missed or r.aborted or state=='abort'))
-            if not self.control_enabled:
+            if self.preparation_experiment is not None:
+                experiment=self.preparation_experiment
+                self.preparation_context=experiment.context(r.coordination_runtime,owner,self.current_observation)
+                self.current_observation=self.preparation_context.apply(replace(self.current_observation,requested=True,
+                    supported=experiment.source_valid(r.coordination_runtime,owner)))
+                self.last=self.planner.step(experiment.window.apply(self.current_observation),normal_target)
+                self.last.update(experiment_owner='signal_and_lowering_only_development',
+                    preparation_experiment_sha256=experiment.sha256,preparation_window=asdict(experiment.window))
+            elif not self.control_enabled:
                 self.last=dict(state='idle',reason='response_model_observation_only',cap_mps=None,speed_constraint_only=True,lane_change_authority=False)
             else:self.last=self.planner.step(self.current_observation,normal_target)
             return self.last
@@ -80,6 +93,11 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         self.model_configuration=deepcopy(model_config(route.config));self.model_identity=model_identity(self.model_configuration)
         from av_stack.signal_experiment import load_experiment
         self.signal_experiment=load_experiment(route,self.settings)
+        from av_stack.preparation_experiment import load_experiment as load_preparation
+        self.preparation_experiment=load_preparation(route,self.settings)
+        if self.preparation_experiment is not None:
+            route.yield_runtime.preparation_experiment=self.preparation_experiment
+            self.signal_experiment=self.preparation_experiment
         if self.settings['mode']=='enabled':
             from behavior.response_evidence import load_qualification
             self.qualification=load_qualification(self.settings['qualification_path'],route.config,self.domain)
@@ -200,7 +218,7 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
     def snapshot(self,owner,obs,decision,gov,raw,first):
         r=self.route;y=r.yield_runtime;current=y.current_observation
         if (current is None or current.time_s!=obs.t or not isinstance(first,FirstControl)
-            or not current.supported and (y.control_enabled or decision.state in ('changing','abort'))
+            or not current.supported and (y.speed_control_active or decision.state in ('changing','abort'))
             or not r.last_intent.get('source_available')):
             self.last=self.unavailable('current_kinematics_and_first_command_required',obs.t);return
         seeds=self.response_history.freeze()
@@ -227,7 +245,7 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         profile=getattr(owner,'_velocity_profile_base',None)
         if profile is None or profile.is_loop:return
         if not (6.<=obs.speed_mps<=self.domain.maximum_own_speed_mps):return
-        cap=y.planner.cap if y.control_enabled else None;pair=y.planner.pair
+        cap=y.planner.cap if y.speed_control_active else None;pair=y.planner.pair
         inp=MotionInput(obs.t,obs.station_m,obs.speed_mps,obs.free_flow_speed_mps,obs.lane_count,obs.lane_width_m,
             path.from_lane,path.to_lane,current.actors,path,tuple(self.history),
             tuple((float(s),float(v)) for s,v in zip(profile.stations_m,profile.speeds_mps)),cap,
@@ -235,10 +253,14 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         owners=dict(longitudinal=owner.controller.longitudinal_controller,acc=owner.acc_controller,sensor=owner.acc_sensor,
             lane_cfg=r.lane_cfg,config=r.config,speed_owners=SpeedOwners(owner.speed_governor,owner._velocity_profiler,profile,
                 owner._velocity_profile,owner.original_target_speed,owner._velocity_profiler_shadow_mode))
-        if y.control_enabled:owners.update(yield_policy=y.planner,yield_observation=replace(current,finished=True) if decision.state=='abort' else current)
+        if y.speed_control_active:owners.update(yield_policy=y.planner,yield_observation=replace(current,finished=True) if decision.state=='abort' else current)
+        if self.preparation_experiment is not None:
+            owners['yield_request_window']=self.preparation_experiment.window
+            owners['yield_preparation_context']=y.preparation_context
         recorder=getattr(owner,'recorder',None)
         if recorder is None or not getattr(recorder,'output_file',None):return
         return dict(input=inp,owners=owners,role=role,response_seeds=seeds,
+            response_preparation_window=self.preparation_experiment.window if self.preparation_experiment is not None else None,
             response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else None,
             response_signal_experiment_sha256=self.signal_experiment.sha256 if self.signal_experiment is not None else None,
             response_signal_policy=('keep_signal_program' if self.signal_experiment is not None else 'cancel_at_source' if decision.state=='abort' else
@@ -264,6 +286,8 @@ def calculate_response_snapshot(job):
         source_speed_mps=job['input'].speed_mps,source_free_flow_mps=job['input'].free_flow_mps,
         source_unity_frame_count=job['source_unity_frame_count'],source_recording_frame=job['source_recording_frame'],
         model_configuration=job['model_configuration'],model_identity=job['model_identity'],first_control=asdict(job['input'].first_control),
+        response_preparation_window=asdict(job['response_preparation_window']) if job.get('response_preparation_window') is not None else None,
+        response_speed_policy='existing_exit_yield_current_kinematics_schema0' if job.get('response_preparation_window') is not None else None,
         response_signal_origin=job['response_seeds'][0].signal_origin,
         response_signal_policy=job['response_signal_policy'],
         response_signal_program=asdict(job['response_signal_program']) if job.get('response_signal_program') is not None else None,

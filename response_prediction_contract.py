@@ -9,16 +9,20 @@ from behavior.response_hypotheses import ResponseDomain
 
 def config(raw):
     if raw is None:return dict(mode='off')
-    allowed={'mode','domain_path','domain_sha256','qualification_path','signal_experiment_path','signal_experiment_sha256'}
+    allowed={'mode','domain_path','domain_sha256','qualification_path','signal_experiment_path','signal_experiment_sha256','preparation_experiment_path','preparation_experiment_sha256'}
     if not isinstance(raw,dict) or set(raw)-allowed or raw.get('mode') not in ('off','shadow','enabled'):
         raise ValueError('Explicit response prediction mode required')
-    experiment={'signal_experiment_path','signal_experiment_sha256'} & set(raw)
-    if experiment:
-        h=raw.get('signal_experiment_sha256')
-        if (experiment!={'signal_experiment_path','signal_experiment_sha256'} or raw['mode']!='shadow'
-            or not isinstance(raw['signal_experiment_path'],str) or not raw['signal_experiment_path']
+    experiments=[]
+    for kind in ('signal','preparation'):
+        pair={kind+'_experiment_path',kind+'_experiment_sha256'}
+        present=pair & set(raw)
+        if not present:continue
+        experiments.append(kind)
+        h=raw.get(kind+'_experiment_sha256');path=raw.get(kind+'_experiment_path')
+        if (present!=pair or raw['mode']!='shadow' or not isinstance(path,str) or not path
             or not isinstance(h,str) or len(h)!=64 or any(c not in '0123456789abcdef' for c in h)):
-            raise ValueError('Hash-bound signal experiment requires shadow-only prediction')
+            raise ValueError('Hash-bound development experiment requires shadow-only prediction')
+    if len(experiments)>1:raise ValueError('Only one explicit development command owner permitted')
     if raw['mode']=='off':return dict(raw)
     if not isinstance(raw.get('domain_path'),str) or not raw['domain_path']:
         raise ValueError('Source-bound response domain required')

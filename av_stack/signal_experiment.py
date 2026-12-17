@@ -12,6 +12,8 @@ def base_identity(config):
     response=cfg['behavior']['route_intent']['response_prediction']
     response.pop('signal_experiment_path',None)
     response.pop('signal_experiment_sha256',None)
+    response.pop('preparation_experiment_path',None)
+    response.pop('preparation_experiment_sha256',None)
     return model_identity(cfg)
 
 @dataclass(frozen=True)
@@ -20,8 +22,8 @@ class SignalExperiment:
     sha256: str
     program: KeepSignalProgram
 
-    def request(self,runtime,owner):
-        p=self.program;target=-1
+    def source_valid(self,runtime,owner):
+        p=self.program
         snap=getattr(owner,'_camera_lane_snapshot',None) or {}
         model=getattr(owner,'_lane_model',None)
         decision=getattr(owner,'_lane_change_decision',None)
@@ -30,7 +32,7 @@ class SignalExperiment:
         # background response observation may lag; it cannot turn that valid
         # intention into an explicit fresh cancellation. Prediction remains
         # independently source-bound and never gains departure authority.
-        if (type(now) in (int,float) and math.isfinite(now) and now>=0
+        return (type(now) in (int,float) and math.isfinite(now) and now>=0
             and snap.get('local_candidate_eligible') is True
             and snap.get('physical_lane_index')==p.physical_lane
             and getattr(model,'physical_lane_index',None)==p.physical_lane
@@ -41,8 +43,12 @@ class SignalExperiment:
             and getattr(owner,'_lane_change_path',None) is None
             and runtime.route.estimator.road_id==runtime.route.topology.root_road_id
             and not any((runtime.route.committed,runtime.route.missed,runtime.route.aborted))
-            and type(deadline) in (int,float) and math.isfinite(deadline) and now<=deadline):
-            target=p.target_at(now)
+            and type(deadline) in (int,float) and math.isfinite(deadline) and now<=deadline)
+
+    def request(self,runtime,owner):
+        p=self.program;target=-1
+        if self.source_valid(runtime,owner):
+            target=p.target_at(owner._camera_lane_snapshot['input_physics_time_s'])
         return dict(schema='lane_indication_request_v1',target_lane=target,
             side=(1 if p.target_lane>p.physical_lane else -1) if target>=0 else 0,lane_count=p.lane_count,
             experiment_case_id=self.case_id,experiment_sha256=self.sha256,experiment_owner='signal_only_development')

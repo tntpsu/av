@@ -11,7 +11,7 @@ from tools.coordinated_prediction_validation import analyze as analyze_executed
 from tools.coordination_qualification import grade_errors
 
 
-def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment_sha256=None,expected_program=None):
+def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment_sha256=None,expected_program=None,expected_preparation_window=None):
     if truth_branch not in ('open','hold','close'):raise ValueError('Prospectively bound response branch required')
     if not isinstance(packet,dict) or packet.get('state')!='shadow':return packet
     if (packet.get('response_schema_version')!='conditional_driver_response_forecast_v1'
@@ -27,6 +27,15 @@ def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment
             raise ValueError('Forecast own signal policy differs from registered experiment')
     elif packet.get('response_signal_program') is not None:
         raise ValueError('Unregistered own signal program')
+    from behavior.preparation_window import PreparationWindow,POLICY
+    window=packet.get('response_preparation_window')
+    if expected_preparation_window is None:
+        if window is not None or packet.get('response_speed_policy') is not None:
+            raise ValueError('Unregistered speed preparation policy')
+    elif (expected_experiment_sha256 is None or type(window) is not dict
+          or PreparationWindow(**window)!=PreparationWindow(**expected_preparation_window)
+          or packet.get('response_speed_policy')!=POLICY):
+        raise ValueError('Forecast speed policy differs from registered preparation experiment')
     forecasts=packet.get('forecasts')
     if not isinstance(forecasts,dict) or set(forecasts)!={'open','hold','close'}:
         raise ValueError('Every retained conditional branch must remain in the artifact')
@@ -57,14 +66,24 @@ def analyze(recording,output,case_path,*,case_sha256):
         if not isinstance(track_source,str) or hashlib.sha256(track_source.encode()).hexdigest()!=case['track_sha256']:
             raise ValueError('Source-bound native world differs from prospective response case')
         settings=config['behavior']['route_intent']['response_prediction']
-        experiment_sha=settings.get('signal_experiment_sha256');program=None
-        if case.get('signal_experiment_sha256')!=experiment_sha:
+        from response_prediction_contract import config as response_config
+        settings=response_config(settings)
+        kind='preparation' if 'preparation_experiment_path' in settings else 'signal'
+        experiment_sha=settings.get(kind+'_experiment_sha256');program=None;window=None
+        if case.get(kind+'_experiment_sha256')!=experiment_sha:
             raise ValueError('Prospective case and actual signal experiment differ')
         if experiment_sha is not None:
-            source=Path(settings['signal_experiment_path']).read_bytes()
+            source=Path(settings[kind+'_experiment_path']).read_bytes()
             if hashlib.sha256(source).hexdigest()!=experiment_sha:
                 raise ValueError('Registered signal experiment source changed')
-            program=json.loads(source)['program']
+            experiment=json.loads(source);program=experiment['program']
+            if kind=='preparation':
+                from dataclasses import asdict
+                from behavior.preparation_window import PreparationWindow,POLICY
+                window=asdict(PreparationWindow(program['physical_lane'],program['target_lane'],**experiment['speed_window']))
+                if (case.get('preparation_window')!=window or case.get('speed_policy')!=POLICY
+                    or experiment.get('speed_policy')!=POLICY):
+                    raise ValueError('Prospective bounded speed preparation policy required')
             if case['signal_origin']!='accepted_command' or case.get('signal_program')!=program:
                 raise ValueError('Prospective actual-command program required')
         if settings['domain_sha256']!=case['domain_sha256']:raise ValueError('Response domain differs from prospective case')
@@ -79,7 +98,7 @@ def analyze(recording,output,case_path,*,case_sha256):
             audit=json.loads(line)
             if audit.get('modes')!=expected or audit.get('actorIds')!=list(range(len(expected))):
                 raise ValueError('Native audited world differs from the preregistered truth branch')
-    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=program))
+    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=program,expected_preparation_window=window))
     out=Path(output);errors=json.loads((out/'errors.json').read_text())
     failures=grade_errors(errors,ErrorEnvelope(**ORIGINAL_POLICY))
     first=report['first_command_absolute_error']

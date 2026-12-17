@@ -329,6 +329,8 @@ def rollout(
     speed_owners=None,
     yield_policy=None,
     yield_observation=None,
+    yield_request_window=None,
+    yield_preparation_context=None,
     stop_after_interval=None,
     driver_response=None,
 ):
@@ -358,8 +360,22 @@ def rollout(
     policy = deepcopy(yield_policy)
     if (policy is None) != (yield_observation is None):
         raise ValueError("Yield policy requires its current observation")
+    if yield_request_window is not None:
+        from behavior.preparation_window import PreparationWindow
+        if (type(yield_request_window) is not PreparationWindow or policy is None
+            or o.origin_lane != o.target_lane or o.origin_lane != yield_request_window.physical_lane):
+            raise ValueError('Explicit keep-lane preparation policy and observation required')
+        yield_request_window.apply(yield_observation)
+    context=deepcopy(yield_preparation_context)
+    if context is not None:
+        from behavior.preparation_window import PreparationContext
+        if type(context) is not PreparationContext or yield_request_window is None:
+            raise ValueError('Preparation geometry requires its explicit keep-lane window')
+    idle_window = (yield_request_window is not None and not yield_request_window.active(o.time_s)
+        and policy.cap is None and policy.pair is None
+        and (policy.last_time is None or policy.last_time <= o.time_s))
     if policy is not None and (
-        policy.last_time != o.time_s or yield_observation.time_s != o.time_s
+        (policy.last_time != o.time_s and not idle_window) or yield_observation.time_s != o.time_s
     ):
         raise ValueError("Yield policy epoch differs from motion source")
     model = deepcopy(plant) if plant is not None else PointMassPlant()
@@ -457,7 +473,7 @@ def rollout(
                     time_s=o.time_s + elapsed,
                     station_m=s,
                     speed_mps=v,
-                    actors=actors,
+                    actors=yield_request_window.actors(yield_observation,actors) if yield_request_window is not None else actors,
                     changing=moving,
                     current_lane=physical,
                     distance_to_decision_m=yield_observation.distance_to_decision_m
@@ -465,6 +481,8 @@ def rollout(
                     finished=yield_observation.finished
                     or (o.origin_lane != o.target_lane and previous_finished),
                 )
+                if context is not None:yo=context.apply(yo)
+                if yield_request_window is not None:yo=yield_request_window.apply(yo)
                 proposal = policy.step(yo, target)
                 cap = proposal.get("cap_mps")
                 if cap is not None and 0 <= cap < target:

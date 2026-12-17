@@ -1,0 +1,30 @@
+# C27: controlled slowdown and response-forecast parity
+
+Purpose: selective development toward B05 traffic-exit coordination, before B06 on-ramps. C26 awake signal-only success (22,080 future comparisons) does not qualify speed preparation. Three C26 screen-off cases remain frozen separately; no C26 source or evaluator changes here.
+
+## End goal for this slice
+
+With actual evolving traffic, the car may use the existing lowering-only ExitYieldPlanner to prepare a gap behind the same named adjacent blocker. Its private three-branch response forecast must run the same speed policy, source-bound base preferences, changing road budget, stronger ACC limits and bounded request expiry as the live owner. No lane departure, exit release, default enablement or independent model qualification is granted by this experiment.
+
+## Implementation
+
+- An independently hash-bound development manifest explicitly grants signal and lowering-only speed preparation within a finite native-time interval. Shadow mode, navigation unrequested, ordinary yield disabled, coordination off, native road departures disabled, no native signal probe and no active lateral path remain mandatory. Signal-only experiments retain their existing scope. Conflicting owners and unsupported/mutated sources are rejected.
+- Current camera/control owns the indication; prediction readiness cannot cancel it. Complete current observed kinematics and declared base preferences feed the speed planner. Private native response mode, phase and preference remain audit-only.
+- Existing gap search, origin-lane follower protection, speed floor, comfort/jerk, remaining-road budget and normal min-only speed resolver are unchanged. The pure route budget calculation is shared with the private forecast and recomputed with predicted speed. Conditional actor motion retains its hypothesized preference; the copied ego policy receives source-declared base preferences with each branch's predicted positions and speeds.
+- Every private step applies the same finite request window. Idle sources may have an idle past policy epoch only with no cap or pair and an exact current observation; active epochs stay strict. Forecasts retain open/hold/close, actual first-control inputs and no command/admission authority. Grading binds the window and policy prospectively, before future motion is read.
+
+## Selective design validation
+
+Required code checks: meaningful permission/source negatives; actual route-to-min-only-speed-resolver-to-forecast handoff; stronger ACC; fast close origin follower refusal with subsequent reactive recovery allowed; current and future activation/expiry; changing design-speed budget; immutable live owners; all three physical response branches and no hidden preference input. Then full Python, isolated timing and 66 scoring/comfort goldens. Reuse 143 native tests only after complete native input SHA equality and new private player/backup verification. Exact candidate-head CI must pass before native acquisition.
+
+Prospectively register a three-actor laboratory scene, not a heavy-traffic claim: own-lane lead, adjacent named responder and own-lane rear. Root/selected lane stays 1, target 2, native lane changes false. Extend the exit decision far enough ahead to retain road budget. Use actual own indication start/cancel/resignal/cancel at 60/70/80/90 seconds, speed-preparation interval 60–100 seconds, 120-second cases. The expiry lies inside later 12-second forecast horizons. Responder start geometry must be registered before acquisition, not chosen by future error.
+
+Run awake open/hold/close with a registered signal-only off comparison, sequentially; stop on first functional failure and preserve every raw/receipt/report/source bundle. Retain original physical, camera, uncertainty, source, command identity, comfort, scoring and response-error gates. Audit all actual speed ownership, named-actor continuity, relative crossing, active speed-policy coverage and post-window release. An actual pass must establish a nonconstant ego speed and same-blocker motion causally; scripted speed targets and actor removal earn no credit. Safety negatives may be covered by the closed-loop harness before selecting native representatives. Screen-off cases remain required for cadence-sensitive native evidence and pending if remote display activity prevents valid acquisition.
+
+## Following this slice
+
+After selective evidence passes, register separate bounded departure integration, preserve current reachable recovery/admission gates, then independent model holdouts and the complete frozen exit qualification matrix in an unattended window. Routine overnight jobs do not cover that matrix. B05 remains active until its complete contract passes; on-ramps follow it. No PR in this series is authorized for merge or default promotion.
+
+## Status
+
+Implementation and selective code checks in progress. No C27 native capture or qualification credit yet. Full matrix and actual traffic exit remain pending.
