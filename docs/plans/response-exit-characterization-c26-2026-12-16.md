@@ -1,0 +1,46 @@
+# C26 — actual-command response characterization before robust exits
+
+Status: detailed implementation plan, not an executable campaign or a departure permission. C25's six read-only development checks pass; its model remains unqualified for new departures. User priority remains exit coordination, then on-ramps. [C25 outcome](../../data/reports/o4_response_prediction_c25_2026_12_16/refinement/summary.json).
+
+## End goal and evidence boundary
+
+The car signals lawful intent, observes actual traffic motion, adjusts speed to a named opening, and departs at the first fresh opportunity whose complete path and reachable fallback pass under every still-consistent response. A closing or uncertain gap must produce an appropriate hold or reachable return. Current measured-gap confirmation, sensor validity, body clearance, feedback deadlines, camera uncertainty, braking, comfort and scoring retain their original gates. All opening/holding/closing branches remain until a separately validated past-motion consistency rule can reject one.
+
+C25 implemented the branch predictor, actual applied-signal history, source/first-command binding and gated planner adapter. Its six native-probe keep-lane captures establish targeted prediction design only. The three constant-base IDM actors and private bounded response law are declared simulator assumptions. Front/side/rear traffic still uses simulator assistance; this plan adds no sensors or real object perception.
+
+## Ordered implementation slices
+
+| Slice | Missing capability and owner | Completion evidence |
+| --- | --- | --- |
+| 1. Actual command signaling | A narrowly scoped experiment intention owner feeds the existing common command publisher. Native physics and rendering report actual application. | Fresh keep-lane start, continuous signal, explicit cancel and repeat indication; both relative roles; opening,holding,closing. No new departure permission. |
+| 2. Speed preparation parity | Existing lowering-only speed owner, own-lane rear protection and actual controller arbitration; private forecast owners reproduce the production algorithm. | Exact first-command/longitudinal-owner parity, including stronger ACC and nonconstant speed. Verify actor physical conditional preference is separate from the ego gap-search prior. Qualify each actually used policy mode. |
+| 3. Controlled departure and continuation | Independently admitted experiment contract plus existing production path/execution owner; response predictor remains an observer. | Complete real lane change and continuation with actual signal history, stable traffic identities, original full-path and independent-clearance gates. |
+| 4. Controlled reachable return | Existing return owner within its reachable set and progress ceiling; actual cancellation at return source. | Actual return execution and full future-error coverage, with native delivery mismatch scored under the original error policy. No fabricated follower threat. |
+| 5. Independent model qualification | Prospective whole-drive registry and qualification reader. | New development-disjoint raw drives, all required modes,roles,executed phases,display regimes and used controller/policy modes. Original source/error/physical gates pass. |
+| 6. Response-aware traffic exits | Matching source-bound qualified native boundary and existing planner admission. | Opening,holding,closing,large unknown gap,worst-case refusal,post-commit recovery,no-request and off controls; named blocker continuity and first-qualified-opportunity evidence. |
+
+Complete and inspect each design slice before expanding. A failure is retained and investigated; an unchanged retry earns no replacement credit. Use representative affected positives and hazard negatives during design. A full fresh matrix belongs to a frozen milestone candidate, separately scheduled under the existing testing policy.
+
+## Experiment boundary required before departures
+
+The current native departure prohibition remains outside an independently admitted characterization experiment. A frozen experiment manifest must bind the exact source/player, model/domain, track/overlay, case, initial conditions, intention program, trajectory/execution owner, physical bounds, complete maneuver/return horizon and original gates. Python and native owners must reject missing, malformed, changed, stale or mismatched permissions. Record the experiment owner distinctly; an accepted command receipt proves native application, not that the production planner selected the experimental maneuver.
+
+The new model must not authorize its own validation. Derive a complete clearance budget before admitting a departure case from registered physical speed/acceleration bounds, source uncertainty, both body footprints and full maneuver/recovery duration. Require current measured clearance and lawful geometry as well as the existing path and confirmation checks. Derive any experiment bound from those contracts; do not add a tuning margin to make a case pass. The response activation range is not a departure clearance. An episode may start earlier and retain its actual indication history/latched role while the cars separate; never move,hide,recreate or substitute a blocking actor.
+
+Slice1 can keep native road departures disabled: its experiment owner supplies only a prospectively bounded signal through the fresh common control path. Stale feedback cannot start,change or renew intention. Holding an already accepted intention preserves its original event/identity/deadline and records stale provenance; explicit cancellation/manual override still clears it. Steering and braking freshness are unchanged.
+
+Before slice2 executes, audit the policy represented by each private prediction copy. A branch's physical actor preference must not leak its private response into the ego planner's gap-search assumptions. The production planner and its forecast copy must use the same allowed observations and prior policy. Yield-off data cannot qualify yield-on speed preparation.
+
+## Prospective data and acceptance
+
+Every case must be frozen before reading its future motion: truth branch for audit/scoring, initial relative role, signal origin/program, actual policy mode, geometry, model/domain identity, duration and expected executed phases. Retain all three forecasts and every eligible future error. Source eligibility may use only the current applied indication or an already evolving response episode. Never select a branch or a successful forecast after seeing the future. Never load archived controller snapshots.
+
+The current reader's36-cell grid is a coverage floor:3response modes ×2relative roles ×3executed families ×2display regimes. It is not a ready campaign, and it does not yet encode additional intention schedules or distinct speed-policy coverage. Extend its prospective schema and negative tests where needed before such qualification; bind actual used policy modes rather than inferring coverage from a generic keep/departure label. Keep development hashes disjoint from new whole-drive holdouts and require actual keep,commit,continuation and recovery coverage.
+
+The final enabled traffic-exit set must prove the slowdown creates the named opening, the same blocker passes continuously, and commitment occurs at the first complete fresh passing trajectory after unchanged current-gap confirmation. A favorable response alone cannot admit departure. Validate actual post-commit recovery separately from hypothetical fallback availability.
+
+## Scope and next action
+
+Next implementation task: the frozen actual-command keep/cancel/resignal experiment boundary and its rejection tests, with native road departures still disabled. Recheck relevant source, native application/rendering, first-command and timing contracts before fresh design captures. Then implement speed-policy parity and independently bounded departure/return admission.
+
+No default promotion or merge. Protect existing01:30–05:30America/New_Yorkjobs. Full B05 still separately needs genuine own-lane follower hazard, multiple-lane preparation, curved preparation and the full highway qualification. B06 on-ramps follow B05; these prediction checks do not close it.

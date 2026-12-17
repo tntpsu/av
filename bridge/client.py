@@ -1444,6 +1444,10 @@ class UnityBridgeClient:
                 raise ValueError('Feedback deadline must be an explicit finite physics epoch')
             command['feedback_deadline_physics_s'] = deadline
             command['feedback_deadline_enabled'] = True
+        feedback = ((trace_context or {}).get('feedback') or {})
+        if feedback.get('indication_request') is not None:
+            from indication_contract import command_fields
+            command.update(command_fields(feedback['indication_request'],feedback,feedback_deadline_physics_s))
         route = ((trace_context or {}).get('feedback') or {}).get('route')
         if route is not None:
             names={'route_road_id':'command_road_id','route_connection_id':'connection_id','route_track_sha256':'track_sha256'}

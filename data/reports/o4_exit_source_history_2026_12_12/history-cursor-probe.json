@@ -1,0 +1,10 @@
+{
+  "scope": "offline real orchestrator fixture; no native acquisition",
+  "prior_ingested_epoch_s": 9.950000000000014,
+  "early_frame_epoch_s": 10.0,
+  "requested_history_cursor_s": 10.0,
+  "previous_frame_interval_excluded": true,
+  "requested_cursor_equals_already_ingested_early_epoch": true,
+  "conclusion": "The history request starts after the early frame was already ingested, omitting intermediate samples before that frame. Actual intermediate sample availability in the failed native run is not proved by this fixture.",
+  "production_change": false
+}

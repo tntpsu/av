@@ -1,0 +1,33 @@
+FFFF..                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_target_slot_for_equal_or_faster_lead_is_reachable_and_idm_bounded[12.0] _
+tests/test_exit_yield_fast_lead.py:27: in test_target_slot_for_equal_or_faster_lead_is_reachable_and_idm_bounded
+    assert 0 < lead.station_m-center < o.required_lane_distance_m
+E   AssertionError: assert (480.0 - -157.93053203367592) < 133.76562657973864
+E    +  where 480.0 = YieldActor(id='passing', lane=2, station_m=480.0, speed_mps=12.0, desired_speed_mps=12.0, reactive=True).station_m
+E    +  and   133.76562657973864 = YieldObservation(time_s=0.0, station_m=520.0, speed_mps=7.5, free_flow_mps=12.0, current_lane=1, target_lane=2, distan...speed_mps=15.0, reactive=True)), position_bound_m=1.01, requested=True, supported=True, changing=False, finished=False).required_lane_distance_m
+_ test_target_slot_for_equal_or_faster_lead_is_reachable_and_idm_bounded[13.0] _
+tests/test_exit_yield_fast_lead.py:27: in test_target_slot_for_equal_or_faster_lead_is_reachable_and_idm_bounded
+    assert 0 < lead.station_m-center < o.required_lane_distance_m
+E   AssertionError: assert (480.0 - -157.93053203367592) < 133.76562657973864
+E    +  where 480.0 = YieldActor(id='passing', lane=2, station_m=480.0, speed_mps=13.0, desired_speed_mps=13.0, reactive=True).station_m
+E    +  and   133.76562657973864 = YieldObservation(time_s=0.0, station_m=520.0, speed_mps=7.5, free_flow_mps=12.0, current_lane=1, target_lane=2, distan...speed_mps=15.0, reactive=True)), position_bound_m=1.01, requested=True, supported=True, changing=False, finished=False).required_lane_distance_m
+_ test_target_slot_for_equal_or_faster_lead_is_reachable_and_idm_bounded[15.0] _
+tests/test_exit_yield_fast_lead.py:27: in test_target_slot_for_equal_or_faster_lead_is_reachable_and_idm_bounded
+    assert 0 < lead.station_m-center < o.required_lane_distance_m
+E   AssertionError: assert (480.0 - -157.93053203367592) < 133.76562657973864
+E    +  where 480.0 = YieldActor(id='passing', lane=2, station_m=480.0, speed_mps=15.0, desired_speed_mps=15.0, reactive=True).station_m
+E    +  and   133.76562657973864 = YieldObservation(time_s=0.0, station_m=520.0, speed_mps=7.5, free_flow_mps=12.0, current_lane=1, target_lane=2, distan...speed_mps=15.0, reactive=True)), position_bound_m=1.01, requested=True, supported=True, changing=False, finished=False).required_lane_distance_m
+____ test_blocking_fast_rear_has_a_reachable_lowering_only_behind_proposal _____
+tests/test_exit_yield_fast_lead.py:38: in test_blocking_fast_rear_has_a_reachable_lowering_only_behind_proposal
+    assert r['reason']=='selected_behind_gap'
+E   AssertionError: assert 'no_reachable_behind_gap' == 'selected_behind_gap'
+E
+E     - selected_behind_gap
+E     + no_reachable_behind_gap
+=========================== short test summary info ============================
+FAILED tests/test_exit_yield_fast_lead.py::test_target_slot_for_equal_or_faster_lead_is_reachable_and_idm_bounded[12.0]
+FAILED tests/test_exit_yield_fast_lead.py::test_target_slot_for_equal_or_faster_lead_is_reachable_and_idm_bounded[13.0]
+FAILED tests/test_exit_yield_fast_lead.py::test_target_slot_for_equal_or_faster_lead_is_reachable_and_idm_bounded[15.0]
+FAILED tests/test_exit_yield_fast_lead.py::test_blocking_fast_rear_has_a_reachable_lowering_only_behind_proposal
+4 failed, 2 passed in 1.63s

@@ -1,0 +1,118 @@
+{
+  "status": "PASS",
+  "purpose": "Targeted design and required code checks, no new native credit",
+  "full_python": {
+    "passed": 7763,
+    "skipped": 16,
+    "xfail": 8,
+    "log": "full-python.log",
+    "note": "Final runtime source. Afterwards only the ordering fixture budget was isolated from machine speed and one deterministic 200ms constructor-budget test added; final35focused checks pass."
+  },
+  "staged_checks": 35,
+  "isolated_timing": {
+    "passed": 4,
+    "existing_xpass": 1
+  },
+  "scoring_comfort_passed": 66,
+  "storage_guards_passed": 5,
+  "ssd_hdf_roundtrip_bytes": 8390656,
+  "native": {
+    "reused_passes": 49,
+    "all_129_dependencies_equal": true,
+    "independent_app_files": 189
+  },
+  "runtime_source_sha256": {
+    "av_stack/orchestrator.py": "442a7f309c26bd352425cea52bd54d0163b89dd5133c02ed9942025234c94241",
+    "av_stack/exit_coordination.py": "c51b477012d9800fa17e1d34c276ce75e94bcb2e9e900d3db60827d7640062d2",
+    "av_stack/exit_route.py": "f998f395a00b55ad3aef77fafc0287812d42f81dd8cbf6b39ba00079949dab64",
+    "av_stack/coordination_recovery_worker.py": "edcaf05b030f27892537070794446f105675374af78309609d7a195b3c0284d0",
+    "tests/test_staged_exit_admission.py": "6e0aa0d08271e0fd465ade13af4aee6ae88d9e10846529afa15defb4355692e6"
+  },
+  "backend": {
+    "source_sha256": "2007ef57bea5793b625ffbd334ae38130aebd72917c02455444234fa1a8646d2",
+    "loader_sha256": "2643b61d798d1506bacca4ca80b6a2ebcea55224dd5b0ed3e193c362cc850bd4",
+    "binary_sha256": "e07d75cc5d4eb4ca0bac06cb83ec220d6026afd9036a0f1cd5789392c4aee756",
+    "flags": [
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-fno-builtin-pow",
+      "-fno-builtin-sqrt"
+    ],
+    "command": [
+      "clang",
+      "-bundle",
+      "-undefined",
+      "dynamic_lookup",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-fno-builtin-pow",
+      "-fno-builtin-sqrt",
+      "-I/opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14",
+      "/Users/philtullai/.codex/worktrees/exit-delivery-c9-20261214/av/behavior/_actor_motion_native.c",
+      "-o",
+      "/var/folders/yl/72gwc1bn6z10zv81n_td182h0000gn/T/av-actor-kernel-pm61m9x8/_actor_motion_native.cpython-314-darwin.so",
+      "-lm"
+    ],
+    "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]",
+    "compiler": [
+      "clang"
+    ],
+    "copied_without_rebuild": true
+  },
+  "native_captures": 0,
+  "model_status": "PENDING",
+  "enabled_status": "UNRUN",
+  "production_promoted": false,
+  "retained_prior_failure": {
+    "candidate": 9,
+    "availability_percent": 98.558648111332,
+    "gate_percent": 99,
+    "raw_sha256": "4631f959619f5eba594eede9831b84c8a33de121d77cf19d1773705fdadd0a6c"
+  },
+  "published_logs": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-command-stage-c10-20261214/baseline-order4.log",
+      "original_sha256": "ab9aae6231b62943e7b3a6673fa9e64d169f76bd9bb56ed4501bd1d30c4a18d9",
+      "published": "order-before.log",
+      "published_sha256": "12f91d13f89e954de86c6d2facf3b71baabeee1dfeec8f1aff910fb9ddfceeae",
+      "transformation": "Trim trailing line/EOF whitespace in publication copy only; original failure text/content and original file retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-command-stage-c10-20261214/staging-final-r4.log",
+      "original_sha256": "edf991879256f7c49facd73100ab3946cf6823d5471190175684c071a46c0ee6",
+      "published": "staging.log",
+      "published_sha256": "edf991879256f7c49facd73100ab3946cf6823d5471190175684c071a46c0ee6",
+      "transformation": "Trim only trailing blank whitespace in publication copy; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-command-stage-c10-20261214/full-python-r2.log",
+      "original_sha256": "be10897d1ecf7f123664fa6948b98c40c5234a9eaf3e697be95ae1aef90025b2",
+      "published": "full-python.log",
+      "published_sha256": "be10897d1ecf7f123664fa6948b98c40c5234a9eaf3e697be95ae1aef90025b2",
+      "transformation": "Trim only trailing blank whitespace in publication copy; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-command-stage-c10-20261214/isolated-timing-r1.log",
+      "original_sha256": "e6f3d8abe4f6cb12d2a18f4b0c4c8796eb33878efdca1b9938a826588f062887",
+      "published": "isolated-timing.log",
+      "published_sha256": "e6f3d8abe4f6cb12d2a18f4b0c4c8796eb33878efdca1b9938a826588f062887",
+      "transformation": "Trim only trailing blank whitespace in publication copy; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-command-stage-c10-20261214/scoring-comfort-r1.log",
+      "original_sha256": "7d21c9f7f61b4b5fd20828a18c06d2a9e64dd7798fa8bb64b14a3892b7138370",
+      "published": "scoring-comfort.log",
+      "published_sha256": "7d21c9f7f61b4b5fd20828a18c06d2a9e64dd7798fa8bb64b14a3892b7138370",
+      "transformation": "Trim only trailing blank whitespace in publication copy; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-command-stage-c10-20261214/storage-guard-tests-20261213.log",
+      "original_sha256": "9310d484212a1fe2c33b4b8accdf50a2639f09ba039354f8448f8aa8d173e1ff",
+      "published": "storage-guards.log",
+      "published_sha256": "9310d484212a1fe2c33b4b8accdf50a2639f09ba039354f8448f8aa8d173e1ff",
+      "transformation": "Trim only trailing blank whitespace in publication copy; original retained"
+    }
+  ]
+}

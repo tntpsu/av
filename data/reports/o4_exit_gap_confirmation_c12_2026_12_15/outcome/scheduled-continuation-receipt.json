@@ -1,0 +1,15 @@
+{
+  "id": "6ea15013-153a-4a96-a201-51cf3a50eefb",
+  "kind": "device_only_current_thread_heartbeat",
+  "status": "ACTIVE",
+  "requested_local_time": "2026-12-15T05:30:00-05:00",
+  "timezone": "America/New_York",
+  "one_shot": true,
+  "creation_confirmed": true,
+  "local_view_confirmed": true,
+  "exact_next_run_timestamp_exposed": false,
+  "cloud_catalog_not_applicable": true,
+  "prompt_next_steps": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/NEXT_STEPS.md",
+  "runtime": "dd5b6cc0e8232998978beab93664d742156459f9",
+  "stopping_condition": "One frozen C12 candidate concluded or verified environment block; no full release/B06/promotion"
+}

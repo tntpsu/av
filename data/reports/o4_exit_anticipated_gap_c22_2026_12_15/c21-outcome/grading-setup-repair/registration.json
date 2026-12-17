@@ -1,0 +1,31 @@
+{
+  "status": "OFFLINE_GRADING_SETUP_REPAIR_NOT_DRIVING_RETRY",
+  "created_at": "2026-12-16T02:37:02.860730+00:00",
+  "original_plan_sha256": "2ecebf4755b24015cc67f537d251ba60fcb7a96724bd377f99789b9c8930eec3",
+  "original_registry_sha256": "494620691bc972014a1061f0c9e334188063ff6a4fff57b5b32ca47599b067e0",
+  "supplementary_registry_sha256": "ba3c2f9e2f5d38e5864c08096180ca445c0e1b7a5f31429111005f0bca64dede",
+  "original_helper_sha256": "36ce696eb2ca67b79a462711c92768614aecca9856e68cc68172d3078d31150a",
+  "repair_helper_sha256": "aa248e023e6a5ca67b753e69a3777817cf32bb055f177bcb8057d66319c81c04",
+  "source_registry": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-offline-20261214/artifacts/prepared-matrix-final/causal-cases.json",
+  "source_registry_sha256": "cd2e82bbcecda7ed6e1231290b2cd0c67f52d07e4e8a3ac46bd81cfb7f4eb8fc",
+  "previous_plan_sha256": "d29eeac2e7a9bf542fa1ff3097f2ec5d361a6ea52fdb2f0dfe1ffa982d02080f",
+  "exact_original_risk3": {
+    "actor_count": 3,
+    "nearby_radius_m": 75,
+    "minimum_nearby_cars": 0,
+    "minimum_nearby_fraction": 0,
+    "minimum_moving_preparation_s": 10,
+    "minimum_responding_actors": 0,
+    "minimum_response_duration_s": 0.5,
+    "speed_response_mps": 0.25,
+    "minimum_response_decel_mps2": 0.05,
+    "require_idm": false
+  },
+  "original_error_log_sha256": "3defc174f1507f09a051a7b5b2dfd4f9b504e9088d540a3ddfa284356fed7f7e",
+  "original_error": "KeyError: 'actor_count': risk3 level omitted from the holdout registry",
+  "frozen_pins_verified": 1497,
+  "grading_math_and_thresholds_unchanged": true,
+  "raw_acquisition_and_frozen_plan_unchanged": true,
+  "post_capture_change_explicit": true,
+  "scope": "Supply only the original pre-existing three-actor risk level omitted during holdout setup. All other registry bytes/values and the original analyze function remain unchanged. No new acquisition, no functional retry, no source or gate relaxation. Original failed setup attempt retained."
+}
