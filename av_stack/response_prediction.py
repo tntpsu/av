@@ -78,6 +78,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         self.qualification=self.qualification_packet=self.assessment=None
         self.has_unqualified_gap_responses=True
         self.model_configuration=deepcopy(model_config(route.config));self.model_identity=model_identity(self.model_configuration)
+        from av_stack.signal_experiment import load_experiment
+        self.signal_experiment=load_experiment(route,self.settings)
         if self.settings['mode']=='enabled':
             from behavior.response_evidence import load_qualification
             self.qualification=load_qualification(self.settings['qualification_path'],route.config,self.domain)
@@ -94,6 +96,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         snapshot=getattr(owner,'_camera_lane_snapshot',None) or {}
         count=getattr(model,'lane_count',None)
         if type(count) is not int or count<1:return None
+        if self.signal_experiment is not None:
+            return self.signal_experiment.request(self,owner)
         target=-1;side=0;physical=snapshot.get('physical_lane_index')
         ready=self.response_history.last is not None and self.response_history.unavailable_reason is None
         current=self.route.yield_runtime.current_observation
@@ -200,6 +204,9 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             or not r.last_intent.get('source_available')):
             self.last=self.unavailable('current_kinematics_and_first_command_required',obs.t);return
         seeds=self.response_history.freeze()
+        if self.signal_experiment is not None and (seeds[0].signal_origin!='accepted_command'
+            or decision.state in ('changing','abort') or obs.physical_lane!=self.signal_experiment.program.physical_lane):
+            self.last=self.unavailable('signal_experiment_requires_accepted_command_keep_lane',obs.t);return
         if seeds[0].target_lane<0 and all(s.response.phase==0 for s in seeds):
             # A current idle source cannot know a later own signal/probe. This
             # is a prospective current-input domain, not future-error selection.
@@ -232,7 +239,9 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         recorder=getattr(owner,'recorder',None)
         if recorder is None or not getattr(recorder,'output_file',None):return
         return dict(input=inp,owners=owners,role=role,response_seeds=seeds,
-            response_signal_policy=('cancel_at_source' if decision.state=='abort' else
+            response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else None,
+            response_signal_experiment_sha256=self.signal_experiment.sha256 if self.signal_experiment is not None else None,
+            response_signal_policy=('keep_signal_program' if self.signal_experiment is not None else 'cancel_at_source' if decision.state=='abort' else
                 'probe_physical_lane' if seeds[0].signal_origin=='native_probe' else 'path_completion'),
             source_unity_frame_count=raw['unityFrameCount'],source_recording_frame=recorder.frame_count,
             observation_period_s=r.lane_cfg.confirm_s,model_configuration=self.model_configuration,model_identity=self.model_identity)
@@ -246,7 +255,7 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
 
 def calculate_response_snapshot(job):
     from dataclasses import asdict
-    result=forecast_all_modes(job['input'],job['response_seeds'],owners=job['owners'],signal_policy=job['response_signal_policy'],horizon_s=12.)
+    result=forecast_all_modes(job['input'],job['response_seeds'],owners=job['owners'],signal_policy=job['response_signal_policy'],signal_program=job.get('response_signal_program'),horizon_s=12.)
     for value in result['forecasts'].values():
         value.update(role=job['role'],path=asdict(job['input'].path))
         value['trace']=[dict(**{k:v for k,v in point.items() if k!='actors'},actors=[asdict(a) for a in point['actors']]) for point in value['trace']]
@@ -256,5 +265,8 @@ def calculate_response_snapshot(job):
         source_unity_frame_count=job['source_unity_frame_count'],source_recording_frame=job['source_recording_frame'],
         model_configuration=job['model_configuration'],model_identity=job['model_identity'],first_control=asdict(job['input'].first_control),
         response_signal_origin=job['response_seeds'][0].signal_origin,
-        response_signal_policy=job['response_signal_policy'],observation_period_s=job['observation_period_s'])
+        response_signal_policy=job['response_signal_policy'],
+        response_signal_program=asdict(job['response_signal_program']) if job.get('response_signal_program') is not None else None,
+        response_signal_experiment_sha256=job.get('response_signal_experiment_sha256'),
+        observation_period_s=job['observation_period_s'])
     return result

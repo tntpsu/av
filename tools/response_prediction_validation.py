@@ -11,13 +11,22 @@ from tools.coordinated_prediction_validation import analyze as analyze_executed
 from tools.coordination_qualification import grade_errors
 
 
-def project_truth_branch(packet,truth_branch,signal_origin):
+def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment_sha256=None,expected_program=None):
     if truth_branch not in ('open','hold','close'):raise ValueError('Prospectively bound response branch required')
     if not isinstance(packet,dict) or packet.get('state')!='shadow':return packet
     if (packet.get('response_schema_version')!='conditional_driver_response_forecast_v1'
         or packet.get('command_authority') is not False or packet.get('qualified_for_admission') is not False
         or packet.get('pruned_modes')!=[] or packet.get('response_signal_origin')!=signal_origin):
         raise ValueError('Complete non-authoritative response packet required')
+    if packet.get('response_signal_experiment_sha256')!=expected_experiment_sha256:
+        raise ValueError('Prospectively bound own signal experiment required')
+    if expected_experiment_sha256 is not None:
+        from behavior.signal_program import KeepSignalProgram
+        if (signal_origin!='accepted_command' or packet.get('response_signal_policy')!='keep_signal_program'
+            or KeepSignalProgram.parse(packet.get('response_signal_program'))!=KeepSignalProgram.parse(expected_program)):
+            raise ValueError('Forecast own signal policy differs from registered experiment')
+    elif packet.get('response_signal_program') is not None:
+        raise ValueError('Unregistered own signal program')
     forecasts=packet.get('forecasts')
     if not isinstance(forecasts,dict) or set(forecasts)!={'open','hold','close'}:
         raise ValueError('Every retained conditional branch must remain in the artifact')
@@ -48,6 +57,16 @@ def analyze(recording,output,case_path,*,case_sha256):
         if not isinstance(track_source,str) or hashlib.sha256(track_source.encode()).hexdigest()!=case['track_sha256']:
             raise ValueError('Source-bound native world differs from prospective response case')
         settings=config['behavior']['route_intent']['response_prediction']
+        experiment_sha=settings.get('signal_experiment_sha256');program=None
+        if case.get('signal_experiment_sha256')!=experiment_sha:
+            raise ValueError('Prospective case and actual signal experiment differ')
+        if experiment_sha is not None:
+            source=Path(settings['signal_experiment_path']).read_bytes()
+            if hashlib.sha256(source).hexdigest()!=experiment_sha:
+                raise ValueError('Registered signal experiment source changed')
+            program=json.loads(source)['program']
+            if case['signal_origin']!='accepted_command' or case.get('signal_program')!=program:
+                raise ValueError('Prospective actual-command program required')
         if settings['domain_sha256']!=case['domain_sha256']:raise ValueError('Response domain differs from prospective case')
         track=yaml.safe_load(track_source)
         actors=[a for a in track.get('traffic_actors',[]) if a.get('enabled',True)]
@@ -60,7 +79,7 @@ def analyze(recording,output,case_path,*,case_sha256):
             audit=json.loads(line)
             if audit.get('modes')!=expected or audit.get('actorIds')!=list(range(len(expected))):
                 raise ValueError('Native audited world differs from the preregistered truth branch')
-    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin']))
+    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=program))
     out=Path(output);errors=json.loads((out/'errors.json').read_text())
     failures=grade_errors(errors,ErrorEnvelope(**ORIGINAL_POLICY))
     first=report['first_command_absolute_error']

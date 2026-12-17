@@ -1,5 +1,10 @@
 # Script Runbook
 
+## C26 actual-command signal-only development
+
+`tools.response_prediction_validation.analyze` additionally binds a signal-only case's `signal_experiment_sha256` and `signal_program` to the runtime's hashed manifest and every projected forecast. Supply the actual accepted-command origin. Missing,mismatched,changed or unregistered programs are rejected; all three raw branches and every eligible future error remain retained. The program is a known future own-intention policy,not a native traffic script. This API remains read-only and loads no archived controller snapshots. C25 native-probe cases without a program retain their original validation path. Signal-only development results do not qualify ordinary departures,returns or yield-on speed preparation.
+
+
 Single source of truth for what each top-level script does, when to use it, and whether it launches Unity.
 
 Response prediction development uses `behavior.route_intent.response_prediction` with explicit `mode: shadow`, a SHA-bound static simulation domain and legacy `coordination_mode: off`. It does not read native actor preference, response mode/phase or future scripts. All opening/holding/closing branches remain in immutable background artifacts; ordinary and mandatory new departures remain blocked without independent response qualification. The native response-traffic departure prohibition is still present. The default configuration is unchanged.

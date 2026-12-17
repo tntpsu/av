@@ -180,10 +180,10 @@ class ResponseHistory:
 
 class ConditionalDriver:
     """One branch's privately owned preference law, with unchanged IDM motion."""
-    def __init__(self, seed, *, signal_policy):
+    def __init__(self, seed, *, signal_policy, signal_program=None):
         if type(seed) is not ResponseSeed or seed.mode not in MODES or seed.response.mode != seed.mode:
             raise ValueError('Source-bound conditional response seed required')
-        if signal_policy not in ('probe_physical_lane', 'path_completion', 'cancel_at_source'):
+        if signal_policy not in ('probe_physical_lane', 'path_completion', 'cancel_at_source', 'keep_signal_program'):
             raise ValueError('Explicit future own-indication policy required')
         if seed.signal_origin not in ('native_probe', 'accepted_command') or (seed.signal_origin == 'native_probe') != (signal_policy == 'probe_physical_lane'):
             raise ValueError('Future indication policy differs from its actual source')
@@ -194,14 +194,22 @@ class ConditionalDriver:
             raise ValueError('Finite causal response state required')
         if max(abs(r.offset_mps),abs(r.from_offset),abs(r.target_offset)) > r.bounds.delta_mps or abs(r.offset_rate_mps2) > r.bounds.rate_mps2:
             raise ValueError('Conditional response exceeds its registered bounds')
+        from behavior.signal_program import KeepSignalProgram
+        if (signal_policy=='keep_signal_program') != (type(signal_program) is KeepSignalProgram):
+            raise ValueError('Explicit own signal program required only for signal-only forecasts')
         self.seed = deepcopy(seed)
         self.policy = signal_policy
+        self.program = signal_program
+        self.elapsed_s = 0.
 
     def bind(self, observation):
         if observation.time_s != self.seed.source_time_s:
             raise ValueError('Response seed and motion body epoch differ')
         if tuple(a.id for a in observation.actors) != tuple(k for k, _ in self.seed.domain.base_preferences):
             raise ValueError('Response and motion actor registries differ')
+        if self.program is not None and (observation.origin_lane!=observation.target_lane
+            or observation.origin_lane!=self.program.physical_lane or observation.lane_count!=self.program.lane_count):
+            raise ValueError('Signal-only forecast cannot introduce a lane change')
         return self._preferences(observation.actors)
 
     def for_recovery(self):
@@ -223,13 +231,17 @@ class ConditionalDriver:
             target = -1
         subject = next(a for a in actors if a.id == self.seed.domain.responder_id)
         state = self.seed.response
-        state.observe(target >= 0, target, subject.lane, abs(subject.lane - physical) == 1,
-                      subject.station_m - own_station)
-        state.step(dict(self.seed.domain.base_preferences)[subject.id], dt)
+        start=self.seed.source_time_s+self.elapsed_s
+        intervals=((target,dt),) if self.program is None else self.program.intervals(start,start+dt)
+        for target,duration in intervals:
+            state.observe(target >= 0, target, subject.lane, abs(subject.lane - physical) == 1,
+                          subject.station_m - own_station)
+            state.step(dict(self.seed.domain.base_preferences)[subject.id], duration)
+        self.elapsed_s+=dt
         return self._preferences(actors)
 
 
-def forecast_all_modes(observation, seeds, *, owners, signal_policy, horizon_s=None):
+def forecast_all_modes(observation, seeds, *, owners, signal_policy, horizon_s=None, signal_program=None):
     """Keep all hypotheses. Output is diagnostic and has no command authority."""
     from behavior.coordinated_prediction import rollout
     if type(seeds) is not tuple or any(type(s) is not ResponseSeed for s in seeds) or tuple(s.mode for s in seeds) != MODES:
@@ -240,7 +252,7 @@ def forecast_all_modes(observation, seeds, *, owners, signal_policy, horizon_s=N
     forecasts = {}
     for seed in seeds:
         forecast = rollout(observation, **owners, horizon_s=horizon_s,
-                           driver_response=ConditionalDriver(seed, signal_policy=signal_policy))
+                           driver_response=ConditionalDriver(seed, signal_policy=signal_policy,signal_program=signal_program))
         forecasts[seed.mode.name.lower()] = forecast
     return dict(schema_version='conditional_driver_response_forecast_v1',source_time_s=observation.time_s,
         source_unity_frame=seeds[0].source_unity_frame,command_authority=False,

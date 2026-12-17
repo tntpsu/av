@@ -1,6 +1,6 @@
 # C26 — actual-command response characterization before robust exits
 
-Status: detailed implementation plan, not an executable campaign or a departure permission. C25's six read-only development checks pass; its model remains unqualified for new departures. User priority remains exit coordination, then on-ramps. [C25 outcome](../../data/reports/o4_response_prediction_c25_2026_12_16/refinement/summary.json).
+Status: signal-only command owner and explicit future own-signal policy implemented;286focused checks PASS. Full regression/CI and fresh native command captures pending. No executable departure campaign or departure permission. C25's six read-only development checks pass; its model remains unqualified for new departures. User priority remains exit coordination, then on-ramps. [C25 outcome](../../data/reports/o4_response_prediction_c25_2026_12_16/refinement/summary.json).
 
 ## End goal and evidence boundary
 
@@ -44,3 +44,14 @@ The final enabled traffic-exit set must prove the slowdown creates the named ope
 Next implementation task: the frozen actual-command keep/cancel/resignal experiment boundary and its rejection tests, with native road departures still disabled. Recheck relevant source, native application/rendering, first-command and timing contracts before fresh design captures. Then implement speed-policy parity and independently bounded departure/return admission.
 
 No default promotion or merge. Protect existing01:30–05:30America/New_Yorkjobs. Full B05 still separately needs genuine own-lane follower hazard, multiple-lane preparation, curved preparation and the full highway qualification. B06 on-ramps follow B05; these prediction checks do not close it.
+
+
+## Signal-only implementation checkpoint — December17
+
+`behavior/signal_program.py` represents a finite start/cancel/resignal/cancel program using native physics time. The immutable program can select only an adjacent indication; it cannot carry steering,throttle,brake,speed or trajectory commands. `av_stack/signal_experiment.py` admits only a prospectively hashed development manifest bound to the current base model/configuration,domain,track,surface and keep-lane geometry. Response mode must be shadow,route unrequested,speed preparation off,road departures disabled and native probe absent. The experiment's hash is included in the final model/config identity; its base identity excludes that hash to avoid circular registration.
+
+Requests use the existing common queue,actual command identity and original camera feedback deadline. Missing current history,camera support,accepted-command provenance,current lane ownership or a finite matching body epoch produces cancellation. Experimental attribution stays in the normal journal feedback context. Native accepted-application,manual-override and stale-intention behavior remain unchanged. Native road departures remain disabled without a new permission escape hatch.
+
+Private read-only forecasts include the same known future own program and split response integration at its declared events. They continue to seed latent state only from actual past application history. This prevents a forecast from pretending an actual planned cancellation never happens. The signal-only policy rejects departure/return paths and native-probe sources. No branch is pruned and live controllers remain unmodified. The grader requires the same prospective program/hash in the case,runtime configuration and forecast packet and retains every eligible future error.
+
+286focused checks pass,including the real route factory,current body history,common publication queue,complete three-branch background calculation,program expiry and inside-step cancellation,all existing causal-source/refinement controls and32native reference cases/3,232sampled states. An initial preparation run used the system Python without YAML and lacked its fixture/grader setup; that failed log is retained. The completed preparation and subsequent checks pass. Fresh captures will separately establish actual native start,cancel,resignal,render parity and future errors; these unit checks establish no native or exit qualification.
