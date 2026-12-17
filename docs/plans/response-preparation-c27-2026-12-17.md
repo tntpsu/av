@@ -27,4 +27,4 @@ After selective evidence passes, register separate bounded departure integration
 
 ## Status
 
-Implementation and selective code checks in progress. No C27 native capture or qualification credit yet. Full matrix and actual traffic exit remain pending.
+Implementation d049c57 passes389focused checks,8,290full Python checks,4isolated timing checks plus the existing timingXPASS,and66scoring/comfort goldens. The8prospective120-second native cells are prepared;221native inputs and189private-player files match the retained143native-test evidence. Exact-head CI and fresh captures remain pending. No C27 native capture or qualification credit yet. Full matrix and actual traffic exit remain pending.

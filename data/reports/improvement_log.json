@@ -4275,5 +4275,22 @@
     "detection_method": "Native actual-transition/journal analysis:160actual transitions vs4planned,79fresh camera-eligible cancellation requests during signal-on;four pre-fix ordering regressions fail.",
     "detection_delay_iterations": 0,
     "validation": "296affectedPASS;full/CI and corrected fresh native checks pending. Native/controller/CNN/thresholds unchanged. Follow-up runtime a7c3b16/CI312:full8239,timing,66golden PASS;three awake native command cases PASS22080correlatedpoints/zero violations andexactly4transitions each underregistered v3;42evaluator guards. Three screen-off cases pending active Jump Desktop. Original failed drive and v2 false echo mismatch preserved."
+  },
+  {
+    "date": "2026-12-17",
+    "commit": "d049c57c020cac2bc1d481b94e61aeafa70ee53f",
+    "commit_summary": "Add bounded keep-lane speed preparation with complete future speed-policy parity",
+    "issue": "Signal-only development does not exercise the evolving ego slowdown, finite request expiry or dynamic road budget needed before traffic-exit integration.",
+    "deduction_eliminated": "None claimed;389focused/8290full checks pass;fresh native and independent qualification pending.",
+    "tracks_affected": [
+      "C27 response speed-preparation laboratory",
+      "B05 traffic-exit coordination"
+    ],
+    "root_cause": "A new speed-preparation experiment needs an explicit source-bound owner and the same current-kinematics policy/budget in each conditional forecast.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Bind development authority, window, speed policy, source/world identity and complete conditional physical forecasts prospectively;verify live resolver,ACC,rear safety and expiry.",
+    "detection_method": "Code-path audit and actual runtime-to-speed-resolver/private forecast integration checks;original budget AST equality.",
+    "detection_delay_iterations": 0
   }
 ]
