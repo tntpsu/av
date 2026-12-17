@@ -2,7 +2,7 @@
 
 Updated 2026-12-16. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
-**Active next slice:** C24 bounded driver reactions pass all eight awake/asleep world checks. Build current-kinematics response hypotheses and qualified uncertainty, then accepted-command signaling and robust exit integration. Current private mode/preference/phase fields are diagnostics only. Remaining B05 follower/preparation/full-release obligations still precede B06. [Next plan](../plans/driver-response-prediction-r2-2026-12-16.md).
+**Active next slice:** C25 response hypotheses and the gated planner integration are implemented. Six fresh opening/holding/closing native-probe checks pass awake/asleep (61,002 correlated comparisons; zero original-envelope violations). This is targeted read-only development evidence. Build and validate actual-command signaling/cancellation, lowering-only speed preparation and independently bounded departure/recovery characterization, then development-disjoint holdouts before enabling robust response-aware exits. Native private mode/preference/phase remain audit-only. B05's follower/preparation/full-release obligations still precede B06. [Next plan](../plans/response-exit-characterization-c26-2026-12-16.md).
 
 ## How work is selected
 

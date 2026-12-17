@@ -4256,6 +4256,6 @@
     "prevention": "Separate estimate revisions from elapsed physics, intersect the original same-body source intervals, preserve every native kinematic/indication check, and regress with the actual failed native rows.",
     "detection_method": "Original HDF reason timeline and causal history replay:181same-body refinements, max5.47e-9m; native fields unchanged.",
     "detection_delay_iterations": 0,
-    "validation": "187 affected checks PASS; full regression/CI and corrected fresh model captures pending. Native source/player unchanged; no threshold relaxed."
+    "validation": "187 affected checks PASS; full regression/CI and corrected fresh model captures pending. Native source/player unchanged; no threshold relaxed. Follow-up: corrected runtime f527385/CI309 PASS; full8166 plus4restored report checks,isolated timing,66golden/comfort and28capture guards PASS. Six fresh read-only native-probe checks PASS awake/asleep:61,002correlated future comparisons,zero original-envelope violations. No independent model or new exit authority; original failed capture retained."
   }
 ]
