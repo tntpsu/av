@@ -4239,5 +4239,23 @@
     "detection_method": "Pre-acquisition conditional-execution review and 74 real model/route/source/validation regressions",
     "detection_delay_iterations": 0,
     "validation": "74 affected checks PASS. Required final-source full local/CI checks pending; native source/player unchanged; no native captures attempted."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "df23bbd8a5effdeb49eade8d2bb7bf2b2816d453",
+    "commit_summary": "Preserve response history across bounded same-body position refinements",
+    "issue": "The first native design drive passed physical and mechanism gates but emitted zero model forecasts because a tiny same-epoch camera station refinement latched prediction unavailable.",
+    "deduction_eliminated": "No native model or exit success claimed. Original failure and raw recording retained.",
+    "tracks_affected": [
+      "C25 opening-response native design",
+      "same-body camera refinements"
+    ],
+    "root_cause": "The new history equated an assisted estimate revision with a change to immutable native body state.",
+    "process_stage": "design",
+    "process_sub": "state-discretization",
+    "prevention": "Separate estimate revisions from elapsed physics, intersect the original same-body source intervals, preserve every native kinematic/indication check, and regress with the actual failed native rows.",
+    "detection_method": "Original HDF reason timeline and causal history replay:181same-body refinements, max5.47e-9m; native fields unchanged.",
+    "detection_delay_iterations": 0,
+    "validation": "187 affected checks PASS; full regression/CI and corrected fresh model captures pending. Native source/player unchanged; no threshold relaxed."
   }
 ]
