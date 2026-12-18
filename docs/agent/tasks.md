@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-18 — C29 six-case selective design PASS; C30 actual reachable return next. Previous: 2026-12-18 — controlled departure validation.
+**Last updated:** 2026-12-18 — C30 recovery owner trace and measured-source diagnostic. Previous: 2026-12-18 — C29 six-case selective design PASS.
+
+**Active C30 prerequisite checked:** The two C29 actual departures have hash-verified read-only return diagnostics and 20 existing recovery checks pass. No cancellation/return has executed. The existing return is path-based with an identified tracking reserve; current measured-state/uncertainty/actuator support needs integration before a development intent. No fixed timeout is inferred from the diagnostic. [Evidence](../../data/reports/o4_response_return_c30_2026_12_18/prerequisite/README.md) · [Active plan](../plans/response-return-c30-2026-12-18.md).
 
 **C29 selective design PASS:** All six registered awake/asleep cases pass: two actual lane changes with continued driving, four holding/permission-off controls, 128,890 correlated future comparisons and zero envelope violations. This is bounded simulator development evidence; independent model and traffic-exit qualification remain open. Final publication-head CI is verified separately. [Evidence](../../data/reports/o4_response_departure_c29_2026_12_18/completed-design/README.md).
 

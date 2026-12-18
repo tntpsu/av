@@ -1,6 +1,6 @@
 # C30: one actual reachable return through the existing owners
 
-Status: next finite development goal; design and execution not started. C29 selective departure/continuation evidence is complete on its frozen source. Preserve that source and every earlier failure.
+Status: active finite development goal. Initial owner trace and read-only geometry diagnostic complete; physical return and measured-state reachability integration remain NOT MET. C29 selective departure/continuation evidence is complete on its frozen source. Preserve that source and every earlier failure.
 
 ## End goal
 
@@ -24,3 +24,21 @@ Run affected and required shared code checks, isolated timing, scoring/comfort, 
 ## Capability roadmap after C30
 
 Independent development-disjoint whole-drive model holdouts follow (the 36-cell reader is a floor), then current-source response-aware traffic exits and remaining B05 follower/multilane/curved/control/full-release coverage. Maps continue supplying route/planning context and declared simulation assistance remains explicit. Real side/rear observability and its sensor uncertainty require separate capability work. On-ramps remain after the traffic-exit goal; the full highway qualification is a separately scheduled frozen campaign.
+
+## First prerequisite completed
+
+Read-only comparison of the two C29 actual departures uses their exact public executed-path JSON and current recorded camera station/speed, with every input verified against the C29 artifact manifest. The production geometry has 111 awake and 115 asleep changing frames. The last sampled reference-reachable states occur 1.24 s / 1.18 s after commitment; the first sampled unreachable states occur 1.28 s / 1.26 s. An additional sensitivity debit for existing camera/delivery uncertainty and observed tracking offset leaves its last nonnegative samples at 1.02 s / 1.04 s. These are observations on two development drives, not policy constants, interpolated boundaries or dynamic measured-state proofs. Twenty existing focused recovery tests pass. [Results, limitations and reproducible helper](../../data/reports/o4_response_return_c30_2026_12_18/prerequisite/README.md).
+
+| Responsibility | Current owner and finding | Integration consequence |
+| --- | --- | --- |
+| Current measured state | camera snapshot: joint mean/covariance, body/course state, physics epoch, image age and deadline | Preserve this source and uncertainty; no raw lateral/heading truth fallback. |
+| Cancellation decision | LaneChangePlanner.step only enters return when the current target's MOBIL term is unsafe | A development intent needs an explicit independently bound interface; do not fake an unsafe actor or mutate planner phase. |
+| Reachability | abort_reachable constructs from the planned path's derivatives plus the existing 0.20 m identified tracking reserve | It does not integrate measured lateral velocity uncertainty/actuator state. Establish that support before treating a camera debit as a safe-return bound. |
+| Reference and control | arrest_then_return / TwoPhaseReturnPath, then the shared camera and inter-frame writers | Keep distance parameterization, continuous offset/heading/curvature and existing longitudinal owner. |
+| Indication | current camera command trace asks the response runtime for the request; abort state requests cancellation | Verify actual publisher/native receipt and first physics use. A private cancel-at-source forecast is insufficient. |
+| Forecast | ResponseCoordinationRuntime.snapshot already labels executed_recovery and retains all modes | Bind the actual accepted return path, cancellation and first command to the same current source. No model admission vote. |
+| Native target | ResponseDepartureExperiment accepts origin targets through normal bridge/deadline protections | Independently verify actual accepted trace, physical containment/settling and signal cancellation; native target acceptance alone is not completion. |
+
+The active-response admission method returns early for an already changing/aborting path. A new cancellation request cannot be implemented by changing a later experiment-admission result. It must reach the existing planner's actual decision input with exact current source/path ownership. Normal continuation keeps control when the request is unavailable, stale or unreachable.
+
+The next bounded implementation slice is measured-state reachability support and its negative tests, then the smallest source-bound cancellation interface. Register exact trigger conditions and fresh cases before acquisition. Do not convert the roughly one-second diagnostic window into an arbitrary new driving constraint. No new simulator drive, physical return, model qualification or traffic-exit credit is claimed by this prerequisite.

@@ -1,6 +1,8 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-18 — C29 selective design evidence published; C30 actual reachable return next. Previous: 2026-12-18 — active-heading metric/source correction.
+**Last updated:** 2026-12-18 — C30 recovery owner trace and measured-source diagnostic. Previous: 2026-12-18 — C29 six-case selective design PASS.
+
+**Active C30 prerequisite checked:** The two C29 actual departures have hash-verified read-only return diagnostics and 20 existing recovery checks pass. No cancellation/return has executed. The existing return is path-based with an identified tracking reserve; current measured-state/uncertainty/actuator support needs integration before a development intent. No fixed timeout is inferred from the diagnostic. [Evidence](../../data/reports/o4_response_return_c30_2026_12_18/prerequisite/README.md) · [Active plan](../plans/response-return-c30-2026-12-18.md).
 
 **C29 controlled departure/continuation design checks PASS:** All six awake/asleep opening/holding/off cases meet every original gate; two physical changes and four no-change controls.128,890 correlated comparisons,0 violations, minimum camera99.724843%, all five3sigma100%, minimum layer99.599817. Original failures stay preserved and final publication-head CI is checked separately. This does not close B05/model qualification. [Evidence](../../data/reports/o4_response_departure_c29_2026_12_18/completed-design/README.md).
 

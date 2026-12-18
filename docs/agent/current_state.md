@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-18 — C29 six-case selective design PASS; C30 actual return next. Previous: 2026-12-18 — active-heading metric/source correction.
+**Last updated:** 2026-12-18 — C30 recovery owner trace and measured-source diagnostic. Previous: 2026-12-18 — C29 six-case selective design PASS.
+
+**Active C30 prerequisite checked:** The two C29 actual departures have hash-verified read-only return diagnostics and 20 existing recovery checks pass. No cancellation/return has executed. The existing return is path-based with an identified tracking reserve; current measured-state/uncertainty/actuator support needs integration before a development intent. No fixed timeout is inferred from the diagnostic. [Evidence](../../data/reports/o4_response_return_c30_2026_12_18/prerequisite/README.md) · [Active plan](../plans/response-return-c30-2026-12-18.md).
 
 **C29 selective design checks PASS:** All six original210s cases pass awake/asleep: two completed lane changes with continued driving, four holding/permission-off controls,128,890 correlated future comparisons and zero original-envelope violations. Camera availability≥99.724843%, all five3sigma coverages100%, max lateral error0.030247m, minimum scored layer99.599817. Runtime7001975/CI326 and grader7d13113/CI328 stay frozen; all source/raw hashes are verified and original failed assessments remain. Final publication-head CI is checked separately. This is a three-actor wide-gap laboratory result with declared map/GNSS/simulated traffic assistance, no new model/default/exit authority or B05 completion. [Evidence](../../data/reports/o4_response_departure_c29_2026_12_18/completed-design/README.md).
 
