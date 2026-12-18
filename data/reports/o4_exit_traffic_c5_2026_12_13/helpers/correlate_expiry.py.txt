@@ -1,0 +1,22 @@
+from pathlib import Path
+import sys,json,collections
+import h5py,numpy as np
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'));r=json.loads((D/'artifacts/admission-traffic-exit-c5/awake_enabled/receipt.json').read_text())['recordings'][0]
+with h5py.File(r['path'],'r') as f:
+ rows=[json.loads(x) for x in f['control/route_intent_json'][:]];enq={};seen=set();events=[]
+ for raw in f['vehicle/control_client_events_json'][:]:
+  for e in json.loads(raw).get('events',[]):
+   if e['stage']=='enqueued':enq[(e['session'],e['command_seq'])]=e
+ for i,raw in enumerate(f['vehicle/command_trace_events_json'][:]):
+  for e in json.loads(raw).get('events',[]):
+   k=(e.get('session'),e.get('command_seq'))
+   if e.get('stage')=='feedback_expired' and k not in seen:
+    seen.add(k);events.append(dict(frame=i,time_s=e['physics_time_s'],source=enq[k].get('source',{}),decision=rows[i].get('coordination_decision')))
+ groups=collections.defaultdict(list)
+ for i,row in enumerate(rows):
+  d=row.get('coordination_decision') or {};g=d.get('result') if d.get('primary') else 'no_complete_assessment'
+  for k in ['perf_perception_ms','perf_planning_ms','perf_control_ms','perf_hdf5_write_ms','e2e_latency_ms']:
+   if k in f['control']:groups[(g,k)].append(float(f['control'][k][i]))
+ summary=[dict(group=k[0],field=k[1],count=len(v),percentiles=np.nanpercentile(v,[0,50,95,99,100]).tolist()) for k,v in groups.items()]
+ out=dict(events=events,by_current_result=dict(collections.Counter((x['decision'] or {}).get('result') for x in events)),phase_groups=summary)
+(D/'expiry-correlation.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='events'},indent=2))

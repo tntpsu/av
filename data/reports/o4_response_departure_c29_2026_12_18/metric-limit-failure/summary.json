@@ -1,0 +1,2788 @@
+{
+  "status": "NOT_MET",
+  "runtime_head": "70019757ac137c27b7d546ec8771d993be9bff7d",
+  "case": "awake_open_on_c29_metric_limit",
+  "valid_acquisition": true,
+  "raw": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.h5",
+    "sha256": "7b719de9b261bad95dd1900c32d581150907c7e420e9f29b838f597e52ca85ae"
+  },
+  "original_report": {
+    "status": "NOT_MET",
+    "original_physical_status": "NOT_MET",
+    "original_physical_failures": [
+      "scored_layer_below95"
+    ],
+    "model": {
+      "schema": "driver_response_prediction_assessment_v1",
+      "status": "PASS",
+      "case": {
+        "schema": "driver_response_validation_case_v1",
+        "partition": "development",
+        "id": "c29_metric_limit_open_on",
+        "truth_branch": "open",
+        "signal_origin": "accepted_command",
+        "track_sha256": "457664ae96c5275fc38f5283bb9ac6b92a2aba5c3382ada2126a7a27cf830864",
+        "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+        "duration_s": 210,
+        "source_selection": "current_source_selected_departure_or_continuation",
+        "departure_experiment_sha256": "72bad8e6091fcadbad37f5804491c4d124cb52659b42fe39d72c9d98cac09ff8"
+      },
+      "prospective_case_sha256": "ea11f16b5b5a2bd719d406a102a1499f5bfd324cf126df30a68ae4c5bc8e91f8",
+      "recording_sha256": "7b719de9b261bad95dd1900c32d581150907c7e420e9f29b838f597e52ca85ae",
+      "policy": {
+        "horizon_s": 12,
+        "own_station_m": 0.1,
+        "own_station_rate_mps": 0.4,
+        "own_station_accel_mps2": 0,
+        "own_speed_mps": 1.2,
+        "own_speed_rate_mps2": 0,
+        "actor_station_m": 1,
+        "actor_station_rate_mps": 0.05,
+        "actor_station_accel_mps2": 0,
+        "actor_speed_mps": 0.15,
+        "actor_speed_rate_mps2": 0.01
+      },
+      "scored_future_points": 2069,
+      "envelope_violations": 0,
+      "violations": [],
+      "truth_branch_policy": "One prebound branch for every future point; other branches retained in original hashed artifacts",
+      "command_authority": false,
+      "qualified_for_admission": false
+    },
+    "signal": {
+      "status": "PASS",
+      "failures": [],
+      "actual_transitions": [
+        {
+          "seq": 1,
+          "target_lane": 2,
+          "planned_time_s": 60.0,
+          "applied_time_s": 60.099978706065755,
+          "latency_s": 0.09997870606575532,
+          "session": "70c9d44caf1d44aa804621e2bf533384",
+          "command_seq": 1676
+        },
+        {
+          "seq": 2,
+          "target_lane": -1,
+          "planned_time_s": 161.29994285005668,
+          "applied_time_s": 161.35994282879818,
+          "latency_s": 0.059999978741501536,
+          "session": "70c9d44caf1d44aa804621e2bf533384",
+          "command_seq": 4481
+        }
+      ],
+      "deadline_binding": "Original command-clock validation plus exact native receive/copy/physics/application deadline equality;actual application must also be within published deadline",
+      "native_probe": false,
+      "startup_unavailable_receipt_rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "common_command_identities_verified": true
+    },
+    "mechanism": {
+      "status": "PASS",
+      "failures": [],
+      "commits": [
+        3442
+      ],
+      "completion_frame": 3553,
+      "native_commit_identities": [
+        [
+          "70c9d44caf1d44aa804621e2bf533384",
+          4361,
+          156.0999446924603
+        ]
+      ],
+      "native_max_samples": 10303,
+      "startup_unavailable_receipt_rows": [],
+      "scored_response_phases": [
+        3,
+        4
+      ],
+      "monitored_operating_assumption_not_general_plant_proof": true,
+      "independent_qualification_credit": false,
+      "native_private_truth_used_for_audit_only": true,
+      "new_exit_authority": false
+    },
+    "recording_sha256": "7b719de9b261bad95dd1900c32d581150907c7e420e9f29b838f597e52ca85ae",
+    "purpose": "selective_controlled_departure_response_prediction_design",
+    "new_exit_authority": false,
+    "independent_qualification_credit": false,
+    "qualifying_full_milestone": false
+  },
+  "physical": {
+    "schema_version": "exit_traffic_development_v1",
+    "status": "NOT_MET",
+    "failures": [
+      "scored_layer_below95"
+    ],
+    "case": {
+      "id": "response_departure_c29_metric_limit_open_on",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-metric-limit-20261218/artifacts/departure-design/open_on.yml",
+      "duration_s": 210,
+      "expected": "mainline",
+      "physical_case": "stay_mainline",
+      "requested": false,
+      "yield_behind": false,
+      "level": "risk3",
+      "request_station_m": 0,
+      "require_ego_response": false,
+      "mode": "open",
+      "response_actor_index": 1,
+      "departure_permission": true,
+      "expected_commits": 1,
+      "families": [
+        "controlled_response_departure_development"
+      ],
+      "initial_relative_role": 1
+    },
+    "regime": "awake",
+    "density": {
+      "status": "PASS",
+      "failures": [],
+      "actor_count": 3,
+      "moving_preparation_s": 208.23992621882084,
+      "moving_preparation_frames": 4596,
+      "nearby_radius_m": 75,
+      "minimum_required_nearby": 0,
+      "nearby_frame_fraction": 1.0,
+      "nearby_time_fraction": 1.0000000000000002,
+      "nearby_all_lanes_fraction": 0.0,
+      "nearby_count_percentiles": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "responding_actors": 0,
+      "follower_ego_response_s": 156.99994437358276,
+      "minimum_ego_led_accel_mps2": -0.000614907534327358,
+      "minimum_actor_pair_gap_bound_m": 1692.504150390625,
+      "actor_station_bound_m": 1.0,
+      "evidence_scope": "native_root_preparation_only",
+      "minimum_ego_actor_gap_bound_m": 189.38397755341126
+    },
+    "physical": {
+      "schema_version": "physical_exit_grade_v1",
+      "case": "stay_mainline",
+      "status": "PASS",
+      "failures": [],
+      "frames": 4629,
+      "moving_frames": 4596,
+      "native_moving_camera_availability_pct": 99.80417754569191,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.03024608327777356,
+      "physical_exit_completed": false,
+      "body_prepared_before_boundary": false,
+      "end_root_station_m": 2860.613865376147,
+      "end_branch_station_m": null,
+      "gore_entry_frames": [],
+      "off_pavement_frames": [],
+      "prohibited_crossing_frames": [],
+      "assistance": [
+        "ideal simulator GNSS scalar map station",
+        "simulated own sensors",
+        "gt_lane_table front/side/rear"
+      ],
+      "body_dimensions_m": {
+        "width": 1.9,
+        "length": 4.43
+      },
+      "route_states": {
+        "unavailable": 5,
+        "approach": 4624
+      },
+      "scenario_evidence": {
+        "commit_frames": [
+          3442
+        ],
+        "abort_frames": [],
+        "unsafe_gap_frames": []
+      }
+    },
+    "layers": {
+      "Perception": 100.0,
+      "Trajectory": 99.59981654732022,
+      "Control": 99.99999246942662,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 92.05607476635514,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "clocks": {
+      "camera": {
+        "supported": true,
+        "reason": "direct_physics_clock_provenance",
+        "frames": 4629,
+        "metadata_valid_frames": 4629,
+        "monotonic_valid_frames": 4629,
+        "pose_supported_frames": 4629,
+        "observed_valid_frames": 4629
+      },
+      "vehicle": {
+        "supported": true,
+        "reason": "direct_physics_clock_provenance",
+        "frames": 4629,
+        "metadata_valid_frames": 4629,
+        "monotonic_valid_frames": 4629,
+        "pose_supported_frames": 4629,
+        "observed_valid_frames": 4629
+      }
+    },
+    "command_summary": {
+      "enqueued_commands": 5666,
+      "client_events": 16998,
+      "unity_events": 16841,
+      "physics_applied_commands": 5495,
+      "verified_primary_commands": 5495,
+      "startup_commands": 0,
+      "unavailable_applied_commands": 0,
+      "failures": 0,
+      "writer_counts": {
+        "camera": 4458,
+        "interframe": 1037
+      },
+      "feedback_label_counts": {
+        "camera_lane_map_context": 5377,
+        "camera_lane_map_context_change_path": 118
+      },
+      "command_outcomes": {
+        "input_update": 167,
+        "expired_feedback_safe_stop": 18,
+        "physics_input": 5478,
+        "received": 2,
+        "posted_or_end_censored": 1
+      },
+      "capture_to_physics_ms": {
+        "min": 79.99997165532591,
+        "p50": 119.99995748299597,
+        "p95": 139.99995039682744,
+        "p99": 159.99994331066603,
+        "max": 199.99992913832898
+      },
+      "image_capture_to_physics_ms": {
+        "min": 69.79861819728228,
+        "p50": 113.39552154194621,
+        "p95": 136.79771329364314,
+        "p99": 152.7323089569171,
+        "max": 186.33838577097526
+      },
+      "capture_to_receive_ms": {
+        "min": 69.82038690476244,
+        "p50": 113.73432539681971,
+        "p95": 136.82598214285449,
+        "p99": 153.167687074845,
+        "max": 186.62305130385624
+      },
+      "receive_to_input_copy_ms": {
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "input_copy_to_physics_ms": {
+        "min": 0.00024801585141176474,
+        "p50": 9.852770691594515,
+        "p95": 19.36624220520571,
+        "p99": 19.92633290817423,
+        "max": 19.999716553286362
+      },
+      "sensor_to_physics_ms": {
+        "min": 39.99998582764874,
+        "p50": 79.99997165532591,
+        "p95": 99.9999645691787,
+        "p99": 119.99995748299335,
+        "max": 139.99995039682744
+      },
+      "expired_feedback_commands": 18,
+      "last_recorded_pose_physics_time_s": 210.6999253472222,
+      "expiry_events_during_recorded_pose_interval": 18,
+      "expiry_events_after_last_recorded_pose_tail": 0,
+      "expiry_events_without_recorded_pose_bound": 0,
+      "startup_unapplied_physics_rows": 0,
+      "beyond_research_200ms": 0,
+      "sampled_active_pose_age_ms": {
+        "min": 79.99997165532591,
+        "p50": 139.99995039682744,
+        "p95": 179.99993622448864,
+        "p99": 199.99992913832187,
+        "max": 199.99992913832898
+      },
+      "sampled_active_image_capture_age_ms": {
+        "min": 75.7692814625841,
+        "p50": 126.62532596371534,
+        "p95": 163.44372874149826,
+        "p99": 180.19687443310633,
+        "max": 199.84357993197932
+      },
+      "sampled_held_beyond_research_200ms": 0,
+      "host_queue_ms": {
+        "min": 0.031082890927791595,
+        "p50": 0.1216251403093338,
+        "p95": 0.8593339007347822,
+        "p99": 1.1244268156588082,
+        "max": 2.351542003452778
+      },
+      "host_http_roundtrip_ms": {
+        "min": 0.3947494551539421,
+        "p50": 1.4564795419573784,
+        "p95": 3.674708306789398,
+        "p99": 5.059008020907642,
+        "max": 10.463709011673927
+      }
+    },
+    "tracking_overhead": {
+      "status": "ok",
+      "changes": [
+        {
+          "length_m": 46.34,
+          "design_speed_mps": 9.0,
+          "v_max_mps": 9.0,
+          "speed_over_design": 1.0,
+          "outran_design_speed": false,
+          "target_max_mps": 9.0,
+          "target_over_design": 1.0,
+          "outran_cause": null,
+          "t0_s": 155.12,
+          "t1_s": 160.28,
+          "frames": [
+            3442,
+            3552
+          ],
+          "duration_s": 5.15,
+          "car_p95": 0.871,
+          "path_p95": 0.762,
+          "rho_measured": 0.143,
+          "rho_planner": 0.5,
+          "a_rem": 1.177,
+          "budget": 1.177,
+          "peak_abs_error_m": 0.061,
+          "car_over_budget": false,
+          "under_reserved": false
+        }
+      ],
+      "rho_planner": 0.5,
+      "budget": 1.1772,
+      "car_rate_clock": "physics_step",
+      "car_rate_clock_label": "direct native physics metadata",
+      "path_rate_clock": "direct_native_physics",
+      "max_rho_measured": 0.143,
+      "max_car_p95": 0.871
+    },
+    "decision": {
+      "status": "ok",
+      "violations": [],
+      "n_commits": 1,
+      "n_aborts": 0,
+      "n_commit_past": 0,
+      "enabled": true,
+      "threshold_mps2": 0.3,
+      "max_duration_s": 6.0,
+      "in_lane_fraction_source": "lane_geometry",
+      "in_time_prediction": "idm_following",
+      "in_time_margin_s": 0.5,
+      "events": [
+        {
+          "frame": 3442,
+          "kind": "commit",
+          "reason": "committed",
+          "t_s": 155.12,
+          "from": 1,
+          "to": 2,
+          "incentive_mps2": 0.49153098464012146,
+          "safety_margin_mps2": 2.987649917602539,
+          "duration_s": 5.1471357345581055,
+          "length_m": 46.34170150756836,
+          "speed_mps": 9.003396034240723,
+          "lane_width_m": 3.6000001430511475,
+          "regime_before": 1.0,
+          "permitted": 1,
+          "abort_clearance_m": null,
+          "abort_turnaround_m": null,
+          "progress": null,
+          "in_lane_predicted_s": 3.3499999046325684,
+          "min_gap_m": 187.4120330810547,
+          "acc_owner_frames_in_window": 193,
+          "development_experiment_permission": {
+            "schema": "replayed_development_departure_permission_v1",
+            "manifest_sha256": "72bad8e6091fcadbad37f5804491c4d124cb52659b42fe39d72c9d98cac09ff8",
+            "time_s": 156.05994470663265,
+            "model_qualified": false,
+            "exit_qualified": false,
+            "experiment_only": true,
+            "separation": {
+              "schema": "characterization_separation_prerequisite_v1",
+              "state": "kinematically_separated",
+              "actors": [
+                {
+                  "id": "traffic/0",
+                  "initial_relative_role": 1,
+                  "initial_center_gap_lower_m": 822.2429327533986,
+                  "maximum_closing_rate_mps": 10.000000000000002,
+                  "required_center_gap_m": 6.690169943749478,
+                  "required_initial_center_gap_upper_m": 126.69016994374954,
+                  "minimum_center_gap_lower_m": 702.2429327533985,
+                  "minimum_body_clearance_lower_m": 695.5527628096489,
+                  "separated": true
+                },
+                {
+                  "id": "traffic/1",
+                  "initial_relative_role": 1,
+                  "initial_center_gap_lower_m": 192.21388001902366,
+                  "maximum_closing_rate_mps": 10.000000000000002,
+                  "required_center_gap_m": 6.690169943749478,
+                  "required_initial_center_gap_upper_m": 126.69016994374954,
+                  "minimum_center_gap_lower_m": 72.2138800190236,
+                  "minimum_body_clearance_lower_m": 65.52371007527411,
+                  "separated": true
+                },
+                {
+                  "id": "traffic/2",
+                  "initial_relative_role": -1,
+                  "initial_center_gap_lower_m": 876.7908807231637,
+                  "maximum_closing_rate_mps": 10.540000915527346,
+                  "required_center_gap_m": 6.690169943749478,
+                  "required_initial_center_gap_upper_m": 133.17018093007766,
+                  "minimum_center_gap_lower_m": 750.3108697368355,
+                  "minimum_body_clearance_lower_m": 743.6206997930859,
+                  "separated": true
+                }
+              ],
+              "horizon_s": 12.0,
+              "command_authority": false,
+              "native_speed_bounds_verified": false,
+              "source_and_geometry_admission_verified": false,
+              "independent_model_qualification": false,
+              "scope": "conditional straight-road geometric prerequisite; not maneuver admission"
+            }
+          },
+          "in_lane_time_s": 3.342518845305251,
+          "in_lane_fraction": 0.6493939570018017,
+          "in_lane_predicted_replay_s": 3.349999999999996
+        }
+      ]
+    },
+    "collisions": 0,
+    "registry_sha256": "b2ecb2d56cb08620ceba3c8ea7cb6bf23840b741449febd216fac58dcb93c0f3",
+    "recording_sha256": "7b719de9b261bad95dd1900c32d581150907c7e420e9f29b838f597e52ca85ae",
+    "surface_sha256": "e26b13f88db41b02d4ff1942e51f5088dae720353d62c6b420ad49aa34c529ea",
+    "evidence_scope": "targeted_development",
+    "assistance": "Native fixed-lane actors, gt_lane_table, simulator own sensors and GNSS station; no new sensors. Forecast guidance uses only current traffic, not future YAML profiles.",
+    "full_original_matrix_requalified": false
+  },
+  "retained_artifacts": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._assessment",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/._design-report.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/._physical-assessment",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/._prediction-assessment",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/design-report.json",
+      "sha256": "7bdc8e30d631fd455ce98b401b1a8d78ea4c432d465ef37597bad88a216d47d8",
+      "bytes": 3565
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/._cadence.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/._command-clock.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/._lint.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/._physical.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/._report.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/._summary.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/cadence.json",
+      "sha256": "f932d0818d9a69b62f7d2f6ffd0921e422ba2c3538c168b6901332f6eee06e8d",
+      "bytes": 485
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/command-clock.json",
+      "sha256": "a0fd79bff484425ba41aff662ccb224b39ddb34ce5aec9ab5221b4dc241f1fae",
+      "bytes": 51777723
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/lint.json",
+      "sha256": "5336990df74830db034b8f1be7f3b9f38df526a44fa9d26273b48c0dd166e643",
+      "bytes": 59480
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/physical.json",
+      "sha256": "2ae4abfc1cbd461382107340ac7d857684d52bba530b3c745fa04dd2c729eba5",
+      "bytes": 1594515
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/report.json",
+      "sha256": "20a3cbb2591276abbb8b628f23fd12bc4a950bfaf2b896f76047cbd772273a90",
+      "bytes": 11871
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/physical-assessment/summary.json",
+      "sha256": "a23284525411b324240ab66532700d2a964318bf8b9aa967d0e44dffb04b2de0",
+      "bytes": 489654
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/prediction-assessment/._errors.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/prediction-assessment/._report.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/prediction-assessment/._response-assessment.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/prediction-assessment/errors.json",
+      "sha256": "ba1e1f265f5bdf9b9f2c93c073772600741d8988e325039c0ec398f9c52e227d",
+      "bytes": 551785
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/prediction-assessment/report.json",
+      "sha256": "2ab9a1191d9b3cd9a0e9d2f2f143a656a718dcc21714b936b4beb4339278f734",
+      "bytes": 66710
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/assessment/prediction-assessment/response-assessment.json",
+      "sha256": "6fd5ab8899891596af6eee20b8b45351fa1050a8250ef20504006f09779aea74",
+      "bytes": 1472
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/command.json",
+      "sha256": "dc86b85a17d368d31d19bb1021466ce9e6e90e5f189fe5a2fe9afd03e0d7e0b8",
+      "bytes": 1171
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "bytes": 821
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "bytes": 821
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/display-events.txt",
+      "sha256": "6db2819896e6a19cb7911d4085ba2b43afc18921cfc1acd269ff2998a3a4884c",
+      "bytes": 27604
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/launch.log",
+      "sha256": "bd293f98248c84dc07d1fb53b1e7e4bd377d19b12ab541bc13ad9771f2a642de",
+      "bytes": 4768
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/player.log",
+      "sha256": "826460bd9ee71a3e888d84695ce6c4e93437b9cbb5f7f13ac7ea8139ef427c9d",
+      "bytes": 2288505
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/power-after.txt",
+      "sha256": "bd9a0d0c3898c958beb06131326599a01fc6cc658d286235bb3c9e21ae711ff1",
+      "bytes": 15144
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/power-before.txt",
+      "sha256": "f491b2b05acfb5438420da9ecc7eb101ae8e0ddd623c44de5b6ffa4e567a9e11",
+      "bytes": 14787
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/receipt.json",
+      "sha256": "b5f4bf450c2e10c2710842690b1d17eda998253299ea4e88d0d48a712f2b73d7",
+      "bytes": 71048
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/._recording_20261218_122157.coordination",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/._recording_20261218_122157.h5",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-1.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-1.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-10.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-10.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-100.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-100.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-101.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-101.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-102.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-102.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-103.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-103.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-11.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-11.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-12.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-12.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-13.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-13.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-14.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-14.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-15.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-15.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-16.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-16.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-17.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-17.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-18.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-18.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-19.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-19.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-2.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-2.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-20.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-20.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-21.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-21.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-22.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-22.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-23.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-23.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-24.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-24.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-25.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-25.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-26.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-26.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-27.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-27.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-28.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-28.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-29.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-29.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-3.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-3.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-30.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-30.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-31.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-31.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-32.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-32.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-33.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-33.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-34.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-34.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-35.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-35.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-36.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-36.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-37.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-37.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-38.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-38.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-39.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-39.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-4.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-4.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-40.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-40.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-41.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-41.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-42.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-42.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-43.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-43.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-44.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-44.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-45.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-45.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-46.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-46.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-47.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-47.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-48.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-48.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-49.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-49.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-5.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-5.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-50.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-50.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-51.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-51.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-52.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-52.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-53.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-53.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-54.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-54.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-55.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-55.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-56.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-56.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-57.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-57.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-58.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-58.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-59.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-59.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-6.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-6.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-60.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-60.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-61.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-61.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-62.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-62.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-63.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-63.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-64.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-64.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-65.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-65.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-66.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-66.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-67.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-67.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-68.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-68.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-69.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-69.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-7.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-7.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-70.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-70.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-71.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-71.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-72.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-72.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-73.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-73.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-74.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-74.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-75.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-75.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-76.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-76.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-77.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-77.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-78.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-78.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-79.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-79.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-8.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-8.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-80.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-80.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-81.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-81.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-82.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-82.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-83.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-83.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-84.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-84.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-85.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-85.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-86.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-86.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-87.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-87.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-88.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-88.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-89.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-89.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-9.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-9.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-90.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-90.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-91.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-91.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-92.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-92.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-93.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-93.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-94.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-94.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-95.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-95.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-96.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-96.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-97.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-97.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-98.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-98.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-99.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/._447f292f7c424739af69ef539193974d-99.pickle",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-1.json",
+      "sha256": "13bd1430ebf53c34a16a6a580bc45ebb7b9b76b145d87356a8b0b7affd2060dd",
+      "bytes": 560199
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-1.pickle",
+      "sha256": "9fd9dfb35bdf299a7cab753107beb1e30b6b0d2581c9bcb83ba7a41c7c5c5e05",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-10.json",
+      "sha256": "65126601ed4d262bb12d9886654d67e3ea67f3a2b1f80ba41f124dd75c53b389",
+      "bytes": 559077
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-10.pickle",
+      "sha256": "ee62a4ea99450ff37a7bd3888633d5275afd94dd29dc5578bc4e9a08cbe38f2d",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-100.json",
+      "sha256": "ea7df179ed38d51906c3d01897959d1ba9ebc7c83fedd046a44acc1b5366288a",
+      "bytes": 582307
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-100.pickle",
+      "sha256": "e1788ffe8c0384b21609bf1a5fde6e450077f89c6b82ae2d32643f67c110a309",
+      "bytes": 532291
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-101.json",
+      "sha256": "3970c325613ad45997ac08d4bcc27eb280f3f9364b07bd294bf2780fa6522d14",
+      "bytes": 582258
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-101.pickle",
+      "sha256": "d5125c5d68984d9fcc56f8a4418d701abc8bb54659e591598fc916d990101dc1",
+      "bytes": 532257
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-102.json",
+      "sha256": "09283250a36b66ab459cd53fb12091c0af4d7567fc05c7ddd1aa8427a41fe305",
+      "bytes": 582373
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-102.pickle",
+      "sha256": "457edf1f971ff943d994f85e593bed99cb70246b19bae186d021db107caf3d9b",
+      "bytes": 532386
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-103.json",
+      "sha256": "904a78449286bc61299f91f19ed0942223940cb2e98ffe225661ed077f0b8f14",
+      "bytes": 581623
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-103.pickle",
+      "sha256": "670a8bcbd8a45964b7d318e02b19957163ca1f575ac5f8292fca779addd36e86",
+      "bytes": 532343
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-11.json",
+      "sha256": "c755552efea7055d6a24f2d85350d22d8fb7bbae6417de4f59da6cb59ecb36f8",
+      "bytes": 559149
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-11.pickle",
+      "sha256": "9a388dd52e252184f1973302d9b1a4715663d0f8f22fbbfc29f24543e1ccb920",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-12.json",
+      "sha256": "295a6ca97564a525c67cca33aac44d53cad8cdd1f4cd2f3976fd144b556b6e9f",
+      "bytes": 559085
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-12.pickle",
+      "sha256": "9f92920ff5945bac428d43ee82271ccfb78ef6489a45622ece489454d2b72122",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-13.json",
+      "sha256": "f7f80f35962ac03ee7367fba6009b7e02ff28e3885b4b11b3543a99f728bfc2d",
+      "bytes": 558488
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-13.pickle",
+      "sha256": "87713a31c84a6a9087b4a6a111a36570c7536110ae9c4a14e0fb4cd98bc8bbd1",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-14.json",
+      "sha256": "6f97330f791454106a27edf087e25419d4e020afd1bc01361f98fd5ab55a6b9c",
+      "bytes": 559144
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-14.pickle",
+      "sha256": "7032fc6bba73f3da6ecc4bf8508b7149882718248610d6c06e8dd5ef73d08624",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-15.json",
+      "sha256": "01d3357a067a8c4f400fdf3c158b313cbaabe8f7cb5c843a360d92af8389a299",
+      "bytes": 558473
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-15.pickle",
+      "sha256": "eb80dd8252620a864204d541b36a2bd246bff9bc08d8eef608fcec96eabaede6",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-16.json",
+      "sha256": "4abc2918d46719ef535c39a2f8d8a8458ae508287fdd339dc03f367c98c8487c",
+      "bytes": 559064
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-16.pickle",
+      "sha256": "630b434677de3ca96eab241901862f832123f2bb176907de787f730ee930967b",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-17.json",
+      "sha256": "c27430c24796cd4c416df248c252d9181209e49e59c99e8b36f3ff4a290943d8",
+      "bytes": 559138
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-17.pickle",
+      "sha256": "f51ee8d5723b24aa65e8b1439ba9cfa342be79e9f69139e97e560c431ab2a98e",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-18.json",
+      "sha256": "bc12d07dbaab551a9cd59c45d79f3fbb956f2ef92fb49b05e9e2d570c9f5e455",
+      "bytes": 559131
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-18.pickle",
+      "sha256": "65b11ba9653cc1f9fe4881af4c207e30864e855e322ba00d790883a5a7466fe4",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-19.json",
+      "sha256": "96eb6ac1e42ea007e40e2e5ab6f1011a9b45e952e1f6b4a5b8b3036b40bed266",
+      "bytes": 559091
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-19.pickle",
+      "sha256": "a848bfd83e132a09584ec2e8c2ee9c444589ce87971eee23189b0c7edcd8c569",
+      "bytes": 436198
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-2.json",
+      "sha256": "16500fcbc9fdb760c94e916d0265cf673cd8ef62ebc943ab9983602685c319da",
+      "bytes": 559881
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-2.pickle",
+      "sha256": "65af72f7297badbd0ae1d1124a81051736a6e3217abb36490b09c61d90c02413",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-20.json",
+      "sha256": "8495033d2cabe95ed2935198271b176692ce08ba751c714466f8e4d203f9b9ad",
+      "bytes": 559078
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-20.pickle",
+      "sha256": "a2c1c82eb2e82c63a75cd22bf84e51af2ad626d20cf565772001f45a36fb0df8",
+      "bytes": 436499
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-21.json",
+      "sha256": "3e0b1f3d17f973eaf94fccc969add49abc3f8c9fcc1492a667374d36d20b0ce8",
+      "bytes": 559124
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-21.pickle",
+      "sha256": "cbb3b3551ba556e59691d4c245406affe03473302f59e11206c45edf8f261f0e",
+      "bytes": 436198
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-22.json",
+      "sha256": "ecfa9e701fb5af913d29866ef48cc88afb52faa2453495360f525a97003fd4bb",
+      "bytes": 559133
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-22.pickle",
+      "sha256": "b0d7abaf21bb26fedbfdeae8893ab338ed62f7818ae307b9344138ba652a7089",
+      "bytes": 436198
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-23.json",
+      "sha256": "3dfcb33463884c1a156893a2f07d13dc38c747528976321c886f18bbc815853a",
+      "bytes": 559057
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-23.pickle",
+      "sha256": "e8abdb2beb944d2639b9195f9781ecf798c14fcf8fed3ccbdaf2ce8a98f4c8f7",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-24.json",
+      "sha256": "85a634d15340213b75f96a04a52197db227b54324aa670646800412a6e98d6f9",
+      "bytes": 559180
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-24.pickle",
+      "sha256": "853a72aed12baca570ed6fe21ffead5fb3fd08b66b7cb2d076cb6767d1150eba",
+      "bytes": 436499
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-25.json",
+      "sha256": "e4e8e9764a3028517dd6efebeb2ade17544505a13e926d373b6682cb66d58d00",
+      "bytes": 559076
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-25.pickle",
+      "sha256": "9308cc2fcfdf5f4be6de66fcf11d3dd187ffdaa48e4bbcfe4e2be3fc8ed961ae",
+      "bytes": 436155
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-26.json",
+      "sha256": "7cd755be5646798fb33483230b649cc849f974e9175644a792073a343dd0b894",
+      "bytes": 559079
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-26.pickle",
+      "sha256": "442cc37f3134fc76dafc3c4c44664b8d915954f5d3e5b2124d6a4848d17935fd",
+      "bytes": 436198
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-27.json",
+      "sha256": "01c66ab0a688be56519e120c038d6c498049bb83355f174c28acabcce9ac4baf",
+      "bytes": 559175
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-27.pickle",
+      "sha256": "b11285140ce605997171b995e68d0965408d9d216fd7bdb7953b04fe5226c40d",
+      "bytes": 436413
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-28.json",
+      "sha256": "ea2ca2a37b9165fb09f99126ecce48a30eeee5b19b1471127856e28120972a90",
+      "bytes": 559073
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-28.pickle",
+      "sha256": "a4d8404ea2d1296627933f7ef4313463eb1573e270793a270eb4400227ead5ec",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-29.json",
+      "sha256": "b2cbf9a20886f4cc46db513d3d8ab23d2b11e3ecc4821bdfab4a169e20bf2169",
+      "bytes": 559157
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-29.pickle",
+      "sha256": "8a426757aad881cf841bed1a08a31ba45222240a352213a2ad571697faefe04d",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-3.json",
+      "sha256": "f976d286841ca3b07161469eff83d929ed4f39641849bd74b0d8db44bf8e3d26",
+      "bytes": 559351
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-3.pickle",
+      "sha256": "ad2a038c63e686349fc081ed0f8469785318b54f3c15b58cd6dcddbd54eefc79",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-30.json",
+      "sha256": "1c808d762291d0c9ef2a18235c333b5a2d44bd072f6f4441d4fd7c8d9529a044",
+      "bytes": 559137
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-30.pickle",
+      "sha256": "26a5374b8f4e16c5dfb5c2432d240a402f104ed06855a41c14084b72b1a2ea71",
+      "bytes": 436456
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-31.json",
+      "sha256": "49351751b375ab6658e0e60e43a5705d4d7fbe496806dc4138d9c71fcf5cef00",
+      "bytes": 559165
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-31.pickle",
+      "sha256": "7db748b5f8a6be6278de1aff184d49e8f565c04d3a2931ae8edf132e23622d59",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-32.json",
+      "sha256": "aa0d8ffbc0ab686ec864af6de00d7963e8dc66ff6aaa81f10feedc9f35858354",
+      "bytes": 559175
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-32.pickle",
+      "sha256": "b5788813e30a3ad59c6147b51cab0d4baa3700fe9ce99e535ec1a1c7dc76b917",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-33.json",
+      "sha256": "30c676b2b105f6c3f171d63ef1c6e0b45e22394e9038a2ee82041d0f9f271ae9",
+      "bytes": 558596
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-33.pickle",
+      "sha256": "f559152327db7cf19fd25c84d7be97b682db8a2e98dc74381c8be4a2ae76c7b6",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-34.json",
+      "sha256": "5b5e92205c79a5c8f03062ab65108cb0aa1b1824823592bb48ee3e78da9ba062",
+      "bytes": 558778
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-34.pickle",
+      "sha256": "e0b325fe370433bb5f158e4bfa024228406e6b0a8593240ffc96c77fafb779be",
+      "bytes": 436198
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-35.json",
+      "sha256": "c7af1ef4cf914263c0f62f4a9664fb8f61fb2f47c2a5ec19d245e7cf7e18d6ff",
+      "bytes": 559549
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-35.pickle",
+      "sha256": "f307414d6d59409ed7d9ac199bc842445791759379764010b5ae20031913a2b9",
+      "bytes": 436370
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-36.json",
+      "sha256": "055d6ffaf75c881a3a092821254f0abc160899f3a007892ade3f444ce0e50832",
+      "bytes": 559533
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-36.pickle",
+      "sha256": "d971cf7a8d4ab9c84e6642bb42b6c1ecf379c55c54ff08ae47c6cf4f661899f6",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-37.json",
+      "sha256": "9d24ef4c71f1a89c3aa4378ac42db7d2757f1598acdfc963b5e745d31fca801b",
+      "bytes": 556899
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-37.pickle",
+      "sha256": "65eb191e70ed30b2b96835f5b2ca61fdb6f78e69fbbc3193bdd3cfee5f88179f",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-38.json",
+      "sha256": "ef09680136b2208a47e0cf1ed08815e437b3c6716fb9d573c3c31e98bddb0831",
+      "bytes": 558277
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-38.pickle",
+      "sha256": "29020622dd5418ec374c97a023b55a524bc5f8291db870306bde0480e4974f78",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-39.json",
+      "sha256": "4463f5ab15684cc1974e9f6ff53e5b8f733e21493548ce8cf64b588b5e06c1a1",
+      "bytes": 559588
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-39.pickle",
+      "sha256": "c38d13b2e5bad6860839d206b3493fb15a46d8c9b73cafa4f257441eab5f20a0",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-4.json",
+      "sha256": "73893d70de5f047192facea99667d7a55f6f3fc44adad7cd332cd27af519aaf9",
+      "bytes": 558915
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-4.pickle",
+      "sha256": "a6d5e6c18e985e56790654ef606c1fdcd2a83e613de300de1cf89bba5c0d15ff",
+      "bytes": 436198
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-40.json",
+      "sha256": "3caba723f2ba2d7e7a5c03a1495c72221643d082ca68e42d656d1e73acf2a666",
+      "bytes": 559597
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-40.pickle",
+      "sha256": "2654354d79a7e97b7e5193d3353c946ced275d2c800d0a131e7b8fb791b99640",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-41.json",
+      "sha256": "5875b35802423940d01f45c5bfb2ab60c512c7583c148a9879a0003e6d533b3d",
+      "bytes": 559541
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-41.pickle",
+      "sha256": "7d5a44c2137dab94a622ed1381a2d34caa684d72152492b70e02f0a3964d7adc",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-42.json",
+      "sha256": "1a5fbcb13844f7a8fa5dad2e868b7033224a43965dd3640feee38a2a08336d44",
+      "bytes": 559618
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-42.pickle",
+      "sha256": "c4fddd05e6689a775dab91be547e687da463f1aaf1d4a5220d3f271330e277d1",
+      "bytes": 436499
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-43.json",
+      "sha256": "99b0aa617e43dff3f9fea6b7dbd29602f5629973c0e218557738c3c1e3000775",
+      "bytes": 559538
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-43.pickle",
+      "sha256": "b3aa54ff7c6e67e9fe12c7415406d7ed30799f0be329c4bf3c197d34c63f9274",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-44.json",
+      "sha256": "3f5e51d2ed539c4c2f9704681e8b8ba7e560457d4112771d18c4b1a35dcd1946",
+      "bytes": 559536
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-44.pickle",
+      "sha256": "12beb0361cc61d1f57e5360d662a95272a4526ab32b1818277d6366c92fe3fdf",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-45.json",
+      "sha256": "de7cf18aa6aafd4da990da1fa16ae2b748d6b16e32c55f07ce856a77ec5f4025",
+      "bytes": 559523
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-45.pickle",
+      "sha256": "47dbcd93f15644335a4628076b4108c66778f4d0ce557d999f5bdd330f307756",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-46.json",
+      "sha256": "1a824ffa0416d9dfeb0b05b6bed0cfcc1e94cbc8018c5f864cf72bf3b9af424d",
+      "bytes": 559476
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-46.pickle",
+      "sha256": "14ebb3d907bdeff7236bc70dc108881e6d28a7b83deabf5f8176f2845e416291",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-47.json",
+      "sha256": "9e84a54adac47cc409f1841d44deab862b61fd76af68c287c5744533477a9b20",
+      "bytes": 559428
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-47.pickle",
+      "sha256": "95273cab3fcd9649a977dadca26d881d979e7703adcc88bbf613eeab8db4aba1",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-48.json",
+      "sha256": "b93670ff40da664942401451dc1b01d455e59061c40d21f7cdb10b473739c832",
+      "bytes": 558188
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-48.pickle",
+      "sha256": "27bfc8a324817a119b8c81bc3799f353a60c852d7d1fda66aae5b3a59b76f5b0",
+      "bytes": 436413
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-49.json",
+      "sha256": "2e6d1caa1fbe9ee8ae61cea4c205fcdfb67422fc09d5906461b5329e729f288e",
+      "bytes": 559453
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-49.pickle",
+      "sha256": "4e2337e4d4794bee1375cdc021a7d037629c1f61c10f499c0a7a359511e5ce73",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-5.json",
+      "sha256": "cfc4386606ae9a24d481839e22cf1c020c6db8d740583d4a0d5b0077a9dc00bf",
+      "bytes": 558900
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-5.pickle",
+      "sha256": "b38075589977b6547f0c72df5a008114fffc402a77b4279ee62fda17e1489018",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-50.json",
+      "sha256": "465e620c9210fef4008427323cbf1917fa195f257133cac8ce719d8f34b26454",
+      "bytes": 558214
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-50.pickle",
+      "sha256": "831c1190cacbe6d2fdd0cb2ded8ecd905857552256a514fda7d439724ee72959",
+      "bytes": 436198
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-51.json",
+      "sha256": "a64a81922a0b0f4f6b83e5856080e344ce58b7607caa5e09503e220120c7bab5",
+      "bytes": 559395
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-51.pickle",
+      "sha256": "7ce38a3057850d1aa8526fe5131e2716ea8537e7cc7b0d5c3ea50d460459a942",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-52.json",
+      "sha256": "1e02aaa87c2e5f8504955b26cfe0e806524ed75f509fc323e5f139b285d087e1",
+      "bytes": 559378
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-52.pickle",
+      "sha256": "d0b05d5d5f5e96e4a6d4cfc30f1c9b361359c5c83f968de80c29fe36ff929e7a",
+      "bytes": 436413
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-53.json",
+      "sha256": "0c8ef2338427c0e19e7ea82f848abfcf2632a627c8bcf9f60c23e84b5585d11e",
+      "bytes": 558116
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-53.pickle",
+      "sha256": "51dcc1169a856670ba12d0975f7cdd97eda8acc95f002e43e78910b2927ebc93",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-54.json",
+      "sha256": "9a90e3b24e159cbb9de62b8ce75be243430e9f898540d4ca1feb5ad2f5039244",
+      "bytes": 559377
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-54.pickle",
+      "sha256": "2e2ac5663519306be332f4da0e527a6327c1533d45a104781b3d1d947e26cade",
+      "bytes": 436198
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-55.json",
+      "sha256": "81434986c0bca75d8854ff50de7da9ba86e00758af1a8d63b2b808d4ef1e66fc",
+      "bytes": 559342
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-55.pickle",
+      "sha256": "6352de361564edcbf3609a3ec04603298ef64f74c15a7aea8bffa2ec31b883ac",
+      "bytes": 436370
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-56.json",
+      "sha256": "d01500c0abe72d34fd3e2ba9d6569d4e692cfd9d7b1c909ed73df625f1489c8e",
+      "bytes": 558621
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-56.pickle",
+      "sha256": "5975dec79c5d7238a6fd030b0c48fb2ece03c5bc59f63f26712eaa1008091ce1",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-57.json",
+      "sha256": "67b4a78693d715cb0140e90e0748517bd9b207b8673df4d15a861f88c6079c21",
+      "bytes": 559313
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-57.pickle",
+      "sha256": "fc343135cf9a9fbec083ba6a96f5170089e4915df9c9837a4e882a2d6268dbd6",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-58.json",
+      "sha256": "f48ff05f06dc118cb410a44e17f500e4ab23a1f40cabd31f8c0e6aa1811ad1c6",
+      "bytes": 558645
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-58.pickle",
+      "sha256": "709bf5442884b06facee4219985f8a1d79d587e8eae56c522dd58e44c78230d7",
+      "bytes": 436370
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-59.json",
+      "sha256": "71e1348665df5f79a1c19b788c7bd523f2beefbdd377fc637a588bb7f7f5062e",
+      "bytes": 559361
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-59.pickle",
+      "sha256": "2ca64e1e4dc809a190bea78eb2e84e1172cee758193d88357a763899f6774954",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-6.json",
+      "sha256": "bc32b4c1b07006c91d2b08ffa341ffef64c87568eec05a6878b809db55e6811f",
+      "bytes": 558926
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-6.pickle",
+      "sha256": "84e029d92d42920b680701d93c6d97c9fe48d7a37aace3761dbb6e898401275d",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-60.json",
+      "sha256": "6bd9f9ddaaad71337288bf3b5c3b54bb41579cbb1173b0a73ef1b3104ad022e7",
+      "bytes": 559206
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-60.pickle",
+      "sha256": "ac77ddc43722684df356ae102e7a252a52279b4f3910e2eaca92c26a63592a8b",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-61.json",
+      "sha256": "88d523f84b942669974b6a0fe4bee5a459026bcc93a6bcc9c299dbc142bbe442",
+      "bytes": 559304
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-61.pickle",
+      "sha256": "d35a733fc39046dc426b3c7c14f8497a69fd4b21143bdc17e765a8159040b053",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-62.json",
+      "sha256": "b170e4baade6970505d7113cb87c4ab068990c09d93762b162ecb3fd557f3d37",
+      "bytes": 559347
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-62.pickle",
+      "sha256": "4d60449512f6c7c3050861eb1b26b0f351f80cb04fc993a133378e4d42150c67",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-63.json",
+      "sha256": "3fa2fd0286bf9d1b37aed5a38e135521b784e4c9c821fe7d752f28db4d011f3a",
+      "bytes": 559285
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-63.pickle",
+      "sha256": "89824ac14f4b16bbba55a069d8f773286ee78b86a2b07e0ade6185600f14f1fa",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-64.json",
+      "sha256": "c3ce915429614fbe5d2dee1e321e9346b3f6e87dbe241b52a75ed2f052ccdd12",
+      "bytes": 559188
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-64.pickle",
+      "sha256": "bda1bfdd9ba0b3cea63a646e187f1ca8400efe18a9fc5ce07d4fcfb75e558aeb",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-65.json",
+      "sha256": "6df3306ddbf7183b21cf0e62415dd9e99bb1fe026d4a818743ff92e987bf0c5a",
+      "bytes": 559309
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-65.pickle",
+      "sha256": "de0efd12170343c5d865cc25f22418b7a2e34e9850a1b3645643225a2a169ad0",
+      "bytes": 436456
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-66.json",
+      "sha256": "95a77e7b5c480d84276abd39edabae7a2044b7bd740fc16799ea378c771271c1",
+      "bytes": 559337
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-66.pickle",
+      "sha256": "cd12199568440c5eedd50d6f0b15e1bdec1fe877dad02b8998186c238794a8cb",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-67.json",
+      "sha256": "7b30f9b00aff72bcbfe4a0e1245b90f78fb7098e635dacdc2829ed5dd788b2ec",
+      "bytes": 559258
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-67.pickle",
+      "sha256": "cdce9ce5bbabf8b65cfcb75dc30e7f100cee38c6cc7656b00a14fffe94ba8363",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-68.json",
+      "sha256": "cf1fbca1f6ed578aff7cc805829ffdc9ce0221f11323229b8b95589fc2c95ad1",
+      "bytes": 559335
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-68.pickle",
+      "sha256": "6671d4e4613e6da193b0bcc6d4ef41e3405593e4472cd04ce6d2c49735668952",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-69.json",
+      "sha256": "bf5fd5821d7b1dbf1699e8e3df26fa626fb0cab1e7bc56786179dbf9ce89862b",
+      "bytes": 559334
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-69.pickle",
+      "sha256": "f758bfe331b9b4891700fbdcce4a48ddec9c2841bb83cfd23db38d006c36ac9e",
+      "bytes": 436456
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-7.json",
+      "sha256": "62bdde2e0db24150d0f910976d6c109b831cd56c6575b3537aef6c54fe41c486",
+      "bytes": 559018
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-7.pickle",
+      "sha256": "573af123a173f2df374e538215a030c3250d42d251fd1298f43a970975284260",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-70.json",
+      "sha256": "904e72f5b4c58e2433f73dcdefe7e289eefd965a475f422713741f7bf86c9dab",
+      "bytes": 559298
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-70.pickle",
+      "sha256": "b9d455549d790903c2eb85eb8e7cb2e9a4be001e22534ec99c6b19e000d779a1",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-71.json",
+      "sha256": "057bdf4cbc31abab6a9fb84099a1d8ed243ade1110a1278cf0e331f9ed4af25f",
+      "bytes": 559413
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-71.pickle",
+      "sha256": "9d204fc93cc290b964d7079c17721e447b7b670a71ffc228cefd25461df98732",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-72.json",
+      "sha256": "8a5dd59ebf7bffdc8f0c7be02fb3f49aaa1680cb5db42087ba9fdd285d18115b",
+      "bytes": 558665
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-72.pickle",
+      "sha256": "6b2e7bec035d3a881f9a45af990ebdc2c5477decdcd7bd9d1d7d45f22c1edd68",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-73.json",
+      "sha256": "936ebcb591700fed72c23caae272303cb5cfad55a7de50cf46d079a3a9ea2982",
+      "bytes": 559331
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-73.pickle",
+      "sha256": "2cefd58068d8c15f205b51816a4775aba5acd30daa65f6816eeb201e1689015f",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-74.json",
+      "sha256": "58b703330fd77bdf5cb564ff69198a6e469038383f1b5cb27c05ee4719b4c2be",
+      "bytes": 559324
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-74.pickle",
+      "sha256": "490b7bce079aa7b32b66f41e4ccf2f31e6113536734651926a2257bbc962c8bc",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-75.json",
+      "sha256": "76662500c8ddd679d1013d9f94845ce21c209120a20aff7d64ff31cd62d5be26",
+      "bytes": 559322
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-75.pickle",
+      "sha256": "b912fe975ff7285cd463dfbd600f529d9ec89c17ef0f6443c9824755d433e864",
+      "bytes": 436413
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-76.json",
+      "sha256": "39fe99ea8ff26d6c075286b57ae5d1194b37c605a4ea3022327a10d6783e70d7",
+      "bytes": 558663
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-76.pickle",
+      "sha256": "af158f2f5db3f47940d3f76bd579b459b910bf1a749095aa62e2c69c1f8526d2",
+      "bytes": 436370
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-77.json",
+      "sha256": "fd3725361a0bcdd68eb20feccc9fdb08be27d49e697c2cd1f6e54f696919a6a2",
+      "bytes": 559279
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-77.pickle",
+      "sha256": "75e797eb4bce02138cb256e08cdb6d75165e80bc5c59a47ab08e3741c4e3316f",
+      "bytes": 436456
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-78.json",
+      "sha256": "9dc70cccdfc2bddbd056d5315408585fab62f25bcc5b3e1fb0d6387aaf828a13",
+      "bytes": 559346
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-78.pickle",
+      "sha256": "3efdd2db0828295414d2220bfdbda91b7c608e89e918bc86fed874e50bbc27ff",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-79.json",
+      "sha256": "141713d0c2270362028cb200f145f8cc3be1568bbe4b2570b66fc46e9ffa04c0",
+      "bytes": 559347
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-79.pickle",
+      "sha256": "0223548fd32d49a2069d84c38a59077f7a82c6ab0d020981b742f610e3d2e418",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-8.json",
+      "sha256": "b3a75afb5faa3aabaa31faff1fc0692e7b6220184e8ce87eefe06bd34a4d0cf5",
+      "bytes": 558430
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-8.pickle",
+      "sha256": "ef5fd113768b9290f313b3d34ef20e396d7bed0ed8023b27cc8260d09f82798e",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-80.json",
+      "sha256": "1c06420f074dfea2c9bc37e574a318a530b3e9fa394f6fa0a52807cd7d352703",
+      "bytes": 559290
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-80.pickle",
+      "sha256": "45c497d85cb8f7a0bc974d7fe95181f1753232db1f2eacdb9d10dc274efa67b4",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-81.json",
+      "sha256": "1cf41cb267bc4a157ab7e0d1069d759e7c9a44b96bd238b6b627673453e351b6",
+      "bytes": 559327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-81.pickle",
+      "sha256": "73046ed1d66af71f46f56355831375f8eb1012e38c88a6d47ae52c66385aac5a",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-82.json",
+      "sha256": "57e767efa848c2d2666681a33d121c4415ec62ee2accc93a782c5f4ef4e934db",
+      "bytes": 559343
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-82.pickle",
+      "sha256": "b1f9d3c0982679f33c0f267463ee52f9bbb7e0dd1370dc0dfefa01241a7d6435",
+      "bytes": 436370
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-83.json",
+      "sha256": "2bd268e1439940dd6172c0e6b70564dab0da767feaeff4f2926e95a2311d1731",
+      "bytes": 559304
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-83.pickle",
+      "sha256": "9b06283ca7e5e24b8eeb98a01cf7aa7aee3f72be14622f5b962fa90fe5feed41",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-84.json",
+      "sha256": "92dd068b2c2d5375c7b28f96fc1d878dc5301f6bb7d394119f7370b53b53d606",
+      "bytes": 558699
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-84.pickle",
+      "sha256": "61c2a545e99a8c846730a895f2b8bf7f00e5bafa5ca7ebf7852b722a09b20018",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-85.json",
+      "sha256": "5d87afb9c65283537a0cb61cba58e8c4c1aaad4c5a31fa4aeecf8124235ef054",
+      "bytes": 559329
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-85.pickle",
+      "sha256": "988c96df72fa8da666d1b3d4892e5e5ffb669e2ba2ce33b17b8a9075e4d9b47b",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-86.json",
+      "sha256": "dcf535f54684f8c5df12982ceeca2617b40bcb34e58b7ea6abf387380cea9818",
+      "bytes": 559339
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-86.pickle",
+      "sha256": "600d25dfa607be42616ab5e28351ab8105580f82b9df6a15c578f7a0cb1b25b3",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-87.json",
+      "sha256": "15a20976536c22932b026503c31dfef3eec8fe253bf8cafd092e63d6daee877e",
+      "bytes": 558752
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-87.pickle",
+      "sha256": "fb917265da63a00ab833e32b1e9dd93c6021d4cb6d158919c0692666b83cce36",
+      "bytes": 436456
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-88.json",
+      "sha256": "6dbd1eb5f4489472fc09bac28e17e88c1976d207391086be5306b6486d68cc95",
+      "bytes": 559319
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-88.pickle",
+      "sha256": "cd5f22df8371c03f61c10977ae145ef32ce7f9ed6b558bbb04c6cf00e24d6d2e",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-89.json",
+      "sha256": "50193b93607f6e58560715c46121928cecdb6d8158caf9f1921631f88498a0dd",
+      "bytes": 559277
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-89.pickle",
+      "sha256": "4451ccd128b36d57477e5b1c059a0cc3f320010e91229aeb47bcc09f96243d1f",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-9.json",
+      "sha256": "115df589ab13fbfd1e045ccb3deb70e94f4f49479045ce9831162266ef593c81",
+      "bytes": 559075
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-9.pickle",
+      "sha256": "448ef61b59a9809800dd9789d1b40fd49eafe101a61b90950b36358a91832e48",
+      "bytes": 436241
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-90.json",
+      "sha256": "7b95a6db64974300cd6b8506473eb060b699713a731bda468da8f6e27a215d1b",
+      "bytes": 559318
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-90.pickle",
+      "sha256": "48a8f745fc12f28f941f2e6ca9a0457b8988b3a1f9aab08e7161061f975f6116",
+      "bytes": 436284
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-91.json",
+      "sha256": "f0d007f70d3c75cf4febd3f18dd3aa7e5766a31c519512efff720d99898ca611",
+      "bytes": 559281
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-91.pickle",
+      "sha256": "53d787345685899ab0104e62685114cb9b1d6f993ed91e86d35dd8392bd589ae",
+      "bytes": 436456
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-92.json",
+      "sha256": "54a1dd431d55b28b41baf738a05fb53e2c5181368666f9bf1ebe902b54209815",
+      "bytes": 559293
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-92.pickle",
+      "sha256": "8e576ee5284798cfa9b9da52220bf5df4d02b6af4cdf48357d8956cd505cb960",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-93.json",
+      "sha256": "f7952a0479fc9ce234bf6dc54aeb96113817d90a772a455aacf26876659249e0",
+      "bytes": 559291
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-93.pickle",
+      "sha256": "0b69b16a430707933c5b85d4f06bc2a9cc8e071c5e83da9b69c2f868ca38b8e5",
+      "bytes": 436327
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-94.json",
+      "sha256": "1351ff913e2c29f6478dd8d162424e12de32b867a54d9fbef6a4ed89f09bd252",
+      "bytes": 588839
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-94.pickle",
+      "sha256": "089ca564557320daad791026f217e8aa2278f67a739ac47b6e5e2dde6b345193",
+      "bytes": 436177
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-95.json",
+      "sha256": "927ebfcd1686135859c951586b802ea4bdd547fec2268792e3d3aae3cbfe45d7",
+      "bytes": 588516
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-95.pickle",
+      "sha256": "a082290c5e23513f82531730f2dff90189443a7dc650f2c92d6d3580ba27d636",
+      "bytes": 436183
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-96.json",
+      "sha256": "e4b7e52670575e3a3da2e6a35754a61e85bd6ee068e88704aa0c6eb8a698e879",
+      "bytes": 593316
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-96.pickle",
+      "sha256": "e8ec7e0f764b8a8951b5005f3972025c1a08b6dee01bbc68f4316f5d70afb8cd",
+      "bytes": 532384
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-97.json",
+      "sha256": "fe1a26149cdb78fa33b4cf4a2d9f06cc12d1374a83b297386e2d48332eddfb6e",
+      "bytes": 593372
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-97.pickle",
+      "sha256": "e47863a9a78e171b4a52b6ed36482dbeb9be9db6e6e8516764f5a3d5bd9d7cce",
+      "bytes": 532255
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-98.json",
+      "sha256": "fee0fa57004ee7709d5cffa2aa35ce3771b7fec436ce2fb869d95f7d0dbf0e3e",
+      "bytes": 593321
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-98.pickle",
+      "sha256": "293a11861bb82a3656e447e5241a7f4c83edaf8e550ba74d1a6a80bc9ff32cc3",
+      "bytes": 532298
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-99.json",
+      "sha256": "6e7fc0b15bff2294c43492224eb02bf56daec362a74e5bab75acbeebad4ca732",
+      "bytes": 593110
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.coordination/447f292f7c424739af69ef539193974d-99.pickle",
+      "sha256": "c4d75de51473bf2e74d756f4260c344e699ff210cd36e85732d06cb97bbc1507",
+      "bytes": 532384
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.h5",
+      "sha256": "7b719de9b261bad95dd1900c32d581150907c7e420e9f29b838f597e52ca85ae",
+      "bytes": 603978804
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/storage-admission.json",
+      "sha256": "f7c8dd116867b2ad9e27b33a5206b1b89072ff91b7dc7ffcfebee4933f68db81",
+      "bytes": 364
+    }
+  ],
+  "remaining_five_cells": "UNRUN_STOPPED_AFTER_FUNCTIONAL_FAILURE",
+  "diagnostic": "OnlySignalIntegrity92.05607476635514 fails95 floor.107curvature approach rows,35 legacyPPheadinggate flags; all35 are bypassedLMPC/regime1/directstateactive1,GTflag0,allnonzero current camera heading inputs matching recorded native control metadata. Scorer counts PPgate despite separate active heading source. Correct active-writer scoring in isolated checkout, preserve original failure and thresholds; no driving retry unchanged.",
+  "no_archived_controller_payload_loaded": true,
+  "new_authority": false,
+  "goal_complete": false
+}
