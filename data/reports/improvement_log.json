@@ -4391,5 +4391,20 @@
     "prevention": "Require complete aligned bypass/regime/full-blend/direct-feedback/finite-heading/nonfallback metadata; leave all unknown/PP/transition sources legacy, report raw gate, add actual107-row witness, rollback, viewer/lint parity.",
     "detection_method": "Original grade plus actual camera/MPC input and active-writer source trace, separate offline revalidation",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-18",
+    "commit_summary": "Keep historical heading-source lint explicitly unsupported",
+    "issue": "The new heading-source lint omitted the required skip motivation when historical files lack the PP heading diagnostic, causing14 collateral synthetic contract failures.",
+    "deduction_eliminated": "No threshold or driving change;54 focused checks pass including all14 caught compatibility failures and40 source/rollback/witness checks. Full regression and exact-head CI still required.",
+    "tracks_affected": [
+      "historical recordings without heading-gate diagnostics"
+    ],
+    "root_cause": "New lint called the existing _skip helper with one missing required argument.",
+    "process_stage": "implementation",
+    "process_sub": "helper API contract",
+    "prevention": "Exercise absent diagnostic fields directly and preserve the established historical synthetic lint regressions.",
+    "detection_method": "Required full Python regression",
+    "detection_delay_iterations": 0
   }
 ]
