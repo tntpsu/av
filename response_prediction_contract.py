@@ -9,7 +9,7 @@ from behavior.response_hypotheses import ResponseDomain
 
 def config(raw):
     if raw is None:return dict(mode='off')
-    allowed={'mode','domain_path','domain_sha256','qualification_path','signal_experiment_path','signal_experiment_sha256','preparation_experiment_path','preparation_experiment_sha256','departure_experiment_path','departure_experiment_sha256'}
+    allowed={'mode','domain_path','domain_sha256','qualification_path','signal_experiment_path','signal_experiment_sha256','preparation_experiment_path','preparation_experiment_sha256','departure_experiment_path','departure_experiment_sha256','return_experiment_path','return_experiment_sha256'}
     if not isinstance(raw,dict) or set(raw)-allowed or raw.get('mode') not in ('off','shadow','enabled'):
         raise ValueError('Explicit response prediction mode required')
     experiments=[]
@@ -23,6 +23,14 @@ def config(raw):
             or not isinstance(h,str) or len(h)!=64 or any(c not in '0123456789abcdef' for c in h)):
             raise ValueError('Hash-bound development experiment requires shadow-only prediction')
     if len(experiments)>1:raise ValueError('Only one explicit development command owner permitted')
+    pair={'return_experiment_path','return_experiment_sha256'}
+    present=pair & set(raw)
+    if present:
+        h=raw.get('return_experiment_sha256');path=raw.get('return_experiment_path')
+        if (present!=pair or raw['mode']!='shadow' or experiments!=['departure']
+            or not isinstance(path,str) or not path or not isinstance(h,str)
+            or len(h)!=64 or any(c not in '0123456789abcdef' for c in h)):
+            raise ValueError('Hash-bound return intent requires its sole independent departure parent')
     if raw['mode']=='off':return dict(raw)
     if not isinstance(raw.get('domain_path'),str) or not raw['domain_path']:
         raise ValueError('Source-bound response domain required')

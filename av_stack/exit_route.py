@@ -150,6 +150,8 @@ class ExitRouteRuntime:
 
     def note_decision(self,planner,observation,decision,road_permitted,speed_context):
         self._prediction_context=(observation,decision)
+        note=getattr(self.coordination_runtime,'note_planner_decision',None)
+        if note is not None:note(observation,decision)
         # Optional telemetry only. Never call a planner/monitor update here.
         try:
             from av_stack.exit_diagnostics import describe

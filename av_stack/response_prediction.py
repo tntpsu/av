@@ -110,6 +110,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         self.preparation_experiment=load_preparation(route,self.settings)
         from av_stack.departure_experiment import load_experiment as load_departure
         self.departure_experiment=load_departure(route,self.settings)
+        from av_stack.return_experiment import load_experiment as load_return
+        self.return_experiment=load_return(route,self.settings,self.departure_experiment)
         if self.preparation_experiment is not None:
             route.yield_runtime.preparation_experiment=self.preparation_experiment
             self.signal_experiment=self.preparation_experiment
@@ -198,7 +200,10 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             result='unavailable',reason='driver_response_domain_not_qualified',command_authority=False,
             model_qualification_sha256=None)
         state=getattr(getattr(owner,'_lane_change_decision',None),'state','')
-        if state in ('changing','abort'):return observation
+        if getattr(self,'return_experiment',None) is not None:
+            o=self.return_experiment.admission(self,owner,o,raw,road_permitted)
+            r.last_intent['return_experiment']=deepcopy(self.return_experiment.last)
+        if state in ('changing','abort'):return o
         # This closes both ordinary MOBIL and mandatory new departures. Active
         # changes and reachable recovery keep their existing execution owner.
         blocked=replace(o,coordinated_departure_required=True,coordinated_timing=None)
@@ -259,6 +264,12 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             self.assessment.update(result='unavailable',reason='assessment_unavailable:'+str(error))
             return blocked
 
+    def note_planner_decision(self,observation,decision):
+        experiment=getattr(self,'return_experiment',None)
+        if experiment is not None:
+            experiment.note(observation,decision)
+            self.route.last_intent['return_experiment']=deepcopy(experiment.last)
+
     def snapshot(self,owner,obs,decision,gov,raw,first):
         r=self.route;y=r.yield_runtime;current=y.current_observation
         if (current is None or current.time_s!=obs.t or not isinstance(first,FirstControl)
@@ -312,6 +323,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             response_departure_experiment_sha256=self.departure_experiment.sha256 if self.departure_experiment is not None else None,
             response_departure_selected=bool(self.departure_experiment is not None and self.departure_experiment.committed),
             response_departure_completed=bool(self.departure_experiment is not None and self.departure_experiment.completed),
+            response_return_experiment_sha256=self.return_experiment.sha256 if self.return_experiment is not None else None,
+            response_return_decision=deepcopy(self.return_experiment.last) if self.return_experiment is not None else None,
             response_history_capture=deepcopy(self.history_capture),
             response_preparation_window=self.preparation_experiment.window if self.preparation_experiment is not None else None,
             response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else self.departure_experiment.keep_program() if departure_keep else None,
@@ -346,6 +359,8 @@ def calculate_response_snapshot(job):
         response_signal_origin=job['response_seeds'][0].signal_origin,
         response_signal_policy=job['response_signal_policy'],
         response_departure_experiment_sha256=job.get('response_departure_experiment_sha256'),
+        response_return_experiment_sha256=job.get('response_return_experiment_sha256'),
+        response_return_decision=job.get('response_return_decision'),
         response_departure_selected=job.get('response_departure_selected',False),
         response_departure_completed=job.get('response_departure_completed',False),
         response_signal_program=asdict(job['response_signal_program']) if job.get('response_signal_program') is not None else None,

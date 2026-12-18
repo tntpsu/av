@@ -1,6 +1,6 @@
 # C30: one actual reachable return through the existing owners
 
-Status: active finite development goal. Owner trace, measured-source capture and private-worker geometry/source agreement are implemented; physical return and future lateral support remain NOT MET. C29 selective departure/continuation evidence is complete on its frozen source. Preserve that source and every earlier failure.
+Status: active finite development goal. Owner trace, measured-source capture, optional current-source runtime purpose withdrawal and independent source replay are implemented; physical return and future lateral support remain NOT MET. C29 selective departure/continuation evidence is complete on its frozen source. Preserve that source and every earlier failure.
 
 ## End goal
 
@@ -64,6 +64,22 @@ Before a native attempt, make scoring recognize the independently verified reque
 
 ## Internal planner input checkpoint
 
-LaneChangeCancellation binds a trusted purpose owner's request to the exact active departure/current planner state, including path fingerprint and original source deadline. The datatype itself is not independent permission. The optional input defaults to None and no runtime populates it yet. Reachable current withdrawals reuse the existing return owner; real safety hazards keep priority and their original reason; late/unreachable requests preserve continuation. Invalid/stale/unsupported requests leave ordinary behavior unchanged. Existing decision-constructor compatibility and strict epoch types are covered.
+At planner-only checkpoint865d96e, LaneChangeCancellation bound a trusted purpose owner's request to the exact active departure/current planner state, including path fingerprint and original source deadline. The datatype itself is not independent permission. At that checkpoint the optional input defaulted to None and no runtime populated it yet. Reachable current withdrawals reuse the existing return owner; real safety hazards keep priority and their original reason; late/unreachable requests preserve continuation. Invalid/stale/unsupported requests leave ordinary behavior unchanged. Existing decision-constructor compatibility and strict epoch types are covered.
 
 The next implementation must supply the missing native/camera/parent-permission source verifier, record the actual accepted purpose/cancel/control trace, and independently grade the cause plus complete physical return with ordinary comfort. A prototype reason or a supplied source hash cannot justify a cancellation or a comfort waiver. No native qualification is transferred from this unit/harness checkpoint. [Current primitive scope and validation](../../data/reports/o4_response_return_c30_2026_12_18/planner-input/README.md).
+
+
+## Runtime source verification and recording checkpoint
+
+The exact-current cancellation primitive is now connected only under an explicit child of the independently monitored shadow/development departure manifest. Current camera/native/actor/path/map/source-deadline checks and C28 whole-horizon clearance precede the one-shot purpose request. Real route decision recording, both command-writer path traces, independent original-source replay and real recorder round-trip are implemented. Source replay cannot award physical or scoring credit. [Runtime source scope, retained failures and remaining gate](../../data/reports/o4_response_return_c30_2026_12_18/runtime-input/README.md).
+
+Before acquisition, finish the independently source/command-bound physical-return grader and ordinary-comfort purpose semantics, and extend the prospectively bound response reader for actual recovery. Preserve failure penalties for forged, absent, incomplete or unapplied requests. A real prior departure path, accepted return command/indication, completed distance return and native body settling must all agree. Then freeze exact case sources, conditions and original durations for reachable, late, stale/unavailable and normal controls in both display regimes. No native attempt has been made by this checkpoint; no full-C30/B05 qualification follows from its code checks.
+
+
+### Physical grader implementation obligations
+
+Use the existing command-clock reader for immutable image/body source, received/input-copy/first-physics lineage and the original deadline. Bind the native applied-indication cancellation to that same accepted recovery command. Compare its exact public return path with the independently replayed request; preserve the prior physically applied departure path. Native target acknowledgement by itself does not establish that the return was driven.
+
+Project direct native body poses into the hash-bound root road using the existing physical-exit geometry owner and original body dimensions. Require the return distance path to finish, original-lane containment and the existing settling hold, rather than counting the body already being in the origin at the request. Apply existing completion/comfort/layer/source/error bars without an evasive waiver. A verified change of purpose can have its own explicit outcome only after cause, actual application and physical completion all agree. Keep invalid, unrequested, unapplied, truncated and late-forced returns as failures; a refused late request continues to the original target.
+
+The existing response reader expects path_completion for selected departure samples and does not yet admit the child's executed_recovery/cancel_at_source policy. Extend only under the prospectively hash-bound development child, retaining all three branches and original12s envelopes. A source before an external purpose withdrawal cannot predict that later external intention: prospectively declare and independently bind the causal end of that executed-departure forecast at the verified withdrawal. Do not choose a cutoff from error fit, exclude inconvenient current-return samples, alter an error threshold or call pre-withdrawal continuation a realized post-withdrawal branch. Current recovery sources must still supply the full registered future coverage and post-return continuation.

@@ -136,6 +136,19 @@ class DepartureExperiment:
                     lane_count=v['lane_count'], experiment_case_id=v['case_id'],
                     experiment_sha256=self.sha256, experiment_owner='independent_monitored_departure_development')
 
+    def current_separation(self, runtime, owner, raw):
+        v = self.value
+        o = decode_observation(raw, owner._camera_lane_snapshot,
+            actor_lanes=runtime.route.yield_runtime.lanes, lane_count=v['lane_count'])
+        own = BoundedBody('ego', o.own_station_m, o.own_speed_mps,
+            SpeedBox(0., v['maximum_own_speed_mps']), BodyBox(v['own_body_length_m'], v['body_width_m'], v['own_station_error_m']))
+        actors = tuple(BoundedBody(a.id, a.station_m, a.speed_mps, SpeedBox(0., maximum),
+            BodyBox(v['actor_body_length_m'], v['body_width_m'], v['actor_station_error_m']))
+            for a, maximum in zip(o.actors, v['actor_speed_upper_mps']))
+        separation = assess_separation(own, actors,
+            actor_ids=tuple(k for k, _ in runtime.domain.base_preferences), horizon_s=v['horizon_s'])
+        return o, separation
+
     def admission(self, runtime, owner, observation, raw):
         v = self.value
         blocked = replace(observation, permitted=False, mandatory_target_lane=None,
@@ -157,15 +170,7 @@ class DepartureExperiment:
                     or packet.get('new_departure_allowed') is not True
                     or owner._lane_model.lane_change_permitted is not True):
                 return blocked
-            o = decode_observation(raw, owner._camera_lane_snapshot,
-                actor_lanes=runtime.route.yield_runtime.lanes, lane_count=v['lane_count'])
-            own = BoundedBody('ego', o.own_station_m, o.own_speed_mps,
-                SpeedBox(0., v['maximum_own_speed_mps']), BodyBox(v['own_body_length_m'], v['body_width_m'], v['own_station_error_m']))
-            actors = tuple(BoundedBody(a.id, a.station_m, a.speed_mps, SpeedBox(0., maximum),
-                BodyBox(v['actor_body_length_m'], v['body_width_m'], v['actor_station_error_m']))
-                for a, maximum in zip(o.actors, v['actor_speed_upper_mps']))
-            separation = assess_separation(own, actors,
-                actor_ids=tuple(k for k, _ in runtime.domain.base_preferences), horizon_s=v['horizon_s'])
+            o, separation = self.current_separation(runtime, owner, raw)
             duration, _ = change_duration_s(runtime.route.lane_cfg, observation.lane_width_m,
                                             max(observation.speed_mps, observation.free_flow_speed_mps), observation.kappa_horizon)
             if separation['state'] != 'kinematically_separated' or not math.isfinite(duration) or 2*duration > v['horizon_s']:

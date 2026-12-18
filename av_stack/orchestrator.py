@@ -5580,6 +5580,15 @@ class AVStack:
             if isinstance(route.coordination_runtime,ResponseCoordinationRuntime):
                 snapshot['indication_request']=route.coordination_runtime.indication_request(self)
         path = getattr(self, '_lane_change_path', None)
+        response=getattr(route,'coordination_runtime',None) if route is not None else None
+        return_experiment=getattr(response,'return_experiment',None)
+        if return_experiment is not None:
+            # Public source evidence only. Preserve the exact distance path
+            # seen by both writers, including both phases of an actual return.
+            snapshot['executed_lane_change_path']=path.to_dict() if path is not None else None
+            snapshot['return_experiment_sha256']=return_experiment.sha256
+            snapshot['purpose_cancellation_request_id']=getattr(
+                getattr(self,'_lane_change_decision',None),'cancellation_request_id','')
         planner_origin = getattr(getattr(self, '_lane_change_planner', None), 'origin_lane', -1)
         snapshot['origin_lane_index'] = (int(planner_origin) if planner_origin >= 0 else int(path.from_lane)) if path is not None else None
         snapshot['path_from_lane_index'] = int(path.from_lane) if path is not None else None
