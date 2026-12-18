@@ -2467,7 +2467,7 @@ def check_signal_integrity_heading_source(f: h5py.File) -> Dict[str, Any]:
             'control/regime','control/regime_blend_weight','control/mpc_state_feedback_active',
             'control/mpc_gt_heading_error_rad','control/mpc_fallback_active']
     if fields[0] not in f:
-        return _skip(fid,title,fields)
+        return _skip(fid,title,fields,'C29 active-heading source provenance')
     n=_sf.frame_count(f);flag,source=_sf.heading_suppression_flag(f,n)
     legacy=np.asarray(f[fields[0]][:n],dtype=float)
     if flag is None or legacy.ndim!=1 or len(flag)!=len(legacy) or len(legacy)!=n:

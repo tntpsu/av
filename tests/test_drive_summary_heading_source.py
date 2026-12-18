@@ -106,3 +106,10 @@ def test_recorded_source_witness_retains_actual_pp_flags_and_correct_writer_proo
     assert np.array_equal(legacy,args[0])
     assert np.count_nonzero(resolved>.5)==(0 if fault is None else 1)
     assert (100*np.mean(legacy>0.5)-20)*.625==pytest.approx(7.943925233644857)
+
+
+def test_historical_recording_without_heading_gate_stays_explicitly_unsupported(tmp_path):
+    with h5py.File(tmp_path/'historical.h5','w') as f:
+        finding=check_signal_integrity_heading_source(f)
+    assert finding['severity']=='SKIP'
+    assert finding['id']=='signal_integrity_heading_source'
