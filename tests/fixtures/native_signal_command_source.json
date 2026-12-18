@@ -1,0 +1,42 @@
+{
+  "schema": "native_signal_owner_regression_v1",
+  "partition": "development_failed_native_capture",
+  "recording_sha256": "e5652dac1d82c7d22e173d319e65d44229ef6610ea1c7922cb3953ae8fa32d1c",
+  "command_seq": 1869,
+  "feedback": {
+    "local_candidate_eligible": true,
+    "input_physics_time_s": 70.17997513463719,
+    "feedback_deadline_physics_s": 70.29997516298187,
+    "physical_lane_index": 1,
+    "target_lane_index": 1,
+    "road_id": "main"
+  },
+  "program": {
+    "lane_count": 3,
+    "physical_lane": 1,
+    "target_lane": 2,
+    "events": [
+      [
+        70.0,
+        2
+      ],
+      [
+        80.0,
+        -1
+      ],
+      [
+        90.0,
+        2
+      ],
+      [
+        105.0,
+        -1
+      ]
+    ],
+    "end_time_s": 120.0
+  },
+  "old_request_target_lane": -1,
+  "expected_program_target_lane": 2,
+  "private_native_response_traits_included": false,
+  "note": "Actual fresh camera command source from the failed drive; prior prediction epoch states below are ordering controls,not a claimed reconstruction of private runtime memory."
+}

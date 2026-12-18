@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-16T00:41:22.086130-05:00",
+  "plan_sha256": "fb4f0fd4ba58fdc6dd9aefb60f3d40b5651449c2f249f4761e4947924211d25c",
+  "supervisor_sha256": "2688ab94f573cd3b32a4f948c3fd9aa3ff851fd0d81a5973ab209b5df5d07e0c",
+  "cells": [
+    "awake_available_gap_control",
+    "awake_fast_rear_close_approach",
+    "awake_ordinary_gap_control",
+    "awake_post_commit_recovery",
+    "awake_blocked_platoon",
+    "awake_late_request",
+    "awake_no_request_control",
+    "asleep_available_gap_control",
+    "asleep_fast_rear_close_approach",
+    "asleep_ordinary_gap_control",
+    "asleep_post_commit_recovery",
+    "asleep_blocked_platoon",
+    "asleep_late_request",
+    "asleep_no_request_control"
+  ],
+  "candidate_limit": 1,
+  "stop_on_functional_failure": true
+}

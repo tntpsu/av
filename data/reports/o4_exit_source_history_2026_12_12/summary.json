@@ -1,0 +1,84 @@
+{
+  "schema_version": "exit_source_history_design_v1",
+  "status": "OFFLINE_DESIGN_PASS_NATIVE_PENDING",
+  "created_at": "2026-12-12T23:28:03.250009-05:00",
+  "baseline_commit": "5bcd3aa5352edeaba8033e45af9f3416e71d91b1",
+  "source_sha256": {
+    "av_stack/orchestrator.py": "ea58698f4fbceaef3397a5e10afa348c9d8c8ab6b4f09ffac6f1d08c5bd8915d",
+    "tests/test_own_sensor_catchup.py": "d84d48db4729b5722b3066feb9cbccc9f43391a2e64403060acdd4720e598488"
+  },
+  "active_behavior": "B05 exit coordination before B06 on-ramp execution",
+  "mechanism": {
+    "gap_s": 0.1399999503968239,
+    "prior_speed_mps": 6.014232158660889,
+    "current_speed_mps": 5.668895721435547,
+    "estimated_station_error_m": 0.02784519300212196,
+    "localization_innovation_squared": 47.204784943164604,
+    "previous_hold_reproduction_error_m": 1.357921632916259e-07,
+    "history_cursor": "was advanced to the early frame before requesting the intervening samples"
+  },
+  "change": [
+    "Recover available buffered native own samples before ingesting the current early frame",
+    "Interframe writer opts into buffered history on its existing latest-state request",
+    "Share bounded, sorted, deduplicated native-epoch ingestion with the existing post-CNN refresh",
+    "Current endpoints, initialization, teleport resets, unavailable stops and all existing control/source gates retain their owners"
+  ],
+  "constraints_preserved": [
+    "50 ms numerical rollout",
+    "controller gains and default configuration",
+    "camera/native freshness and localization innovation limits",
+    "uncertainty, body/braking, comfort and scoring gates",
+    "no raw lateral/yaw truth steering",
+    "no fabricated motion samples"
+  ],
+  "checks": {
+    "affected_passed": 176,
+    "initial_full": {
+      "passed": 7540,
+      "failed": 1,
+      "skipped": 16,
+      "xfail": 8,
+      "reason": "Test setup pointed at the pruned routine pool: the selected old climb recording fails map_odometer_vs_gt. Unchanged baseline uses its preserved 324-recording pool.",
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/full-c1.log"
+    },
+    "retained_baseline_pool_contract": "PASS on unchanged baseline; see baseline-pool-check.log",
+    "corrected_pool_full": "PASS",
+    "required": "Final full Python, isolated timing, scoring/comfort and exact-head hosted CI",
+    "full_python": {
+      "passed": 7541,
+      "skipped": 16,
+      "xfail": 8,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/full-c2.log",
+      "cohort": "unchanged retained baseline recording pool"
+    },
+    "isolated_timing": {
+      "passed": 4,
+      "xpass": 1,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/timing-c1.log"
+    },
+    "baseline_pool_contract_seconds": 199.96,
+    "candidate_pool_contract_seconds": 201.89,
+    "scoring_comfort": {
+      "passed": 66,
+      "failures": 0
+    }
+  },
+  "native_capture_count": 0,
+  "native_enabled_driving_qualified": false,
+  "new_model_receipt_required": true,
+  "prior_qualified_source_preserved": true,
+  "production_deployed": false,
+  "roadmap_complete": false,
+  "risk": "Pre-frame recovery adds a bounded history request. Synchronous admission cost and actual native delivery still require fresh awake/asleep validation.",
+  "assistance": [
+    "simulated own sensors",
+    "assisted scalar GNSS/map station",
+    "existing gt_lane_table side/rear traffic"
+  ],
+  "next": [
+    "Prospectively freeze the same six model-holdout cells for this source with unchanged future-error policy",
+    "Acquire only with a complete recording/sidecar budget above the 15 GiB reserve; current space is insufficient",
+    "Only after a new model receipt passes: freeze and run the changed first enabled/off coordination comparison and required controls",
+    "Full frozen release campaign before B05 completion; B06 remains next"
+  ]
+}

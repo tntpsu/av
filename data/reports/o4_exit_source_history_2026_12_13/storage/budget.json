@@ -1,0 +1,64 @@
+{
+  "basis": "Old frozen C3 recorded payloads/sidecars, 256KiB ExFAT allocation, one metadata companion per file/directory, eighteen bounded acquisition receipts/logs, then25% headroom. Resource reservation only; no driving/model gate change.",
+  "observations": [
+    {
+      "cell": "awake_yield_behind",
+      "seconds": 120,
+      "files": 63,
+      "dirs": 1,
+      "logical_bytes": 357801858,
+      "estimated_exfat_complete_allocation_bytes": 386662400,
+      "allocation_bytes_per_s": 3222186.6666666665
+    },
+    {
+      "cell": "awake_available_gap",
+      "seconds": 90,
+      "files": 77,
+      "dirs": 1,
+      "logical_bytes": 336006056,
+      "estimated_exfat_complete_allocation_bytes": 370147328,
+      "allocation_bytes_per_s": 4112748.0888888887
+    },
+    {
+      "cell": "awake_braking_follow",
+      "seconds": 120,
+      "files": 69,
+      "dirs": 1,
+      "logical_bytes": 238704870,
+      "estimated_exfat_complete_allocation_bytes": 272629760,
+      "allocation_bytes_per_s": 2271914.6666666665
+    },
+    {
+      "cell": "asleep_yield_behind",
+      "seconds": 120,
+      "files": 63,
+      "dirs": 1,
+      "logical_bytes": 379101633,
+      "estimated_exfat_complete_allocation_bytes": 407896064,
+      "allocation_bytes_per_s": 3399133.8666666667
+    },
+    {
+      "cell": "asleep_available_gap",
+      "seconds": 90,
+      "files": 77,
+      "dirs": 1,
+      "logical_bytes": 367215360,
+      "estimated_exfat_complete_allocation_bytes": 401342464,
+      "allocation_bytes_per_s": 4459360.711111112
+    },
+    {
+      "cell": "asleep_braking_follow",
+      "seconds": 120,
+      "files": 69,
+      "dirs": 1,
+      "logical_bytes": 253816737,
+      "estimated_exfat_complete_allocation_bytes": 287834112,
+      "allocation_bytes_per_s": 2398617.6
+    }
+  ],
+  "reserved_allocation_rate_bytes_per_sim_second": 5600000,
+  "reserve_bytes": 16106127360,
+  "six_case_seconds": 660,
+  "six_case_output_reservation_bytes": 3696000000,
+  "minimum_external_free_bytes": 19802127360
+}

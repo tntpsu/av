@@ -1,0 +1,7 @@
+{
+  "status": "FROZEN_SCORER_CORRECTION_DESIGN",
+  "runtime_head_sha": "70019757ac137c27b7d546ec8771d993be9bff7d",
+  "grader_head_sha": "7d13113e84304443301ea5311eeef03b5b0b26bb",
+  "plan_sha256": "f9e5bd6a5da2cedc00153e21d8e3091a8519e64de12382a5f9d53851a6615c78",
+  "grader_source_files": 1183
+}

@@ -1,0 +1,36 @@
+{
+  "scope": "retrospective first-interval mechanism diagnostic only; truth is grading, not a planner input",
+  "source_recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/admission-c1/awake_enabled/recordings/recording_20261212_113922.h5",
+  "from_frame": 591,
+  "to_frame": 592,
+  "gap_s": 0.1399999503968239,
+  "old_sensor_speed_mps": 6.014232158660889,
+  "new_sensor_speed_mps": 5.668895721435547,
+  "initial_estimated_station_m": 467.5441600096724,
+  "causal_zero_order_hold_station_m": 468.3861522135599,
+  "recorded_estimated_station_m": 468.38615207776775,
+  "held_reproduction_error_m": 1.357921632916259e-07,
+  "recorded_native_station_for_grading_m": 468.3583068847656,
+  "recorded_station_overprediction_m": 0.02784519300212196,
+  "endpoint_linear_integration_diagnostic_station_m": 468.361978671519,
+  "endpoint_linear_error_vs_grading_m": 0.003671786753386641,
+  "localization_innovation_squared": 47.204784943164604,
+  "last_localization_accepted": false,
+  "history_metadata": [
+    {
+      "time_s": 27.53999024234694,
+      "late_own_refresh_available": true,
+      "late_own_history_samples_admitted": 0,
+      "sensor_input_stage": "causal early history; command view at the selected verified own physics epoch"
+    },
+    {
+      "time_s": 27.679990192743762,
+      "late_own_refresh_available": true,
+      "late_own_history_samples_admitted": 0,
+      "sensor_input_stage": "causal early history; command view at the selected verified own physics epoch"
+    }
+  ],
+  "production_change": false,
+  "interpretation": "Previous-speed hold across the long braking interval reproduces the first rejected prior. Endpoint integration is a diagnostic, not an adopted correction or qualified uncertainty model.",
+  "next": "Check whether measured intermediate native own-motion history is available and consumed; repair causal source/time handling and critical-path cost without changing freshness or innovation gates."
+}
