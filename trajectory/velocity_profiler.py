@@ -27,17 +27,31 @@ G = 9.81  # m/s²
 MPH_TO_MPS = 0.44704
 
 
+def _posted_speed_mps(values: dict, mph_aliases: tuple[str, ...]) -> Optional[float]:
+    # Native TrackLoader accepts both canonical units in authoring order.
+    # Preserve the historical mph aliases when neither canonical key is given.
+    result = None
+    for key, value in values.items():
+        if value is not None and key in ("speed_limit", "speed_limit_mph"):
+            result = float(value) * (MPH_TO_MPS if key == "speed_limit_mph" else 1.0)
+    if result is None:
+        for key in mph_aliases:
+            if values.get(key) is not None:
+                return float(values[key]) * MPH_TO_MPS
+    return result
+
+
 def posted_limits_from_track_config(cfg: dict) -> list[dict]:
     """Per-segment posted speed limits from a track YAML dict, as [{start_m, end_m, v_limit_mps}].
 
     Walks `segments` exactly like the orchestrator's curves loader (arc length = R·rad(angle), straight = length) so
-    stations line up with the curvature list. A segment's `speed_limit_mph` (or `speed_mph` / `target_speed_mph`)
-    overrides the top-level `speed_limit_mph` (or `target_speed_mph` / `default_speed_mph`); a track with neither
-    yields []. Same key fallbacks as tools/analyze/analyze_regime_boundaries.load_track.
+    stations line up with the curvature list. Native canonical `speed_limit` is m/s and
+    `speed_limit_mph` is mph; a positive segment limit overrides the road limit,
+    including mixed units. Historical mph aliases remain supported.
     T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08): until then the posted limit never entered the owner chain.
     """
     cfg = cfg or {}
-    default_mph = cfg.get("speed_limit_mph", cfg.get("target_speed_mph", cfg.get("default_speed_mph", None)))
+    default_limit = _posted_speed_mps(cfg, ("target_speed_mph", "default_speed_mph"))
     limits: list[dict] = []
     cursor = 0.0
     for segment in cfg.get("segments", []) or []:
@@ -49,10 +63,12 @@ def posted_limits_from_track_config(cfg: dict) -> list[dict]:
             seg_len = max(0.0, abs(radius_m) * math.radians(abs(angle_deg)))
         else:
             seg_len = max(0.0, float(seg.get("length_m", seg.get("length", 0.0)) or 0.0))
-        mph = seg.get("speed_limit_mph", seg.get("speed_mph", seg.get("target_speed_mph", default_mph)))
-        if mph is not None and float(mph) > 0.0 and seg_len > 0.0:
+        limit = _posted_speed_mps(seg, ("speed_mph", "target_speed_mph"))
+        if limit is None or limit <= 0.0:
+            limit = default_limit
+        if limit is not None and limit > 0.0 and seg_len > 0.0:
             limits.append({"start_m": float(cursor), "end_m": float(cursor + seg_len),
-                           "v_limit_mps": float(mph) * MPH_TO_MPS})
+                           "v_limit_mps": limit})
         cursor += seg_len
     return limits
 

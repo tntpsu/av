@@ -7,12 +7,11 @@ import yaml
 from av_stack.config import load_config
 from tests.test_map_odometer_seed import OWNER_CLS, _owner, _frame
 from tests.test_physics_clock import snapshot
-from trajectory.velocity_profiler import MPH_TO_MPS
 
 
 @pytest.mark.parametrize('posted_mps',[4.,9.])
 def test_straight_map_builds_real_profiles_and_advances_seeded_station(tmp_path,posted_mps):
-    world=dict(name='straight-profile',loop=False,start_distance=100.,speed_limit_mph=posted_mps/MPH_TO_MPS,
+    world=dict(name='straight-profile',loop=False,start_distance=100.,speed_limit=posted_mps,
         segments=[dict(type='straight',length=600.)])
     path=tmp_path/'straight.yml';path.write_text(yaml.safe_dump(world))
     o=_owner();o.config=load_config(None);o.trajectory_config=o.config['trajectory']

@@ -44,6 +44,8 @@ Native completion compares current physical and selected lanes on a valid road f
 
 Register a new candidate and run the same opening/holding/permission-off family awake/asleep after required code/native/exact-head CI checks. Stop on the first functional failure. This repair does not qualify the response model or traffic exits.
 
+A further preflight on the unlaunched continuation draft found that the road posts9m/s while the profile reader recognized only mph fields and produced12m/s. That draft is retired before any capture. The production reader now accepts native metric and imperial declarations, native authoring-order precedence and segment inheritance; historical mph aliases remain. The real straight-road loader and mixed-unit cases pass47 checks. Native sources/player stay unchanged and169 native checks remain reusable only under complete225-input and189-player-file hash equality. Fresh full Python/timing/scoring and exact-final-head CI are required for the new metric-limit candidate. No scenario or physical limit is changed to accommodate the model.
+
 ## Completion and following goal
 
 Complete meaningful permission/source/motion-bound negatives, actual integration through the existing planner/publisher/recorder/private predictor, required full Python, isolated timing, scoring/comfort and appropriate fresh native checks. Exact-head CI must pass before freezing the new player/model/helpers/case registry. Capture/grading uses the identified SSD with both15GiB floors and full output reservation; protect existing01:30–05:30America/New_York jobs. Display-sensitive cases wait for a valid display regime; no UI or heavy offline work during capture.
