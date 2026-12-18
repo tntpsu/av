@@ -1,6 +1,6 @@
 """Grade one prospectively bound truth branch; never choose by future fit."""
 from copy import deepcopy
-import hashlib,json
+import hashlib,json,math
 from pathlib import Path
 
 import h5py,yaml
@@ -11,7 +11,7 @@ from tools.coordinated_prediction_validation import analyze as analyze_executed
 from tools.coordination_qualification import grade_errors
 
 
-def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment_sha256=None,expected_program=None,expected_preparation_window=None,expected_departure_sha256=None,departure_selected_only=True):
+def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment_sha256=None,expected_program=None,expected_preparation_window=None,expected_departure_sha256=None,departure_selected_only=True,expected_return_sha256=None,expected_return_request_id=None,expected_return_path=None,expected_return_source_time_s=None):
     if truth_branch not in ('open','hold','close'):raise ValueError('Prospectively bound response branch required')
     if not isinstance(packet,dict) or packet.get('state')!='shadow':return packet
     if (packet.get('response_schema_version')!='conditional_driver_response_forecast_v1'
@@ -38,12 +38,28 @@ def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment
         raise ValueError('Forecast speed policy differs from registered preparation experiment')
     if packet.get('response_departure_experiment_sha256')!=expected_departure_sha256:
         raise ValueError('Prospectively bound departure experiment required')
+    if packet.get('response_return_experiment_sha256')!=expected_return_sha256:
+        raise ValueError('Prospectively bound return child required')
+    if expected_return_sha256 is not None and expected_departure_sha256 is None:
+        raise ValueError('Return child cannot replace independent departure permission')
+    recovery=packet.get('role')=='executed_recovery'
+    if recovery and expected_return_sha256 is not None:
+        intent=packet.get('response_return_decision') or {}
+        if (not expected_return_request_id or intent.get('request_id')!=expected_return_request_id
+                or intent.get('manifest_sha256')!=expected_return_sha256
+                or intent.get('schema')!='return_experiment_decision_v1'
+                or type(expected_return_path) is not dict or set(expected_return_path)!={'arrest','back'}
+                or packet.get('path')!=expected_return_path
+                or type(expected_return_source_time_s) not in (int,float)
+                or packet.get('source_time_s',-1)<expected_return_source_time_s
+                or intent.get('time_s')!=packet.get('source_time_s')):
+            raise ValueError('Recovery must belong to the independently verified actual purpose/path')
     if expected_departure_sha256 is not None:
         selected=packet.get('response_departure_selected')
         completed=packet.get('response_departure_completed',False)
         if type(completed) is not bool or completed and (not selected or packet.get('role')!='executed_keep'):
             raise ValueError('Current-source completed departure requires selected settling role')
-        policy='cancel_at_source' if completed else 'path_completion' if selected else 'keep_signal_program'
+        policy='cancel_at_source' if completed or (recovery and expected_return_sha256 is not None) else 'path_completion' if selected else 'keep_signal_program'
         if (signal_origin!='accepted_command' or packet.get('response_signal_policy')!=policy
             or type(selected) is not bool):
             raise ValueError('Actual selected-path departure policy required')
@@ -63,6 +79,13 @@ def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment
             or branch.get('path')!=packet.get('path') or branch.get('command_authority') is not False
             or branch.get('qualified_for_admission') is not False or not branch.get('trace')):
             raise ValueError('Conditional forecast identity differs from its source')
+        if expected_return_sha256 is not None:
+            from behavior.lane_change import PREDICT_DT_S
+            grid=[p.get('time_s') for p in branch['trace']]
+            expected=int(round(12./PREDICT_DT_S))+1
+            if len(grid)!=expected or any(type(t) not in (int,float) or not math.isfinite(t)
+                    or not math.isclose(t,i*PREDICT_DT_S,rel_tol=0,abs_tol=1e-8) for i,t in enumerate(grid)):
+                raise ValueError('Every retained child forecast requires the complete original 12-second time grid')
     result=deepcopy(packet)
     result.pop('forecasts')
     result.update(deepcopy(forecasts[truth_branch]))
@@ -95,7 +118,7 @@ def analyze(recording,output,case_path,*,case_sha256):
         departure_sha=settings.get('departure_experiment_sha256')
         if departure_sha is not None:
             if (case.get('departure_experiment_sha256')!=departure_sha or case.get('partition')!='development'
-                or case.get('source_selection') not in ('current_source_selected_departure_or_continuation','current_applied_indication_or_evolving_response_episode')):
+                or case.get('source_selection') not in ('current_source_selected_departure_or_continuation','current_applied_indication_or_evolving_response_episode','current_source_selected_departure_return_or_continuation')):
                 raise ValueError('Prospective development-only selected departure domain required')
             departure_raw=Path(settings['departure_experiment_path']).read_bytes()
             if hashlib.sha256(departure_raw).hexdigest()!=departure_sha:
@@ -106,6 +129,40 @@ def analyze(recording,output,case_path,*,case_sha256):
                 raise ValueError('Departure experiment world/domain differs')
         elif case.get('departure_experiment_sha256') is not None:
             raise ValueError('Unregistered departure validation case')
+        return_sha=settings.get('return_experiment_sha256');return_report=None;return_request=None;return_path=None;return_source=None
+        if return_sha is not None:
+            expectation=case.get('return_motion_expectation')
+            selection=('current_applied_indication_or_evolving_response_episode' if expectation=='hold'
+                else 'current_source_selected_departure_return_or_continuation')
+            if (case.get('return_experiment_sha256')!=return_sha or case.get('partition')!='development'
+                    or expectation not in ('return','continuation','hold') or case.get('source_selection')!=selection
+                    or case.get('return_source_policy')!='independently_verified_external_purpose_v1'):
+                raise ValueError('Prospectively declared return/external-purpose source domain required')
+            raw_return=Path(settings['return_experiment_path']).read_bytes()
+            if hashlib.sha256(raw_return).hexdigest()!=return_sha:
+                raise ValueError('Registered return child changed')
+            from tools.physical_returns import analyze_returns
+            return_report=analyze_returns(f)
+            if return_report['status']!='PASS':raise ValueError('Complete physical return/continuation proof required')
+            condition=json.loads(raw_return)['request_condition']
+            reasons=[v.decode() if isinstance(v,bytes) else str(v) for v in f['control/lane_change_reason'][:]]
+            if expectation=='return':
+                if condition!='resolved_reachable' or len(return_report['accepted'])!=1 or return_report['declined']:
+                    raise ValueError('Registered physical return did not occur')
+            elif expectation=='hold':
+                native=[json.loads(v) for v in f['vehicle/response_departure_experiment_json'][:] if v.strip()]
+                if return_report['accepted'] or return_report['declined'] or 'committed' in reasons or any(v.get('committed') is True for v in native):
+                    raise ValueError('Registered holding control unexpectedly departed')
+            elif (condition not in ('resolved_unreachable','disabled') or return_report['accepted']
+                    or len(return_report['declined'])!=(1 if condition=='resolved_unreachable' else 0) or 'committed' not in reasons):
+                raise ValueError('Registered continuation/late-refusal control differs')
+            if return_report['accepted']:
+                actual=return_report['accepted'][0];return_request=actual['request_id']
+                return_path={k:actual['return_path'][k] for k in ('arrest','back')}
+                return_source=actual['source_time_s']
+        elif (case.get('return_experiment_sha256') is not None or case.get('return_source_policy') is not None
+                or case.get('source_selection')=='current_source_selected_departure_return_or_continuation'):
+            raise ValueError('Unregistered return/external-purpose validation domain')
         departure_program=None
         if departure_sha is not None:
             from dataclasses import asdict
@@ -142,13 +199,25 @@ def analyze(recording,output,case_path,*,case_sha256):
             audit=json.loads(line)
             if audit.get('modes')!=expected or audit.get('actorIds')!=list(range(len(expected))):
                 raise ValueError('Native audited world differs from the preregistered truth branch')
-    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=departure_program if departure_sha is not None else program,expected_preparation_window=window,expected_departure_sha256=departure_sha,departure_selected_only=case.get('source_selection')=='current_source_selected_departure_or_continuation'))
+    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=departure_program if departure_sha is not None else program,expected_preparation_window=window,expected_departure_sha256=departure_sha,departure_selected_only=case.get('source_selection') in ('current_source_selected_departure_or_continuation','current_source_selected_departure_return_or_continuation'),expected_return_sha256=return_sha,expected_return_request_id=return_request,expected_return_path=return_path,expected_return_source_time_s=return_source),purpose_withdrawal_sha256=return_sha)
     out=Path(output);errors=json.loads((out/'errors.json').read_text())
     failures=grade_errors(errors,ErrorEnvelope(**ORIGINAL_POLICY))
     first=report['first_command_absolute_error']
-    passed=bool(errors) and not failures and first.get('count',0)>0 and first['maximum_abs']<=1e-6
+    recovery_coverage=[];source_domain_failures=[];primary_recovery_source=None
+    if return_report is not None and return_report['accepted']:
+        for info in report['forecasts']:
+            if info['role']!='executed_recovery':continue
+            horizon=[e['horizon_s'] for e in errors if e['source_frame']==info['frame']]
+            recovery_coverage.append(dict(source_frame=info['frame'],source_time_s=info['source_time_s'],
+                full_12s=bool(horizon) and max(horizon)>=12.-1e-8 and info['outside_domain_points']==0))
+        if recovery_coverage:
+            primary_recovery_source=min(recovery_coverage,key=lambda v:(v['source_time_s'],v['source_frame']))
+        if primary_recovery_source is None or not primary_recovery_source['full_12s']:
+            source_domain_failures.append({'reason':'first_current_recovery_source_lacks_complete_12s_future'})
+    passed=bool(errors) and not failures and not source_domain_failures and first.get('count',0)>0 and first['maximum_abs']<=1e-6
     result=dict(schema='driver_response_prediction_assessment_v1',status='PASS' if passed else 'NOT_MET',
         case=case,prospective_case_sha256=case_sha256,recording_sha256=report['source_sha256'],policy=ORIGINAL_POLICY,
+        **({'physical_return_report':return_report,'recovery_future_coverage':recovery_coverage,'primary_recovery_source':primary_recovery_source,'source_domain_failures':source_domain_failures} if return_sha is not None else {}),
         scored_future_points=len(errors),envelope_violations=len(failures),violations=failures,
         truth_branch_policy='One prebound branch for every future point; other branches retained in original hashed artifacts',
         command_authority=False,qualified_for_admission=False)

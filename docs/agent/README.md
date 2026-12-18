@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-18 — C30 measured-return source capture and independent agreement checks. Previous: 2026-12-18 — C29 six-case selective design PASS.
+**Last updated:** 2026-12-18 — C30 physical-purpose/recovery grading implemented; fresh driving pending. Previous: 2026-12-18 — C30 measured-return source capture and independent agreement checks.
+
+**C30 physical/recovery grading checkpoint:** Independent source, actual native command/indication, complete distance and original2s body settling now gate purpose cancellation credit. Ordinary comfort remains scored; stale/partial/frozen-body returns fail. Forecast recovery uses the actual path and all three original12s branches; only the verified external purpose ends an earlier execution domain. The first current recovery source needs full future observations, selected before errors. Runtime/model/gates are unchanged froma203395/greenCI331. No new native capture or C30/B05 completion. [Scope, retained failures and next capture gate](../../data/reports/o4_response_return_c30_2026_12_18/physical-grader/README.md).
 
 **C30 measured-source implementation:** Current camera joint state/covariance and native clock are captured with the executed path for read-only worker geometry/source checks. Final local Python8519, isolatedtiming4+existingXPASS, golden83 and focused74 PASS. The 226 historical source samples are development replay, not fresh return qualification. C29 publicationCI329 is green; C30 final-head CI, explicit cancellation/ordinary-comfort semantics and fresh physical return remain pending. [Evidence and limits](../../data/reports/o4_response_return_c30_2026_12_18/measured-source/README.md) · [Active C30 plan](../plans/response-return-c30-2026-12-18.md).
 

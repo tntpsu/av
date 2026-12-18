@@ -3016,6 +3016,18 @@ def check_driver_response_observation(f: h5py.File) -> Dict[str, Any]:
         value={"rows":len(packets),"failures":failures[:20]},fields=fields)
 
 
+def check_physical_purpose_return(f: h5py.File) -> Dict[str, Any]:
+    """A purpose label earns no return credit without native execution/settling."""
+    from tools.physical_returns import analyze_returns
+    fid,title='physical_purpose_return','Source-bound purpose return physically completes with ordinary comfort'
+    fields=['control/route_intent_json','control/lane_feedback_json','vehicle/position','vehicle/rotation',
+            'vehicle/velocity','vehicle/physics_clock_json','vehicle/ego_applied_indication_json']
+    result=analyze_returns(f)
+    return _finding(fid,title,result['status'],
+        f"{len(result['accepted'])} physical purpose return(s), {len(result['declined'])} verified continuation(s); ordinary comfort required",
+        value=result,fields=fields)
+
+
 def check_return_experiment_source(f: h5py.File) -> Dict[str, Any]:
     """Current cancellation causes agree with original sources and prior paths."""
     from tools.return_experiment_validation import audit_return_sources
@@ -3090,7 +3102,7 @@ def check_measured_return_source(f: h5py.File) -> Dict[str, Any]:
 
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
-    check_measured_return_source, check_return_experiment_source,
+    check_measured_return_source, check_return_experiment_source, check_physical_purpose_return,
     check_driver_response_observation,
     check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_command_application_clock, check_camera_lane_feedback, check_route_intent, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,

@@ -84,7 +84,7 @@ def completed_artifact(reference, recording):
     return prediction
 
 
-def analyze(recording, output, *, project_prediction=None):
+def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sha256=None):
     path = Path(recording)
     out = Path(output)
     if out.exists():
@@ -99,6 +99,18 @@ def analyze(recording, output, *, project_prediction=None):
         ):
             raise ValueError("Complete original native body epochs required")
         times = clock["timestamps"]
+        purpose_boundaries=[]
+        if purpose_withdrawal_sha256 is not None:
+            cfg=json.loads(f['meta/runtime_config_json'][0])
+            settings=cfg.get('behavior',{}).get('route_intent',{}).get('response_prediction') or {}
+            if settings.get('return_experiment_sha256')!=purpose_withdrawal_sha256:
+                raise ValueError('External purpose boundary lacks its source-bound registered child')
+            from tools.physical_returns import analyze_returns
+            proof=analyze_returns(f)
+            if proof['status']!='PASS':
+                raise ValueError('External purpose boundary lacks complete independent source/application/return proof')
+            purpose_boundaries=[dict(source_time_s=v['source_time_s'],request_id=v['request_id'],
+                first_physics_time_s=v['first_physics_time_s'],settled_time_s=v['settled_time_s']) for v in proof['accepted']]
         if not np.all(np.asarray(f["vehicle/gt_station_projection_ego"][:]) == 1):
             raise ValueError("Direct continuous native station required for grading")
         rows = [json.loads(x) for x in f["control/route_intent_json"][:]]
@@ -307,11 +319,21 @@ def analyze(recording, output, *, project_prediction=None):
                 ),
                 float("inf"),
             )
+            purpose_end=min((b['source_time_s'] for b in purpose_boundaries
+                if source<b['source_time_s']),default=float('inf'))
+            if p['role'] in ('executed_commit','executed_continuation') and any(
+                    b['source_time_s']<=source<b['settled_time_s'] for b in purpose_boundaries):
+                raise ValueError('Post-withdrawal recovery mislabeled as the old departure')
             for point in p["trace"]:
                 horizon = float(point["time_s"])
                 if horizon <= 0:
                     continue
                 target = source + horizon
+                if p['role'] in ('executed_commit','executed_continuation') and target>=purpose_end:
+                    info['outside_domain_points']+=1
+                    info['external_purpose_cut_points']=info.get('external_purpose_cut_points',0)+1
+                    info['causal_domain_end_time_s']=purpose_end
+                    continue
                 if p["role"] == "executed_keep" and target >= keep_transition:
                     info["outside_domain_points"] += 1
                     continue
@@ -413,6 +435,8 @@ def analyze(recording, output, *, project_prediction=None):
         producer_model_contexts=list(producer_contexts.values()),
         missing_model_context_forecasts=missing_contexts,
         truth_basis=truth_basis,
+        **({'verified_external_purpose_boundaries':purpose_boundaries,
+            'purpose_withdrawal_manifest_sha256':purpose_withdrawal_sha256} if purpose_withdrawal_sha256 is not None else {}),
         horizon_bands=bands,
         dependence=(
             "Forecasts and horizon samples within each drive are correlated; "
