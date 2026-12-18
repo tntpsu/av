@@ -45,6 +45,8 @@ MODEL_SOURCES = C23_MODEL_SOURCES + (
     "behavior/route_intent.py",
     "behavior/preparation_window.py",
     "av_stack/preparation_experiment.py",
+    "av_stack/departure_experiment.py",
+    "behavior/characterization_clearance.py",
     "behavior/signal_program.py",
     "av_stack/signal_experiment.py",
     "behavior/response_policy.py",
@@ -63,6 +65,7 @@ MODEL_SOURCES = C23_MODEL_SOURCES + (
     "bridge/client.py",
     "bridge/server.py",
     "unity/AVSimulation/Assets/Scripts/AppliedLaneIndication.cs",
+    "unity/AVSimulation/Assets/Scripts/ResponseDepartureExperiment.cs",
     "unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs",
     "behavior/driver_response_model.py",
     "behavior/response_observation.py",
@@ -93,6 +96,7 @@ def model_config(config):
         if "response_domain_sha256" in config:result["response_domain_sha256"]=config["response_domain_sha256"]
         if "response_signal_experiment_sha256" in config:result["response_signal_experiment_sha256"]=config["response_signal_experiment_sha256"]
         if "response_preparation_experiment_sha256" in config:result["response_preparation_experiment_sha256"]=config["response_preparation_experiment_sha256"]
+        if "response_departure_experiment_sha256" in config:result["response_departure_experiment_sha256"]=config["response_departure_experiment_sha256"]
         return result
     result={**{key:config[key] for key in ("control","acc","trajectory","safety")},
             "lane_change":config["behavior"]["lane_change"]}
@@ -100,6 +104,7 @@ def model_config(config):
     if response.get("mode","off")!="off":result["response_domain_sha256"]=response["domain_sha256"]
     if response.get("signal_experiment_sha256") is not None:result["response_signal_experiment_sha256"]=response["signal_experiment_sha256"]
     if response.get("preparation_experiment_sha256") is not None:result["response_preparation_experiment_sha256"]=response["preparation_experiment_sha256"]
+    if response.get("departure_experiment_sha256") is not None:result["response_departure_experiment_sha256"]=response["departure_experiment_sha256"]
     return result
 
 

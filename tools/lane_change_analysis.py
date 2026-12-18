@@ -473,6 +473,14 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
             except (KeyError,ValueError,TypeError,IndexError):
                 pass
             if not mandatory:
+                from tools.departure_experiment_validation import replay_commit as replay_development
+                try:
+                    experiment=replay_development(f,ev,route_report['rows'])
+                    mandatory=experiment is not None
+                    if mandatory:ev['development_experiment_permission']=experiment
+                except (ValueError,KeyError,TypeError,IndexError,OSError):
+                    mandatory=False
+            if not mandatory:
                 viol.append({'frame':ev['frame'], 'what':'exit commit lacks a valid timely adjacent mandatory request'})
         if not mandatory and ev["incentive_mps2"] is not None and np.isfinite(ev["incentive_mps2"]) and ev["incentive_mps2"] <= thr:
             viol.append({"frame": ev["frame"], "what": f"commit with incentive {ev['incentive_mps2']:.2f} ≤ Δa_th {thr:.2f}"})

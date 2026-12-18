@@ -1023,6 +1023,8 @@ public class CarController : MonoBehaviour
         UpdateGroundTruthCache();
     }
 
+    public bool WheelPhysicsReady => useWheelColliders && wheelCollidersReady && !forceFallbackActive;
+
     private void FixedUpdate()
     {
         if (logFixedUpdateGapSummary && fixedUpdateGapSummaryFrames > 0)
@@ -2246,6 +2248,7 @@ public class VehicleState
     // T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor (index = traffic_actors order): reaction (0 scripted / 1 idm), speed, desired speed v0,
     // IDM accel, bumper gap to its leader (−1 none), leader kind (0 none / 1 actor / 2 ego)
     public string egoAppliedIndicationJson = "";
+    public string responseDepartureExperimentJson = "";
     public string trafficDriverResponseObservationJson = "";
     public string trafficDriverResponseAuditJson = "";
     public float[] trafficActorReaction = new float[0];

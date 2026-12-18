@@ -1,6 +1,8 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-17 — C28 independent geometric prerequisite checked; native bound/admission integration next. Previous: 2026-12-17 — C26/C27 selective checks complete awake/asleep; controlled departure next.
+**Last updated:** 2026-12-18 — C29 controlled departure/continuation in validation. Previous: 2026-12-17 — C28 independent geometric prerequisite checked; native bound/admission integration next.
+
+**Active finite goal: C29 controlled departure and continuation.** Implementation and source/native checks are in validation; no new driving completion credit yet. Preserve C26/C27 and C28 evidence. [Goal, cases and completion criteria](../plans/response-departure-c29-2026-12-18.md).
 
 **C28 independent clearance prerequisite checked:** A separate geometric calculation now bounds every supplied actor over the complete maneuver/recovery horizon using explicit physical speed/body/error intervals and outward arithmetic. Thirty focused, 8,342 full Python, isolated timing and 66 scoring/comfort checks PASS. It has no runtime imports or command authority; actual native motion bounds and current source/geometry permissions remain unverified. Next: prove and bind those independently, then connect the existing path/control owners for controlled departure and continuation, followed by actual reachable return. The response model cannot authorize its own experiment. [Plan](../plans/response-departure-c28-2026-12-17.md) · [Evidence](../../data/reports/o4_response_departure_c28_2026_12_17/prerequisite.json).
 

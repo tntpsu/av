@@ -9,11 +9,11 @@ from behavior.response_hypotheses import ResponseDomain
 
 def config(raw):
     if raw is None:return dict(mode='off')
-    allowed={'mode','domain_path','domain_sha256','qualification_path','signal_experiment_path','signal_experiment_sha256','preparation_experiment_path','preparation_experiment_sha256'}
+    allowed={'mode','domain_path','domain_sha256','qualification_path','signal_experiment_path','signal_experiment_sha256','preparation_experiment_path','preparation_experiment_sha256','departure_experiment_path','departure_experiment_sha256'}
     if not isinstance(raw,dict) or set(raw)-allowed or raw.get('mode') not in ('off','shadow','enabled'):
         raise ValueError('Explicit response prediction mode required')
     experiments=[]
-    for kind in ('signal','preparation'):
+    for kind in ('signal','preparation','departure'):
         pair={kind+'_experiment_path',kind+'_experiment_sha256'}
         present=pair & set(raw)
         if not present:continue

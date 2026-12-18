@@ -14,13 +14,16 @@ class KeepSignalProgram:
     end_time_s: float
 
     def __post_init__(self):
+        self._validate(4)
+
+    def _validate(self, count):
         if (type(self.lane_count) is not int or self.lane_count<2
             or type(self.physical_lane) is not int or not 0<=self.physical_lane<self.lane_count
             or type(self.target_lane) is not int or not 0<=self.target_lane<self.lane_count
             or abs(self.target_lane-self.physical_lane)!=1):
             raise ValueError('Explicit adjacent signal-only lane geometry required')
-        if not finite(self.end_time_s) or self.end_time_s<=0 or type(self.events) is not tuple or len(self.events)!=4:
-            raise ValueError('Bounded start/cancel/resignal/cancel program required')
+        if not finite(self.end_time_s) or self.end_time_s<=0 or type(self.events) is not tuple or len(self.events)!=count:
+            raise ValueError('Explicit bounded complete signal schedule required')
         previous=0.
         for i,event in enumerate(self.events):
             if (type(event) is not tuple or len(event)!=2 or not finite(event[0])
@@ -50,3 +53,10 @@ class KeepSignalProgram:
             raise ValueError('Finite increasing prediction interval required')
         boundaries=[start]+[t for t,_ in self.events if start<t<end]+[end]
         return tuple((self.target_at(a),b-a) for a,b in zip(boundaries,boundaries[1:]))
+
+
+@dataclass(frozen=True)
+class DepartureSignalProgram(KeepSignalProgram):
+    """Known start/expiry while an experiment has selected no departure yet."""
+    def __post_init__(self):
+        self._validate(2)

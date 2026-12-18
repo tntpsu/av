@@ -194,8 +194,8 @@ class ConditionalDriver:
             raise ValueError('Finite causal response state required')
         if max(abs(r.offset_mps),abs(r.from_offset),abs(r.target_offset)) > r.bounds.delta_mps or abs(r.offset_rate_mps2) > r.bounds.rate_mps2:
             raise ValueError('Conditional response exceeds its registered bounds')
-        from behavior.signal_program import KeepSignalProgram
-        if (signal_policy=='keep_signal_program') != (type(signal_program) is KeepSignalProgram):
+        from behavior.signal_program import KeepSignalProgram,DepartureSignalProgram
+        if (signal_policy=='keep_signal_program') != (type(signal_program) in (KeepSignalProgram,DepartureSignalProgram)):
             raise ValueError('Explicit own signal program required only for signal-only forecasts')
         self.seed = deepcopy(seed)
         self.policy = signal_policy

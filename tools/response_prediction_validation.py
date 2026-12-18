@@ -11,7 +11,7 @@ from tools.coordinated_prediction_validation import analyze as analyze_executed
 from tools.coordination_qualification import grade_errors
 
 
-def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment_sha256=None,expected_program=None,expected_preparation_window=None):
+def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment_sha256=None,expected_program=None,expected_preparation_window=None,expected_departure_sha256=None,departure_selected_only=True):
     if truth_branch not in ('open','hold','close'):raise ValueError('Prospectively bound response branch required')
     if not isinstance(packet,dict) or packet.get('state')!='shadow':return packet
     if (packet.get('response_schema_version')!='conditional_driver_response_forecast_v1'
@@ -25,7 +25,7 @@ def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment
         if (signal_origin!='accepted_command' or packet.get('response_signal_policy')!='keep_signal_program'
             or KeepSignalProgram.parse(packet.get('response_signal_program'))!=KeepSignalProgram.parse(expected_program)):
             raise ValueError('Forecast own signal policy differs from registered experiment')
-    elif packet.get('response_signal_program') is not None:
+    elif packet.get('response_signal_program') is not None and expected_departure_sha256 is None:
         raise ValueError('Unregistered own signal program')
     from behavior.preparation_window import PreparationWindow,POLICY
     window=packet.get('response_preparation_window')
@@ -36,6 +36,22 @@ def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment
           or PreparationWindow(**window)!=PreparationWindow(**expected_preparation_window)
           or packet.get('response_speed_policy')!=POLICY):
         raise ValueError('Forecast speed policy differs from registered preparation experiment')
+    if packet.get('response_departure_experiment_sha256')!=expected_departure_sha256:
+        raise ValueError('Prospectively bound departure experiment required')
+    if expected_departure_sha256 is not None:
+        selected=packet.get('response_departure_selected')
+        policy='path_completion' if selected else 'keep_signal_program'
+        if (signal_origin!='accepted_command' or packet.get('response_signal_policy')!=policy
+            or type(selected) is not bool):
+            raise ValueError('Actual selected-path departure policy required')
+        from behavior.signal_program import DepartureSignalProgram
+        if selected:
+            if packet.get('response_signal_program') is not None or not departure_selected_only:
+                raise ValueError('Unexpected selected departure policy or control maneuver')
+        elif (expected_program is None or DepartureSignalProgram.parse(packet.get('response_signal_program'))!=DepartureSignalProgram.parse(expected_program)):
+            raise ValueError('Source-bound preselection signal expiry required')
+        if not selected and packet.get('role')!='executed_keep':
+            raise ValueError('A physical departure source cannot be unselected')
     forecasts=packet.get('forecasts')
     if not isinstance(forecasts,dict) or set(forecasts)!={'open','hold','close'}:
         raise ValueError('Every retained conditional branch must remain in the artifact')
@@ -48,6 +64,11 @@ def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment
     result.pop('forecasts')
     result.update(deepcopy(forecasts[truth_branch]))
     result['graded_truth_branch']=truth_branch
+    if expected_departure_sha256 is not None and departure_selected_only and not packet['response_departure_selected']:
+        # Current-source selection, registered before acquisition. Preserve the
+        # complete artifact and source checks; this forecast does not know a
+        # later external experimental lane-change decision.
+        result.update(state='outside_registered_domain',reason='before_selected_experimental_maneuver')
     return result
 
 
@@ -68,6 +89,26 @@ def analyze(recording,output,case_path,*,case_sha256):
         settings=config['behavior']['route_intent']['response_prediction']
         from response_prediction_contract import config as response_config
         settings=response_config(settings)
+        departure_sha=settings.get('departure_experiment_sha256')
+        if departure_sha is not None:
+            if (case.get('departure_experiment_sha256')!=departure_sha or case.get('partition')!='development'
+                or case.get('source_selection') not in ('current_source_selected_departure_or_continuation','current_applied_indication_or_evolving_response_episode')):
+                raise ValueError('Prospective development-only selected departure domain required')
+            departure_raw=Path(settings['departure_experiment_path']).read_bytes()
+            if hashlib.sha256(departure_raw).hexdigest()!=departure_sha:
+                raise ValueError('Registered departure experiment changed')
+            departure=json.loads(departure_raw)
+            if (departure.get('track_sha256')!=case['track_sha256']
+                or departure.get('domain_sha256')!=case['domain_sha256']):
+                raise ValueError('Departure experiment world/domain differs')
+        elif case.get('departure_experiment_sha256') is not None:
+            raise ValueError('Unregistered departure validation case')
+        departure_program=None
+        if departure_sha is not None:
+            from dataclasses import asdict
+            from behavior.signal_program import DepartureSignalProgram
+            departure_program=json.loads(json.dumps(asdict(DepartureSignalProgram(departure['lane_count'],departure['origin_lane'],departure['target_lane'],
+                ((departure['signal_start_time_s'],departure['target_lane']),(departure['signal_end_time_s'],-1)),departure['signal_end_time_s']+departure['horizon_s']))))
         kind='preparation' if 'preparation_experiment_path' in settings else 'signal'
         experiment_sha=settings.get(kind+'_experiment_sha256');program=None;window=None
         if case.get(kind+'_experiment_sha256')!=experiment_sha:
@@ -98,7 +139,7 @@ def analyze(recording,output,case_path,*,case_sha256):
             audit=json.loads(line)
             if audit.get('modes')!=expected or audit.get('actorIds')!=list(range(len(expected))):
                 raise ValueError('Native audited world differs from the preregistered truth branch')
-    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=program,expected_preparation_window=window))
+    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=departure_program if departure_sha is not None else program,expected_preparation_window=window,expected_departure_sha256=departure_sha,departure_selected_only=case.get('source_selection')=='current_source_selected_departure_or_continuation'))
     out=Path(output);errors=json.loads((out/'errors.json').read_text())
     failures=grade_errors(errors,ErrorEnvelope(**ORIGINAL_POLICY))
     first=report['first_command_absolute_error']

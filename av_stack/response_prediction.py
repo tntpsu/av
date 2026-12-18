@@ -107,6 +107,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         self.signal_experiment=load_experiment(route,self.settings)
         from av_stack.preparation_experiment import load_experiment as load_preparation
         self.preparation_experiment=load_preparation(route,self.settings)
+        from av_stack.departure_experiment import load_experiment as load_departure
+        self.departure_experiment=load_departure(route,self.settings)
         if self.preparation_experiment is not None:
             route.yield_runtime.preparation_experiment=self.preparation_experiment
             self.signal_experiment=self.preparation_experiment
@@ -148,6 +150,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         if type(count) is not int or count<1:return None
         if self.signal_experiment is not None:
             return self.signal_experiment.request(self,owner)
+        if self.departure_experiment is not None:
+            return self.departure_experiment.request(self,owner)
         target=-1;side=0;physical=snapshot.get('physical_lane_index')
         ready=self.response_history.last is not None and self.response_history.unavailable_reason is None
         current=self.route.yield_runtime.current_observation
@@ -197,6 +201,13 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         # This closes both ordinary MOBIL and mandatory new departures. Active
         # changes and reachable recovery keep their existing execution owner.
         blocked=replace(o,coordinated_departure_required=True,coordinated_timing=None)
+        if getattr(self,'departure_experiment',None) is not None:
+            if road_permitted is not True:
+                return replace(blocked,permitted=False,mandatory_target_lane=None)
+            result=self.departure_experiment.admission(self,owner,o,raw)
+            r.last_intent['departure_experiment']=deepcopy(self.departure_experiment.last)
+            self.assessment['reason']='independent_monitored_development_permission_not_model_qualification'
+            return result
         if self.qualification is None:return blocked
         self.assessment['reason']='outside_supported_response_admission'
         if (not road_permitted or not r.last_intent.get('requested') or not r.last_intent.get('source_available')
@@ -291,17 +302,21 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             owners['yield_preparation_context']=y.preparation_context
         recorder=getattr(owner,'recorder',None)
         if recorder is None or not getattr(recorder,'output_file',None):return
+        departure_keep = (self.departure_experiment is not None and not self.departure_experiment.committed)
         return dict(input=inp,owners=owners,role=role,response_seeds=seeds,
+            response_departure_experiment_sha256=self.departure_experiment.sha256 if self.departure_experiment is not None else None,
+            response_departure_selected=bool(self.departure_experiment is not None and self.departure_experiment.committed),
             response_history_capture=deepcopy(self.history_capture),
             response_preparation_window=self.preparation_experiment.window if self.preparation_experiment is not None else None,
-            response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else None,
+            response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else self.departure_experiment.keep_program() if departure_keep else None,
             response_signal_experiment_sha256=self.signal_experiment.sha256 if self.signal_experiment is not None else None,
-            response_signal_policy=('keep_signal_program' if self.signal_experiment is not None else 'cancel_at_source' if decision.state=='abort' else
+            response_signal_policy=('keep_signal_program' if self.signal_experiment is not None or departure_keep else 'cancel_at_source' if decision.state=='abort' else
                 'probe_physical_lane' if seeds[0].signal_origin=='native_probe' else 'path_completion'),
             source_unity_frame_count=raw['unityFrameCount'],source_recording_frame=recorder.frame_count,
             observation_period_s=r.lane_cfg.confirm_s,model_configuration=self.model_configuration,model_identity=self.model_identity)
 
     def note(self,owner,obs,decision,gov,raw,first):
+        if self.departure_experiment is not None:self.departure_experiment.note(decision)
         if self.response_history.last is not None:
             seq=self.response_history.last.indication.last_event_seq
             if seq!=self.last_signal_sequence:self.last_state=None;self.last_signal_sequence=seq
@@ -324,6 +339,8 @@ def calculate_response_snapshot(job):
         response_speed_policy='existing_exit_yield_current_kinematics_schema0' if job.get('response_preparation_window') is not None else None,
         response_signal_origin=job['response_seeds'][0].signal_origin,
         response_signal_policy=job['response_signal_policy'],
+        response_departure_experiment_sha256=job.get('response_departure_experiment_sha256'),
+        response_departure_selected=job.get('response_departure_selected',False),
         response_signal_program=asdict(job['response_signal_program']) if job.get('response_signal_program') is not None else None,
         response_signal_experiment_sha256=job.get('response_signal_experiment_sha256'),
         observation_period_s=job['observation_period_s'])

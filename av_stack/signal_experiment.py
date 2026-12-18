@@ -14,6 +14,8 @@ def base_identity(config):
     response.pop('signal_experiment_sha256',None)
     response.pop('preparation_experiment_path',None)
     response.pop('preparation_experiment_sha256',None)
+    response.pop('departure_experiment_path',None)
+    response.pop('departure_experiment_sha256',None)
     return model_identity(cfg)
 
 @dataclass(frozen=True)
