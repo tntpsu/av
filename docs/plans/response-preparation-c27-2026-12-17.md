@@ -57,10 +57,29 @@ The next signal-only comparison has invalid acquisition: new Jump Desktop remote
 
 All 103 new raw/sidecar files (1,070,802,659 bytes) have verified original hashes. Archived controller payloads were only hashed, never loaded. Full diagnostic assessments and failed earlier attempts remain pinned and retained. [Checkpoint evidence](../../data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/summary.json).
 
+## Completed selective design
+
+All eight registered roles now have valid passing evidence on the original frozen runtime `46d165f`/CI317. The awake signal-only role is supplied by the separately registered disconnected acquisition; its original invalid attempt is retained without credit. No scene, policy, model, player, duration, physical/scoring/error bar or grader changed. Passing after disconnection does not prove that remote activity was the exclusive cause of the earlier native hitch.
+
+| Registered role | Result | Correlated future comparisons | Native moving camera availability |
+| --- | --- | --- | --- |
+| awake_open_on_c27_buffered_history | PASS | 6,000 | 99.844961% |
+| awake_hold_on_c27_buffered_history | PASS | 6,000 | 99.726349% |
+| awake_open_off_c27_buffered_history | PASS | 6,240 | 99.848255% |
+| awake_close_on_c27_buffered_history | PASS | 6,000 | 99.959742% |
+| asleep_open_on_c27_buffered_history | PASS | 6,240 | 99.818116% |
+| asleep_hold_on_c27_buffered_history | PASS | 6,000 | 99.891853% |
+| asleep_open_off_c27_buffered_history | PASS | 6,240 | 99.634102% |
+| asleep_close_on_c27_buffered_history | PASS | 6,240 | 99.121201% |
+
+Total: 48,960 future comparisons, zero original-envelope violations. All actual indication, response-phase, named-actor continuity, lowering-only policy and request-expiry gates pass. Minimum original scored layer 99.767289; all five empirical three-sigma metrics 100%. Maximum first-command error 6.49501391559e-09. All 416 raw/sidecar hashes and 1,558 original/independent source hashes are verified; no archived controller payload was loaded. Screen-off receipts have no physical display wakes or external display interactions. C26 separately completes all six original actual-command cases on its own frozen source; no result is transferred between versions.
+
+[Completed C27 evidence](../../data/reports/o4_response_preparation_c27_2026_12_17/completed-design/summary.json). This completes selective signal/speed preparation design, not a physical departure or independent response-model qualification.
+
 ## Remaining work
 
-1. Review the interrupted comparison's recorded display/native source timeline. Preserve the real gap and diagnostic failures; do not call it environment-only without adequate evidence. Once acquisition is stable, register any justified environment replacement prospectively with the original source, scene, policy, duration and gates. A functional failure requires a changed candidate and its checks.
-2. Complete a valid signal-only comparison and the untouched closing awake case, inspecting each before expanding. Run the four frozen C27 screen-off cases only when the live remote connection is gone. The three separately frozen C26 screen-off cases remain required; these are not interchangeable sources.
-3. After the controlled-slowdown slice passes, register bounded physical departure/continuation and reachable-return characterization under the [C26 experiment contract](response-exit-characterization-c26-2026-12-16.md#experiment-boundary-required-before-departures). Bind complete trajectory/controller policy, all source/player/model/scene identities, lawful geometry, physical speed/acceleration/body bounds, uncertainty and full maneuver/recovery clearance. The unqualified response predictor cannot authorize its own experiment.
-4. Use the existing path/control/return owners and original current-gap confirmation, source/deadline, clearance and recovery gates. Reject missing, mismatched, stale or unsupported permissions on both Python and native sides. Register representative successful departure, refusal and actual return cases before reading future motion; preserve every failed attempt. Screen-off evidence remains required for cadence-sensitive changes.
-5. Qualify new development-disjoint whole drives for all actually used modes, roles, maneuver phases and speed policies (the current 36-cell reader is a floor, not an automatic campaign). Then enable matching source-bound response-aware exit integration and prove the first passing fresh opportunity, same blocker continuity and actual recovery. Full B05 threat/follower/multi-lane/curved/control families and the separately scheduled frozen highway campaign remain before B06 on-ramps. No merge or default promotion is authorized.
+1. Independently derive and source-bind the physical clearance needed for controlled departure/continuation, then actual reachable return under the [C26 experiment contract](response-exit-characterization-c26-2026-12-16.md#experiment-boundary-required-before-departures). Prove actual native speed/integration/body bounds, current source/deadline identity, lawful geometry and the entire maneuver/recovery interval. A desired speed or the unqualified response model cannot authorize the experiment.
+2. Bind those permissions independently in Python and native code. Reuse the existing path, measured-gap confirmation, final speed resolver, command publisher and reachable recovery owners. Reject missing, mutated, stale or unsupported permissions. Register the scene, intended own policy, phases and representative refusal/default controls before fresh driving; preserve all failures and original gates.
+3. Carry the actual maneuver/intention and speed policy through every private branch, verify current-source/first-command parity and execute the controlled lane change and continuation. Then separately execute a reachable return. Use affected integration, required full Python/native/timing/golden/CI checks and selective fresh awake/asleep design cases before expanding.
+4. Qualify new development-disjoint whole drives for every actually used response mode, role, maneuver phase and speed policy; the current 36-cell reader is a floor, not an automatic campaign. Only matching independent qualification/native admission may enable response-aware traffic exits. Prove first complete fresh passing opportunity, same blocker continuity and actual recovery.
+5. Complete remaining B05 genuine follower-hazard, multi-lane/curved preparation, causal/control families and the separately scheduled frozen highway qualification before B06 on-ramps. Existing 01:30–05:30 jobs remain protected. No merge or default promotion is authorized.

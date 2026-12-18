@@ -1,6 +1,6 @@
 # C26 — actual-command response characterization before robust exits
 
-Status: actual-command signal-only awake checkpoint PASS;three frozen screen-off cases pending active remote connection. Runtime a7c3b16/CI312 and all local checks PASS. No speed/departure/independent-model qualification. User priority remains exit coordination,then on-ramps.
+Status: all six actual-command signal-only design cases PASS awake/asleep on frozen a7c3b16/CI312 (44,400 correlated comparisons, zero violations). C27 all eight speed-preparation design cases also PASS on its separate frozen source. Controlled departure/return and independent whole-drive response qualification remain next; B05 remains active before B06.
 
 ## End goal and evidence boundary
 
@@ -41,7 +41,7 @@ The final enabled traffic-exit set must prove the slowdown creates the named ope
 
 ## Scope and next action
 
-Next implementation task: the frozen actual-command keep/cancel/resignal experiment boundary and its rejection tests, with native road departures still disabled. Recheck relevant source, native application/rendering, first-command and timing contracts before fresh design captures. Then implement speed-policy parity and independently bounded departure/return admission.
+The actual-command and controlled speed-preparation design slices now pass their full registered awake/asleep grids. Next implementation task: independently bounded departure/continuation admission, using proven native physical bounds and existing control/path owners. Then execute reachable return and qualify independent whole drives before response-aware exit use. Native road departures remain disabled without that separately validated boundary.
 
 No default promotion or merge. Protect existing01:30–05:30America/New_Yorkjobs. Full B05 still separately needs genuine own-lane follower hazard, multiple-lane preparation, curved preparation and the full highway qualification. B06 on-ramps follow B05; these prediction checks do not close it.
 
@@ -77,6 +77,13 @@ Runtime checks:296affected,full8239PASS/16original skips/8expected failures,4iso
 [Checkpoint evidence](../../data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/summary.json). Signal-only development does not close B05 or enable the unqualified response model to authorize its own departures.
 
 
-## Current speed-preparation checkpoint
+## Earlier speed-preparation checkpoint (historical)
 
 C27 source `71c97b4`, frozen runtime `46d165f`/CI317, now passes opening and holding awake controlled-slowdown cases (12,000 correlated future comparisons, zero violations). Its signal-only comparison is acquisition-invalid after remote display interaction and a real native own-sensor gap; diagnostic physical/model/coverage failures are retained. Five C27 cells and three frozen C26 screen-off cells remain unrun. Complete the interruption review and remaining evidence before granting departure authority. The ordered departure/return/holdout/exit slices and independent clearance requirements above remain unchanged. [Current plan and remaining work](response-preparation-c27-2026-12-17.md#remaining-work).
+
+
+## Completed actual-command design
+
+All six original 120-second cases PASS awake/asleep under the separately registered evaluator v3, on the unchanged frozen runtime a7c3b16/CI312. Total 44,400 correlated future comparisons, zero original-envelope violations; exactly four actual indication transitions and all required response episodes/phases per drive. Minimum camera availability 99.762752%, all five empirical three-sigma coverages 100%, minimum original scored layer 99.777444. All 376 raw/sidecar hashes and 1,545 original/independent source copies are verified. The screen-off cases have no display wake or external interaction. Earlier actual signal-ownership failure and original v2 echo-audit mismatch remain preserved. No archived controller payload was loaded.
+
+[Complete C26 design evidence](../../data/reports/o4_response_command_c26_2026_12_17/completed-design/summary.json). Signal-only success does not authorize a departure. C27 independently completes its eight speed-preparation cases; the ordered physical departure, reachable return, independent holdout and response-aware exit gates above remain.

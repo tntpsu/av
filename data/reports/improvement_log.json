@@ -4326,6 +4326,22 @@
     "prevention": "Observe every eligible real buffered receipt atits owncamera/bodyepoch;keep originalgap/domain/uncertainty/actual-event checks and test missing/future/conflicting data.",
     "detection_method": "Retained native frame1560:five measured samples admittedforcamera,zero response continuation after69.399975to69.619975;old-wiringcontrol reproducesgap withsamefiveinputs.",
     "detection_delay_iterations": 0,
-    "validation_checkpoint": "Runtime46d165f/CI317 PASS;full8312/affected424/timing/66goldens/59helpers PASS. Two fresh awake120s opening/holding drives PASS12000correlatedpoints/zero violations,complete phase/expiry coverage;minimumcamera99.7263%,all5sigma100. Next comparison acquisition invalid after new remoteconnections and real native own-sensor gap;diagnostic physical/model/coverage fail,raw retained. FiveC27cells andthreeC26screenoff unrun. No retry/replacement,independent qualification,departure/B05 completion or promotion. All1558source and103raw/sidecar hashes verified."
+    "validation_checkpoint": "Runtime46d165f/CI317 PASS;full8312/affected424/timing/66goldens/59helpers PASS. Two fresh awake120s opening/holding drives PASS12000correlatedpoints/zero violations,complete phase/expiry coverage;minimumcamera99.7263%,all5sigma100. Next comparison acquisition invalid after new remoteconnections and real native own-sensor gap;diagnostic physical/model/coverage fail,raw retained. FiveC27cells andthreeC26screenoff unrun. No retry/replacement,independent qualification,departure/B05 completion or promotion. All1558source and103raw/sidecar hashes verified.",
+    "completed_design_validation": {
+      "runtime_head": "46d165f9f904f4636874f667d728dfa094fb3cdd",
+      "runtime_ci": 317,
+      "passed_cases": 8,
+      "future_comparisons": 48960,
+      "violations": 0,
+      "display_regimes": [
+        "awake",
+        "asleep"
+      ],
+      "minimum_camera_pct": 99.12120102526546,
+      "all_original_gates_pass": true,
+      "interrupted_original_retained": true,
+      "exclusive_remote_causality_proven": false,
+      "physical_departure_or_independent_qualification": false
+    }
   }
 ]
