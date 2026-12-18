@@ -2458,6 +2458,37 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+
+def check_signal_integrity_heading_source(f: h5py.File) -> Dict[str, Any]:
+    """Independently audit evidence for every PP gate omitted by active-writer scoring."""
+    fid='signal_integrity_heading_source'
+    title="SignalIntegrity heading gate follows the fully selected heading writer"
+    fields=['trajectory/diag_heading_zero_gate_active','control/pp_pipeline_bypass_active',
+            'control/regime','control/regime_blend_weight','control/mpc_state_feedback_active',
+            'control/mpc_gt_heading_error_rad','control/mpc_fallback_active']
+    if fields[0] not in f:
+        return _skip(fid,title,fields)
+    n=_sf.frame_count(f);flag,source=_sf.heading_suppression_flag(f,n)
+    legacy=np.asarray(f[fields[0]][:n],dtype=float)
+    if flag is None or legacy.ndim!=1 or len(flag)!=len(legacy) or len(legacy)!=n:
+        return _finding(fid,title,'FAIL','Unaligned heading-gate population',fields=fields)
+    dropped=(legacy>.5)&~(flag>.5)
+    verified=np.ones(len(legacy),dtype=bool)
+    if dropped.any():
+        for key,expected in zip(fields[1:],[1.,1.,1.,1.,None,0.]):
+            proof=np.zeros(len(legacy),dtype=bool)
+            if key in f and f[key].ndim==1 and len(f[key])>=len(legacy):
+                a=np.asarray(f[key][:len(legacy)],dtype=float);m=len(a)
+                proof[:m]=np.isfinite(a)
+                if expected is not None:proof[:m]&=a==expected
+            verified&=proof
+    bad=np.flatnonzero(dropped&~verified).tolist()
+    return _finding(fid,title,'FAIL' if bad else 'PASS',
+        'Every unused PP gate has complete direct LMPC ownership evidence' if not bad else 'Heading gate omitted without writer evidence',
+        value=dict(source=source,unused_pp_flags=int(np.count_nonzero(dropped)),unproven_rows=bad),
+        threshold='Exact fully selected LMPC, finite direct heading and no fallback; otherwise legacy gate',
+        fields=fields)
+
 def check_signal_integrity_rate_limit_source(f: h5py.File) -> Dict[str, Any]:
     """SignalIntegrity's rate-limiter saturation reads the ACTIVE writer's flag (T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE, 2026-11-13).
     The legacy source — trajectory/diag_ref_x_rate_limit_active, the trajectory layer's limiter on the PERCEPTION reference — saturates on
@@ -2989,7 +3020,7 @@ CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_driver_response_observation,
     check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_command_application_clock, check_camera_lane_feedback, check_route_intent, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_pose_clock_physics_step, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_pose_clock_physics_step, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]
 
 
