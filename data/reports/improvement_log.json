@@ -4343,5 +4343,21 @@
       "exclusive_remote_causality_proven": false,
       "physical_departure_or_independent_qualification": false
     }
+  },
+  {
+    "date": "2026-12-18",
+    "commit_summary": "Preserve straight-road prediction context and committed continuation",
+    "issue": "The first C29 moving case physically changed lanes but failed qualification: absent straight-road production profiles/odometer, lossy recorded source configuration and experiment horizon rejecting normal target-lane continuation.",
+    "deduction_eliminated": "No driving or qualification credit claimed; first moving case remains NOT_MET and all five other cases stopped.236 affected Python and169 fresh native checks pass; fresh driving still required.",
+    "tracks_affected": [
+      "response_departure_c29_runtime_pins_open_on",
+      "positive-length straight roads"
+    ],
+    "root_cause": "Production profile loader incorrectly required curves, a filtered dashboard snapshot was used as a full source configuration, and native completion compared selected lane with spawn lane while an experimental horizon expired committed-path commands.",
+    "process_stage": "implementation",
+    "process_sub": "missing straight-geometry context and wrong execution/source ownership",
+    "prevention": "Exercise actual production straight-road loading and direct-clock odometry; round-trip real recorder metadata through independent replay with missing/mutated source negatives; continue native commands beyond experiment horizon with current deadline checks.",
+    "detection_method": "Fresh native210s capture, original graders, raw JSON/source analysis and affected regression tests",
+    "detection_delay_iterations": 1
   }
 ]
