@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-18 — C30 recovery owner trace and measured-source diagnostic. Previous: 2026-12-18 — C29 six-case selective design PASS.
+**Last updated:** 2026-12-18 — C30 measured return source/private-worker observation implemented. Previous: 2026-12-18 — recovery owner trace and geometry diagnostic.
+
+**C30 measured-source checkpoint:** Actual camera joint state/covariance, native clock and executed path now flow into the private worker for read-only current-body/sideways-speed and nominal-return observations. Independent JSON/HDF source/sign lint rejects corrupted agreements. All226 historical changing samples are readable; future lateral model/admission/command authority remain false. Fresh cancellation/physical-return and broader B05 qualification remain pending. C29 publicationCI329 is now verified PASS on58665e8. [Current implementation and limits](../../data/reports/o4_response_return_c30_2026_12_18/measured-source/README.md) · [Active goal](../plans/response-return-c30-2026-12-18.md).
 
 **Active C30 prerequisite checked:** The two C29 actual departures have hash-verified read-only return diagnostics and 20 existing recovery checks pass. No cancellation/return has executed. The existing return is path-based with an identified tracking reserve; current measured-state/uncertainty/actuator support needs integration before a development intent. No fixed timeout is inferred from the diagnostic. [Evidence](../../data/reports/o4_response_return_c30_2026_12_18/prerequisite/README.md) · [Active plan](../plans/response-return-c30-2026-12-18.md).
 

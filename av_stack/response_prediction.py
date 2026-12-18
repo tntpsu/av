@@ -13,6 +13,7 @@ from behavior.response_observation import decode_observation
 from behavior.response_hypotheses import ResponseHistory,forecast_all_modes
 from behavior.lane_change import CoordinatedTiming,change_duration_s,mobil_terms,LaneTraffic
 from response_prediction_contract import config,load_domain
+from behavior.return_support import capture_source as capture_return_source, assess_source as assess_return_source
 
 
 class ResponseYieldRuntime:
@@ -305,6 +306,9 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         if recorder is None or not getattr(recorder,'output_file',None):return
         departure_keep = (self.departure_experiment is not None and not self.departure_experiment.committed)
         return dict(input=inp,owners=owners,role=role,response_seeds=seeds,
+            **({"return_source_input":capture_return_source(owner._camera_lane_snapshot,raw,
+                feedback_source=getattr(owner,"_lane_reference_source_used",None))}
+               if decision.state in ("changing","abort") else {}),
             response_departure_experiment_sha256=self.departure_experiment.sha256 if self.departure_experiment is not None else None,
             response_departure_selected=bool(self.departure_experiment is not None and self.departure_experiment.committed),
             response_departure_completed=bool(self.departure_experiment is not None and self.departure_experiment.completed),
@@ -347,4 +351,7 @@ def calculate_response_snapshot(job):
         response_signal_program=asdict(job['response_signal_program']) if job.get('response_signal_program') is not None else None,
         response_signal_experiment_sha256=job.get('response_signal_experiment_sha256'),
         observation_period_s=job['observation_period_s'])
+    if "return_source_input" in job:
+        result["return_source_support"]=assess_return_source(
+            job["return_source_input"],job["input"],job["owners"]["lane_cfg"])
     return result

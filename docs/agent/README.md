@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-18 — C29 six-case selective design PASS; C30 actual reachable return next. Previous: 2026-12-18 — controlled departure validation.
+**Last updated:** 2026-12-18 — C30 measured-return source capture and independent agreement checks. Previous: 2026-12-18 — C29 six-case selective design PASS.
+
+**C30 measured-source implementation:** Current camera joint state/covariance and native clock are captured with the executed path for read-only worker geometry/source checks. Final local Python8519, isolatedtiming4+existingXPASS, golden83 and focused74 PASS. The 226 historical source samples are development replay, not fresh return qualification. C29 publicationCI329 is green; C30 final-head CI, explicit cancellation/ordinary-comfort semantics and fresh physical return remain pending. [Evidence and limits](../../data/reports/o4_response_return_c30_2026_12_18/measured-source/README.md) · [Active C30 plan](../plans/response-return-c30-2026-12-18.md).
 
 **C29 selective design PASS:** All six registered awake/asleep cases pass: two actual lane changes with continued driving, four holding/permission-off controls, 128,890 correlated future comparisons and zero envelope violations. This is bounded simulator development evidence; independent model and traffic-exit qualification remain open. Final publication-head CI is verified separately. [Evidence](../../data/reports/o4_response_departure_c29_2026_12_18/completed-design/README.md).
 

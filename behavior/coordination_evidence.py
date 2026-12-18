@@ -51,6 +51,8 @@ MODEL_SOURCES = C23_MODEL_SOURCES + (
     "av_stack/signal_experiment.py",
     "behavior/response_policy.py",
     "behavior/coordinated_assessment.py",
+    "behavior/return_support.py",
+    "av_stack/prediction_worker.py",
     "behavior/response_braking.py",
     "behavior/coordinated_options.py",
     "behavior/response_options.py",

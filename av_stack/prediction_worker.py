@@ -45,6 +45,8 @@ def _run(requests, replies, calculate, directory):
                 artifact_relative_path=str(path.relative_to(directory.parent)),
                 artifact_sha256=hashlib.sha256(data).hexdigest(),
             )
+            if "return_source_support" in result:
+                metadata["return_source_support_present"] = True
         except Exception as error:
             metadata.update(
                 state="unavailable",

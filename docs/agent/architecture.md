@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-18 — C29 six-case design/source validation complete; C30 return characterization next. Previous: 2026-12-18 — conservative active-heading scorer correction.
+**Last updated:** 2026-12-18 — C30 measured return source/private-worker observation implemented. Previous: 2026-12-18 — recovery owner trace and geometry diagnostic.
+
+**C30 measured-source checkpoint:** Actual camera joint state/covariance, native clock and executed path now flow into the private worker for read-only current-body/sideways-speed and nominal-return observations. Independent JSON/HDF source/sign lint rejects corrupted agreements. All226 historical changing samples are readable; future lateral model/admission/command authority remain false. Fresh cancellation/physical-return and broader B05 qualification remain pending. C29 publicationCI329 is now verified PASS on58665e8. [Current implementation and limits](../../data/reports/o4_response_return_c30_2026_12_18/measured-source/README.md) · [Active goal](../plans/response-return-c30-2026-12-18.md).
 
 **C29 evidence boundary:** Six original210s awake/asleep cases pass with runtime7001975/native55c42e0 and grader7d13113: two actual lane changes/continuations, four holding/off controls,128,890 correlated comparisons/0 envelope violations. Source bundles and3,131 artifacts are hashed; the original valid first acquisition has a separate corrected score while its failed original is retained. All runtime/model/native inputs and numeric gates stay fixed. This is conditional wide-gap development evidence, not independent response-model or B05 qualification. [Evidence](../../data/reports/o4_response_departure_c29_2026_12_18/completed-design/README.md) · [Next actual return](../plans/response-return-c30-2026-12-18.md).
 

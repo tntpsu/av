@@ -3016,7 +3016,69 @@ def check_driver_response_observation(f: h5py.File) -> Dict[str, Any]:
         value={"rows":len(packets),"failures":failures[:20]},fields=fields)
 
 
+def check_measured_return_source(f: h5py.File) -> Dict[str, Any]:
+    """Public return artifact agrees with the original camera/native source row."""
+    import hashlib
+    fid, title = 'measured_return_source', 'Measured return source clock, covariance and signed lateral speed agree'
+    fields=['control/route_intent_json','control/lane_feedback_json',
+            'vehicle/unity_frame_count','vehicle/physics_clock_json']
+    if fields[0] not in f:
+        return _skip(fid,title,[fields[0]],'C30 measured return source')
+    references=[];failures=[];unavailable=0;checked=0
+    for row,raw in enumerate(f[fields[0]].asstr()[:]):
+        try:
+            reference=json.loads(raw).get('coordination_prediction') or {}
+            marker=reference.get('return_source_support_present')
+        except (ValueError,TypeError,AttributeError):continue  # owned by route-intent lint
+        if marker is None:continue
+        if marker is not True:
+            failures.append({'row':row,'reason':'Invalid measured-return artifact marker'});continue
+        references.append((row,reference))
+    if not references and not failures:
+        return _finding(fid,title,'SKIP','No measured return source artifacts',fields=fields)
+    missing=[k for k in fields[1:] if k not in f]
+    if missing:
+        return _finding(fid,title,'FAIL','Measured return artifacts lack source fields',value=missing,fields=fields)
+    from dataclasses import asdict
+    from physics_clock_contract import parse_physics_clock
+    from tools.coordinated_prediction_validation import completed_artifact
+    for row,reference in references:
+        try:
+            prediction=completed_artifact(reference,f.filename)
+            support=prediction['return_source_support']
+            if any(support.get(k) is not False for k in ('command_authority','qualified_for_admission','future_lateral_dynamics_qualified')):
+                raise ValueError('Measured source cannot claim future or command authority')
+            if support.get('state')=='unavailable':unavailable+=1;continue
+            if support.get('schema')!='measured_return_source_v1' or support.get('state')!='current_source_observed':
+                raise ValueError('Unknown measured return source')
+            frame=prediction['source_recording_frame'];source=support['source']
+            if type(frame) is not int or not 0<=frame<=row:raise ValueError('Noncausal source row')
+            camera=json.loads(f[fields[1]][frame]);native=int(f[fields[2]][frame])
+            clock=parse_physics_clock(f[fields[3]][frame].decode(),expected_kind='vehicle',expected_unity_frame_count=native)
+            if clock.clock is None or source['native_clock']!=asdict(clock.clock):raise ValueError('Native source clock differs')
+            if (source['time_s']!=prediction['source_time_s'] or source['time_s']!=camera['input_physics_time_s']
+                    or source['unity_frame_count']!=prediction['source_unity_frame_count'] or source['unity_frame_count']!=native
+                    or source['image_time_s']!=camera['observation_time_s'] or source['image_frame_id']!=camera['observation_frame_id']
+                    or source['mean']!=camera['mean'] or source['covariance']!=camera['covariance']
+                    or source['path']!=prediction['path']):raise ValueError('Camera/path source identity differs')
+            if any(value!=camera['state'].get(key) for key,value in source['measured_state'].items()):
+                raise ValueError('Measured state differs from recorded camera source')
+            fingerprint=hashlib.sha256(json.dumps(source,sort_keys=True,allow_nan=False,separators=(',',':')).encode()).hexdigest()
+            if fingerprint!=support['source_sha256']:raise ValueError('Measured source fingerprint differs')
+            speed=float(camera['own_horizontal_speed_mps']);course=float(camera['state']['course_heading_reference_right_rad'])
+            value=support['current_lateral_speed_right_mps'];expected=speed*math.sin(course)
+            if type(value) not in (int,float) or not math.isfinite(value) or not math.isclose(value,expected,rel_tol=0,abs_tol=1e-12):
+                raise ValueError('Signed sideways speed differs from current camera course')
+            checked+=1
+        except (ValueError,TypeError,KeyError,IndexError,OSError) as e:failures.append({'row':row,'reason':str(e)})
+    severity='FAIL' if failures else 'WARN' if unavailable else 'PASS'
+    return _finding(fid,title,severity,f'{checked} measured sources agree; {unavailable} unavailable; {len(failures)} broken agreements',
+        value={'checked':checked,'unavailable':unavailable,'failures':failures[:20]},fields=fields)
+
+
+
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
+    check_measured_return_source,
     check_driver_response_observation,
     check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_command_application_clock, check_camera_lane_feedback, check_route_intent, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,

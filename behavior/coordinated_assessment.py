@@ -120,6 +120,12 @@ def geometry_bounds(path, lower_s, upper_s, enclosures=None):
     return min(offsets), max(offsets), max_slope, max_second
 
 
+def body_half_extents(cfg, slope, lateral_bound_m):
+    """One conservative rotated-body enclosure for timeline and source views."""
+    return (4.43 / 2 + cfg.car_width_m / 2 * slope,
+            cfg.car_width_m / 2 + 4.43 / 2 * slope + lateral_bound_m)
+
+
 def _validated_point_python(point, lane_count):
     actors = []
     for actor in point["actors"]:
@@ -251,8 +257,7 @@ def _assess_timeline(
         if complete is None and s1 - own_error >= path_end:
             complete = end
         lo, hi, slope, _ = geometry_bounds(path, s0 - own_error, s1 + own_error, enclosures)
-        half_long = 4.43 / 2 + cfg.car_width_m / 2 * slope
-        half_lat = cfg.car_width_m / 2 + 4.43 / 2 * slope + lateral_bound_m
+        half_long, half_lat = body_half_extents(cfg, slope, lateral_bound_m)
         lo, hi = lo - half_lat, hi + half_lat
         note(
             "road_body_clearance",

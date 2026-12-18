@@ -1,6 +1,6 @@
 # C30: one actual reachable return through the existing owners
 
-Status: active finite development goal. Initial owner trace and read-only geometry diagnostic complete; physical return and measured-state reachability integration remain NOT MET. C29 selective departure/continuation evidence is complete on its frozen source. Preserve that source and every earlier failure.
+Status: active finite development goal. Owner trace, measured-source capture and private-worker geometry/source agreement are implemented; physical return and future lateral support remain NOT MET. C29 selective departure/continuation evidence is complete on its frozen source. Preserve that source and every earlier failure.
 
 ## End goal
 
@@ -45,3 +45,18 @@ The active-response admission method returns early for an already changing/abort
 The next bounded implementation slice is measured-state reachability support and its negative tests, then the smallest source-bound cancellation interface. Register exact trigger conditions and fresh cases before acquisition. Do not convert the roughly one-second diagnostic window into an arbitrary new driving constraint. No new simulator drive, physical return, model qualification or traffic-exit credit is claimed by this prerequisite.
 
 Use the existing whole-interval geometry/containment assessor first. Its current live context supplies three position sigmas plus the existing tracking reserve; it does not itself integrate measured course/lateral-velocity uncertainty. Determine which part is already covered by the identified control tube and which input needs explicit support. Preserve one geometric owner and avoid double-counting the same calibrated error or adding a fixed time/progress cutoff.
+
+## Measured-source implementation checkpoint
+
+The executed departure/return snapshot now records detached current camera joint mean/covariance, body/course state, native body clock, accepted-image identity and active reference owner. The private worker derives current body/sideways-speed support and compares with the existing return path/body enclosure. Every result explicitly lacks future lateral qualification and command/admission authority. The shared envelope arithmetic is factored without a numeric change. A presence bit on the original completion reference enables independent JSON/HDF source/sign agreement lint; no archived controller is loaded. [Implementation, scope and validation](../../data/reports/o4_response_return_c30_2026_12_18/measured-source/README.md).
+
+The recorded outward-motion diagnostic has an identifiable early region (five nominally contained, statistically resolved samples per drive), rather than a fixed delay or progress rule. It remains development evidence. A separately bound laboratory cancellation must use current native/camera identity, the independent full-horizon body-separation owner and the existing planner/recovery checks. The unqualified response/future lateral model supplies no permission vote. The actual requested/accepted indication change, native target application and physical return must be graded independently. No new driving case has run on this candidate.
+
+
+## Cancellation intent and scoring requirement for the next slice
+
+The current planner only returns for a negative MOBIL safety term. The current lane scorer grants the safety-abort classification only to recorded aborted_follower/aborted_leader with a negative margin, and excludes those evasive windows from its ordinary comfort population. A development cancellation must never impersonate either hazard or inherit that waiver.
+
+Use an explicit source-bound cancellation of the actual lane-change purpose. Bind its one-shot request to the current native/camera epoch, exact executed path, parent independent development permission and ordinary recovery owner. Current measured displacement and outward velocity must be distinguishable from their stated uncertainty; return enclosure and independent full-horizon clearance must remain supported. Derive the request region from these quantities, not the observed 0.84/0.86 s times or a progress constant. Requests after the reachable region or with stale/unavailable source keep the original continuation owner; do not fake a traffic hazard or alter an actor to obtain the sequence.
+
+Before a native attempt, make scoring recognize the independently verified requested cancellation as an explicit change of purpose while retaining the original current-body/source/error/layer floors and ordinary comfort accounting. Preserve invalid/unrequested abort failures and every prior report. Require a real request plus actual planner/native acceptance and physical return; a label or supplied observer Boolean alone cannot remove a failure. This is pending work, not a scorer change or qualification granted by the measured-source checkpoint.

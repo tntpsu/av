@@ -180,3 +180,44 @@ def test_executed_recovery_forecast_cancels_intention_at_its_source(scene,legacy
     decision=SimpleNamespace(state='abort',reason='aborted_follower',path=back)
     job=r.coordination_runtime.snapshot(o,obs,decision,gov,raw,FirstControl(12.,0.,'FREE_FLOW',0.,False))
     assert job['role']=='executed_recovery' and job['response_signal_policy']=='cancel_at_source'
+
+
+def test_executed_path_records_measured_return_source_only_in_private_worker(scene,legacy_scene,monkeypatch):
+    from av_stack.lane_change_reference import LaneChangePath
+    import av_stack.response_prediction as module
+    from tests.test_return_support import source_and_motion
+    r,o,raw,gov,obs=setup(scene,legacy_scene);runtime=r.coordination_runtime
+    camera,_,_,_=source_and_motion()
+    camera['mean']=[obs.station_m,0.,0.,0.]
+    camera.update(own_horizontal_speed_mps=obs.speed_mps,input_physics_time_s=obs.t,
+        feedback_deadline_physics_s=obs.t+.2,observation_time_s=obs.t-.02)
+    camera.pop('privileged_lateral_feedback_used')
+    camera['state'].update(time_s=obs.t,observation_time_s=obs.t-.02,
+        measurement_age_s=obs.t-(obs.t-.02),road_offset_right_m=0.,
+        body_heading_world_right_rad=0.,body_heading_reference_right_rad=0.,
+        course_heading_reference_right_rad=0.,lateral_velocity_body_left_mps=0.)
+    o._camera_lane_snapshot=camera;o._lane_reference_source_used='camera_lane_map_context_change_path'
+    path=LaneChangePath.minimum_jerk(obs.station_m,0.,3.6,64.,1,2,design_speed_mps=12.,t0=obs.t)
+    decision=SimpleNamespace(state='changing',reason='committed',path=path)
+    original=module.assess_return_source
+    def forbid_live_assessment(*args,**kwargs):raise AssertionError('Return geometry ran on live capture path')
+    monkeypatch.setattr(module,'assess_return_source',forbid_live_assessment)
+    job=runtime.snapshot(o,obs,decision,gov,raw,FirstControl(12.,0.,'FREE_FLOW',0.,False))
+    assert 'return_source_input' in job
+    before=pickle.dumps((o.controller,o.acc_controller,o.acc_sensor,r.yield_runtime.planner))
+    saved=deepcopy(job['return_source_input'])
+    camera['mean'][1]=99.
+    assert job['return_source_input']==saved
+    monkeypatch.setattr(module,'assess_return_source',original)
+    observed=calculate_response_snapshot(job)
+    support=observed.pop('return_source_support')
+    assert support['state']=='current_source_observed',support
+    assert not support['command_authority'] and support['source']['mean'][1]==0.
+    assert set(observed['forecasts'])=={'open','hold','close'}
+    corrupted=dict(job,return_source_input=deepcopy(job['return_source_input']))
+    corrupted['return_source_input']['camera']['covariance'][0][0]=-1.
+    invalid=calculate_response_snapshot(corrupted)
+    assert invalid.pop('return_source_support')['state']=='unavailable'
+    assert observed==invalid
+    assert before==pickle.dumps((o.controller,o.acc_controller,o.acc_sensor,r.yield_runtime.planner))
+    r.close()
