@@ -4375,5 +4375,21 @@
     "prevention": "Use native metric authoring in the real straight-road loader regression; cover mixed-unit segment overrides, authoring order and inheritance.",
     "detection_method": "Prospective configuration and production profile preflight before native acquisition; one pre-fix real-loader test fails",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-18",
+    "commit_summary": "Score heading suppression from the proven active control writer",
+    "issue": "C29 body/model/source/signal checks passed but SignalIntegrity92.056 counted a pursuit heading gate that does not act on direct MPC heading state.",
+    "deduction_eliminated": "Diagnostic-only7.943925-point false heading penalty; all other seven layers/raw hash identical.39 focused checks pass; final scorer CI/regrading/remaining cases required before credit.",
+    "tracks_affected": [
+      "response_departure_c29_metric_limit_open_on",
+      "proven direct-heading linear-MPC rows"
+    ],
+    "root_cause": "Approach curvature included the lane-change path while heading suppression still read a bypassed perception-reference PP gate.",
+    "process_stage": "tooling",
+    "process_sub": "active-writer provenance mismatch",
+    "prevention": "Require complete aligned bypass/regime/full-blend/direct-feedback/finite-heading/nonfallback metadata; leave all unknown/PP/transition sources legacy, report raw gate, add actual107-row witness, rollback, viewer/lint parity.",
+    "detection_method": "Original grade plus actual camera/MPC input and active-writer source trace, separate offline revalidation",
+    "detection_delay_iterations": 0
   }
 ]
