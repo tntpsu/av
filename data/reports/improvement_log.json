@@ -4359,5 +4359,21 @@
     "prevention": "Exercise actual production straight-road loading and direct-clock odometry; round-trip real recorder metadata through independent replay with missing/mutated source negatives; continue native commands beyond experiment horizon with current deadline checks.",
     "detection_method": "Fresh native210s capture, original graders, raw JSON/source analysis and affected regression tests",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-18",
+    "commit_summary": "Respect native metric posted limits in production speed profiles",
+    "issue": "Preflight showed a12m/s profile on a native9m/s C29 road: the production reader ignored canonical metric speed_limit.",
+    "deduction_eliminated": "No fresh drive launched; unlaunched continuation draft retired.47 affected profile checks pass; new full and fresh driving remain required.",
+    "tracks_affected": [
+      "response_departure_c29_continuation_open_on",
+      "native metric posted-limit roads"
+    ],
+    "root_cause": "Python recognized mph aliases only although TrackLoader accepts metric and imperial canonical fields.",
+    "process_stage": "implementation",
+    "process_sub": "cross-language unit/field contract mismatch",
+    "prevention": "Use native metric authoring in the real straight-road loader regression; cover mixed-unit segment overrides, authoring order and inheritance.",
+    "detection_method": "Prospective configuration and production profile preflight before native acquisition; one pre-fix real-loader test fails",
+    "detection_delay_iterations": 0
   }
 ]
