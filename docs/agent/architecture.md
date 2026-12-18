@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-18 — C30 measured return source/private-worker observation implemented. Previous: 2026-12-18 — recovery owner trace and geometry diagnostic.
+**Last updated:** 2026-12-18 — C30 internal purpose-cancellation input in development. Previous: 2026-12-18 — measured-source checkpoint/CI330 PASS.
+
+**C30 planner-input development:** An optional exact-current-state purpose withdrawal now reuses the existing reachable return owner, preserves real-hazard priority and refuses stale/late/unsupported requests. It is not connected to a runtime source verifier or cancellation scorer, and no native drive has run. Measured-source foundation54ad8f4/PR35 has greenCI330. [Primitive scope](../../data/reports/o4_response_return_c30_2026_12_18/planner-input/README.md) · [Full active C30 plan](../plans/response-return-c30-2026-12-18.md).
 
 **C30 measured-source checkpoint:** Actual camera joint state/covariance, native clock and executed path now flow into the private worker for read-only current-body/sideways-speed and nominal-return observations. Independent JSON/HDF source/sign lint rejects corrupted agreements. All226 historical changing samples are readable; future lateral model/admission/command authority remain false. Fresh cancellation/physical-return and broader B05 qualification remain pending. C29 publicationCI329 is now verified PASS on58665e8. [Current implementation and limits](../../data/reports/o4_response_return_c30_2026_12_18/measured-source/README.md) · [Active goal](../plans/response-return-c30-2026-12-18.md).
 

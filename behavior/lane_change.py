@@ -38,7 +38,7 @@ IN_LANE_FRACTION_LEGACY = 0.58   # the 2026-11-12 constant, written as "the poin
 STATES = ("keep", "prepare", "changing", "abort", "cooldown")
 REASONS = ("disabled", "not_permitted", "no_candidate_lane", "no_incentive", "unsafe_follower", "unsafe_leader", "infeasible_budget",
            "regime_not_lmpc", "below_min_speed", "awaiting_coordinated_candidate", "confirming", "committed", "changing", "committed_past_abort_point", "aborted_follower", "aborted_leader",
-           "aborting", "cooldown")
+           "aborting", "cooldown", "cancelled_by_request")
 
 
 @dataclass(frozen=True)
@@ -269,6 +269,71 @@ class CoordinatedTiming:
                 and math.isclose(self.length_m, length_m, rel_tol=0., abs_tol=1e-7))
 
 
+@dataclass(frozen=True)
+class LaneChangeCancellation:
+    """Internal withdrawal from a trusted purpose owner, not a qualification.
+
+    The runtime must independently validate native/camera/permission provenance
+    before populating this input. This type only binds that input to the exact
+    current planner state. A source hash or reason alone never proves permission.
+    """
+    request_id: str
+    source_sha256: str
+    path_sha256: str
+    time_s: float
+    station_m: float
+    speed_mps: float
+    feedback_deadline_s: float
+    origin_lane: int
+    active_target_lane: int
+    physical_lane: int
+    lane_count: int
+    lane_width_m: float
+
+    @staticmethod
+    def path_digest(path):
+        import hashlib,json
+        if type(path) is not LaneChangePath:
+            raise ValueError('Current departure path required')
+        return hashlib.sha256(json.dumps(path.to_dict(),sort_keys=True,
+            allow_nan=False,separators=(',',':')).encode()).hexdigest()
+
+    def __post_init__(self):
+        if not isinstance(self.request_id,str) or not self.request_id or len(self.request_id)>128:
+            raise ValueError('Bounded cancellation request identity required')
+        for value in (self.source_sha256,self.path_sha256):
+            if not isinstance(value,str) or len(value)!=64 or any(c not in '0123456789abcdef' for c in value):
+                raise ValueError('Exact source and departure path fingerprints required')
+        if any(type(v) not in (int,float) or not math.isfinite(v) or v<0 for v in
+               (self.time_s,self.station_m,self.speed_mps,self.feedback_deadline_s,self.lane_width_m)):
+            raise ValueError('Finite current cancellation state required')
+        if self.feedback_deadline_s<self.time_s or self.lane_width_m<=0:
+            raise ValueError('Original current feedback deadline/geometry required')
+        if (any(type(v) is not int for v in (self.origin_lane,self.active_target_lane,self.physical_lane,self.lane_count))
+                or self.lane_count<2 or abs(self.active_target_lane-self.origin_lane)!=1
+                or not all(0<=v<self.lane_count for v in (self.origin_lane,self.active_target_lane,self.physical_lane))):
+            raise ValueError('Current adjacent departure identity required')
+
+    def matches(self, observation, path, origin_lane):
+        o=observation
+        try:
+            if any(type(v) not in (int,float) or not math.isfinite(v)
+                   for v in (o.t,o.station_m,o.speed_mps,o.lane_width_m)):
+                return False
+            if any(type(v) is not int for v in (o.physical_lane,o.current_target,o.lane_count)):
+                return False
+            return (self.time_s==o.t and self.station_m==o.station_m and self.speed_mps==o.speed_mps
+                and o.t<=self.feedback_deadline_s and o.regime_is_lmpc is True
+                and self.origin_lane==origin_lane==path.from_lane
+                and self.active_target_lane==o.current_target==path.to_lane
+                and self.physical_lane==o.physical_lane and self.lane_count==o.lane_count
+                and self.lane_width_m==o.lane_width_m and math.isfinite(path.t0) and path.t0<=o.t
+                and path.active(o.station_m)
+                and self.path_sha256==self.path_digest(path))
+        except (ValueError,TypeError,AttributeError):
+            return False
+
+
 @dataclass
 class LaneChangeObservation:
     t: float                              # Unity time (s)
@@ -286,6 +351,7 @@ class LaneChangeObservation:
     mandatory_target_lane: Optional[int] = None  # route purpose; never bypasses safety/budget/confirmation/abort
     coordinated_timing: Optional[CoordinatedTiming] = None
     coordinated_departure_required: bool = False  # current gap may prepare; only an exact current full pass can depart
+    cancellation: Optional[LaneChangeCancellation] = None  # trusted purpose withdrawal; runtime source binding required
 
 
 @dataclass
@@ -479,6 +545,8 @@ class LaneChangeDecision:
     in_lane_predicted_s: float = float("nan")     # 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD): the guard's predicted in-lane time where it was evaluated (confirming /
                                                   # committed / infeasible_budget); nan elsewhere
 
+    cancellation_request_id: str = ""  # purpose identity; not a safety-hazard classification
+
     def as_record(self) -> Dict[str, Any]:
         return {"lane_change_state": self.state, "lane_change_reason": self.reason, "lane_change_incentive_mps2": self.incentive_mps2,
                 "lane_change_safety_margin_mps2": self.safety_margin_mps2, "lane_change_progress": self.progress,
@@ -652,7 +720,11 @@ class LaneChangePlanner:
             if self.state == "changing":
                 terms = mobil_terms(cfg, obs.speed_mps, obs.free_flow_speed_mps, self.origin_lane, self.target, obs.traffic)
                 margin = terms.safety_margin_mps2 + cfg.b_safe_mps2
-                if not terms.safe:
+                request = obs.cancellation
+                withdraw = (type(request) is LaneChangeCancellation
+                    and str(cfg.abort_decision) == "reachable_set" and str(cfg.abort_path_sizing) == "two_phase"
+                    and request.matches(obs, self.path, self.origin_lane))
+                if not terms.safe or withdraw:
                     back = lane_center_offset(self.origin_lane, obs.lane_count, obs.lane_width_m)
                     dur_r, a_rem_r = change_duration_s(cfg, obs.lane_width_m, obs.speed_mps, obs.kappa_horizon)
                     v_d_r = max(obs.speed_mps, self.path.design_speed_mps, SPEED_FLOOR_MPS)
@@ -679,7 +751,8 @@ class LaneChangePlanner:
                             self.path = self.path.reversed_from(obs.station_m, back, length, self.origin_lane, t=t)
                         self.target = self.origin_lane
                         self.state = "abort"
-                        return self._decide(obs, reason="aborted_" + terms.unsafe_reason.split("_", 1)[1], target_lane=self.target,
+                        return self._decide(obs, reason=("aborted_" + terms.unsafe_reason.split("_", 1)[1]) if not terms.safe else "cancelled_by_request",
+                                            cancellation_request_id=request.request_id if terms.safe else "", target_lane=self.target,
                                             incentive_mps2=terms.incentive_mps2, safety_margin_mps2=margin, candidate_lane=terms.lane,
                                             abort_clearance_m=clearance, abort_turnaround_m=turnaround)
                     return self._decide(obs, reason="committed_past_abort_point", target_lane=self.target,
