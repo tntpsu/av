@@ -1,0 +1,28 @@
+{
+  "schema": "named_fast_rear_attribution_v1",
+  "status": "NOT_MET",
+  "failures": [
+    "named_fast_rear_future_risk_not_exercised"
+  ],
+  "actor_id": "traffic/1",
+  "generic_future_unsafe_frames": [
+    372
+  ],
+  "named_current_rear_future_unsafe_frames": [],
+  "details": [
+    {
+      "frame": 372,
+      "source_time_s": 15.999994331065759,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "097788bf4f12691ba4999435031b81c3e6dcb3ef688d1d19cd76a3709228ab0d",
+      "current_named_rear_closing": true,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    }
+  ],
+  "scope": "Additional attribution only; every original source/whole-drive/physical/uncertainty/comfort/scoring gate remains",
+  "diagnostic_only": false,
+  "qualification_credit": false
+}

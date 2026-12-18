@@ -1,0 +1,33 @@
+from pathlib import Path
+import json,collections
+import h5py,numpy as np
+D=Path(__file__).resolve().parent
+runs={
+ 'c6_shadow': D.parent/'exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/awake_yield_behind',
+ 'c6_enabled':D.parent/'exit-traffic-coordination-c6-20261213/artifacts/admission-traffic-exit-c6/awake_enabled',
+ 'c7_shadow':D/'artifacts/holdout-traffic-exit-c7/awake_yield_behind'}
+result={}
+for name,b in runs.items():
+ rec=json.loads((b/'receipt.json').read_text())['recordings'][0]
+ with h5py.File(rec['path']) as f:
+  fb=[json.loads(x) for x in f['control/lane_feedback_json']]
+  rows=[json.loads(x) for x in f['control/route_intent_json']]
+  out={'recording':rec,'frame_count':len(rows),'reason_counts':dict(collections.Counter(x.get('reason') for x in fb)),'epochs':[]}
+  times=np.array([x.get('time_s',np.nan) for x in rows])
+  fields=[k for k in f['control'] if k.startswith('perf_') or k=='e2e_latency_ms']
+  out['timing_fields']=fields
+  for low in range(0,120,20):
+   ix=np.flatnonzero((times>=low)&(times<low+20))
+   if not len(ix): continue
+   e={'start_s':low,'frames':len(ix),'feedback_reason':dict(collections.Counter(fb[i].get('reason') for i in ix)),'availability':dict(collections.Counter(fb[i].get('effective_source') for i in ix))}
+   for k in fields:
+    a=f['control'][k][:][ix]
+    e[k]=np.nanpercentile(a,[50,95,99]).tolist()
+   e['speed_mps']=np.nanpercentile(f['vehicle/speed'][:][ix],[0,50,100]).tolist()
+   out['epochs'].append(e)
+  result[name]=out
+(D/'feedback-diagnosis.json').write_text(json.dumps(result,indent=2)+'\n')
+for k,v in result.items():
+ print(k,v['frame_count'],v['reason_counts'])
+ for e in v['epochs']:
+  print(e['start_s'],e['frames'],'speed',e['speed_mps'],'availability',e['availability'],'reason',e['feedback_reason'],{k:[round(x,1) for x in val] for k,val in e.items() if k.startswith('perf_') or k=='e2e_latency_ms'})

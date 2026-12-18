@@ -1,0 +1,9 @@
+{
+  "status": "FAIL",
+  "requested_commit": "94d2835ac3531ebf5793f8c0c0f3c41a43f8b9de",
+  "run_id": 49646636320,
+  "run_number": 293,
+  "source": "Actual GitHub connector workflow status observed after draft PR28 creation",
+  "url": "https://github.com/tntpsu/av/actions/runs/49646636320",
+  "enabled_driving_authorized": false
+}

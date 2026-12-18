@@ -21,6 +21,7 @@ summary_counts(report) -> dict ; CLI wrapper: tools/analyze/lint_recording_invar
 from __future__ import annotations
 
 import json
+import math
 import threading
 from collections import OrderedDict
 from datetime import datetime
@@ -779,8 +780,22 @@ def check_traffic_actor_reaction(f: h5py.File) -> Dict[str, Any]:
         over = float(np.max(v[free] - v0[free])) if free.any() else 0.0
         amin = float(np.min(acc[idm])); value.update({"idm_frames": int(idm.sum()), "idm_min_accel_mps2": round(amin, 3), "idm_free_over_v0_mps": round(over, 3),
                                                       "idm_ego_led_frames": int((idm & (kind > 1.5)).sum())})
-        if over > 0.1:
-            problems.append(f"a reactive actor ran {over:.2f} m/s above its desired speed on free road")
+        allowed=np.full(v.shape,0.1)
+        response_field="vehicle/traffic_driver_response_observation_json"
+        if response_field in f and any(f[response_field].asstr()[:]):
+            from driver_response_contract import parse_observation,free_road_response_excess_bound
+            try:
+                for i,raw in enumerate(f[response_field].asstr()[:]):
+                    p=parse_observation(raw,expected_frame=int(f["vehicle/unity_frame_count"][i]),
+                        actor_count=int(f["vehicle/traffic_actor_count"][i]))
+                    for a in p["actors"]:
+                        allowed[i,a["actorId"]]=free_road_response_excess_bound(a)
+                value["bounded_response_free_excess_allowance_max_mps"]=float(allowed.max())
+            except (ValueError,TypeError,KeyError,IndexError) as e:
+                problems.append("invalid bounded response observation: "+str(e))
+        excess=(v-v0)-allowed
+        if np.any(excess[free]>0):
+            problems.append(f"a reactive actor exceeded its free-road preference bound by {float(excess[free].max()):.3f} m/s")
         if amin < -4.0 * b - 1e-3:
             problems.append(f"a reactive actor's accel {amin:.2f} is outside the IDM clamp −4b")
         elif amin < -b:
@@ -802,7 +817,7 @@ def check_traffic_actor_reaction(f: h5py.File) -> Dict[str, Any]:
             if value["idm_min_actor_led_gap_m"] <= 1e-3:
                 sev = "WARN"
                 warns.append("two traffic actors TOUCHED (actor-behind-actor bumper gap 0; Unity raises no actor-to-actor contact event)")
-    thr = "scripted |v − v0| ≤ 0.001; IDM free-road v ≤ v0 + 0.1, accel ≥ −4b; WARN on accel < −b (3.0, attributed by leader) or an actor-behind-actor gap of 0"
+    thr = "scripted |v − v0| ≤ 0.001; IDM free-road v ≤ v0 + 0.1 (bounded-response actors add the declared-rate IDM comparison bound), accel ≥ −4b; WARN on accel < −b (3.0, attributed by leader) or an actor-behind-actor gap of 0"
     if problems:
         return _finding(fid, title, "FAIL", "; ".join(problems) + " — fix the WRITER (TrackWaypointFollower / AVBridge.UpdateReactiveTrafficLeaders)",
                         value=value, threshold=thr, fields=fields, motivated_by=ref)
@@ -2443,6 +2458,37 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+
+def check_signal_integrity_heading_source(f: h5py.File) -> Dict[str, Any]:
+    """Independently audit evidence for every PP gate omitted by active-writer scoring."""
+    fid='signal_integrity_heading_source'
+    title="SignalIntegrity heading gate follows the fully selected heading writer"
+    fields=['trajectory/diag_heading_zero_gate_active','control/pp_pipeline_bypass_active',
+            'control/regime','control/regime_blend_weight','control/mpc_state_feedback_active',
+            'control/mpc_gt_heading_error_rad','control/mpc_fallback_active']
+    if fields[0] not in f:
+        return _skip(fid,title,fields,'C29 active-heading source provenance')
+    n=_sf.frame_count(f);flag,source=_sf.heading_suppression_flag(f,n)
+    legacy=np.asarray(f[fields[0]][:n],dtype=float)
+    if flag is None or legacy.ndim!=1 or len(flag)!=len(legacy) or len(legacy)!=n:
+        return _finding(fid,title,'FAIL','Unaligned heading-gate population',fields=fields)
+    dropped=(legacy>.5)&~(flag>.5)
+    verified=np.ones(len(legacy),dtype=bool)
+    if dropped.any():
+        for key,expected in zip(fields[1:],[1.,1.,1.,1.,None,0.]):
+            proof=np.zeros(len(legacy),dtype=bool)
+            if key in f and f[key].ndim==1 and len(f[key])>=len(legacy):
+                a=np.asarray(f[key][:len(legacy)],dtype=float);m=len(a)
+                proof[:m]=np.isfinite(a)
+                if expected is not None:proof[:m]&=a==expected
+            verified&=proof
+    bad=np.flatnonzero(dropped&~verified).tolist()
+    return _finding(fid,title,'FAIL' if bad else 'PASS',
+        'Every unused PP gate has complete direct LMPC ownership evidence' if not bad else 'Heading gate omitted without writer evidence',
+        value=dict(source=source,unused_pp_flags=int(np.count_nonzero(dropped)),unproven_rows=bad),
+        threshold='Exact fully selected LMPC, finite direct heading and no fallback; otherwise legacy gate',
+        fields=fields)
+
 def check_signal_integrity_rate_limit_source(f: h5py.File) -> Dict[str, Any]:
     """SignalIntegrity's rate-limiter saturation reads the ACTIVE writer's flag (T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE, 2026-11-13).
     The legacy source — trajectory/diag_ref_x_rate_limit_active, the trajectory layer's limiter on the PERCEPTION reference — saturates on
@@ -2934,10 +2980,121 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
                     "(vehicle/ground_truth_lookahead_distance) before reading any Perception number", value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_driver_response_observation(f: h5py.File) -> Dict[str, Any]:
+    """Current packet, native body epoch, identity, preference units and signs agree."""
+    from driver_response_contract import parse_observation
+    fid, title = "driver_response_observation", "Current driver response observation agrees with native traffic"
+    fields = ["vehicle/traffic_driver_response_observation_json", "vehicle/unity_frame_count",
+              "vehicle/traffic_actor_speed_mps", "vehicle/traffic_actor_desired_speed_mps", "vehicle/traffic_actor_count"]
+    if any(k not in f for k in fields):
+        return _skip(fid, title, [k for k in fields if k not in f], "C24 current public observation")
+    packets = f[fields[0]].asstr()[:]
+    if not any(packets):
+        return _finding(fid,title,"SKIP","No experimental response observations",fields=fields)
+    if not all(len(f[k]) == len(packets) for k in fields):
+        return _finding(fid,title,"FAIL","Observation/native row counts disagree",fields=fields)
+    failures=[]
+    for i, raw in enumerate(packets):
+        try:
+            if not raw:
+                raise ValueError("Missing packet in an active response recording")
+            count=int(f[fields[4]][i])
+            if count < 0 or count > f[fields[2]].shape[1] or count > f[fields[3]].shape[1]:
+                raise ValueError("Complete native actor count required")
+            speeds=f[fields[2]][i,:count]
+            desired=f[fields[3]][i,:count]
+            p=parse_observation(raw,expected_frame=int(f[fields[1]][i]),actor_count=count)
+            if len(desired)!=len(speeds) or not all(
+                math.isclose(a["effectiveDesiredMps"],float(v),rel_tol=1e-6,abs_tol=2e-6)
+                for a,v in zip(p["actors"],desired)
+            ):
+                raise ValueError("Current preference/native actor row mismatch")
+        except (ValueError,TypeError,KeyError) as e:
+            failures.append({"row":i,"reason":str(e)})
+    return _finding(fid,title,"FAIL" if failures else "PASS",
+        f"{len(failures)} invalid current observations of {len(packets)}; private audit traits are excluded",
+        value={"rows":len(packets),"failures":failures[:20]},fields=fields)
+
+
+def check_return_experiment_source(f: h5py.File) -> Dict[str, Any]:
+    """Current cancellation causes agree with original sources and prior paths."""
+    from tools.return_experiment_validation import audit_return_sources
+    fid,title='return_experiment_source','Development cancellation request source agreement'
+    fields=['meta/source_config_json','meta/runtime_config_json','control/route_intent_json',
+            'control/lane_feedback_json','vehicle/control_client_events_json','vehicle/command_trace_events_json']
+    result=audit_return_sources(f)
+    return _finding(fid,title,result['status'],
+        f"{result['checked']} source-bound requests; no physical-return or scoring credit",
+        value=result,fields=fields)
+
+
+def check_measured_return_source(f: h5py.File) -> Dict[str, Any]:
+    """Public return artifact agrees with the original camera/native source row."""
+    import hashlib
+    fid, title = 'measured_return_source', 'Measured return source clock, covariance and signed lateral speed agree'
+    fields=['control/route_intent_json','control/lane_feedback_json',
+            'vehicle/unity_frame_count','vehicle/physics_clock_json']
+    if fields[0] not in f:
+        return _skip(fid,title,[fields[0]],'C30 measured return source')
+    references=[];failures=[];unavailable=0;checked=0
+    for row,raw in enumerate(f[fields[0]].asstr()[:]):
+        try:
+            reference=json.loads(raw).get('coordination_prediction') or {}
+            marker=reference.get('return_source_support_present')
+        except (ValueError,TypeError,AttributeError):continue  # owned by route-intent lint
+        if marker is None:continue
+        if marker is not True:
+            failures.append({'row':row,'reason':'Invalid measured-return artifact marker'});continue
+        references.append((row,reference))
+    if not references and not failures:
+        return _finding(fid,title,'SKIP','No measured return source artifacts',fields=fields)
+    missing=[k for k in fields[1:] if k not in f]
+    if missing:
+        return _finding(fid,title,'FAIL','Measured return artifacts lack source fields',value=missing,fields=fields)
+    from dataclasses import asdict
+    from physics_clock_contract import parse_physics_clock
+    from tools.coordinated_prediction_validation import completed_artifact
+    for row,reference in references:
+        try:
+            prediction=completed_artifact(reference,f.filename)
+            support=prediction['return_source_support']
+            if any(support.get(k) is not False for k in ('command_authority','qualified_for_admission','future_lateral_dynamics_qualified')):
+                raise ValueError('Measured source cannot claim future or command authority')
+            if support.get('state')=='unavailable':unavailable+=1;continue
+            if support.get('schema')!='measured_return_source_v1' or support.get('state')!='current_source_observed':
+                raise ValueError('Unknown measured return source')
+            frame=prediction['source_recording_frame'];source=support['source']
+            if type(frame) is not int or not 0<=frame<=row:raise ValueError('Noncausal source row')
+            camera=json.loads(f[fields[1]][frame]);native=int(f[fields[2]][frame])
+            clock=parse_physics_clock(f[fields[3]][frame].decode(),expected_kind='vehicle',expected_unity_frame_count=native)
+            if clock.clock is None or source['native_clock']!=asdict(clock.clock):raise ValueError('Native source clock differs')
+            if (source['time_s']!=prediction['source_time_s'] or source['time_s']!=camera['input_physics_time_s']
+                    or source['unity_frame_count']!=prediction['source_unity_frame_count'] or source['unity_frame_count']!=native
+                    or source['image_time_s']!=camera['observation_time_s'] or source['image_frame_id']!=camera['observation_frame_id']
+                    or source['mean']!=camera['mean'] or source['covariance']!=camera['covariance']
+                    or source['path']!=prediction['path']):raise ValueError('Camera/path source identity differs')
+            if any(value!=camera['state'].get(key) for key,value in source['measured_state'].items()):
+                raise ValueError('Measured state differs from recorded camera source')
+            fingerprint=hashlib.sha256(json.dumps(source,sort_keys=True,allow_nan=False,separators=(',',':')).encode()).hexdigest()
+            if fingerprint!=support['source_sha256']:raise ValueError('Measured source fingerprint differs')
+            speed=float(camera['own_horizontal_speed_mps']);course=float(camera['state']['course_heading_reference_right_rad'])
+            value=support['current_lateral_speed_right_mps'];expected=speed*math.sin(course)
+            if type(value) not in (int,float) or not math.isfinite(value) or not math.isclose(value,expected,rel_tol=0,abs_tol=1e-12):
+                raise ValueError('Signed sideways speed differs from current camera course')
+            checked+=1
+        except (ValueError,TypeError,KeyError,IndexError,OSError) as e:failures.append({'row':row,'reason':str(e)})
+    severity='FAIL' if failures else 'WARN' if unavailable else 'PASS'
+    return _finding(fid,title,severity,f'{checked} measured sources agree; {unavailable} unavailable; {len(failures)} broken agreements',
+        value={'checked':checked,'unavailable':unavailable,'failures':failures[:20]},fields=fields)
+
+
+
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
+    check_measured_return_source, check_return_experiment_source,
+    check_driver_response_observation,
     check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_command_application_clock, check_camera_lane_feedback, check_route_intent, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_pose_clock_physics_step, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_pose_clock_physics_step, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]
 
 
