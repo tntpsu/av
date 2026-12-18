@@ -288,6 +288,13 @@ def test_actual_selected_path_produces_complete_readonly_three_mode_forecast(reg
         assert all(b['trace'][-1]['time_s']==pytest.approx(12.) for b in result['forecasts'].values())
         assert before==pickle.dumps((o.controller,o.acc_controller,o.acc_sensor,route.yield_runtime.planner))
         assert rt.qualification is None
+        rt.departure_experiment.note(SimpleNamespace(state='cooldown'))
+        settling=rt.snapshot(o,obs,SimpleNamespace(state='cooldown',reason='cooldown'),gov,raw,FirstControl(9.,0.,'FREE_FLOW',0.,False))
+        assert settling is not None and settling['response_departure_completed']
+        assert settling['response_signal_policy']=='cancel_at_source'
+        cancelled=calculate_response_snapshot(settling)
+        assert cancelled['role']=='executed_keep' and cancelled['response_departure_completed']
+        assert all(branch['trace'][-1]['actors'][1]['desired_speed_mps']==9. for branch in cancelled['forecasts'].values())
     finally:
         old.close()
         if old.coordination_runtime in legacy.active_runtimes:legacy.active_runtimes.remove(old.coordination_runtime)
@@ -343,3 +350,20 @@ def test_recorded_source_adapter_uses_the_actual_recorder_fields(registered):
     event=dict(frame=0,permitted=1,**{'from':1,'to':2},length_m=54.,duration_s=6.,lane_width_m=3.6)
     result=replay_commit(recorded,event,[dict(departure_experiment=rt.departure_experiment.last)])
     assert result['experiment_only']
+
+
+@pytest.mark.parametrize('fault',[None,'unselected','moving','wrong_policy'])
+def test_completion_forecast_uses_the_known_own_cancellation_without_new_authority(fault):
+    from tests.test_response_validation import packet
+    from tools.response_prediction_validation import project_truth_branch
+    p=packet();p.update(response_departure_experiment_sha256='a'*64,response_departure_selected=True,
+        response_departure_completed=True,response_signal_policy='cancel_at_source',role='executed_keep')
+    for branch in p['forecasts'].values():branch['role']='executed_keep'
+    if fault=='unselected':p['response_departure_selected']=False
+    elif fault=='moving':p['role']='executed_continuation'
+    elif fault=='wrong_policy':p['response_signal_policy']='path_completion'
+    if fault:
+        with pytest.raises(ValueError):project_truth_branch(p,'open','accepted_command',expected_departure_sha256='a'*64)
+    else:
+        result=project_truth_branch(p,'open','accepted_command',expected_departure_sha256='a'*64)
+        assert result['state']=='shadow' and result['command_authority'] is False

@@ -306,11 +306,12 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         return dict(input=inp,owners=owners,role=role,response_seeds=seeds,
             response_departure_experiment_sha256=self.departure_experiment.sha256 if self.departure_experiment is not None else None,
             response_departure_selected=bool(self.departure_experiment is not None and self.departure_experiment.committed),
+            response_departure_completed=bool(self.departure_experiment is not None and self.departure_experiment.completed),
             response_history_capture=deepcopy(self.history_capture),
             response_preparation_window=self.preparation_experiment.window if self.preparation_experiment is not None else None,
             response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else self.departure_experiment.keep_program() if departure_keep else None,
             response_signal_experiment_sha256=self.signal_experiment.sha256 if self.signal_experiment is not None else None,
-            response_signal_policy=('keep_signal_program' if self.signal_experiment is not None or departure_keep else 'cancel_at_source' if decision.state=='abort' else
+            response_signal_policy=('keep_signal_program' if self.signal_experiment is not None or departure_keep else 'cancel_at_source' if decision.state=='abort' or self.departure_experiment is not None and self.departure_experiment.completed else
                 'probe_physical_lane' if seeds[0].signal_origin=='native_probe' else 'path_completion'),
             source_unity_frame_count=raw['unityFrameCount'],source_recording_frame=recorder.frame_count,
             observation_period_s=r.lane_cfg.confirm_s,model_configuration=self.model_configuration,model_identity=self.model_identity)
@@ -341,6 +342,7 @@ def calculate_response_snapshot(job):
         response_signal_policy=job['response_signal_policy'],
         response_departure_experiment_sha256=job.get('response_departure_experiment_sha256'),
         response_departure_selected=job.get('response_departure_selected',False),
+        response_departure_completed=job.get('response_departure_completed',False),
         response_signal_program=asdict(job['response_signal_program']) if job.get('response_signal_program') is not None else None,
         response_signal_experiment_sha256=job.get('response_signal_experiment_sha256'),
         observation_period_s=job['observation_period_s'])

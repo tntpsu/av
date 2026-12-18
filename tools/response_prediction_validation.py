@@ -40,7 +40,10 @@ def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment
         raise ValueError('Prospectively bound departure experiment required')
     if expected_departure_sha256 is not None:
         selected=packet.get('response_departure_selected')
-        policy='path_completion' if selected else 'keep_signal_program'
+        completed=packet.get('response_departure_completed',False)
+        if type(completed) is not bool or completed and (not selected or packet.get('role')!='executed_keep'):
+            raise ValueError('Current-source completed departure requires selected settling role')
+        policy='cancel_at_source' if completed else 'path_completion' if selected else 'keep_signal_program'
         if (signal_origin!='accepted_command' or packet.get('response_signal_policy')!=policy
             or type(selected) is not bool):
             raise ValueError('Actual selected-path departure policy required')
