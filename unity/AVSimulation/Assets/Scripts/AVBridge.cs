@@ -2879,7 +2879,7 @@ private float? lastCarT = null;
             float delta,off,h;
             stations[i]=TryActorArcDelta(trafficActors[i],ego,ego.forward,out delta,out off,out h) ? station+delta : Double.NaN;
         }
-        departureExperiment.NoteCompletion(physical,groundTruthReporter.SelectedLaneMatchesEgoLane());
+        departureExperiment.NoteCompletion(physical,groundTruthReporter.GetSelectedLaneIndex(),ok);
         return departureExperiment.Assess(Time.fixedTimeAsDouble,Time.frameCount,physical,station,stations,
             ok&&connectedReportingRoad!=null&&connectedReportingRoad.IsRootReportingChart);
     }

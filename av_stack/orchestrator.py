@@ -1816,7 +1816,9 @@ class AVStack:
                 grade_table.append((float(seg_len), float(seg.get("grade", 0.0) or 0.0)))
                 distance_cursor += seg_len
 
-            if distance_cursor > 1e-3 and curves:
+            # Straights still have station, grade and posted-speed context.
+            # Both production profilers support an empty curve list.
+            if distance_cursor > 1e-3:
                 self._reference_entry_track_total_length_m = float(distance_cursor)
                 self._reference_entry_track_curves = curves
                 self._track_grade_table = grade_table
@@ -2414,7 +2416,7 @@ class AVStack:
         """
         total = self._reference_entry_track_total_length_m
         curves = self._reference_entry_track_curves
-        if total is None or not curves:
+        if total is None:
             return 0.0
         self._map_segment_lookup_count += 1
         d = float(distance_m) % float(total)

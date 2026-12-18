@@ -324,6 +324,12 @@ class DataRecorder:
             del meta["runtime_config_json"]
         ds = meta.create_dataset("runtime_config_json", (1,), dtype=str_dt)
         ds[0] = json_str
+        # The dashboard snapshot above is deliberately filtered. Source-bound
+        # experiment replay needs the complete startup configuration, including
+        # nested/list values. Write it before any frames or later derivations;
+        # never reconstruct missing settings from a current overlay at grading.
+        source_json = json.dumps(cfg_public, sort_keys=True, allow_nan=False)
+        meta.create_dataset("source_config_json", data=[source_json], dtype=str_dt)
         self._runtime_config_written = True
         logger.info("Wrote meta/runtime_config_json (%d bytes)", len(json_str))
 

@@ -194,13 +194,17 @@ public sealed class ResponseDepartureExperiment
            current.physics_time_s!=now||current.manifest_sha256!=Sha||current.case_id!=Pin.case_id||
            current.native_tree!=Pin.native_tree||current.native_samples!=samples||current.violations!=violations)return false;
         if(target!=Pin.target_lane)return false;
+        // The independent horizon authorizes one NEW departure, not an
+        // expiry on ordinary commands following the committed path/lane.
+        // Current trace/deadline checks above and normal bridge checks stay.
+        // Observed bound violations still latch and invalidate qualification.
+        if(Committed)return true;
         if(!current.bounds_valid)return false;
-        if(Committed)return now<=commitTime+Pin.horizon_s||Completed;
         if(!current.new_departure_allowed)return false;
         Committed=true;commitTime=now;commitSession=session;commitSequence=sequence;return true;
     }
-    public void NoteCompletion(int physicalLane,bool selectedMatchesBody)
+    public void NoteCompletion(int physicalLane,int selectedLane,bool roadFrameValid)
     {
-        if(Committed&&physicalLane==Pin.target_lane&&selectedMatchesBody)Completed=true;
+        if(roadFrameValid&&Committed&&physicalLane==Pin.target_lane&&selectedLane==physicalLane)Completed=true;
     }
 }

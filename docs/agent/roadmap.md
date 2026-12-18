@@ -1,8 +1,8 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-18 — C29 controlled departure/continuation in validation. Previous: 2026-12-17 — C28 independent geometric prerequisite checked; native bound/admission integration next.
+**Last updated:** 2026-12-18 — C29 physical change observed; failed qualification and isolated repairs. Previous: 2026-12-18 — monitored departure implementation and registration.
 
-**Active finite goal: C29 controlled departure and continuation.** Implementation and source/native checks are in validation; no new driving completion credit yet. Preserve C26/C27 and C28 evidence. [Goal, cases and completion criteria](../plans/response-departure-c29-2026-12-18.md).
+**Active finite goal: C29 controlled departure and continuation, still NOT MET.** One physical lane change completed; qualification failed and all five remaining cases stopped. Isolated straight-road/source/continuation repairs pass236 affected and169 fresh native checks. Full regressions, exact-head CI and a newly frozen selective matrix remain. Preserve C26/C27/C28 and all C29 failures. [Goal and next gate](../plans/response-departure-c29-2026-12-18.md).
 
 **C28 independent clearance prerequisite checked:** A separate geometric calculation now bounds every supplied actor over the complete maneuver/recovery horizon using explicit physical speed/body/error intervals and outward arithmetic. Thirty focused, 8,342 full Python, isolated timing and 66 scoring/comfort checks PASS. It has no runtime imports or command authority; actual native motion bounds and current source/geometry permissions remain unverified. Next: prove and bind those independently, then connect the existing path/control owners for controlled departure and continuation, followed by actual reachable return. The response model cannot authorize its own experiment. [Plan](../plans/response-departure-c28-2026-12-17.md) · [Evidence](../../data/reports/o4_response_departure_c28_2026_12_17/prerequisite.json).
 

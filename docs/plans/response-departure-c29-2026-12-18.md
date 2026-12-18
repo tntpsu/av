@@ -1,6 +1,6 @@
 # C29: one controlled lane change with reacting traffic
 
-Status: implementation and source/permission checks in progress. C28 prerequisite and C26/C27 design evidence are preserved on their exact tested sources; CI319 and CI320 passed all steps.
+Status: **NOT MET** after the first valid210s moving capture. One physical lane change completed, but qualification failed. All five remaining cases stopped. Isolated repairs pass236 affected Python and169 fresh native checks; full regressions, exact-head CI and a newly frozen fresh capture remain required. Every prior result is preserved on its tested source.
 
 ## End goal
 
@@ -31,6 +31,18 @@ Run opening-enabled, holding refusal and permission-off controls awake/asleep, s
 The positive characterization scores sources whose actual current selected maneuver has begun: committed path, ongoing continuation and latched response return after path completion. This is a causal source-domain definition registered before acquisition. Forecasts from conditional keep-lane sources before an external experimental selection are retained in the raw artifacts but do not qualify that later unselected path. No future outcome selects a source or truth branch. All eligible original errors remain scored, and the actual selected/continuation phases and first-command/source identity must be exercised. Negative keep-lane controls retain their registered current-indication/evolving-episode domain; no executed-departure credit is inferred from them.
 
 All open/hold/close hypotheses remain in each stored forecast. The truth branch is fixed prospectively for audit/scoring only. Source/model identity includes every new authority and native input. No archived controller payload is loaded. The positive must show the actual native accepted target, continuous named actor identities, one physical lane change, actual cancellation and settling in lane2; an observer label or planned path alone is not completion.
+
+## First moving result and repair boundary
+
+The runtime-pins opening case on0a40062 had a valid210s acquisition, exactly one physical1→2 change (commit156.16s, completion161.34s), continuous actors and correct normal-command/native indication and cancellation. It remains **NOT MET**: zero scored future points, source-configuration replay mismatch, zero map odometer, native moving camera availability98.176% below99%, and a later latched native motion-contract violation. Remaining five cases are unrun. Two earlier startup pin mismatches and every raw file are retained without promotion. [Hashed checkpoint](../../data/reports/o4_response_departure_c29_2026_12_18/runtime-pins-failure/summary.json).
+
+The isolated repair initializes real production map, grade/odometry and velocity/lookahead profiles on positive-length straight roads. Empty curves mean zero curvature, rather than absent geometry; no predictor-only profile is added. Missing production profile context now has an explicit unavailable reason.
+
+The recorder writes complete public startup settings to meta/source_config_json before frames or later derivations, independently of the existing filtered dashboard snapshot. Departure replay requires that full source and matching resolved response settings before the unchanged exact manifest/model/source/world and current-input checks. Old partial snapshots cannot earn replay credit by loading a current overlay.
+
+Native completion compares current physical and selected lanes on a valid road frame, rather than selected and spawn lanes. The12s independent clearance horizon authorizes a new departure; it does not expire ordinary commands following the already committed path/target. Current trace/deadline/common bridge checks remain. Motion-contract violations still latch and disqualify the whole experiment; there is no new plant writer, sign tolerance, bound change or scoring gate change. Original-lane priming and reachable return retain their existing owners.
+
+Register a new candidate and run the same opening/holding/permission-off family awake/asleep after required code/native/exact-head CI checks. Stop on the first functional failure. This repair does not qualify the response model or traffic exits.
 
 ## Completion and following goal
 

@@ -336,7 +336,8 @@ def test_two_transition_experiment_schedule_does_not_weaken_original_four_transi
     assert schedule.intervals(194.9,195.1)==((2,pytest.approx(.1)),(-1,pytest.approx(.1)))
 
 
-def test_recorded_source_adapter_uses_the_actual_recorder_fields(registered):
+@pytest.mark.parametrize('fault',[None,'missing_source','changed_source','settings'])
+def test_recorded_source_adapter_uses_the_actual_recorder_fields(registered,tmp_path,fault):
     from tools.departure_experiment_validation import replay_commit
     route,_,_=registered;rt,o,raw,obs,p=current(route)
     rt.departure_experiment.admission(rt,o,obs,raw)
@@ -344,12 +345,25 @@ def test_recorded_source_adapter_uses_the_actual_recorder_fields(registered):
     fields={'unityFrameCount':'unity_frame_count','physicsClockJson':'physics_clock_json','speed':'speed',
         'egoAppliedIndicationJson':'ego_applied_indication_json','responseDepartureExperimentJson':'response_departure_experiment_json',
         'trafficActorStationM':'traffic_actor_station_m','trafficActorSpeedMps':'traffic_actor_speed_mps','trafficActorReaction':'traffic_actor_reaction'}
-    recorded={'meta/runtime_config_json':[json.dumps(route.config)],'control/lane_feedback_json':[json.dumps(camera)],
-        'vehicle/traffic_actor_count':[3]}
+    rec=DataRecorder(str(tmp_path),recording_name='departure-source')
+    rec.write_runtime_config_snapshot(route.config)
+    rec.close()
+    with h5py.File(rec.output_file) as f:
+        recorded={k:[f[k][0]] for k in ('meta/runtime_config_json','meta/source_config_json')}
+    recorded.update({'control/lane_feedback_json':[json.dumps(camera)],'vehicle/traffic_actor_count':[3]})
+    if fault=='missing_source':recorded.pop('meta/source_config_json')
+    if fault in ('changed_source','settings'):
+        source=json.loads(recorded['meta/source_config_json'][0])
+        if fault=='changed_source':source['control']['lateral']['curve_feedforward_bins']=[]
+        else:source['behavior']['route_intent']['response_prediction']['departure_experiment_sha256']='0'*64
+        recorded['meta/source_config_json']=[json.dumps(source)]
     recorded.update({'vehicle/'+field:[raw[key]] for key,field in fields.items()})
     event=dict(frame=0,permitted=1,**{'from':1,'to':2},length_m=54.,duration_s=6.,lane_width_m=3.6)
-    result=replay_commit(recorded,event,[dict(departure_experiment=rt.departure_experiment.last)])
-    assert result['experiment_only']
+    if fault:
+        with pytest.raises(ValueError):replay_commit(recorded,event,[dict(departure_experiment=rt.departure_experiment.last)])
+    else:
+        result=replay_commit(recorded,event,[dict(departure_experiment=rt.departure_experiment.last)])
+        assert result['experiment_only']
 
 
 @pytest.mark.parametrize('fault',[None,'unselected','moving','wrong_policy'])

@@ -44,6 +44,13 @@ def replay_commit(f,event,rows):
     cfg=json.loads(f['meta/runtime_config_json'][0])
     settings=cfg.get('behavior',{}).get('route_intent',{}).get('response_prediction') or {}
     if not settings.get('departure_experiment_path'):return None
+    if 'meta/source_config_json' not in f:
+        raise ValueError('Complete recorded startup configuration required for departure replay')
+    source=json.loads(f['meta/source_config_json'][0])
+    source_settings=source.get('behavior',{}).get('route_intent',{}).get('response_prediction') or {}
+    if source_settings!=settings:
+        raise ValueError('Recorded startup and runtime departure settings differ')
+    cfg=source
     frame=event['frame'];raw={}
     fields={'unityFrameCount':'unity_frame_count','physicsClockJson':'physics_clock_json','speed':'speed',
         'egoAppliedIndicationJson':'ego_applied_indication_json','responseDepartureExperimentJson':'response_departure_experiment_json',

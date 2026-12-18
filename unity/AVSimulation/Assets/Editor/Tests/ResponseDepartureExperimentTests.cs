@@ -74,7 +74,29 @@ public class ResponseDepartureExperimentTests
         var committed=Receipt(guard);Assert.IsTrue(committed.committed);Assert.IsFalse(committed.new_departure_allowed);
         Assert.AreEqual("session",committed.commit_trace_session);Assert.AreEqual(7,committed.commit_trace_seq);
         Assert.IsTrue(guard.AcceptTarget(1,156,"session",8,true,156.2,committed)); // original reachable return
-        guard.NoteCompletion(2,true);Assert.IsTrue(Receipt(guard).completed);
+        guard.NoteCompletion(2,1,true);Assert.IsFalse(Receipt(guard).completed);
+        guard.NoteCompletion(2,2,false);Assert.IsFalse(Receipt(guard).completed);
+        guard.NoteCompletion(1,1,true);Assert.IsFalse(Receipt(guard).completed);
+        guard.NoteCompletion(2,2,true);Assert.IsTrue(Receipt(guard).completed);
+    }
+
+    [TestCase(false)] [TestCase(true)]
+    public void ExistingContinuationKeepsItsOwnerBeyondExperimentHorizon(bool reportCompletion) {
+        var guard=Ready();
+        Assert.IsTrue(guard.AcceptTarget(2,156,"session",7,true,156.2,Receipt(guard)));
+        if(reportCompletion)guard.NoteCompletion(2,2,true);
+        double now=156;
+        for(int i=0;i<750;i++){now+=.02;guard.Observe(now,9,9,new[]{9.0},true);}
+        var r=Receipt(guard,now,1500,2);
+        Assert.Greater(now,168);Assert.IsTrue(r.bounds_valid);Assert.IsFalse(r.new_departure_allowed);
+        Assert.IsTrue(guard.AcceptTarget(2,now,"session",8,true,now+.2,r));
+        Assert.IsFalse(guard.AcceptTarget(2,now,"session",9,true,now-.1,r));
+        Assert.IsFalse(guard.AcceptTarget(0,now,"session",10,true,now+.2,r));
+        guard.Observe(now+.02,9,9,new[]{11.0},true);
+        r=Receipt(guard,now+.02,1500,2);
+        Assert.IsFalse(r.bounds_valid);Assert.Greater(r.violations,0);
+        Assert.IsTrue(guard.AcceptTarget(2,now+.02,"session",11,true,now+.2,r));
+        Assert.IsFalse(r.new_departure_allowed); // violation is never repaired or qualification credit
     }
 
     [Test]

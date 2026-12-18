@@ -286,7 +286,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         curve=r.network.curves[r.topology.root_road_id]
         if any(s.curvature_right_per_m!=0 for s in curve.segments if s.start_m<=path.u0+path.length_m and s.end_m>=obs.station_m):return
         profile=getattr(owner,'_velocity_profile_base',None)
-        if profile is None or profile.is_loop:return
+        if profile is None or profile.is_loop:
+            self.last=self.unavailable('production_open_track_velocity_profile_required',obs.t);return
         if not (6.<=obs.speed_mps<=self.domain.maximum_own_speed_mps):return
         cap=y.planner.cap if y.speed_control_active else None;pair=y.planner.pair
         inp=MotionInput(obs.t,obs.station_m,obs.speed_mps,obs.free_flow_speed_mps,obs.lane_count,obs.lane_width_m,
