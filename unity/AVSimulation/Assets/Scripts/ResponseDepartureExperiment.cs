@@ -186,12 +186,13 @@ public sealed class ResponseDepartureExperiment
 
     public bool AcceptTarget(int target,double now,string session,long sequence,bool deadlineEnabled,double deadline,Receipt current)
     {
+        // The experiment adds permission only for a new target. Original-lane
+        // priming/return commands retain the vehicle's existing native checks,
+        // including its ordinary feedback deadline when supplied.
+        if(target==Pin.origin_lane)return true;
         if(!deadlineEnabled||!Finite(deadline)||now>deadline||String.IsNullOrEmpty(session)||sequence<=0||current==null||
            current.physics_time_s!=now||current.manifest_sha256!=Sha||current.case_id!=Pin.case_id||
            current.native_tree!=Pin.native_tree||current.native_samples!=samples||current.violations!=violations)return false;
-        // Keep the original lane during priming, and retain the existing
-        // reachable return owner after commitment. This grants no new target.
-        if(target==Pin.origin_lane)return true;
         if(target!=Pin.target_lane)return false;
         if(!current.bounds_valid)return false;
         if(Committed)return now<=commitTime+Pin.horizon_s||Completed;

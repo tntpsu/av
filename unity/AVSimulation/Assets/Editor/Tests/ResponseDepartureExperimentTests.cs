@@ -82,6 +82,8 @@ public class ResponseDepartureExperimentTests
         var guard=Parse();guard.Observe(0,0,0,new[]{9.0},true);
         var r=Receipt(guard,0);Assert.IsFalse(r.bounds_valid);Assert.AreEqual(0,r.native_samples);
         Assert.IsTrue(guard.AcceptTarget(1,0,"session",1,true,.2,r));
+        Assert.IsTrue(guard.AcceptTarget(1,0,"session",2,false,-1,r)); // original standing-prime owner
+        Assert.IsFalse(guard.AcceptTarget(2,0,"session",2,false,-1,r));
         Assert.IsFalse(guard.AcceptTarget(2,0,"session",1,true,.2,r));
     }
 
