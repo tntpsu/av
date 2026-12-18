@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-15T05:47:25.771341-05:00",
+  "runtime": "dd5b6cc0e8232998978beab93664d742156459f9",
+  "plan_sha256": "8baada646b4d487afa1b38e491bf350f57308e357980ffb3c023b814f7f1da57",
+  "supervisor_sha256": "31d7c1784b12f6a2db5122a8cded3764628c5c59ee850b4e448a86cb94f0bf1e",
+  "first_positive_report_sha256": "21b0de394712db8f02f22b02a694d60347542d62db0032285ec26e1f1ee02baa",
+  "cells": [
+    "awake_off",
+    "asleep_enabled",
+    "asleep_off"
+  ],
+  "rule": "Every original frozen gate; sequential capture then grade; stop on first failure; no unchanged retry"
+}

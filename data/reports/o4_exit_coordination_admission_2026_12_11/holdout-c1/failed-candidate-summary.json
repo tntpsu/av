@@ -1,0 +1,84 @@
+{
+  "status": "NOT_MET",
+  "qualified_for_admission": false,
+  "driving_release_complete": false,
+  "plan_sha256": "21e66f740393d100af504a4eef47c89237d1a0397b2efe140c8b80c8dc2b2ee5",
+  "cells": [
+    {
+      "id": "awake_yield_behind",
+      "physical_status": "PASS",
+      "physical_failures": [],
+      "forecast_points": 5004,
+      "envelope_violations": 0,
+      "violations_by_field": {}
+    },
+    {
+      "id": "awake_available_gap",
+      "physical_status": "PASS",
+      "physical_failures": [],
+      "forecast_points": 6667,
+      "envelope_violations": 1709,
+      "violations_by_field": {
+        "ego_speed": 531,
+        "ego_station": 896,
+        "actor_speed": 257,
+        "actor_station": 25
+      }
+    },
+    {
+      "id": "awake_braking_follow",
+      "physical_status": "NOT_MET",
+      "physical_failures": [
+        "empirical_three_sigma_coverage",
+        "native_moving_camera_availability",
+        "recording_lint:['rolling_start_speed']"
+      ],
+      "forecast_points": 5763,
+      "envelope_violations": 0,
+      "violations_by_field": {}
+    },
+    {
+      "id": "asleep_yield_behind",
+      "physical_status": "PASS",
+      "physical_failures": [],
+      "forecast_points": 5092,
+      "envelope_violations": 0,
+      "violations_by_field": {}
+    },
+    {
+      "id": "asleep_available_gap",
+      "physical_status": "PASS",
+      "physical_failures": [],
+      "forecast_points": 6656,
+      "envelope_violations": 1350,
+      "violations_by_field": {
+        "ego_speed": 401,
+        "ego_station": 771,
+        "actor_speed": 170,
+        "actor_station": 8
+      }
+    },
+    {
+      "id": "asleep_braking_follow",
+      "physical_status": "NOT_MET",
+      "physical_failures": [
+        "empirical_three_sigma_coverage",
+        "native_moving_camera_availability",
+        "recording_lint:['rolling_start_speed']"
+      ],
+      "forecast_points": 5762,
+      "envelope_violations": 135,
+      "violations_by_field": {
+        "ego_speed": 23,
+        "ego_station": 112
+      }
+    }
+  ],
+  "qualification_reader": "SOURCE_ERROR: sparse HDF runtime snapshot is not full predictor configuration; original complete snapshot also has22 runtime-derived fields. Original command log retained.",
+  "findings": [
+    "Predictor uses60m ACC controller parameter as native radar range; verified native AVBridge range250m. Incorrect lead loss overpredicts speed by up to3.19m/s and station by7.99m in available-gap case.",
+    "Connected rolling8m/s launches record5 pre-kick frames; camera availability97.56/97.97 and station3sigma97.80/98.08 fail unchanged gates. No startup fix or outcome reclassification yet.",
+    "All6acquisitions source/player/checkpoint hashes verified; all raw recordings, sidecars and pre-edit1224-source bundle retained."
+  ],
+  "next": "Fix predictor native range binding and complete configuration provenance; resolve rolling-start source/recording initialization before a new prospective candidate. Never widen error bounds or retry unchanged code."
+}

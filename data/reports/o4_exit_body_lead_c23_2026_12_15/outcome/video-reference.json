@@ -1,0 +1,61 @@
+{
+  "status": "EXPORTED_AND_CHECKED",
+  "video": "/Volumes/KINGSTON/AV/exports/exit-body-lead-c23-20261216/traffic-exit-continuous.mp4",
+  "workspace_alias": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/exports/traffic-exit-continuous.mp4",
+  "video_sha256": "5dffb5e9c2a867e6f0ba50de253e92be2557394ca2e07ee3f31c45bf2db4a198",
+  "source_recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-body-lead-c23-20261215/matched-exit-c23/awake_enabled/recordings/recording_20261216_011013.h5",
+    "sha256": "dc12dc47fee00edce3125d83ed69d9a78608f91a5c5534ae62c0fc13e70ceb08"
+  },
+  "export": {
+    "schema_version": 1,
+    "output": "/Volumes/KINGSTON/AV/exports/exit-body-lead-c23-20261216/traffic-exit-continuous.mp4",
+    "fps": 30,
+    "frames": 2568,
+    "duration": 85.6,
+    "view": "split",
+    "labels": true,
+    "playback_rate": 1.0,
+    "width": 1280,
+    "height": 480,
+    "clips": [
+      {
+        "recording": "/Volumes/KINGSTON/AV/captures/exit-body-lead-c23-20261215/matched-exit-c23/awake_enabled/recordings/recording_20261216_011013.h5",
+        "duration": 93.566704,
+        "track": "o4_yield_behind_exit",
+        "time_base": "recorded_verified",
+        "cameras": {
+          "front": {
+            "real_frames": 2045,
+            "capture_fps": 20.001560121688964
+          },
+          "topdown": {
+            "real_frames": 680,
+            "capture_fps": 7.377024993361003
+          }
+        },
+        "maneuvers": [
+          {
+            "start": 30.9,
+            "end": 42.0,
+            "label": "Lane change 1 to 2"
+          }
+        ],
+        "start": 8.0,
+        "end": 93.566704,
+        "output_frames": 2568,
+        "label": "Traffic exit - continuous drive, same 24 cars"
+      }
+    ]
+  },
+  "continuous_single_clip": true,
+  "all_native_actor_counts_equal_24": true,
+  "labels": "Recorded speed in mph and actual maneuver/route state",
+  "codec": "h264",
+  "width": 1280,
+  "height": 480,
+  "duration_s": 85.6,
+  "preview": "/Volumes/KINGSTON/AV/exports/exit-body-lead-c23-20261216/traffic-exit-merge-preview.png",
+  "preview_checked": true,
+  "original_invalid_range_attempt_retained": true
+}

@@ -1,0 +1,53 @@
+{
+  "status": "DIAGNOSTIC_ONLY",
+  "qualification_credit": false,
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-delivery-c9-20261214/enabled-exit-20261214-c9/awake_enabled/recordings/recording_20261214_223400.h5",
+    "sha256": "4631f959619f5eba594eede9831b84c8a33de121d77cf19d1773705fdadd0a6c"
+  },
+  "availability_pct": 98.558648111332,
+  "native_misses": 29,
+  "native_misses_in_assessment_span_including_next_pose": 27,
+  "live_assessments": 103,
+  "first_frame": 588,
+  "last_frame": 749,
+  "assessment_wall_ms": {
+    "minimum": 14.663917012512684,
+    "p50": 31.98833391070366,
+    "p95": 41.69745407998558,
+    "maximum": 43.27099956572056
+  },
+  "unavailable_moving_estimator_frames": [],
+  "physics_unavailable_frames": [
+    604,
+    618,
+    619,
+    660,
+    661,
+    669,
+    682,
+    686,
+    698,
+    701,
+    703,
+    707,
+    708,
+    709,
+    718,
+    722,
+    726,
+    728,
+    733,
+    734,
+    735,
+    739,
+    740,
+    741,
+    745,
+    746,
+    748,
+    751,
+    896
+  ],
+  "scope": "Recorded temporal association only; current source bound forecast remains synchronous before camera command publication."
+}
