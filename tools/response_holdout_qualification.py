@@ -418,7 +418,7 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
             from tools.response_native_observation_truth import load_native_truth
             native_truth=load_native_truth(f,case,domain,parent=parent,
                 parent_sha256=cell['permissions']['departure']['sha256'])
-        mechanism=assess_mechanism(f,cell,parent,cell['permissions']['departure']['sha256'],domain,source,report['forecasts'],returns,native_truth=native_truth)
+        mechanism=assess_mechanism(f,cell,parent,cell['permissions']['departure']['sha256'],domain,source,report['forecasts'],returns,**({'native_truth':native_truth} if native_truth is not None else {}))
     _write(out/'mechanism-assessment.json',mechanism)
     # Recompute all original numerical grades; a report's PASS label is insufficient.
     from tools.coordination_qualification import grade_errors

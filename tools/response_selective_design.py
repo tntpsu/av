@@ -185,7 +185,7 @@ def grade_off_control(plan,plan_sha,cell,entry,acquisition,acquisition_sha,outpu
         if case.get('native_observation_policy') is not None:
             from tools.response_native_observation_truth import load_native_truth
             native_truth=load_native_truth(f,case,domain,scope=scope)
-        audit=assess_off_control(f,domain,lanes,scope,native_truth=native_truth)
+        audit=assess_off_control(f,domain,lanes,scope,**({'native_truth':native_truth} if native_truth is not None else {}))
         network=recorded_network(f);root=network.curves[network.topology.root_road_id];frame=root.frame(0.)
         offset=(np.asarray(f['vehicle/position'][:],float)-frame.point)@frame.right
         center=list(root.road.section(0.).layout(0.).values())[1][0]

@@ -1562,3 +1562,7 @@ be reused only by exact input hashes. Full independent48drives remain separately
 frozen/scheduled overnight after selective success; protected01:30–05:30jobs and
 complete SSD reservation/floors remain required. Preserve original failures/raw
 and stop on a functional failure. Never deserialize archived controller inputs.
+
+## C31 native observation compatibility
+
+`tools/response_prediction_validation.py`, `tools/response_holdout_qualification.py` and `tools/response_selective_design.py` pass the optional native truth argument only for a prospectively declared, successfully verified receipt channel. Legacy cases retain their original analyzer/source-audit call signature. A declared new policy never falls back when its channel is missing or invalid. Existing camera, physical, duration and error gates are unchanged. [Retained full-suite failure and correction](../data/reports/o4_response_holdout_c31_2026_12_18/native-observation-legacy-wiring/README.md).

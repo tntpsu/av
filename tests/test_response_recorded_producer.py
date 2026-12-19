@@ -15,7 +15,7 @@ from tools.response_holdout_registration import recorded_producer_configuration,
 from tests.test_response_design_inputs import physical_worlds
 
 
-def recorded_case(tmp_path,physical_worlds,kind='ahead_departure',partition='development'):
+def recorded_case(tmp_path,physical_worlds,kind='ahead_departure',partition='development',*,native_observation_policy=None):
     _,worlds,domain,scope=physical_worlds
     common=load_config();common['behavior']['route_intent']=dict(response_prediction=dict(
         mode='shadow',domain_path=domain['path'],domain_sha256=domain['sha256']))
@@ -24,6 +24,10 @@ def recorded_case(tmp_path,physical_worlds,kind='ahead_departure',partition='dev
         domain,scope,production_model_identity(common),production_model_config(common),'a'*40,pins,
         dict(path=str(checkpoint),sha256=file_sha(checkpoint)),6*1024**3)
     case_path=Path(cell['validation_case']['path']);case=json.loads(case_path.read_bytes());case['partition']=partition
+    # This source/config fixture intentionally has no native receipt channel.
+    # Keep its legacy reader contract explicit even though new live cases opt in.
+    if native_observation_policy is None:case.pop('native_observation_policy',None)
+    else:case['native_observation_policy']=native_observation_policy
     case_path.write_text(json.dumps(case));pins[str(case_path)]=file_sha(case_path);cell['validation_case']['sha256']=file_sha(case_path)
     rec=DataRecorder(str(tmp_path/'recordings'),recording_name='synthetic_producer')
     rec.write_runtime_config_snapshot(cfg,track=dict(connected_source_yaml=Path(cell['world']['path']).read_text()))
@@ -174,3 +178,18 @@ def test_off_collector_binds_original_canonical_physical_report(tmp_path,physica
         assert result['physical_assessment_sha256']==file_sha(report)
         assert result['independent_qualification_credit'] is False
         json.dumps(result,allow_nan=False)
+
+
+def test_declared_native_truth_cannot_fall_back_to_legacy_off_recording(tmp_path,physical_worlds,monkeypatch):
+    from data.native_observations import POLICY
+    from tools import response_selective_design as s
+    raw,plan,cell,_,_,domain,scope=recorded_case(tmp_path,physical_worlds,'off_no_request',native_observation_policy=POLICY)
+    before=file_sha(raw)
+    monkeypatch.setattr(s,'verify_acquisition',lambda *a:dict(recording=dict(path=str(raw),sha256=before)))
+    monkeypatch.setattr(s,'original_recording',lambda *a:raw)
+    monkeypatch.setattr(s,'laboratory_context',lambda *a:(domain,scope['actor_lanes'],scope))
+    def forbidden(*a,**kwargs):raise AssertionError('Declared receipt policy must validate before the original source audit')
+    monkeypatch.setattr(s,'assess_off_control',forbidden)
+    with pytest.raises(ValueError,match='declared native receipt channel missing'):
+        s.grade_off_control(plan,'a'*64,cell,{}, {},'b'*64,tmp_path/'grade')
+    assert file_sha(raw)==before
