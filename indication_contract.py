@@ -19,4 +19,29 @@ def command_fields(request,feedback,deadline):
             raise ValueError('Adjacent or continuing own intention required')
         if lane!=physical and side!=(1 if lane>physical else -1):
             raise ValueError('Indication side disagrees with intention')
+    if 'activation' in request:
+        activation=request['activation']
+        if not isinstance(activation,dict) or activation.get('state') not in ('inactive','candidate','applied'):
+            raise ValueError('Explicit initial-role signal state required')
+        if lane>=0:
+            if activation['state']=='candidate':
+                from av_stack.departure_experiment import digest
+                source=activation.get('source',{})
+                if (source.get('schema')!='response_activation_source_v1'
+                    or activation.get('source_sha256')!=digest(source)
+                    or source.get('manifest_sha256')!=activation.get('manifest_sha256')
+                    or source.get('time_s')!=feedback.get('input_physics_time_s')
+                    or source.get('feedback_deadline_physics_s')!=deadline
+                    or source.get('observation',{}).get('own_station_m')!=(feedback.get('mean') or [None])[0]
+                    or source.get('observation',{}).get('physical_lane')!=physical):
+                    raise ValueError('Initial-role candidate must share the actual command source and deadline')
+            elif activation['state']=='applied':
+                e=activation.get('first_applied_event',{})
+                if (activation.get('schema')!='response_activation_receipt_v1' or e.get('accepted') is not True
+                    or e.get('target_lane')!=lane or e.get('side')!=side
+                    or type(e.get('physics_time_s')) not in (int,float)
+                    or type(e.get('feedback_deadline_physics_s')) not in (int,float)
+                    or not 0<=e['physics_time_s']<=e['feedback_deadline_physics_s']):
+                    raise ValueError('Original actual first application required')
+            else:raise ValueError('Inactive role selection cannot signal')
     return dict(indication_enabled=True,indication_target_lane=lane,indication_side=side)

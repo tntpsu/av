@@ -1,6 +1,14 @@
 # Script Runbook
 
 
+## C31 first-applied role/source development audit
+
+`av_stack/activation_experiment.py` supplies an optional development-only initial-role signal child of the original departure manifest. Configure the hash-bound `activation_experiment_path`/`activation_experiment_sha256` pair only in shadow mode with that sole departure parent. The strict manifest binds case, parent, world/surface/domain, common production/native source, initial integer role and source-selected activation window. It delays/cancels the signal; original lateral/speed/clearance/recovery ownership remains. Every candidate is tied to the original feedback source/deadline, and the forecast program begins at actual native first application.
+
+`tools/response_activation_validation.py` exposes read-only `assess_activation(f, manifest, manifest_sha256, parent, parent_sha256, domain)` and `audit_activation_sources(f)`. They rederive signed role/range intervals from original source fields, bind the first actual command receive/copy/physics event, and compare the recorded same-body source with recorder precision/padding. Missing original body epochs are refused. The `response_activation_source` invariant lint routes the same source agreement check. These APIs read JSON/HDF primitives, launch no Unity and load no archived controller snapshots. The response prediction analyzer binds the same verified receipt, case hash and actual first-application program before grading futures. Independent registrations additionally pin this reader and bind the child's requested role to its coverage key.
+
+The complete collector must still establish earliest eligible source selection and all whole-drive gates before issuing qualification. [Checkpoint evidence](../data/reports/o4_response_holdout_c31_2026_12_18/activation-source/README.md).
+
 ## C31 qualified native response boundary
 
 For opt-in enabled response prediction, set both `qualification_path` and `qualification_sha256` under `behavior.route_intent.response_prediction`. Pass the same file/hash to the private native player using `AV_RESPONSE_QUALIFICATION` and `AV_RESPONSE_QUALIFICATION_SHA256`. Missing/mismatched/legacy receipts or an unsupported loaded world fail closed. This is mutually exclusive with native development-departure permission. No receipt is produced by the runtime; a genuine independent collector must establish it first.
@@ -14,7 +22,7 @@ For opt-in enabled response prediction, set both `qualification_path` and `quali
 
 For independent data, call `tools.response_prediction_validation.analyze(recording, output, case_path, case_sha256=..., registration_path=..., registration_sha256=...)`. The output directory must be new. The analyzer checks the original recorded acquisition timestamp and duration target, actual permission paths/hashes and every producer context. It then applies the existing source/physical-return and original error gates. A bare independent label, foreign producer, reused development recording or missing coverage is rejected. Development cases keep their original API and cannot consume an independent registration. These read-only APIs launch no simulator and load no archived controller snapshots.
 
-The common production identity removes only the four explicit permission hashes; actual case identities are retained separately. No qualification receipt is emitted. Complete acquisition/freeze/receipt, native monitoring, physical/camera/uncertainty/comfort/scoring, error and collector gates remain mandatory before the model can be admitted. Current implementation and limits: [C31 registration checkpoint](../data/reports/o4_response_holdout_c31_2026_12_18/registration/README.md).
+The common production identity removes only the five explicit permission hashes; actual case identities are retained separately. No qualification receipt is emitted. Complete acquisition/freeze/receipt, native monitoring, physical/camera/uncertainty/comfort/scoring, error and collector gates remain mandatory before the model can be admitted. Current implementation and limits: [C31 registration checkpoint](../data/reports/o4_response_holdout_c31_2026_12_18/registration/README.md).
 
 ## C26 actual-command signal-only development
 

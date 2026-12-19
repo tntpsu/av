@@ -1,5 +1,7 @@
 # C31 — executable independent response qualification
 
+**First-applied role/source implementation checkpoint (2026-12-19):** The optional initial-role child, common command/source/deadline binding, actual native first-application audit, full-horizon forecast provenance and signed-source invariant lint are implemented and code-tested. 8956 full Python checks pass. The prior native gate's exact-headCI338 is green. The complete collector still needs the independent earliest-eligible source scan and every whole-drive gate; the24-actor compiler, actual private build/after-load13mpsprobe and all fresh drives remain pending. This checkpoint issues no qualification. [Evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/activation-source/README.md).
+
 Status: design and source readiness in progress. No C31 drive or independent model qualification exists. C30 all eight selective cases and publication CI336 pass on their frozen sources. Preserve those checkouts, recordings, failed originals and separate corrected reports.
 
 ## Implemented checkpoint: matching qualification boundary
@@ -12,7 +14,7 @@ Before freezing, the source/scene compiler must bind the intended complete24-act
 
 The prospective registration reader and public-HDF analyzer path are implemented and code-tested; see[the source-bound checkpoint](../../data/reports/o4_response_holdout_c31_2026_12_18/registration/README.md). The common numerical-model identity is separate from actual case permission provenance. All36 required keys and pre-registered extras are supported by the data registration, with no receiver/qualification expansion yet. Independent labels without the pinned complete registration are rejected. The current duration metadata check intentionally rejects unset0targets; the new acquisition helper must set the real target before a C31 capture.
 
-This is not an executable acquisition freeze or a qualification receipt. Native input alignment still needs fresh tests/build/probe, and actual initial episode-role activation, complete collector/receiver, matching native/runtime qualification gate and launch/provenance binding remain pending before the selective drives and independent matrix.
+This is not an executable acquisition freeze or a qualification receipt. Actual private-player build/after-load operating probe, the complete collector and earliest-source audit, the 24-actor acquisition compiler and launch/provenance binding remain pending before selective drives and the independent matrix.
 
 ## End goal and release boundary
 

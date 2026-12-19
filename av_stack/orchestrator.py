@@ -5582,7 +5582,7 @@ class AVStack:
             snapshot['route'] = route.command_context()
             from av_stack.response_prediction import ResponseCoordinationRuntime
             if isinstance(route.coordination_runtime,ResponseCoordinationRuntime):
-                snapshot['indication_request']=route.coordination_runtime.indication_request(self)
+                snapshot['indication_request']=route.coordination_runtime.indication_request(self,raw)
         path = getattr(self, '_lane_change_path', None)
         response=getattr(route,'coordination_runtime',None) if route is not None else None
         native=getattr(response,'native_qualification',None)

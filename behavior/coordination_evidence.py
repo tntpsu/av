@@ -48,6 +48,7 @@ MODEL_SOURCES = C23_MODEL_SOURCES + (
     "av_stack/preparation_experiment.py",
     "av_stack/departure_experiment.py",
     "av_stack/return_experiment.py",
+    "av_stack/activation_experiment.py",
     "behavior/characterization_clearance.py",
     "behavior/signal_program.py",
     "av_stack/signal_experiment.py",
@@ -104,6 +105,7 @@ def model_config(config):
         if "response_preparation_experiment_sha256" in config:result["response_preparation_experiment_sha256"]=config["response_preparation_experiment_sha256"]
         if "response_departure_experiment_sha256" in config:result["response_departure_experiment_sha256"]=config["response_departure_experiment_sha256"]
         if "response_return_experiment_sha256" in config:result["response_return_experiment_sha256"]=config["response_return_experiment_sha256"]
+        if "response_activation_experiment_sha256" in config:result["response_activation_experiment_sha256"]=config["response_activation_experiment_sha256"]
         return result
     result={**{key:config[key] for key in ("control","acc","trajectory","safety")},
             "lane_change":config["behavior"]["lane_change"]}
@@ -113,18 +115,19 @@ def model_config(config):
     if response.get("preparation_experiment_sha256") is not None:result["response_preparation_experiment_sha256"]=response["preparation_experiment_sha256"]
     if response.get("departure_experiment_sha256") is not None:result["response_departure_experiment_sha256"]=response["departure_experiment_sha256"]
     if response.get("return_experiment_sha256") is not None:result["response_return_experiment_sha256"]=response["return_experiment_sha256"]
+    if response.get("activation_experiment_sha256") is not None:result["response_activation_experiment_sha256"]=response["activation_experiment_sha256"]
     return result
 
 
 def production_model_config(config):
     """Separate case permission provenance from the numerical production model.
 
-    Only the four explicit experiment hashes are removed. Physical/domain,
+    Only the five explicit experiment hashes are removed. Physical/domain,
     controller, constructor and source identities keep their original owners.
     """
     from copy import deepcopy
     result = deepcopy(model_config(config))
-    for kind in ('signal', 'preparation', 'departure', 'return'):
+    for kind in ('signal', 'preparation', 'departure', 'return', 'activation'):
         result.pop('response_' + kind + '_experiment_sha256', None)
     return result
 

@@ -110,6 +110,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         self.preparation_experiment=load_preparation(route,self.settings)
         from av_stack.departure_experiment import load_experiment as load_departure
         self.departure_experiment=load_departure(route,self.settings)
+        from av_stack.activation_experiment import load_experiment as load_activation
+        self.activation_experiment=load_activation(route,self.settings,self.departure_experiment)
         from av_stack.return_experiment import load_experiment as load_return
         self.return_experiment=load_return(route,self.settings,self.departure_experiment)
         if self.preparation_experiment is not None:
@@ -154,7 +156,7 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             stats['last_error']=str(error)
             return False
 
-    def indication_request(self,owner):
+    def indication_request(self,owner,raw=None):
         model=getattr(owner,'_lane_model',None)
         snapshot=getattr(owner,'_camera_lane_snapshot',None) or {}
         count=getattr(model,'lane_count',None)
@@ -162,6 +164,8 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         if self.signal_experiment is not None:
             return self.signal_experiment.request(self,owner)
         if self.departure_experiment is not None:
+            if getattr(self,'activation_experiment',None) is not None:
+                return self.activation_experiment.request(self,owner,raw)
             return self.departure_experiment.request(self,owner)
         target=-1;side=0;physical=snapshot.get('physical_lane_index')
         ready=self.response_history.last is not None and self.response_history.unavailable_reason is None
@@ -219,6 +223,12 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             if road_permitted is not True:
                 return replace(blocked,permitted=False,mandatory_target_lane=None)
             result=self.departure_experiment.admission(self,owner,o,raw)
+            if getattr(self,'activation_experiment',None) is not None and (
+                    not self.activation_experiment.activated or self.activation_experiment.ended):
+                result=replace(result,permitted=False,mandatory_target_lane=None,
+                    coordinated_departure_required=True,coordinated_timing=None)
+                self.departure_experiment.last.update(experiment_permission=False,
+                    reason='actual_source_bound_initial_signal_not_available')
             r.last_intent['departure_experiment']=deepcopy(self.departure_experiment.last)
             self.assessment['reason']='independent_monitored_development_permission_not_model_qualification'
             return result
@@ -327,6 +337,11 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         recorder=getattr(owner,'recorder',None)
         if recorder is None or not getattr(recorder,'output_file',None):return
         departure_keep = (self.departure_experiment is not None and not self.departure_experiment.committed)
+        activation=getattr(self,'activation_experiment',None)
+        if activation is not None and not activation.activated:
+            self.last=self.unavailable('actual_initial_signal_not_available',obs.t);return
+        departure_program=(activation.keep_program(self.departure_experiment) if activation is not None
+            else self.departure_experiment.keep_program()) if departure_keep else None
         return dict(input=inp,owners=owners,role=role,response_seeds=seeds,
             **({"return_source_input":capture_return_source(owner._camera_lane_snapshot,raw,
                 feedback_source=getattr(owner,"_lane_reference_source_used",None))}
@@ -334,11 +349,13 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             response_departure_experiment_sha256=self.departure_experiment.sha256 if self.departure_experiment is not None else None,
             response_departure_selected=bool(self.departure_experiment is not None and self.departure_experiment.committed),
             response_departure_completed=bool(self.departure_experiment is not None and self.departure_experiment.completed),
+            response_activation_experiment_sha256=activation.sha256 if activation is not None else None,
+            response_activation=deepcopy(activation.receipt) if activation is not None else None,
             response_return_experiment_sha256=self.return_experiment.sha256 if self.return_experiment is not None else None,
             response_return_decision=deepcopy(self.return_experiment.last) if self.return_experiment is not None else None,
             response_history_capture=deepcopy(self.history_capture),
             response_preparation_window=self.preparation_experiment.window if self.preparation_experiment is not None else None,
-            response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else self.departure_experiment.keep_program() if departure_keep else None,
+            response_signal_program=self.signal_experiment.program if self.signal_experiment is not None else departure_program,
             response_signal_experiment_sha256=self.signal_experiment.sha256 if self.signal_experiment is not None else None,
             response_signal_policy=('keep_signal_program' if self.signal_experiment is not None or departure_keep else 'cancel_at_source' if decision.state=='abort' or self.departure_experiment is not None and self.departure_experiment.completed else
                 'probe_physical_lane' if seeds[0].signal_origin=='native_probe' else 'path_completion'),
@@ -370,6 +387,8 @@ def calculate_response_snapshot(job):
         response_signal_origin=job['response_seeds'][0].signal_origin,
         response_signal_policy=job['response_signal_policy'],
         response_departure_experiment_sha256=job.get('response_departure_experiment_sha256'),
+        response_activation_experiment_sha256=job.get('response_activation_experiment_sha256'),
+        response_activation=job.get('response_activation'),
         response_return_experiment_sha256=job.get('response_return_experiment_sha256'),
         response_return_decision=job.get('response_return_decision'),
         response_departure_selected=job.get('response_departure_selected',False),

@@ -11,7 +11,7 @@ from tools.coordinated_prediction_validation import analyze as analyze_executed
 from tools.coordination_qualification import grade_errors
 
 
-def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment_sha256=None,expected_program=None,expected_preparation_window=None,expected_departure_sha256=None,departure_selected_only=True,expected_return_sha256=None,expected_return_request_id=None,expected_return_path=None,expected_return_source_time_s=None):
+def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment_sha256=None,expected_program=None,expected_preparation_window=None,expected_departure_sha256=None,departure_selected_only=True,expected_return_sha256=None,expected_return_request_id=None,expected_return_path=None,expected_return_source_time_s=None,expected_activation_sha256=None,expected_activation_receipt=None):
     if truth_branch not in ('open','hold','close'):raise ValueError('Prospectively bound response branch required')
     if not isinstance(packet,dict) or packet.get('state')!='shadow':return packet
     if (packet.get('response_schema_version')!='conditional_driver_response_forecast_v1'
@@ -38,6 +38,12 @@ def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment
         raise ValueError('Forecast speed policy differs from registered preparation experiment')
     if packet.get('response_departure_experiment_sha256')!=expected_departure_sha256:
         raise ValueError('Prospectively bound departure experiment required')
+    if (packet.get('response_activation_experiment_sha256')!=expected_activation_sha256
+            or packet.get('response_activation')!=expected_activation_receipt
+            or expected_activation_sha256 is not None and (expected_departure_sha256 is None
+                or type(expected_activation_receipt) is not dict
+                or packet.get('source_time_s',-1)<expected_activation_receipt['first_applied_event']['physics_time_s'])):
+        raise ValueError('Independently verified actual initial signal required')
     if packet.get('response_return_experiment_sha256')!=expected_return_sha256:
         raise ValueError('Prospectively bound return child required')
     if expected_return_sha256 is not None and expected_departure_sha256 is None:
@@ -176,12 +182,30 @@ def analyze(recording,output,case_path,*,case_sha256,registration_path=None,regi
         elif (case.get('return_experiment_sha256') is not None or case.get('return_source_policy') is not None
                 or case.get('source_selection')=='current_source_selected_departure_return_or_continuation'):
             raise ValueError('Unregistered return/external-purpose validation domain')
+        activation_sha=settings.get('activation_experiment_sha256');activation_report=None
+        if activation_sha is not None:
+            if departure_sha is None or case.get('activation_experiment_sha256')!=activation_sha:
+                raise ValueError('Prospective initial-role child and independent parent required')
+            activation_raw=Path(settings['activation_experiment_path']).read_bytes()
+            if hashlib.sha256(activation_raw).hexdigest()!=activation_sha:
+                raise ValueError('Registered initial-role child changed')
+            from tools.response_activation_validation import assess_activation
+            from response_prediction_contract import load_domain
+            activation_report=assess_activation(f,json.loads(activation_raw),activation_sha,departure,departure_sha,load_domain(settings)[0])
+            if binding is not None and activation_report['initial_relative_role']!=binding['registered_cell']['initial_relative_role']:
+                raise ValueError('Actual first-episode role differs from registered coverage')
+            Path(output).mkdir(parents=True,exist_ok=True)
+            (Path(output)/'activation-assessment.json').write_text(json.dumps(activation_report,indent=2,allow_nan=False)+'\n')
+            if activation_report['status']!='PASS':
+                raise ValueError('Original first-applied-signal role/source proof required')
+        elif case.get('activation_experiment_sha256') is not None:
+            raise ValueError('Unregistered initial-role validation case')
         departure_program=None
         if departure_sha is not None:
             from dataclasses import asdict
             from behavior.signal_program import DepartureSignalProgram
             departure_program=json.loads(json.dumps(asdict(DepartureSignalProgram(departure['lane_count'],departure['origin_lane'],departure['target_lane'],
-                ((departure['signal_start_time_s'],departure['target_lane']),(departure['signal_end_time_s'],-1)),departure['signal_end_time_s']+departure['horizon_s']))))
+                ((activation_report['receipt']['first_applied_event']['physics_time_s'] if activation_report is not None else departure['signal_start_time_s'],departure['target_lane']),(departure['signal_end_time_s'],-1)),departure['signal_end_time_s']+departure['horizon_s']))))
         kind='preparation' if 'preparation_experiment_path' in settings else 'signal'
         experiment_sha=settings.get(kind+'_experiment_sha256');program=None;window=None
         if case.get(kind+'_experiment_sha256')!=experiment_sha:
@@ -212,7 +236,7 @@ def analyze(recording,output,case_path,*,case_sha256,registration_path=None,regi
             audit=json.loads(line)
             if audit.get('modes')!=expected or audit.get('actorIds')!=list(range(len(expected))):
                 raise ValueError('Native audited world differs from the preregistered truth branch')
-    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=departure_program if departure_sha is not None else program,expected_preparation_window=window,expected_departure_sha256=departure_sha,departure_selected_only=case.get('source_selection') in ('current_source_selected_departure_or_continuation','current_source_selected_departure_return_or_continuation'),expected_return_sha256=return_sha,expected_return_request_id=return_request,expected_return_path=return_path,expected_return_source_time_s=return_source),purpose_withdrawal_sha256=return_sha)
+    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=departure_program if departure_sha is not None else program,expected_preparation_window=window,expected_departure_sha256=departure_sha,departure_selected_only=case.get('source_selection') in ('current_source_selected_departure_or_continuation','current_source_selected_departure_return_or_continuation'),expected_return_sha256=return_sha,expected_return_request_id=return_request,expected_return_path=return_path,expected_return_source_time_s=return_source,expected_activation_sha256=activation_sha,expected_activation_receipt=activation_report['receipt'] if activation_report is not None else None),purpose_withdrawal_sha256=return_sha)
     if binding is not None:
         from tools.response_holdout_registration import verify_producer_contexts
         verify_producer_contexts(report,binding['registered_cell'])
@@ -235,6 +259,7 @@ def analyze(recording,output,case_path,*,case_sha256,registration_path=None,regi
         case=case,prospective_case_sha256=case_sha256,recording_sha256=report['source_sha256'],policy=ORIGINAL_POLICY,
         **({'independent_registration':binding} if binding is not None else {}),
         **({'physical_return_report':return_report,'recovery_future_coverage':recovery_coverage,'primary_recovery_source':primary_recovery_source,'source_domain_failures':source_domain_failures} if return_sha is not None else {}),
+        **({'initial_role_activation':activation_report} if activation_report is not None else {}),
         scored_future_points=len(errors),envelope_violations=len(failures),violations=failures,
         truth_branch_policy='One prebound branch for every future point; other branches retained in original hashed artifacts',
         command_authority=False,qualified_for_admission=False)

@@ -3028,6 +3028,19 @@ def check_physical_purpose_return(f: h5py.File) -> Dict[str, Any]:
         value=result,fields=fields)
 
 
+def check_response_activation_source(f: h5py.File) -> Dict[str, Any]:
+    """Initial signed relative role agrees with actual source/application clocks."""
+    from tools.response_activation_validation import audit_activation_sources
+    fid,title='response_activation_source','Initial response role and original signal application source agree'
+    fields=['meta/source_config_json','meta/runtime_config_json','vehicle/physics_clock_json',
+        'vehicle/ego_applied_indication_json','vehicle/control_client_events_json',
+        'vehicle/command_trace_events_json','vehicle/traffic_actor_station_m','vehicle/traffic_actor_speed_mps']
+    result=audit_activation_sources(f)
+    return _finding(fid,title,result['status'],
+        f"{result['checked']} initial-role source audit(s); no model, physical-maneuver or release credit",
+        value=result,fields=fields)
+
+
 def check_return_experiment_source(f: h5py.File) -> Dict[str, Any]:
     """Current cancellation causes agree with original sources and prior paths."""
     from tools.return_experiment_validation import audit_return_sources
@@ -3102,7 +3115,7 @@ def check_measured_return_source(f: h5py.File) -> Dict[str, Any]:
 
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
-    check_measured_return_source, check_return_experiment_source, check_physical_purpose_return,
+    check_measured_return_source, check_response_activation_source, check_return_experiment_source, check_physical_purpose_return,
     check_driver_response_observation,
     check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_command_application_clock, check_camera_lane_feedback, check_route_intent, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,

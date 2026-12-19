@@ -87,8 +87,13 @@ class DepartureExperiment:
             ((v['signal_start_time_s'], v['target_lane']), (v['signal_end_time_s'], -1)), v['signal_end_time_s']+v['horizon_s'])
 
     def packet(self, runtime, owner, raw):
+        p = self.packet_at(owner._camera_lane_snapshot, raw)
+        if runtime.route.estimator.road_id != runtime.route.topology.root_road_id:
+            raise ValueError('Fresh root-chart camera/control source required')
+        return p
+
+    def packet_at(self, camera, raw):
         v = self.value
-        camera = owner._camera_lane_snapshot
         p = json.loads(raw.get('responseDepartureExperimentJson', ''), object_pairs_hook=unique_object)
         now = camera.get('input_physics_time_s')
         if (type(p) is not dict or p.get('schema') != 'native_departure_permission_v1'
@@ -106,8 +111,7 @@ class DepartureExperiment:
         if (camera.get('local_candidate_eligible') is not True
                 or not finite_number(now)
                 or not finite_number(camera.get('feedback_deadline_physics_s'))
-                or now > camera['feedback_deadline_physics_s']
-                or runtime.route.estimator.road_id != runtime.route.topology.root_road_id):
+                or now > camera['feedback_deadline_physics_s']):
             raise ValueError('Fresh root-chart camera/control source required')
         return p
 

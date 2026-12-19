@@ -26,6 +26,7 @@ PERMISSIONS = {
     'preparation': ('response_keep_preparation_experiment_v1', 'signal_and_lowering_only_speed_no_departure'),
     'departure': ('response_departure_experiment_v1', 'monitored_development_departure_no_model_authority'),
     'return': ('response_return_experiment_v1', 'monitored_development_purpose_withdrawal_no_model_authority'),
+    'activation': ('response_activation_experiment_v1', 'current_source_initial_role_signal_only_no_model_authority'),
 }
 PROBE_INPUTS = frozenset((
     'Assets/Scripts/CarController.cs', 'Assets/Scripts/CarController.cs.meta',
@@ -189,7 +190,7 @@ def load_registration(path, expected_sha256, *, root=None):
         permissions = cell['permissions']
         if (type(permissions) is not dict or not permissions or set(permissions) - set(PERMISSIONS)
                 or len(set(permissions) & {'signal', 'preparation', 'departure'}) != 1
-                or 'return' in permissions and 'departure' not in permissions):
+                or set(permissions) & {'return','activation'} and 'departure' not in permissions):
             raise ValueError('One independent experimental command owner required')
         if (cell['family'] in ('departure','recovery') and 'departure' not in permissions
                 or cell['family']=='recovery' and 'return' not in permissions):
@@ -223,6 +224,13 @@ def load_registration(path, expected_sha256, *, root=None):
             if kind == 'departure' and (permission.get('physics_step_s') != step
                     or permission.get('maximum_own_speed_mps') != domain['maximum_own_speed_mps']):
                 raise ValueError('Departure permission native operating bounds differ')
+            if kind == 'activation':
+                if str(root/'tools/response_activation_validation.py') not in pins:
+                    raise ValueError('Original initial-role auditor source pin required')
+                from av_stack.activation_experiment import validate_manifest
+                validate_manifest(permission, _read_ref(permissions['departure'], pins), permissions['departure']['sha256'])
+                if permission['initial_relative_role'] != cell['initial_relative_role']:
+                    raise ValueError('Initial-role child differs from the prospectively registered coverage key')
             if kind == 'return' and permission.get('departure_manifest_sha256') != permissions['departure']['sha256']:
                 raise ValueError('Return permission parent differs')
     if coverage != REQUIRED_COVERAGE:
