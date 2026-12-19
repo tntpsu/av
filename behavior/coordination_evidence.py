@@ -43,6 +43,9 @@ C23_MODEL_SOURCES = (
 
 MODEL_SOURCES = C23_MODEL_SOURCES + (
     "behavior/coordination_evidence.py",
+    "control_trace.py",
+    "physics_clock_contract.py",
+    "driver_response_contract.py",
     "behavior/route_intent.py",
     "behavior/preparation_window.py",
     "av_stack/preparation_experiment.py",

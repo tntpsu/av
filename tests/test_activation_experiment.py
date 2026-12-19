@@ -366,6 +366,22 @@ def test_all_24_actors_remain_in_the_uncertainty_source(registered):
         rt.activation_experiment.sha256,parent,rt.departure_experiment.sha256,domain)
 
 
+def complete_packet():
+    """Synthetic full-grid packet; no measured drive/qualification credit."""
+    from tests.test_response_validation import packet
+    from behavior.lane_change import PREDICT_DT_S
+    p=packet()
+    for branch in p['forecasts'].values():
+        first=deepcopy(branch['trace'][0]);trace=[]
+        for i in range(241):
+            point=deepcopy(first);t=i*PREDICT_DT_S;point['time_s']=t
+            point['station_m']=first['station_m']+first['speed_mps']*t
+            for a,original in zip(point['actors'],first['actors']):a['station_m']=original['station_m']+original['speed_mps']*t
+            trace.append(point)
+        branch['trace']=trace
+    return p
+
+
 @pytest.mark.parametrize('fault',[None,'child','receipt','before_application','program','authority'])
 def test_prediction_projection_requires_the_verified_actual_first_episode(registered,tmp_path,fault):
     from tools.response_prediction_validation import project_truth_branch
@@ -373,7 +389,7 @@ def test_prediction_projection_requires_the_verified_actual_first_episode(regist
     route,_,_=registered;path=audit_recording(tmp_path,route)
     with h5py.File(path,'r') as f:verified=audit(f,route)
     assert verified['status']=='PASS',verified['failures']
-    rt=route.coordination_runtime;p=packet();p.update(source_time_s=81.,
+    rt=route.coordination_runtime;p=complete_packet();p.update(source_time_s=81.,
         response_departure_experiment_sha256=rt.departure_experiment.sha256,response_departure_selected=False,
         response_signal_policy='keep_signal_program',response_signal_program=json.loads(json.dumps(asdict(rt.activation_experiment.keep_program(rt.departure_experiment)))),
         response_activation_experiment_sha256=rt.activation_experiment.sha256,response_activation=deepcopy(verified['receipt']))
@@ -456,8 +472,9 @@ def test_public_prediction_analyzer_consumes_actual_role_audit_before_reading_fu
         source_selection='current_applied_indication_or_evolving_response_episode')
     case_path=tmp_path/'case.json';case_path.write_text(json.dumps(case))
     def forecasts(raw,output,*,project_prediction,purpose_withdrawal_sha256):
+        assert not Path(output).exists(), 'Original forecast grader requires a new output directory'
         # This narrow API wiring test supplies no measured forecast/drive credit.
-        p=packet();p.update(source_time_s=81.,response_departure_experiment_sha256=rt.departure_experiment.sha256,
+        p=complete_packet();p.update(source_time_s=81.,response_departure_experiment_sha256=rt.departure_experiment.sha256,
             response_departure_selected=False,response_signal_policy='keep_signal_program',
             response_signal_program=json.loads(json.dumps(asdict(rt.activation_experiment.keep_program(rt.departure_experiment)))),
             response_activation_experiment_sha256=rt.activation_experiment.sha256,response_activation=deepcopy(rt.activation_experiment.receipt))

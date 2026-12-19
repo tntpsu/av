@@ -77,6 +77,7 @@ def assess_activation(f, manifest, manifest_sha256, parent, parent_sha256, domai
     first = ons[0] if ons else None
     proof = None
     receipt = None
+    capture_basis=None
     if first is not None:
         key = (first.get('trace_session'), first.get('trace_seq'))
         published = commands.get(key)
@@ -94,7 +95,17 @@ def assess_activation(f, manifest, manifest_sha256, parent, parent_sha256, domai
                     or selection.get('manifest_sha256') != manifest_sha256
                     or selection.get('source_sha256') != digest(proof)):
                 raise ValueError('first_signal_is_not_the_registered_candidate_command')
-            replay = source_proof(proof['source_input'], feedback, manifest, manifest_sha256,
+            captured=feedback.get('activation_native_input')
+            if captured is not None:
+                if captured!=proof['source_input']:
+                    raise ValueError('role_proof_differs_from_independent_common_native_input')
+                vehicle=published['source'].get('vehicle',{})
+                if (vehicle.get('unity_frame_count')!=captured['unityFrameCount']
+                        or vehicle.get('physics_clock_json')!=captured['physicsClockJson']):
+                    raise ValueError('independent_native_capture_differs_from_common_vehicle_source')
+                capture_basis='independent_common_native_input_v1'
+            else:capture_basis='legacy_recorded_native_body_epoch'
+            replay = source_proof(captured if captured is not None else proof['source_input'], feedback, manifest, manifest_sha256,
                 parent, parent_sha256, domain)
             if replay != proof:
                 raise ValueError('independently_replayed_initial_role_source_differs')
@@ -121,7 +132,7 @@ def assess_activation(f, manifest, manifest_sha256, parent, parent_sha256, domai
             indexes = [i for i, c in enumerate(clocks)
                 if c.get('unity_frame_count') == source['unityFrameCount']
                 and c.get('physics_time_s') == proof['time_s']]
-            if not indexes:
+            if not indexes and captured is None:
                 raise ValueError('original_signal_source_body_epoch_not_recorded')
             fields = (('trafficActorStationM', 'vehicle/traffic_actor_station_m'),
                 ('trafficActorSpeedMps', 'vehicle/traffic_actor_speed_mps'),
@@ -148,6 +159,7 @@ def assess_activation(f, manifest, manifest_sha256, parent, parent_sha256, domai
         failures=sorted(set(failures)), manifest_sha256=manifest_sha256,
         initial_relative_role=manifest['initial_relative_role'], receipt=receipt,
         source_sha256=digest(proof) if proof is not None else None, source=proof,
+        source_capture_basis=capture_basis,
         authority=False, timing='Actual physics application within original command deadline; receipt may arrive later',
         assistance=['complete simulator GT actor kinematics', 'assisted own map station',
                     'camera-supported own physical lane; no real rear/side sensor qualification'])
@@ -179,3 +191,90 @@ def audit_activation_sources(f):
         return dict(status='FAIL', checked=0, failures=[str(error)], authority=False)
     finally:
         if route is not None:route.close()
+
+
+def _journal(f, name, tail=None):
+    """Deduplicate original journal events, including the acquisition tail."""
+    result={}
+    for path in (name,tail):
+        if not path or path not in f:continue
+        for line in f[path][:]:
+            batch=_object(line)
+            if batch.get('dropped_event_count',0):
+                raise ValueError('Original common journal lost events')
+            for event in batch.get('events',[]):
+                key=(event.get('session'),event.get('command_seq'),event.get('event_seq'))
+                if key in result and result[key]!=event:
+                    raise ValueError('Contradictory original command journal identity')
+                result[key]=event
+    return list(result.values())
+
+
+def assess_earliest_activation(f, manifest, manifest_sha256, parent, parent_sha256, domain, *, root_road_id):
+    """Replay every published pre-application source without consulting futures.
+
+    The independently captured common native input also preserves an interframe
+    body epoch that need not coincide with the camera recorder's next row.
+    Latest-wins application can belong to a later valid current candidate.
+    """
+    first=assess_activation(f,manifest,manifest_sha256,parent,parent_sha256,domain)
+    failures=list(first['failures'])
+    if first['source_capture_basis']!='independent_common_native_input_v1':
+        failures.append('independent_common_native_input_capture_required')
+    event=(first.get('receipt') or {}).get('first_applied_event')
+    commands=[e for e in _journal(f,'vehicle/control_client_events_json','control_trace/tail_client_json')
+        if e.get('stage')=='enqueued']
+    eligible=[];unavailable=[];examined=0;already_applied=[]
+    for e in commands:
+        context=e.get('source') or {};camera=context.get('feedback') or {}
+        now=camera.get('input_physics_time_s')
+        if (type(now) not in (int,float) or not manifest['start_time_s']<=now<=manifest['end_time_s']
+                or event is not None and now>event['physics_time_s']):continue
+        examined+=1
+        key=dict(session=e.get('session'),command_seq=e.get('command_seq'),source_time_s=now)
+        raw=camera.get('activation_native_input')
+        if not isinstance(raw,dict):
+            failures.append('pre_application_source_lacks_independent_native_input')
+            continue
+        vehicle=context.get('vehicle') or {}
+        if (vehicle.get('unity_frame_count')!=raw.get('unityFrameCount')
+                or vehicle.get('physics_clock_json')!=raw.get('physicsClockJson')):
+            failures.append('pre_application_native_input_and_common_vehicle_source_differ')
+            continue
+        request=camera.get('indication_request') or {}
+        try:
+            # The native application can already be visible to a second
+            # publisher at the same physics epoch. It is no longer an inactive
+            # candidate, and must not be accused of withholding a first signal.
+            if event is not None and now==event['physics_time_s']:
+                decode_indication(raw['egoAppliedIndicationJson'],time_s=now,
+                    unity_frame=raw['unityFrameCount'],lane_count=parent['lane_count'])
+                applied=_object(raw['egoAppliedIndicationJson'])
+                if applied.get('events'):
+                    if applied['events'][0]!=event:
+                        failures.append('same_epoch_actual_first_application_identity_differs')
+                        raise ValueError('Same-epoch actual first application identity differs')
+                    already_applied.append(key)
+                    continue
+            if camera.get('road_id')!=root_road_id or camera.get('target_lane_index')!=parent['origin_lane']:
+                raise ValueError('Current uncommitted root-chart source required')
+            proof=source_proof(raw,camera,manifest,manifest_sha256,parent,parent_sha256,domain)
+        except (ValueError,KeyError,TypeError,IndexError,StopIteration,OverflowError) as error:
+            unavailable.append(dict(key,reason=str(error)))
+            if request.get('target_lane',-1)>=0:
+                failures.append('ineligible_source_started_first_signal')
+            continue
+        expected=dict(state='candidate',manifest_sha256=manifest_sha256,source_sha256=digest(proof),source=proof)
+        if (request.get('activation')!=expected or request.get('target_lane')!=parent['target_lane']
+                or request.get('experiment_sha256')!=parent_sha256
+                or request.get('experiment_case_id')!=parent['case_id']):
+            failures.append('eligible_current_source_did_not_publish_its_immediate_registered_candidate')
+        eligible.append(dict(key,source_sha256=digest(proof),unity_frame_count=proof['unity_frame_count']))
+    earliest=min(eligible,key=lambda x:(x['source_time_s'],x['unity_frame_count'],x['session'],x['command_seq'])) if eligible else None
+    if earliest is None:failures.append('no_independently_verified_eligible_published_source')
+    return dict(schema='response_earliest_activation_assessment_v1',status='PASS' if not failures else 'NOT_MET',
+        failures=sorted(set(failures)),first_application=first,earliest_eligible_source=earliest,
+        eligible_sources=eligible,unavailable_sources=unavailable,examined_pre_application_sources=examined,
+        already_applied_same_epoch_sources=already_applied,
+        source_selection='Every current published source before first actual application, original role/range/deadline proof only',
+        future_motion_used_for_selection=False,authority=False)

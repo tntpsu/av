@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-19 — C31 first-applied role/source binding. Previous: 2026-12-19 — C31 matching native qualification gate.
+**Last updated:** 2026-12-19 — C31 collector candidate in progress. Previous: 2026-12-19 — C31 first-applied role/source binding.
+
+**C31 collector candidate in progress (2026-12-19):** The whole-drive collector, independent first-source capture/replay, original full-grid/early-keep scoring and24-actor/native/source/acquisition checks are implemented as a draft with synthetic tests; current tests and required checks are pending. Fresh private player build and actual loaded-Editor13m/s probe pass under unchanged native inputs, without driving. Prior exact-headCI339 on92f1336 is green. The scene/acquisition helper, eight fresh selective designs and separately frozen independent matrix remain open; no model or traffic-exit qualification is issued. [Candidate scope and original evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/collector-candidate/README.md).
 
 **C31 first-applied role/source checkpoint:** A development-only signal child now binds the requested ahead/behind role to current kinematics and the original command deadline, then verifies the actual native first application independently from recorded source/command evidence. The actual episode time travels through all full 12 s forecast branches and source-sign/clock lint. Existing full-horizon departure/recovery gates retain ownership. 8956 full Python,108 final affected,four isolated timing plus existing XPASS and 83 golden checks pass. Prior native-gate CI338 is verified green. This adds no fresh native drive or qualification. The complete collector/earliest-source scan, 24-actor acquisition compiler, private build/probe and fresh selective/independent drives remain pending. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/activation-source/README.md).
 
