@@ -1,0 +1,63 @@
+=================================== FAILURES ===================================
+2026-12-15T21:27:40.6992730Z ___________ test_recorder_writes_mpc_gt_cross_track_contract_fields ____________
+2026-12-15T21:27:40.6994065Z [gw1] linux -- Python 3.14.3 /opt/hostedtoolcache/Python/3.14.3/x64/bin/python
+2026-12-15T21:27:40.6995571Z tests/test_control_command_hdf5.py:1337: in test_recorder_writes_mpc_gt_cross_track_contract_fields
+2026-12-15T21:27:40.6997226Z     assert float(h5_file["control/mpc_gt_cross_track_m"][0]) == pytest.approx(0.03, rel=1e-6)
+2026-12-15T21:27:40.6998274Z E   assert 0.0 == 0.03 ± 3.0e-08
+2026-12-15T21:27:40.6998671Z E
+2026-12-15T21:27:40.6998982Z E     comparison failed
+2026-12-15T21:27:40.6999938Z E     Obtained: 0.0
+2026-12-15T21:27:40.7000290Z E     Expected: 0.03 ± 3.0e-08
+2026-12-15T21:27:40.7000741Z ----------------------------- Captured stdout call -----------------------------
+2026-12-15T21:27:40.7001700Z Recording saved to: /tmp/pytest-of-runner/pytest-1/popen-gw1/test_recorder_writes_mpc_gt_cr0/control_command_mpc_gt_contract_test.h5
+2026-12-15T21:27:40.7002909Z Recording saved to: /tmp/pytest-of-runner/pytest-1/popen-gw1/test_recorder_writes_mpc_gt_cr0/control_command_mpc_gt_contract_test.h5
+2026-12-15T21:27:40.7003826Z ----------------------------- Captured stderr call -----------------------------
+2026-12-15T21:27:40.7004824Z 2026-12-15 21:14:57,111 - data.recorder - ERROR - Error writing control commands: 'Unable to synchronously open object (invalid identifier type to function)'
+2026-12-15T21:27:40.7005820Z Traceback (most recent call last):
+2026-12-15T21:27:40.7014326Z   File "/home/runner/work/av/av/data/recorder.py", line 5278, in _flush_frames
+2026-12-15T21:27:40.7014852Z     self._write_control_commands(control_commands)
+2026-12-15T21:27:40.7015188Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+2026-12-15T21:27:40.7015708Z   File "/home/runner/work/av/av/data/recorder.py", line 11210, in _write_control_commands
+2026-12-15T21:27:40.7016292Z     self.h5_file["control/turn_feasibility_speed_delta_mps"][current_size:] = (
+2026-12-15T21:27:40.7016714Z     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-15T21:27:40.7017458Z   File "/opt/hostedtoolcache/Python/3.14.3/x64/lib/python3.14/site-packages/h5py/_hl/group.py", line 407, in __getitem__
+2026-12-15T21:27:40.7018021Z     return self._get(name)
+2026-12-15T21:27:40.7018258Z            ~~~~~~~~~^^^^^^
+2026-12-15T21:27:40.7018632Z   File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+2026-12-15T21:27:40.7019381Z   File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+2026-12-15T21:27:40.7020036Z   File "/opt/hostedtoolcache/Python/3.14.3/x64/lib/python3.14/site-packages/h5py/_hl/group.py", line 421, in _get
+2026-12-15T21:27:40.7020598Z     oid = h5o.open(self.id, self._e(name), lapl=lapl)
+2026-12-15T21:27:40.7021047Z   File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+2026-12-15T21:27:40.7021565Z   File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+2026-12-15T21:27:40.7022049Z   File "h5py/h5o.pyx", line 255, in h5py.h5o.open
+2026-12-15T21:27:40.7022500Z KeyError: 'Unable to synchronously open object (invalid identifier type to function)'
+2026-12-15T21:27:40.7023025Z ------------------------------ Captured log call -------------------------------
+2026-12-15T21:27:40.7023750Z ERROR    data.recorder:recorder.py:5284 Error writing control commands: 'Unable to synchronously open object (invalid identifier type to function)'
+2026-12-15T21:27:40.7024393Z Traceback (most recent call last):
+2026-12-15T21:27:40.7024808Z   File "/home/runner/work/av/av/data/recorder.py", line 5278, in _flush_frames
+2026-12-15T21:27:40.7025349Z     self._write_control_commands(control_commands)
+2026-12-15T21:27:40.7025657Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+2026-12-15T21:27:40.7026113Z   File "/home/runner/work/av/av/data/recorder.py", line 11210, in _write_control_commands
+2026-12-15T21:27:40.7026661Z     self.h5_file["control/turn_feasibility_speed_delta_mps"][current_size:] = (
+2026-12-15T21:27:40.7027077Z     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-15T21:27:40.7027665Z   File "/opt/hostedtoolcache/Python/3.14.3/x64/lib/python3.14/site-packages/h5py/_hl/group.py", line 407, in __getitem__
+2026-12-15T21:27:40.7028203Z     return self._get(name)
+2026-12-15T21:27:40.7028432Z            ~~~~~~~~~^^^^^^
+2026-12-15T21:27:40.7028789Z   File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+2026-12-15T21:27:40.7029554Z   File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+2026-12-15T21:27:40.7030277Z   File "/opt/hostedtoolcache/Python/3.14.3/x64/lib/python3.14/site-packages/h5py/_hl/group.py", line 421, in _get
+2026-12-15T21:27:40.7030841Z     oid = h5o.open(self.id, self._e(name), lapl=lapl)
+2026-12-15T21:27:40.7031273Z   File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+2026-12-15T21:27:40.7031752Z   File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+2026-12-15T21:27:40.7032165Z   File "h5py/h5o.pyx", line 255, in h5py.h5o.open
+2026-12-15T21:27:40.7032614Z KeyError: 'Unable to synchronously open object (invalid identifier type to function)'
+2026-12-15T21:27:40.7033110Z
+=========================== short test summary info ============================
+2026-12-15T21:27:40.7076743Z FAILED tests/test_control_command_hdf5.py::test_recorder_writes_mpc_gt_cross_track_contract_fields - assert 0.0 == 0.03 ± 3.0e-08
+2026-12-15T21:27:40.7077307Z
+2026-12-15T21:27:40.7077510Z   comparison failed
+2026-12-15T21:27:40.7077724Z   Obtained: 0.0
+2026-12-15T21:27:40.7077975Z   Expected: 0.03 ± 3.0e-08
+2026-12-15T21:27:40.7078352Z = 1 failed, 7510 passed, 297 skipped, 8 xfailed, 151172 warnings in 1350.87s (0:22:30) =
+2026-12-15T21:27:42.1309620Z ##[error]Process completed with exit code 1.
+2026-12-15T21:27:42.1464276Z

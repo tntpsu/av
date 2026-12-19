@@ -103,6 +103,25 @@ public class TrackPath
         return Vector3.Lerp(Points[idx - 1], Points[idx], t);
     }
 
+    // Difference of the same interpolated points without first rounding both
+    // world positions to Vector3. Short tangent windows far from the origin
+    // otherwise lose their motion in the subtraction of large float values.
+    public Vector3 GetDisplacementBetweenDistances(float start, float end)
+    {
+        if (Points == null || Points.Count < 2 || TotalLength <= 0f) return Vector3.zero;
+        float da = Mathf.Repeat(start, TotalLength), db = Mathf.Repeat(end, TotalLength);
+        int ia = Mathf.Clamp(FindSegmentIndex(da) - 1, 0, Points.Count - 2);
+        int ib = Mathf.Clamp(FindSegmentIndex(db) - 1, 0, Points.Count - 2);
+        float la = Distances[ia + 1] - Distances[ia], lb = Distances[ib + 1] - Distances[ib];
+        float ta = la > 0f ? Mathf.Clamp01((da - Distances[ia]) / la) : 0f;
+        float tb = lb > 0f ? Mathf.Clamp01((db - Distances[ib]) / lb) : 0f;
+        Vector3 a0 = Points[ia], a1 = Points[ia + 1], b0 = Points[ib], b1 = Points[ib + 1];
+        return new Vector3(
+            (float)(((double)b0.x - a0.x) + tb * ((double)b1.x - b0.x) - ta * ((double)a1.x - a0.x)),
+            (float)(((double)b0.y - a0.y) + tb * ((double)b1.y - b0.y) - ta * ((double)a1.y - a0.y)),
+            (float)(((double)b0.z - a0.z) + tb * ((double)b1.z - b0.z) - ta * ((double)a1.z - a0.z)));
+    }
+
     public Vector3 GetDirectionAtDistance(float distance)
     {
         if (Points == null || Points.Count < 2)

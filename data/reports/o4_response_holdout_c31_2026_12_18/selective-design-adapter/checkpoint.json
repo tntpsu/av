@@ -1,0 +1,51 @@
+{
+  "schema": "c31_selective_design_adapter_candidate_v1",
+  "status": "IMPLEMENTATION_PENDING_CURRENT_TESTS",
+  "parent_commit": "a201caa9a733f46509f24e4a33f5ffa07feca34c",
+  "source_sha256": {
+    "tools/response_holdout_registration.py": "f3a9d92c871ba49d4510d2c14db18dd3b18e5364f5ec041011637d25a4691230",
+    "tools/response_holdout_qualification.py": "bc503d2b045e07dde8f4d8b8ebac119c8d4f28bce3508f2b9c035cf8e2beae74",
+    "tools/response_selective_design.py": "f258d48737b698e0d71c6714da667da7303c6fd1ae757412386be48919540618",
+    "tools/response_design_scenes.py": "207f6d688fde6a978bcbeadb85f84689921fa498749d9cb79609e756af493b2d",
+    "tests/test_response_selective_design.py": "f647b620a72aed21b63cc20f030b9645eeee6ec4af5bc99cd39652422c5925ac",
+    "tests/test_response_design_scenes.py": "c33087da7a4cc4777712d55b156142cbd94831625163ed9eaee8f4c387da5b03",
+    "tests/test_response_acquisition_contract.py": "128d635d0f0b4fb42c056ac69e2a759beb883acc705c23cb276cdb0d567b0731"
+  },
+  "source_model_changed": false,
+  "native_input_files": 202,
+  "native_inputs_unchanged": true,
+  "prior_capture_ci": {
+    "head_sha": "a201caa9a733f46509f24e4a33f5ffa07feca34c",
+    "run_id": 50461487876,
+    "job_id": 155701854574,
+    "conclusion": "success",
+    "full_passed": 8866,
+    "skipped": 297,
+    "xfailed": 8,
+    "isolated_timing_passed": 2,
+    "isolated_timing_skipped": 2,
+    "existing_xpassed": 1,
+    "native_capture_contracts_passed": 37,
+    "acquisition_contracts_passed": 42,
+    "optional_codecov_upload": "HTTP404 under unchanged nonblocking policy"
+  },
+  "current_validation": {
+    "syntax": "PASS",
+    "whitespace": "PASS",
+    "unit_tests": "PENDING",
+    "required_local_checks": "PENDING",
+    "hosted_ci": "PENDING"
+  },
+  "actual_design_inputs_generated": false,
+  "acquisition_frozen": false,
+  "fresh_drives": 0,
+  "qualification_issued": false,
+  "driving_release_complete": false,
+  "remaining": [
+    "assemble actual eight source-bound cases/permissions/overlays/execution and output reservations",
+    "required local checks and exact-headCI before selective freeze",
+    "eight fresh awake/asleep designs",
+    "separate full independent freeze and overnight qualification",
+    "response-aware traffic exits and remaining B05release"
+  ]
+}
