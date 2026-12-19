@@ -42,6 +42,7 @@ C23_MODEL_SOURCES = (
 
 
 MODEL_SOURCES = C23_MODEL_SOURCES + (
+    "behavior/coordination_evidence.py",
     "behavior/route_intent.py",
     "behavior/preparation_window.py",
     "av_stack/preparation_experiment.py",
@@ -111,6 +112,23 @@ def model_config(config):
     if response.get("departure_experiment_sha256") is not None:result["response_departure_experiment_sha256"]=response["departure_experiment_sha256"]
     if response.get("return_experiment_sha256") is not None:result["response_return_experiment_sha256"]=response["return_experiment_sha256"]
     return result
+
+
+def production_model_config(config):
+    """Separate case permission provenance from the numerical production model.
+
+    Only the four explicit experiment hashes are removed. Physical/domain,
+    controller, constructor and source identities keep their original owners.
+    """
+    from copy import deepcopy
+    result = deepcopy(model_config(config))
+    for kind in ('signal', 'preparation', 'departure', 'return'):
+        result.pop('response_' + kind + '_experiment_sha256', None)
+    return result
+
+
+def production_model_identity(config, root=None):
+    return model_identity(production_model_config(config), root)
 
 
 def model_identity(config, root=None):

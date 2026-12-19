@@ -1,5 +1,14 @@
 # Script Runbook
 
+
+## C31 registered independent response analysis
+
+`tools.response_holdout_registration.load_registration(path, expected_sha256)` validates a complete prospectively pinned `driver_response_holdout_registration_v1` before any future motion is read. Supply the frozen original policy, all36 required mode/initial-episode-role/trajectory/display keys, every registered extra cell, development case/recording exclusions, exact per-case model/permission/world/domain sources, native operating-probe inputs and source pins. Experimental permission manifests remain in their development-only scope; dataset partition does not grant model authority. The operating probe is source-bound input evidence, not native build or whole-drive qualification.
+
+For independent data, call `tools.response_prediction_validation.analyze(recording, output, case_path, case_sha256=..., registration_path=..., registration_sha256=...)`. The output directory must be new. The analyzer checks the original recorded acquisition timestamp and duration target, actual permission paths/hashes and every producer context. It then applies the existing source/physical-return and original error gates. A bare independent label, foreign producer, reused development recording or missing coverage is rejected. Development cases keep their original API and cannot consume an independent registration. These read-only APIs launch no simulator and load no archived controller snapshots.
+
+The common production identity removes only the four explicit permission hashes; actual case identities are retained separately. No qualification receipt is emitted. Complete acquisition/freeze/receipt, native monitoring, physical/camera/uncertainty/comfort/scoring, error and collector gates remain mandatory before the model can be admitted. Current implementation and limits: [C31 registration checkpoint](../data/reports/o4_response_holdout_c31_2026_12_18/registration/README.md).
+
 ## C26 actual-command signal-only development
 
 `tools.response_prediction_validation.analyze` additionally binds a signal-only case's `signal_experiment_sha256` and `signal_program` to the runtime's hashed manifest and every projected forecast. Supply the actual accepted-command origin. Missing,mismatched,changed or unregistered programs are rejected; all three raw branches and every eligible future error remain retained. The program is a known future own-intention policy,not a native traffic script. This API remains read-only and loads no archived controller snapshots. C25 native-probe cases without a program retain their original validation path. Signal-only development results do not qualify ordinary departures,returns or yield-on speed preparation.

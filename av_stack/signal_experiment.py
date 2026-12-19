@@ -1,5 +1,4 @@
 """Source-bound signal-only experiment; no lateral or speed authority."""
-from copy import deepcopy
 from dataclasses import dataclass
 import hashlib,json,math
 from pathlib import Path
@@ -7,18 +6,8 @@ from pathlib import Path
 from behavior.signal_program import KeepSignalProgram
 
 def base_identity(config):
-    from behavior.coordination_evidence import model_identity
-    cfg=deepcopy(config)
-    response=cfg['behavior']['route_intent']['response_prediction']
-    response.pop('signal_experiment_path',None)
-    response.pop('signal_experiment_sha256',None)
-    response.pop('preparation_experiment_path',None)
-    response.pop('preparation_experiment_sha256',None)
-    response.pop('departure_experiment_path',None)
-    response.pop('departure_experiment_sha256',None)
-    response.pop('return_experiment_path',None)
-    response.pop('return_experiment_sha256',None)
-    return model_identity(cfg)
+    from behavior.coordination_evidence import production_model_identity
+    return production_model_identity(config)
 
 @dataclass(frozen=True)
 class SignalExperiment:
