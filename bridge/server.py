@@ -2629,6 +2629,7 @@ class VehicleState(BaseModel):
 class ControlCommand(BaseModel):
     """Control command to Unity."""
     indication_enabled: bool = False
+    indication_hold_applied: bool = False
     indication_target_lane: int = -1
     indication_side: int = 0
     steering: float  # -1.0 to 1.0

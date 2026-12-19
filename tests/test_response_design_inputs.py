@@ -61,6 +61,11 @@ def test_assembled_case_loads_real_world_and_owners_without_qualification(tmp_pa
             assert rt.activation_experiment.value['initial_relative_role']==cell['initial_relative_role']
             assert (rt.return_experiment is not None)==(kind=='behind_recovery')
             assert rt.model_identity==cell['producer_model_identity']
+        case=json.loads(Path(cell['validation_case']['path']).read_bytes())
+        if kind=='behind_recovery':
+            assert case['return_source_policy']=='independently_verified_external_purpose_v1'
+        else:
+            assert 'return_source_policy' not in case
         assert cell['validation_case']['sha256']==file_sha(cell['validation_case']['path'])
         assert all(file_sha(p)==h for p,h in pins.items())
     finally:actual.close()

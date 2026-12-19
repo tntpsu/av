@@ -1,6 +1,8 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-19 — C31 input assembly candidate. Previous: 2026-12-19 — C31 selective design adapter candidate.
+**Last updated:** 2026-12-19 — C31 pending signal correction. Previous: 2026-12-19 — C31 input assembly candidate.
+
+**C31 pending signal correction (2026-12-19):** First350s awake acquisition on4ffc1ec is retained as NOT_MET; its original HDF and Mac metadata were counted as two recordings, and the vehicle never changed lanes. Exact source replay identifies an interframe candidate followed by a camera cancellation before application confirmation. An explicit same-session hold now preserves only an already applied indicator, with no new target or deadline renewal. The Mac file selector, required recovery-case policy and exact unavailable startup prefix are corrected.299 affected Python and226 fresh native tests pass. New private build/probe, full Mac/CI checks and all eight corrected drives remain pending; no model/exit/B05 qualification. [Original failure and scope](../../data/reports/o4_response_holdout_c31_2026_12_18/pending-signal-hold/README.md).
 
 **C31 input assembly candidate (2026-12-19):** The input assembler and checked draft-to-freeze path are implemented. Prior CI342 failed two synthetic fixture checks because a required source pin was missing; the corrected fixture passes all32 metadata/absence checks, and13 lightweight parser/draft checks pass. Nine actual world/config cases and required full Mac/CI checks remain pending. Actual eight-case generation, freeze, fresh drives, independent qualification and B05 release are still open. Native/model/controller numerical inputs are unchanged. [Original failures, correction and scope](../../data/reports/o4_response_holdout_c31_2026_12_18/design-inputs-candidate/README.md).
 

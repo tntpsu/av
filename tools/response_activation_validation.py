@@ -5,6 +5,7 @@ future errors are read. It issues neither a model nor a driving qualification.
 """
 from copy import deepcopy
 import json
+import math
 
 import numpy as np
 
@@ -15,6 +16,19 @@ from behavior.response_observation import decode_indication
 
 def _object(value):
     return json.loads(value, object_pairs_hook=unique_object)
+
+
+def inactive_startup_indication(packet,clock,speed):
+    """Only the serialized native default before any command; never authority."""
+    expected=dict(schema='native_applied_indication_v1',origin='accepted_command',trace_session='',reason='',
+        physics_time_s=clock.get('physics_time_s'),unity_frame_count=clock.get('unity_frame_count'),
+        state_change_physics_s=0.,episode_start_physics_s=-1.,feedback_deadline_physics_s=-1.,
+        target_lane=-1,side=0,accepted=False,source_fresh=False,trace_seq=0,last_event_seq=0,dropped_before_seq=0,events=[])
+    return (type(packet) is dict and set(packet)==set(expected) and packet==expected
+        and all(type(packet[k]) is bool for k in ('accepted','source_fresh'))
+        and all(type(packet[k]) is int for k in ('unity_frame_count','target_lane','side','trace_seq','last_event_seq','dropped_before_seq'))
+        and type(packet['physics_time_s']) in (int,float) and math.isfinite(packet['physics_time_s']) and packet['physics_time_s']>=0
+        and packet['unity_frame_count']>=0 and type(speed) in (int,float) and math.isfinite(speed) and 0<=speed<6.)
 
 
 def assess_activation(f, manifest, manifest_sha256, parent, parent_sha256, domain):
@@ -28,12 +42,18 @@ def assess_activation(f, manifest, manifest_sha256, parent, parent_sha256, domai
     if not clocks or len(raw_applied) != len(clocks):
         raise ValueError('Complete native clock/signal evidence required')
     first_valid = None
+    startup=[]
     for i, line in enumerate(raw_applied):
         if not line.strip():
             if first_valid is not None or clocks[i]['physics_time_s'] >= manifest['start_time_s']:
                 failures.append('missing_application_history_outside_inactive_startup')
             continue
         p = _object(line)
+        if (first_valid is None and clocks[i]['physics_time_s']<manifest['start_time_s']
+                and 'vehicle/speed' in f and len(f['vehicle/speed'])==len(clocks)
+                and inactive_startup_indication(p,clocks[i],float(f['vehicle/speed'][i]))):
+            startup.append(i)
+            continue
         try:
             decode_indication(line,time_s=clocks[i]['physics_time_s'],
                 unity_frame=clocks[i]['unity_frame_count'],lane_count=parent['lane_count'])
@@ -159,6 +179,7 @@ def assess_activation(f, manifest, manifest_sha256, parent, parent_sha256, domai
         failures=sorted(set(failures)), manifest_sha256=manifest_sha256,
         initial_relative_role=manifest['initial_relative_role'], receipt=receipt,
         source_sha256=digest(proof) if proof is not None else None, source=proof,
+        **({'inactive_startup_rows':startup} if startup else {}),
         source_capture_basis=capture_basis,
         authority=False, timing='Actual physics application within original command deadline; receipt may arrive later',
         assistance=['complete simulator GT actor kinematics', 'assisted own map station',

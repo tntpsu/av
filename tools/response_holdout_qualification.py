@@ -273,6 +273,40 @@ def _acquisition_manifest(path,sha256,registration,registration_sha256):
     return p
 
 
+def _appledouble_recording_metadata(path):
+    """Recognize a well-formed Mac metadata container, never another HDF."""
+    import struct
+    path=Path(path)
+    if path.is_symlink() or not path.name.startswith('._recording_'):
+        return False
+    original=path.with_name(path.name[2:])
+    if not original.is_file() or original.is_symlink():
+        return False
+    try:
+        size=path.stat().st_size
+        with path.open('rb') as stream:
+            header=stream.read(26)
+            if len(header)!=26:return False
+            magic,version,_,count=struct.unpack('>II16sH',header)
+            table_end=26+12*count
+            if magic!=0x00051607 or version!=0x00020000 or not count or table_end>size:
+                return False
+            table=stream.read(12*count)
+        if len(table)!=12*count:return False
+        entries=list(struct.iter_unpack('>III',table))
+        if len({i for i,_,_ in entries})!=count or any(i==0 or offset<table_end or offset+length>size for i,offset,length in entries):
+            return False
+        spans=sorted((offset,offset+length) for _,offset,length in entries if length)
+        return all(a[1]<=b[0] for a,b in zip(spans,spans[1:]))
+    except OSError:
+        return False
+
+
+def recording_payloads(folder):
+    """List every HDF candidate while retaining verified Mac metadata files."""
+    return sorted(p for p in Path(folder).glob('*.h5') if p.is_file() and not _appledouble_recording_metadata(p))
+
+
 def original_recording(entry,receipt):
     """Bind the sole original runtime-named HDF without moving any source file."""
     value=receipt.get('recording')
@@ -283,7 +317,7 @@ def original_recording(entry,receipt):
             or not path.name.startswith('recording_') or path.suffix!='.h5'
             or path.resolve().parent!=folder.resolve()):
         raise ValueError('Original runtime recording must stay in its exact prospective folder')
-    payloads=[p for p in folder.glob('*.h5') if p.is_file()]
+    payloads=recording_payloads(folder)
     if payloads!=[path] or any(p.is_symlink() for p in folder.glob('*.h5')):
         raise ValueError('Exactly one original whole recording required in the unique acquisition folder')
     return path

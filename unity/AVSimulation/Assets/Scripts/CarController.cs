@@ -1815,14 +1815,14 @@ public class CarController : MonoBehaviour
     public bool TryGetLastControlPhysicsSource(out string session,out long sequence,out double physicsTime)
         =>commandTrace.TryGetLastPhysicsSource(out session,out sequence,out physicsTime);
 
-    public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1, bool indicationEnabled = false, int indicationTargetLane = -1, int indicationSide = 0, int indicationLaneCount = 0)
+    public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1, bool indicationEnabled = false, int indicationTargetLane = -1, int indicationSide = 0, int indicationLaneCount = 0, bool indicationHoldApplied = false)
     {
         avSteering = Mathf.Clamp(steering, -1f, 1f);
         avThrottle = Mathf.Clamp(throttle, -1f, 1f);
         avBrake = Mathf.Clamp01(brake);
         lastAvCommandTime = Time.time;
         pendingCameraFeedbackDeadline = feedbackDeadlinePhysicsS;
-        AppliedIndication.Receive(indicationEnabled,indicationTargetLane,indicationSide,traceSession,traceSeq,feedbackDeadlinePhysicsS,indicationLaneCount);
+        AppliedIndication.Receive(indicationEnabled,indicationTargetLane,indicationSide,traceSession,traceSeq,feedbackDeadlinePhysicsS,indicationLaneCount,indicationHoldApplied);
         commandTrace.Receive(traceSession, traceSeq, Time.timeAsDouble, Time.fixedTimeAsDouble,
                              Time.frameCount, Time.inFixedTimeStep, avSteering, avThrottle, avBrake, feedbackDeadlinePhysicsS);
     }

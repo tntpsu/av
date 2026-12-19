@@ -1,5 +1,13 @@
 # C31 — executable independent response qualification
 
+The first frozen C31 awake drive is retained as failed. It exposed Mac metadata
+enumeration, missing recovery-case policy and an actual camera/interframe signal
+cancellation race. The new same-session hold only retains an already applied
+indicator; it cannot start/renew one or override cancellation.299 affected and226
+fresh native tests pass; changed-native build/probe, full Mac/CI checks and eight
+fresh designs remain pending. Full36+12 independent qualification and B05 remain
+open. Original raw/receipt/failures are immutable. See pending-signal-hold evidence.
+
 Input-assembly checkpoint: rejected eight-case draft generation and a separate
 readiness/source-checked freeze are implemented. No actual draft/freeze has been
 generated. Prior CI342's missing synthetic source pin is corrected, with32 local

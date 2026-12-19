@@ -51,8 +51,9 @@ def validate_design_sources(plan):
             if set(cell['permissions'])!=required:raise ValueError('Original selective experimental owners required')
             selection='current_applied_indication_or_evolving_response_episode' if cell['family']=='keep' else EARLY_POLICY
             if case.get('source_selection')!=selection:raise ValueError('Original complete pre-window/maneuver selection required')
-            if cell['family']=='recovery' and case.get('return_motion_expectation')!='return':
-                raise ValueError('Selective recovery requires an actual source-bound return')
+            if cell['family']=='recovery' and (case.get('return_motion_expectation')!='return'
+                    or case.get('return_source_policy')!='independently_verified_external_purpose_v1'):
+                raise ValueError('Selective recovery requires an actual source-bound return and its original external-purpose policy')
             parent=_read_ref(cell['permissions']['departure'],pins)
         world=yaml.safe_load(Path(cell['world']['path']).read_bytes())
         laboratory_world(world,cell,case,parent,domain,lanes,scope)

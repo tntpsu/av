@@ -31,7 +31,7 @@ public sealed class AppliedLaneIndication
 {
     private struct Request
     {
-        public bool valid;
+        public bool valid,holdApplied;
         public int target,side;
         public string session;
         public long seq;
@@ -46,19 +46,20 @@ public sealed class AppliedLaneIndication
     public int TargetLane => packet.target_lane;
     public int Side => packet.side;
 
-    public void Receive(bool enabled,int target,int side,string session,long seq,double deadline,int laneCount)
+    public void Receive(bool enabled,int target,int side,string session,long seq,double deadline,int laneCount,bool holdApplied=false)
     {
         EverRequested|=enabled;
         session=session??"";
         bool identity=!String.IsNullOrEmpty(session)&&seq>0&&!Double.IsNaN(deadline)&&!Double.IsInfinity(deadline)&&deadline>=0;
         bool fields=laneCount>0 && (target==-1 ? side==0 : target>=0&&target<laneCount&&(side==-1||side==1));
+        if(holdApplied && (target!=-1 || side!=0))fields=false;
         if(session==pending.session&&seq==pending.seq)
         {
-            if(deadline!=pending.deadline || (enabled&&fields&&identity)!=pending.valid || target!=pending.target || side!=pending.side)
+            if(deadline!=pending.deadline || (enabled&&fields&&identity)!=pending.valid || target!=pending.target || side!=pending.side || holdApplied!=pending.holdApplied)
                 pending.valid=false; // a reused identity cannot renew or create intention
             return;
         }
-        pending=new Request {valid=enabled&&fields&&identity&&!Probe,target=target,side=side,session=session,seq=seq,deadline=deadline};
+        pending=new Request {valid=enabled&&fields&&identity&&!Probe,holdApplied=holdApplied,target=target,side=side,session=session,seq=seq,deadline=deadline};
     }
 
     public void CopyInput(bool ownsControls)
@@ -73,6 +74,20 @@ public sealed class AppliedLaneIndication
         bool fresh=sourceAvailable&&copiedOwns&&!String.IsNullOrEmpty(copied.session)&&copied.seq>0&&
             !Double.IsNaN(copied.deadline)&&!Double.IsInfinity(copied.deadline)&&copied.deadline>=0&&physicsTime<=copied.deadline+1e-9;
         packet.source_fresh=fresh;
+        if(copied.holdApplied && copied.valid && copiedOwns)
+        {
+            // This operation cannot start an indication, replace its source,
+            // extend a deadline, or keep an intention from another session.
+            if(packet.accepted && packet.target_lane>=0 && packet.trace_session==copied.session)
+            {
+                packet.source_fresh=sourceAvailable && physicsTime<=packet.feedback_deadline_physics_s+1e-9;
+                packet.reason=packet.source_fresh ? "accepted_command" : "held_accepted_intention";
+                return;
+            }
+            packet.origin="accepted_command";packet.trace_session=copied.session??"";packet.trace_seq=copied.seq;
+            packet.feedback_deadline_physics_s=copied.deadline;packet.accepted=false;packet.source_fresh=false;
+            packet.reason="physics_source_unavailable";Apply(-1,0,physicsTime,frame);return;
+        }
         // Intention is a latched vehicle state. A feedback pause may not start,
         // change or renew it; it also need not turn a valid signal into a new
         // cancellation/reaction episode. Manual override still clears it.

@@ -503,3 +503,85 @@ def test_source_sign_clock_lint_uses_original_recording_and_preserves_scope(regi
         result=check_response_activation_source(f)
         assert result['severity']==('PASS' if fault is None else 'FAIL'),result
         if fault is None:assert result['value']['authority'] is False
+
+
+@pytest.mark.parametrize('fault',[None,'active','moving','after_window_start','after_first_command','foreign_field'])
+def test_only_exact_inactive_native_default_can_be_startup(registered,tmp_path,fault):
+    route,_,_=registered;path=audit_recording(tmp_path,route)
+    with h5py.File(path,'r+') as f:
+        for name in list(f['vehicle'].keys()):
+            data=f['vehicle/'+name][:]
+            if len(data)==3:
+                del f['vehicle/'+name]
+                f.create_dataset('vehicle/'+name,data=np.concatenate((data[:1],data),axis=0))
+        index=1 if fault=='after_first_command' else 0
+        t=65. if fault=='after_window_start' else 20. if fault=='after_first_command' else 1.
+        clock=json.loads(f['vehicle/physics_clock_json'][index]);clock.update(physics_time_s=t,unity_frame_count=int(t*50))
+        f['vehicle/physics_clock_json'][index]=json.dumps(clock)
+        packet=dict(schema='native_applied_indication_v1',origin='accepted_command',trace_session='',reason='',
+            physics_time_s=t,unity_frame_count=int(t*50),state_change_physics_s=0.,episode_start_physics_s=-1.,
+            feedback_deadline_physics_s=-1.,target_lane=-1,side=0,accepted=False,source_fresh=False,
+            trace_seq=0,last_event_seq=0,dropped_before_seq=0,events=[])
+        if fault=='active':packet.update(target_lane=2,side=1,episode_start_physics_s=t,state_change_physics_s=t)
+        if fault=='foreign_field':packet['claimed_authority']=True
+        f['vehicle/ego_applied_indication_json'][index]=json.dumps(packet)
+        f['vehicle/speed'][index]=6. if fault=='moving' else 0.
+    with h5py.File(path,'r') as f:result=audit(f,route)
+    assert result['status']==('PASS' if fault is None else 'NOT_MET'),result
+    if fault is None:
+        assert result['inactive_startup_rows']==[0]
+        assert result['authority'] is False
+        assert result['receipt']['first_applied_event']['trace_seq']==123
+
+
+def test_ambiguous_new_source_waits_without_cancelling_an_inflight_candidate(registered):
+    route,_,_=registered;rt,o,raw,_,_=inactive(route,80.,30.)
+    first=rt.indication_request(o,raw);original=deepcopy(first['activation']['source'])
+    rt,o,raw,_,_=inactive(route,80.02,1.)
+    pending=rt.indication_request(o,raw)
+    assert pending['target_lane']==-1 and pending['side']==0
+    assert pending['hold_applied_indication'] is True and pending['activation']['state']=='awaiting_application'
+    assert pending['activation']['original_source_sha256']==digest(original)
+    assert pending['activation']['original_deadline_physics_s']==original['feedback_deadline_physics_s']
+    assert rt.activation_experiment.receipt is None and not rt.activation_experiment.activated
+    assert rt.activation_experiment.candidates[0]==original
+    assert command_fields(pending,o._camera_lane_snapshot,80.22)['indication_hold_applied'] is True
+    from bridge.server import ControlCommand
+    payload=command_fields(pending,o._camera_lane_snapshot,80.22)
+    transport=ControlCommand(steering=0.,throttle=0.,brake=0.,**payload)
+    assert transport.model_dump()['indication_hold_applied'] is True
+    assert transport.indication_target_lane==-1 and transport.indication_side==0
+    with pytest.raises(ValueError):rt.activation_experiment.keep_program(rt.departure_experiment)
+    rt,o,raw,_,_,event=acknowledged(route,80.1,applied_time=80.04,deadline=80.2)
+    applied=rt.indication_request(o,raw)
+    assert applied['target_lane']==2 and applied['activation']['state']=='applied'
+    assert 'hold_applied_indication' not in applied
+    assert rt.activation_experiment.receipt['first_applied_event']==event
+
+
+@pytest.mark.parametrize('fault',['failed','ended','parent_cancel'])
+def test_pending_hold_never_overrides_a_terminal_owner_or_explicit_cancellation(registered,fault):
+    route,_,_=registered;rt,o,raw,_,_=inactive(route,80.,30.)
+    rt.indication_request(o,raw)
+    rt,o,raw,_,_=inactive(route,80.02,1.)
+    if fault=='failed':rt.activation_experiment.failed='invalid_original_receipt'
+    elif fault=='ended':rt.activation_experiment.ended=True
+    else:rt.departure_experiment.value['signal_end_time_s']=80.01
+    request=rt.indication_request(o,raw)
+    assert request['target_lane']==-1 and not request.get('hold_applied_indication',False)
+    assert 'indication_hold_applied' not in command_fields(request,o._camera_lane_snapshot,80.22)
+
+
+@pytest.mark.parametrize('fault',['target','owner','manifest','source','deadline','flag','activation_type'])
+def test_pending_transport_cannot_be_repurposed_into_a_new_signal_or_unbound_hold(registered,fault):
+    route,_,_=registered;rt,o,raw,_,_=inactive(route,80.,30.)
+    rt.indication_request(o,raw);rt,o,raw,_,_=inactive(route,80.02,1.)
+    request=rt.indication_request(o,raw)
+    if fault=='target':request.update(target_lane=2,side=1)
+    elif fault=='owner':request['experiment_owner']='unregistered'
+    elif fault=='manifest':request['activation']['manifest_sha256']='invalid'
+    elif fault=='source':request['activation']['original_source_sha256']='invalid'
+    elif fault=='deadline':request['activation']['original_deadline_physics_s']=float('nan')
+    elif fault=='flag':request['hold_applied_indication']=1
+    else:request['activation']=[]
+    with pytest.raises(ValueError):command_fields(request,o._camera_lane_snapshot,80.22)

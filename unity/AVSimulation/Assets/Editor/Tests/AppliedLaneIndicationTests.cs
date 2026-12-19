@@ -67,4 +67,59 @@ public class AppliedLaneIndicationTests
     [TestCase(true,-1,1)] [TestCase(true,2,0)] [TestCase(false,2,1)] [TestCase(true,3,1)]
     public void InvalidOrDisabledRequestsCannotCreateAnIndication(bool enabled,int target,int side)
     {var r=new AppliedLaneIndication();r.Receive(enabled,target,side,"s",1,10.2,3);r.CopyInput(true);r.UsePhysics(true,10,500);Assert.AreEqual(-1,r.TargetLane);Assert.AreEqual(0,r.Side);}
+
+    [Test] public void PendingHoldCannotStartOrApplyAnUnconsumedCandidate()
+    {
+        var r=Ready();r.Receive(true,-1,0,"s",2,10.5,3,true);r.CopyInput(true);r.UsePhysics(true,10.1,505);
+        var p=JsonUtility.FromJson<AppliedIndicationPacket>(r.Snapshot(10.1,505));
+        Assert.AreEqual(-1,p.target_lane);Assert.AreEqual(0,p.side);Assert.AreEqual(0,p.events.Count);Assert.IsFalse(p.accepted);
+        var empty=new AppliedLaneIndication();empty.Receive(true,-1,0,"s",1,10.5,3,true);empty.CopyInput(true);empty.UsePhysics(true,10,500);
+        Assert.AreEqual(-1,empty.TargetLane);
+    }
+    [Test] public void PendingHoldRetainsOnlyTheOriginalAppliedIdentityAndDeadline()
+    {
+        var r=Ready();int changes=0;r.Changed+=(target,side)=>changes++;
+        r.CopyInput(true);r.UsePhysics(true,10,500);
+        r.Receive(true,-1,0,"s",2,20,3,true);r.CopyInput(true);r.UsePhysics(true,10.3,515);
+        var p=JsonUtility.FromJson<AppliedIndicationPacket>(r.Snapshot(10.3,515));
+        Assert.AreEqual(2,p.target_lane);Assert.AreEqual(1,p.side);Assert.AreEqual("s",p.trace_session);
+        Assert.AreEqual(1,p.trace_seq);Assert.AreEqual(10.2,p.feedback_deadline_physics_s);Assert.AreEqual(10,p.episode_start_physics_s);
+        Assert.AreEqual(1,p.events.Count);Assert.AreEqual(1,changes);Assert.IsTrue(p.accepted);Assert.IsFalse(p.source_fresh);
+        Assert.AreEqual("held_accepted_intention",p.reason);
+    }
+    [Test] public void PendingHoldDoesNotCrossAnAppliedSession()
+    {
+        var r=Ready();r.CopyInput(true);r.UsePhysics(true,10,500);
+        r.Receive(true,-1,0,"other",2,20,3,true);r.CopyInput(true);r.UsePhysics(true,10.1,505);
+        var p=JsonUtility.FromJson<AppliedIndicationPacket>(r.Snapshot(10.1,505));
+        Assert.AreEqual(-1,p.target_lane);Assert.AreEqual(2,p.events.Count);Assert.IsFalse(p.accepted);
+    }
+    [Test] public void ManualOverrideStillClearsAPendingHold()
+    {
+        var r=Ready();r.CopyInput(true);r.UsePhysics(true,10,500);
+        r.Receive(true,-1,0,"s",2,20,3,true);r.CopyInput(false);r.UsePhysics(false,10.1,505);Assert.AreEqual(-1,r.TargetLane);
+    }
+    [Test] public void ExplicitCancellationStillClearsAfterPendingHold()
+    {
+        var r=Ready();r.CopyInput(true);r.UsePhysics(true,10,500);
+        r.Receive(true,-1,0,"s",2,20,3,true);r.CopyInput(true);r.UsePhysics(true,10.1,505);Assert.AreEqual(2,r.TargetLane);
+        r.Receive(true,-1,0,"s",3,20,3);r.CopyInput(true);r.UsePhysics(true,10.12,506);
+        var p=JsonUtility.FromJson<AppliedIndicationPacket>(r.Snapshot(10.12,506));
+        Assert.AreEqual(-1,p.target_lane);Assert.AreEqual(2,p.events.Count);Assert.AreEqual("command_cancel",p.events[1].reason);
+    }
+    [Test] public void PendingHoldCannotRequestANewTarget()
+    {
+        var r=new AppliedLaneIndication();r.Receive(true,2,1,"s",1,20,3,true);r.CopyInput(true);r.UsePhysics(true,10,500);
+        Assert.AreEqual(-1,r.TargetLane);
+    }
+
+
+    [Test] public void CommandJsonPreservesHoldWithoutInventingATarget()
+    {
+        var command=JsonUtility.FromJson<ControlCommand>("{\"indication_enabled\":true,\"indication_hold_applied\":true,\"indication_target_lane\":-1,\"indication_side\":0}");
+        Assert.IsTrue(command.indication_enabled);Assert.IsTrue(command.indication_hold_applied);
+        Assert.AreEqual(-1,command.indication_target_lane);Assert.AreEqual(0,command.indication_side);
+        Assert.IsFalse(new ControlCommand().indication_hold_applied);
+    }
+
 }

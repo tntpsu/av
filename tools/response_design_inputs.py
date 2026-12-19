@@ -126,7 +126,7 @@ def assemble_case(folder,cid,regime,kind,assets,domain_ref,scope,common,common_c
         source_selection='no_request_off_control' if negative else 'current_applied_indication_or_evolving_response_episode'
             if family=='keep' else 'current_keep_before_departure_window_or_selected_maneuver')
     for name,value in permissions.items():case[name+'_experiment_sha256']=value['sha256']
-    if family=='recovery':case['return_motion_expectation']='return'
+    if family=='recovery':case.update(return_motion_expectation='return',return_source_policy='independently_verified_external_purpose_v1')
     case_ref=save(folder/'validation-case.json',case,pins)
     execution=save(folder/'execution.json',dict(schema='response_native_capture_execution_v1',overlay=overlay_ref,
         native_manifest=pin(assets['native_manifest'],pins),segmentation_checkpoint=checkpoint,reservation_bytes=reservation),pins)
@@ -285,7 +285,7 @@ def verify_readiness(value,plan):
     if not required<=set(hashes) or any(sha(ROOT/p)!=h for p,h in hashes.items() if p.startswith('unity/AVSimulation/')):
         raise ValueError('Native tested source differs from current native inputs')
     return dict(schema='response_design_readiness_assessment_v1',status='PASS',source_revision=revision,
-        native_tests_reused=219,native_tree=plan['native_tree'],model_qualification_issued=False)
+        native_tests_reused=int(result.get('passed')),native_tree=plan['native_tree'],model_qualification_issued=False)
 
 
 def freeze_draft(draft_path,readiness_path,plan_path,acquisition_path,capture_root):

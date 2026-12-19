@@ -207,7 +207,7 @@ def acquire(registration_path,registration_sha256,acquisition_path,acquisition_s
 def capture_case(registration,registration_sha256,acquisition,acquisition_sha256,cell_id,control):
     """Shared acquisition engine; design callers must validate their own freeze."""
     from tools.response_holdout_registration import _read_ref
-    from tools.response_holdout_qualification import original_recording
+    from tools.response_holdout_qualification import original_recording,recording_payloads
     if registration.get('partition') not in ('development','independent_holdout'):
         raise ValueError('Explicit validated acquisition purpose required')
     cell=next(c for c in registration['cells'] if c['id']==cell_id)
@@ -262,7 +262,7 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     player_log=Path.home()/'Library/Logs/DefaultCompany/AVSimulation/Player.log'
     if player_log.is_file():shutil.copyfile(player_log,out/'player.log')
     check_pins(pins)
-    records=[p for p in pool.glob('*.h5') if p.is_file() and not p.is_symlink()]
+    records=[p for p in recording_payloads(pool) if not p.is_symlink()]
     failures=[]
     if proc is None or proc.returncode!=0:failures.append('launch_exit')
     if reason:failures.append(reason)

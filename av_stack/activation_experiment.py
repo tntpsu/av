@@ -160,7 +160,18 @@ class ActivationExperiment:
                     source_sha256=digest(source), source=source)
                 return request
             except (ValueError, KeyError, TypeError, IndexError, StopIteration, OverflowError):
-                pass
+                # A newer camera source can be ambiguous while an earlier
+                # writer's candidate is still in flight. Do not turn that
+                # absence of a new proof into an explicit cancellation.
+                # Native hold can retain only an already applied same-session
+                # intention; it cannot apply this candidate or renew its key.
+                if self.candidates:
+                    pending=self.candidates[-1]
+                    request.update(target_lane=-1,side=0,hold_applied_indication=True,
+                        activation=dict(state='awaiting_application',manifest_sha256=self.sha256,
+                            original_source_sha256=digest(pending),
+                            original_deadline_physics_s=pending['feedback_deadline_physics_s']))
+                    return request
         request.update(target_lane=-1, side=0,
             activation=dict(state='inactive', manifest_sha256=self.sha256, reason=self.failed))
         return request

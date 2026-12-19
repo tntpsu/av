@@ -8,6 +8,18 @@ def command_fields(request,feedback,deadline):
     lane,side,count=request.get('target_lane'),request.get('side'),request.get('lane_count')
     if type(count) is not int or count<1 or type(lane) is not int or not -1<=lane<count or type(side) is not int or side not in (-1,0,1) or (lane<0)!=(side==0):
         raise ValueError('Invalid intended lane indication')
+    hold=request.get('hold_applied_indication',False)
+    if type(hold) is not bool:raise ValueError('Explicit boolean indication hold required')
+    if hold:
+        activation=request.get('activation',{})
+        if not isinstance(activation,dict):raise ValueError('Source-bound pending activation required for hold')
+        def sha(v):return isinstance(v,str) and len(v)==64 and all(c in '0123456789abcdef' for c in v)
+        old_deadline=activation.get('original_deadline_physics_s')
+        if (lane!=-1 or side!=0 or activation.get('state')!='awaiting_application'
+                or request.get('experiment_owner')!='independent_monitored_departure_development'
+                or not sha(activation.get('manifest_sha256')) or not sha(activation.get('original_source_sha256'))
+                or type(old_deadline) not in (int,float) or not math.isfinite(old_deadline) or old_deadline<0):
+            raise ValueError('Hold may only await an existing source-bound application; it cannot request a target')
     if lane>=0:
         now=feedback.get('input_physics_time_s')
         if feedback.get('local_candidate_eligible') is not True or type(now) not in (float,int) or not math.isfinite(now):
@@ -21,7 +33,8 @@ def command_fields(request,feedback,deadline):
             raise ValueError('Indication side disagrees with intention')
     if 'activation' in request:
         activation=request['activation']
-        if not isinstance(activation,dict) or activation.get('state') not in ('inactive','candidate','applied'):
+        if (not isinstance(activation,dict) or activation.get('state') not in ('inactive','candidate','applied','awaiting_application')
+                or (activation.get('state')=='awaiting_application')!=hold):
             raise ValueError('Explicit initial-role signal state required')
         if lane>=0:
             if activation['state']=='candidate':
@@ -44,4 +57,6 @@ def command_fields(request,feedback,deadline):
                     or not 0<=e['physics_time_s']<=e['feedback_deadline_physics_s']):
                     raise ValueError('Original actual first application required')
             else:raise ValueError('Inactive role selection cannot signal')
-    return dict(indication_enabled=True,indication_target_lane=lane,indication_side=side)
+    fields=dict(indication_enabled=True,indication_target_lane=lane,indication_side=side)
+    if hold:fields['indication_hold_applied']=True
+    return fields

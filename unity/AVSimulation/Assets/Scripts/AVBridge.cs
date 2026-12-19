@@ -2368,7 +2368,7 @@ private float? lastCarT = null;
                         command.trace_seq,
                         command.feedback_deadline_enabled ? command.feedback_deadline_physics_s : -1,
                         command.indication_enabled,command.indication_target_lane,command.indication_side,
-                        groundTruthReporter!=null ? groundTruthReporter.GetLaneCount() : 0
+                        groundTruthReporter!=null ? groundTruthReporter.GetLaneCount() : 0,command.indication_hold_applied
                     );
                     // T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the planner's target lane drives the selected lane (GT fields + radar association).
                     if (command.target_lane_index >= 0 && groundTruthReporter != null)
@@ -3767,6 +3767,7 @@ private float? lastCarT = null;
 public class ControlCommand
 {
     public bool indication_enabled = false;
+    public bool indication_hold_applied = false;
     public int indication_target_lane = -1;
     public int indication_side = 0;
     public string route_road_id = "";
