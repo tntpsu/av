@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "purpose": "Required C12 local checks; no fresh native qualification credit",
+  "full_python": {
+    "passed": 7788,
+    "skipped": 16,
+    "xfail": 8
+  },
+  "affected_passed": 83,
+  "new_confirmation_cases": 15,
+  "real_dispatcher_vetoes_tested_after_prior_confirmation": true,
+  "isolated_timing": {
+    "passed": 4,
+    "existing_xpass": 1
+  },
+  "scoring_comfort_passed": 66,
+  "storage_guards_passed": 5,
+  "confirmation_audit_guards_passed": 14,
+  "ssd_hdf_roundtrip_bytes": 8390656,
+  "native": {
+    "reused_passes": 49,
+    "all_129_dependencies_equal": true,
+    "independent_app_files": 189
+  },
+  "backend_copied_without_rebuild": true,
+  "source_sha256": {
+    "behavior/lane_change.py": "59a76b77ef04c8dbb0fbf090d6bf039e488ae7ea7e4bfa62202e9e52a2bfc908",
+    "av_stack/exit_coordination.py": "965cead8032c5f89fadc99ec16d051c9dbae68ac6e4f05249605cbf8ca37a190",
+    "av_stack/orchestrator.py": "91b72e60858845ac82deb716c513bf8bec228e2e9999e7e266a3afe7903b7957",
+    "tests/test_coordinated_confirmation_ownership.py": "0b0c5c76f3ea21fad863c0c35e55af2136a59387753427805f0a4c7cd9e1bda9",
+    "tests/test_coordinated_admission.py": "d5a01e8a0ff6d38f17d9721ac99bfe48aafa60f3944118addb4be31b61119a6f",
+    "tests/test_staged_exit_admission.py": "476749a5189e283784e167ba2960c73d0fe26d7d3ab749423f62c1ca974ae21b"
+  },
+  "logs": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/baseline-confirmation-failure.log",
+      "original_sha256": "0dda744b7ba4222d8591ba690d4fbe0d1c4c917eab705025c05f3e5d9e35b0b5",
+      "published": "confirmation-before.log",
+      "published_sha256": "5920b595195e0e04aad67e0d3c1084018e01ad05022c6c84ad8b469cb8a99e3c",
+      "transformation": "Trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/affected-r2.log",
+      "original_sha256": "d00fe9647880ccd150150e9daa8f71beecc76cb1a9d68b4b2b8b85a7805ce91b",
+      "published": "affected.log",
+      "published_sha256": "d00fe9647880ccd150150e9daa8f71beecc76cb1a9d68b4b2b8b85a7805ce91b",
+      "transformation": "Trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/full-python-r1.log",
+      "original_sha256": "9907587c83d0135ed6c890dcfe881b4373a6c388d1df6a6ce5557a2505110f9b",
+      "published": "full-python.log",
+      "published_sha256": "9907587c83d0135ed6c890dcfe881b4373a6c388d1df6a6ce5557a2505110f9b",
+      "transformation": "Trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/isolated-timing-r1.log",
+      "original_sha256": "1b5676dc1cfa6668e7f177cf158bdb4fa63cda91b26b670e5a65134188f20769",
+      "published": "isolated-timing.log",
+      "published_sha256": "1b5676dc1cfa6668e7f177cf158bdb4fa63cda91b26b670e5a65134188f20769",
+      "transformation": "Trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/scoring-comfort-r1.log",
+      "original_sha256": "e544a73e827247ff697a787af8c9fdf8bf100238d9de9b8487b93f580c6ff89a",
+      "published": "scoring-comfort.log",
+      "published_sha256": "e544a73e827247ff697a787af8c9fdf8bf100238d9de9b8487b93f580c6ff89a",
+      "transformation": "Trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/capture-evidence-guards-r1.log",
+      "original_sha256": "5b8755fc48cd33113f0cc6c4d615f961e95882c95d7614ff529e33f3d114c5e6",
+      "published": "capture-evidence-guards.log",
+      "published_sha256": "5b8755fc48cd33113f0cc6c4d615f961e95882c95d7614ff529e33f3d114c5e6",
+      "transformation": "Trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/verify-ssd-capture-setup.log",
+      "original_sha256": "8033fc97386856219c0ba0c39c44ebf61611918bd1a9a4278548772543a37e6f",
+      "published": "storage-setup-first-error.log",
+      "published_sha256": "8033fc97386856219c0ba0c39c44ebf61611918bd1a9a4278548772543a37e6f",
+      "transformation": "Trailing whitespace only; original retained"
+    }
+  ],
+  "model_status": "PENDING",
+  "enabled_status": "UNRUN",
+  "production_promoted": false,
+  "preserved_failure": {
+    "candidate": 11,
+    "commits": 0,
+    "physical_exit": false,
+    "original_status": "NOT_MET",
+    "raw_sha256": "75a6858cac26589f003e86efc23322f074c6e389cb393b79470cbb5a11da5a01"
+  },
+  "storage_setup_error": "First storage-only probe found missing candidate directory; retained. Verified mount/space, created root and reverified its device before successful readback. No native attempt occurred."
+}

@@ -1,0 +1,149 @@
+{
+  "scope": "offline saved-state diagnosis only, no command authority or new qualification",
+  "source": "/Volumes/KINGSTON/AV/captures/exit-source-history-20261212/enabled-exit-20261213-c1/awake_enabled/recordings/recording_20261213_163135.coordination/aea4c4449f0f432ca8e3f50934748354-18.pickle",
+  "source_frame": 668,
+  "wall_ms": {
+    "full_diagnostic": [
+      88.73012475669384,
+      88.23825046420097,
+      87.7419589087367
+    ],
+    "live_blocked": [
+      44.923207722604275,
+      44.35933381319046,
+      44.26612425595522
+    ]
+  },
+  "all_primary_results_identical": true,
+  "primary": {
+    "schema_version": "coupled_motion_assessment_v1",
+    "command_authority": false,
+    "qualified_for_admission": false,
+    "result": "blocked",
+    "checks": {
+      "mapped_crossing": {
+        "status": "pass",
+        "reason": "existing_mapped_permission",
+        "time_s": null
+      },
+      "body_clearance": {
+        "status": "pass",
+        "reason": "whole_interval_footprints",
+        "time_s": null
+      },
+      "traffic_braking": {
+        "status": "fail",
+        "reason": "actor:traffic/20",
+        "time_s": 5.999999999999987
+      },
+      "road_body_clearance": {
+        "status": "pass",
+        "reason": "continuous_rotated_body",
+        "time_s": 0.0
+      },
+      "lateral_acceleration": {
+        "status": "pass",
+        "reason": "nominal_model_and_existing_phase_tracking_budget",
+        "time_s": 0.0
+      },
+      "normal_motion": {
+        "status": "pass",
+        "reason": "no_predicted_estop_for_new_crossing",
+        "time_s": 0.0
+      },
+      "profile_completion": {
+        "status": "pass",
+        "reason": "whole_selected_path_reached",
+        "time_s": 8.09999999999998
+      },
+      "target_lane_time": {
+        "status": "pass",
+        "reason": "unchanged_production_in_lane_ruler_and_bar",
+        "time_s": 5.249999999999989
+      },
+      "deadline": {
+        "status": "pass",
+        "reason": "whole_body_before_decision",
+        "time_s": null
+      }
+    },
+    "metrics": {
+      "completion_time_s": 8.09999999999998,
+      "target_lane_time_s": 5.249999999999989,
+      "minimum_body_gap_lower_m": 11.53721343928161,
+      "minimum_braking_margin_lower_mps2": -0.7618768875690209,
+      "lateral_acceleration_upper_mps2": 0.6697661820399258
+    },
+    "missing_qualification": [
+      "independent_future_error_holdout",
+      "source_bound_runtime_admission",
+      "fresh_physical_continuation_and_recovery"
+    ]
+  },
+  "prior_recorded_primary": {
+    "schema_version": "coupled_motion_assessment_v1",
+    "command_authority": false,
+    "qualified_for_admission": false,
+    "result": "blocked",
+    "checks": {
+      "mapped_crossing": {
+        "status": "pass",
+        "reason": "existing_mapped_permission",
+        "time_s": null
+      },
+      "body_clearance": {
+        "status": "pass",
+        "reason": "whole_interval_footprints",
+        "time_s": null
+      },
+      "traffic_braking": {
+        "status": "fail",
+        "reason": "actor:traffic/20",
+        "time_s": 5.09999999999999
+      },
+      "road_body_clearance": {
+        "status": "pass",
+        "reason": "continuous_rotated_body",
+        "time_s": 0.0
+      },
+      "lateral_acceleration": {
+        "status": "pass",
+        "reason": "nominal_model_and_existing_phase_tracking_budget",
+        "time_s": 0.0
+      },
+      "normal_motion": {
+        "status": "pass",
+        "reason": "no_predicted_estop_for_new_crossing",
+        "time_s": 0.0
+      },
+      "profile_completion": {
+        "status": "pass",
+        "reason": "whole_selected_path_reached",
+        "time_s": 8.04999999999998
+      },
+      "target_lane_time": {
+        "status": "pass",
+        "reason": "unchanged_production_in_lane_ruler_and_bar",
+        "time_s": 5.1999999999999895
+      },
+      "deadline": {
+        "status": "pass",
+        "reason": "whole_body_before_decision",
+        "time_s": null
+      }
+    },
+    "metrics": {
+      "completion_time_s": 8.04999999999998,
+      "target_lane_time_s": 5.1999999999999895,
+      "minimum_body_gap_lower_m": 11.249940507083963,
+      "minimum_braking_margin_lower_mps2": -0.9103159535104388,
+      "lateral_acceleration_upper_mps2": 0.6855580786218206
+    },
+    "missing_qualification": [
+      "independent_future_error_holdout",
+      "source_bound_runtime_admission",
+      "fresh_physical_continuation_and_recovery"
+    ]
+  },
+  "model_changes": "ACC lead-speed profile sign correction in live and predictor; skip recovery only after blocked departure"
+}

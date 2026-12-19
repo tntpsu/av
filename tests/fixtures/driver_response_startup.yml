@@ -1,0 +1,49 @@
+name: driver_response_startup
+lanes: 3
+lane_width_m: 3.6
+road_width: 10.8
+ego_lane: 1
+lane_change_permitted: false
+loop: false
+driver_signal_probe_lane: 2
+driver_signal_probe_station_m: 1000
+segments:
+  - type: straight
+    length: 2000
+traffic_actors:
+  - enabled: true
+    lane: 1
+    start_distance_m: 400
+    reaction: idm
+    speed_profile:
+      type: accel_at_time
+      speed_mps: 0
+      accel_at_time_s: 0
+      accel_mps2: 2
+      accel_to_speed_mps: 9
+  - enabled: true
+    lane: 2
+    start_distance_m: 325
+    reaction: idm
+    speed_profile:
+      type: accel_at_time
+      speed_mps: 0
+      accel_at_time_s: 0
+      accel_mps2: 2
+      accel_to_speed_mps: 9
+    gap_response_mode: open
+    gap_response_delta_speed_mps: 1.5
+    gap_response_delay_s: 0.75
+    gap_response_rate_mps2: 1
+    gap_response_jerk_mps3: 2
+    gap_response_range_m: 75
+  - enabled: true
+    lane: 1
+    start_distance_m: 230
+    reaction: idm
+    speed_profile:
+      type: accel_at_time
+      speed_mps: 0
+      accel_at_time_s: 0
+      accel_mps2: 2
+      accel_to_speed_mps: 9
