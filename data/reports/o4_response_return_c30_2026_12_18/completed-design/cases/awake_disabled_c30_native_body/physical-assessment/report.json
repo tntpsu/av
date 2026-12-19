@@ -1,0 +1,375 @@
+{
+  "schema_version": "exit_traffic_development_v1",
+  "status": "PASS",
+  "failures": [],
+  "case": {
+    "id": "response_return_c30_native_body_disabled",
+    "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/disabled.yml",
+    "duration_s": 210,
+    "expected": "mainline",
+    "physical_case": "stay_mainline",
+    "requested": false,
+    "yield_behind": false,
+    "level": "risk3",
+    "request_station_m": 0,
+    "require_ego_response": false,
+    "mode": "open",
+    "response_actor_index": 1,
+    "departure_permission": true,
+    "expected_commits": 1,
+    "expected_final_offset_m": 3.6,
+    "required_forecast_roles": [
+      "executed_commit",
+      "executed_continuation",
+      "executed_keep"
+    ],
+    "families": [
+      "controlled_response_return_development"
+    ],
+    "initial_relative_role": 1,
+    "return_expectation": "continuation",
+    "return_condition": "disabled",
+    "expected_purpose_returns": 0,
+    "expected_late_refusals": 0
+  },
+  "regime": "awake",
+  "density": {
+    "status": "PASS",
+    "failures": [],
+    "actor_count": 3,
+    "moving_preparation_s": 208.33992618339,
+    "moving_preparation_frames": 4616,
+    "nearby_radius_m": 75,
+    "minimum_required_nearby": 0,
+    "nearby_frame_fraction": 1.0,
+    "nearby_time_fraction": 1.0,
+    "nearby_all_lanes_fraction": 0.0,
+    "nearby_count_percentiles": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "responding_actors": 0,
+    "follower_ego_response_s": 157.05994435232424,
+    "minimum_ego_led_accel_mps2": -0.0006158507312647998,
+    "minimum_actor_pair_gap_bound_m": 1692.5040283203125,
+    "actor_station_bound_m": 1.0,
+    "evidence_scope": "native_root_preparation_only",
+    "minimum_ego_actor_gap_bound_m": 189.26412938997
+  },
+  "physical": {
+    "schema_version": "physical_exit_grade_v1",
+    "case": "stay_mainline",
+    "status": "PASS",
+    "failures": [],
+    "frames": 4650,
+    "moving_frames": 4616,
+    "native_moving_camera_availability_pct": 99.71837088388214,
+    "empirical_three_sigma_pct": {
+      "station": 100.0,
+      "lateral": 100.0,
+      "body": 100.0,
+      "lateral_velocity": 100.0,
+      "course": 100.0
+    },
+    "max_lateral_estimation_error_m": 0.033605816581070425,
+    "physical_exit_completed": false,
+    "body_prepared_before_boundary": false,
+    "end_root_station_m": 2861.4108184379725,
+    "end_branch_station_m": null,
+    "gore_entry_frames": [],
+    "off_pavement_frames": [],
+    "prohibited_crossing_frames": [],
+    "assistance": [
+      "ideal simulator GNSS scalar map station",
+      "simulated own sensors",
+      "gt_lane_table front/side/rear"
+    ],
+    "body_dimensions_m": {
+      "width": 1.9,
+      "length": 4.43
+    },
+    "route_states": {
+      "unavailable": 5,
+      "approach": 4645
+    },
+    "scenario_evidence": {
+      "commit_frames": [
+        3458
+      ],
+      "abort_frames": [],
+      "unsafe_gap_frames": []
+    }
+  },
+  "layers": {
+    "Perception": 100.0,
+    "Trajectory": 99.6145259130068,
+    "Control": 99.99999573710974,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+  },
+  "clocks": {
+    "camera": {
+      "supported": true,
+      "reason": "direct_physics_clock_provenance",
+      "frames": 4650,
+      "metadata_valid_frames": 4650,
+      "monotonic_valid_frames": 4650,
+      "pose_supported_frames": 4650,
+      "observed_valid_frames": 4650
+    },
+    "vehicle": {
+      "supported": true,
+      "reason": "direct_physics_clock_provenance",
+      "frames": 4650,
+      "metadata_valid_frames": 4650,
+      "monotonic_valid_frames": 4650,
+      "pose_supported_frames": 4650,
+      "observed_valid_frames": 4650
+    }
+  },
+  "command_summary": {
+    "enqueued_commands": 5619,
+    "client_events": 16857,
+    "unity_events": 16698,
+    "physics_applied_commands": 5440,
+    "verified_primary_commands": 5440,
+    "startup_commands": 0,
+    "unavailable_applied_commands": 0,
+    "failures": 0,
+    "writer_counts": {
+      "camera": 4474,
+      "interframe": 966
+    },
+    "feedback_label_counts": {
+      "camera_lane_map_context": 5317,
+      "camera_lane_map_context_change_path": 123
+    },
+    "command_outcomes": {
+      "input_update": 176,
+      "expired_feedback_safe_stop": 22,
+      "physics_input": 5420,
+      "posted_or_end_censored": 1
+    },
+    "capture_to_physics_ms": {
+      "min": 79.99997165532591,
+      "p50": 119.99995748299597,
+      "p95": 139.99995039682744,
+      "p99": 159.99994331066603,
+      "max": 199.99992913832898
+    },
+    "image_capture_to_physics_ms": {
+      "min": 73.50381944444439,
+      "p50": 113.46452310090172,
+      "p95": 136.85608418368176,
+      "p99": 152.83365972222794,
+      "max": 186.6793650793852
+    },
+    "capture_to_receive_ms": {
+      "min": 73.1406675170092,
+      "p50": 114.70025155895769,
+      "p95": 137.19926162134186,
+      "p99": 153.16922831632894,
+      "max": 186.66269132651792
+    },
+    "receive_to_input_copy_ms": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "input_copy_to_physics_ms": {
+      "min": 0.002912414970523969,
+      "p50": 9.904127692742293,
+      "p95": 18.741603599771395,
+      "p99": 19.930153486403146,
+      "max": 19.998554421761128
+    },
+    "sensor_to_physics_ms": {
+      "min": 39.99998582764874,
+      "p50": 79.99997165532591,
+      "p95": 99.9999645691787,
+      "p99": 119.99995748300307,
+      "max": 119.99995748300307
+    },
+    "expired_feedback_commands": 22,
+    "last_recorded_pose_physics_time_s": 210.7599253259637,
+    "expiry_events_during_recorded_pose_interval": 22,
+    "expiry_events_after_last_recorded_pose_tail": 0,
+    "expiry_events_without_recorded_pose_bound": 0,
+    "startup_unapplied_physics_rows": 0,
+    "beyond_research_200ms": 0,
+    "sampled_active_pose_age_ms": {
+      "min": 99.99996456915028,
+      "p50": 139.99995039682744,
+      "p95": 179.9999362244904,
+      "p99": 199.99992913831065,
+      "max": 199.99992913832898
+    },
+    "sampled_active_image_capture_age_ms": {
+      "min": 83.2733489229085,
+      "p50": 126.69340277778218,
+      "p95": 163.51397463152253,
+      "p99": 180.23814165249064,
+      "max": 199.9866496598628
+    },
+    "sampled_held_beyond_research_200ms": 0,
+    "host_queue_ms": {
+      "min": 0.03304053097963333,
+      "p50": 0.12749992311000824,
+      "p95": 0.8923876099288458,
+      "p99": 1.1922079883515817,
+      "max": 2.7344152331352234
+    },
+    "host_http_roundtrip_ms": {
+      "min": 0.3824997693300247,
+      "p50": 1.4865836128592491,
+      "p95": 3.644145652651785,
+      "p99": 5.0153148174285835,
+      "max": 6.995792500674725
+    }
+  },
+  "tracking_overhead": {
+    "status": "ok",
+    "changes": [
+      {
+        "length_m": 46.32,
+        "design_speed_mps": 9.0,
+        "v_max_mps": 9.0,
+        "speed_over_design": 1.0,
+        "outran_design_speed": false,
+        "target_max_mps": 9.0,
+        "target_over_design": 1.0,
+        "outran_cause": null,
+        "t0_s": 155.1,
+        "t1_s": 160.27,
+        "frames": [
+          3458,
+          3571
+        ],
+        "duration_s": 5.15,
+        "car_p95": 0.872,
+        "path_p95": 0.764,
+        "rho_measured": 0.141,
+        "rho_planner": 0.5,
+        "a_rem": 1.177,
+        "budget": 1.177,
+        "peak_abs_error_m": 0.059,
+        "car_over_budget": false,
+        "under_reserved": false
+      }
+    ],
+    "rho_planner": 0.5,
+    "budget": 1.1772,
+    "car_rate_clock": "physics_step",
+    "car_rate_clock_label": "direct native physics metadata",
+    "path_rate_clock": "direct_native_physics",
+    "max_rho_measured": 0.141,
+    "max_car_p95": 0.872
+  },
+  "decision": {
+    "status": "ok",
+    "violations": [],
+    "n_commits": 1,
+    "n_aborts": 0,
+    "n_commit_past": 0,
+    "enabled": true,
+    "threshold_mps2": 0.3,
+    "max_duration_s": 6.0,
+    "in_lane_fraction_source": "lane_geometry",
+    "in_time_prediction": "idm_following",
+    "in_time_margin_s": 0.5,
+    "events": [
+      {
+        "frame": 3458,
+        "kind": "commit",
+        "reason": "committed",
+        "t_s": 155.1,
+        "from": 1,
+        "to": 2,
+        "incentive_mps2": 0.4915277063846588,
+        "safety_margin_mps2": 2.9937853813171387,
+        "duration_s": 5.1471357345581055,
+        "length_m": 46.32421875,
+        "speed_mps": 8.996493339538574,
+        "lane_width_m": 3.6000001430511475,
+        "regime_before": 1.0,
+        "permitted": 1,
+        "abort_clearance_m": null,
+        "abort_turnaround_m": null,
+        "progress": null,
+        "in_lane_predicted_s": 3.3499999046325684,
+        "min_gap_m": 187.51611328125,
+        "acc_owner_frames_in_window": 194,
+        "development_experiment_permission": {
+          "schema": "replayed_development_departure_permission_v1",
+          "manifest_sha256": "167d487ee860ad44c47aff04c26c37c55cbe6f615c1f5649c80f76afe2146c62",
+          "time_s": 156.05994470663265,
+          "model_qualified": false,
+          "exit_qualified": false,
+          "experiment_only": true,
+          "separation": {
+            "schema": "characterization_separation_prerequisite_v1",
+            "state": "kinematically_separated",
+            "actors": [
+              {
+                "id": "traffic/0",
+                "initial_relative_role": 1,
+                "initial_center_gap_lower_m": 822.935154115264,
+                "maximum_closing_rate_mps": 10.000000000000002,
+                "required_center_gap_m": 6.690169943749478,
+                "required_initial_center_gap_upper_m": 126.69016994374954,
+                "minimum_center_gap_lower_m": 702.9351541152639,
+                "minimum_body_clearance_lower_m": 696.2449841715144,
+                "separated": true
+              },
+              {
+                "id": "traffic/1",
+                "initial_relative_role": 1,
+                "initial_center_gap_lower_m": 191.9061013808891,
+                "maximum_closing_rate_mps": 10.000000000000002,
+                "required_center_gap_m": 6.690169943749478,
+                "required_initial_center_gap_upper_m": 126.69016994374954,
+                "minimum_center_gap_lower_m": 71.90610138088906,
+                "minimum_body_clearance_lower_m": 65.21593143713956,
+                "separated": true
+              },
+              {
+                "id": "traffic/2",
+                "initial_relative_role": -1,
+                "initial_center_gap_lower_m": 877.0986593612982,
+                "maximum_closing_rate_mps": 10.540000915527346,
+                "required_center_gap_m": 6.690169943749478,
+                "required_initial_center_gap_upper_m": 133.17018093007766,
+                "minimum_center_gap_lower_m": 750.61864837497,
+                "minimum_body_clearance_lower_m": 743.9284784312205,
+                "separated": true
+              }
+            ],
+            "horizon_s": 12.0,
+            "command_authority": false,
+            "native_speed_bounds_verified": false,
+            "source_and_geometry_admission_verified": false,
+            "independent_model_qualification": false,
+            "scope": "conditional straight-road geometric prerequisite; not maneuver admission"
+          }
+        },
+        "in_lane_time_s": 3.3438214850745926,
+        "in_lane_fraction": 0.6493939570018017,
+        "in_lane_predicted_replay_s": 3.349999999999996
+      }
+    ]
+  },
+  "collisions": 0,
+  "registry_sha256": "7e9ceb760eb1ed2f6a73171fd117e5a9c3a0a5bb9d88b18bd30ec4279b424635",
+  "recording_sha256": "e304a6b8da6e8b39fd3928f2e0d35e6ed53a2e6fb2173982c89278abb4a0ad30",
+  "surface_sha256": "402fd353bd8c809d4c4f2e83b2e42da66de60419e95547cd68067d325083ac24",
+  "evidence_scope": "targeted_development",
+  "assistance": "Native fixed-lane actors, gt_lane_table, simulator own sensors and GNSS station; no new sensors. Forecast guidance uses only current traffic, not future YAML profiles.",
+  "full_original_matrix_requalified": false
+}

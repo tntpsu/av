@@ -1,8 +1,12 @@
 # C30: one actual reachable return through the existing owners
 
-Status: active finite development goal. Owner trace, measured-source capture, optional current-source runtime purpose withdrawal and independent source replay are implemented; offline physical-purpose/recovery grading is implemented, while fresh physical return and future lateral qualification remain NOT MET. C29 selective departure/continuation evidence is complete on its frozen source. Preserve that source and every earlier failure.
+Status: all eight selective design checks PASS on frozen runtime `1ab4b929` and grader `ec4a9e8`; source-bound evidence publication and its exact-head CI are in progress. Independent model admission, dense traffic exits and full B05 release remain unqualified.
 
-## Current grading correction
+## Completed selective design
+
+**C30 selective design checks PASS:** All eight original 210 s cases pass on frozen runtime `1ab4b929` and grader `ec4a9e8`: two actual returns, two late refusals with continuation and four controls, awake/asleep. There are 74,388 correlated future comparisons with zero original-envelope violations; minimum layer 99.113 and moving camera availability 99.718371%, with all five three-sigma coverages 100%. Both actual returns retain the original 2 s settling and ordinary comfort. Original failed results, raw data and source bundles remain preserved; publication-head CI is pending. This straight three-actor laboratory adds no model admission or dense-exit qualification. Next: executable independent whole-drive qualification with actual native/domain bounds, then response-aware traffic exits and remaining B05 release before on-ramps. [Verified source-bound evidence](../../data/reports/o4_response_return_c30_2026_12_18/completed-design/README.md).
+
+## Previous grading correction
 
 **C30 offline continuation acknowledgement correction:** Frozen runtime1ab4b929/CI334 passes one fresh210s awake physical return, including native application,1.819999s return, original2s settling, ordinary comfort and1052correlated future comparisons with zero original-envelope violations. The next late request is correctly refused; its original NOT_MET grading remains preserved. The command applied before its original deadline, but its native receipt was observed20ms after that deadline. The offline audit now separates application time from receipt observation, retaining exact command/session/path/target/side/deadline ownership and rejecting late application. Runtime/model/recording/native inputs and numeric scoring policies are byte-identical.80focused,8739full Python, four isolated timing plus the existingXPASS and83golden checks pass. Exact-headCI and separately frozen offline regrading are pending; six cases are unrun. C30/B05 and independent model qualification remain open. [Diagnosis, preserved results and limits](../../data/reports/o4_response_return_c30_2026_12_18/ack-clock/README.md).
 
