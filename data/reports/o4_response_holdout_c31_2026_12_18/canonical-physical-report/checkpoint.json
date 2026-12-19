@@ -1,0 +1,16 @@
+{
+  "status": "CANONICAL_OFF_REPORT_AFFECTED_PASS",
+  "prior_source": "ca62e24dc8ecc70b7706e2a168bebc97fb76f4e6",
+  "original_regression_failed": 7,
+  "affected_passed": 103,
+  "prior_mac_full_passed": 9277,
+  "prior_mac_timing_passed": 4,
+  "prior_goldens_passed": 83,
+  "native_unchanged_inputs": 208,
+  "native_tests_reused": 270,
+  "current_full_mac": "PENDING",
+  "current_exact_head_ci": "PENDING",
+  "physical_numerical_gates_unchanged": true,
+  "model_qualification_issued": false,
+  "full_exit_goal_complete": false
+}
