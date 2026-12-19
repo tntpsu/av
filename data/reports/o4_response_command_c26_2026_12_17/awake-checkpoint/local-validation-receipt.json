@@ -1,0 +1,22 @@
+{
+  "status": "LOCAL_CODE_CHECKS_PASS",
+  "head_sha": "a7c3b16b818aa1fb5af789124409d9acf112a909",
+  "full_python": {
+    "passed": 8239,
+    "skipped": 16,
+    "xfailed": 8,
+    "failures": 0
+  },
+  "affected": 296,
+  "isolated_timing": {
+    "passed": 4,
+    "xpassed": 1
+  },
+  "golden_scoring_comfort": 66,
+  "capture_helper_guards": 36,
+  "native_tests": {
+    "fresh": false,
+    "reused_under_complete_input_hash_equality": 143
+  },
+  "new_exit_authority": false
+}

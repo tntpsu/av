@@ -1,0 +1,9 @@
+{
+  "native_source_unchanged_from": "9e2e297143a4d7350c434f9ff21d7fa99faf0aa5",
+  "changed_native_inputs": [],
+  "fresh_native_tests": 0,
+  "prior_native_gate_tests": 219,
+  "prior_evidence": "../native-gate/summary.json",
+  "private_player_built": false,
+  "after_load_probe_verified": false
+}
