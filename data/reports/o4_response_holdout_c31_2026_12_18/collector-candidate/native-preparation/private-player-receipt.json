@@ -1,0 +1,975 @@
+{
+  "schema": "source_bound_private_player_v1",
+  "status": "PASS",
+  "fresh_native_build": true,
+  "native_tree": "8c5058ef8789009b7bf3a6b5957cef1dd42710b9",
+  "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/artifacts/private-player/AVSimulation.app",
+  "backup": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/artifacts/private-player-backup/AVSimulation.app",
+  "backup_never_launched": true,
+  "source_player_never_launched": true,
+  "files": [
+    {
+      "relative_path": "Contents/Frameworks/UnityPlayer.dylib",
+      "sha256": "7be3d92bba94baa990ba567eed70cd0257f5e5a99e1d301385091f0b04920d3f"
+    },
+    {
+      "relative_path": "Contents/Frameworks/libMonoPosixHelper.dylib",
+      "sha256": "31b808bf4d87520b963d31142f245a8ebe3fdb972a8f6f521ddf747c3a97b2d4"
+    },
+    {
+      "relative_path": "Contents/Frameworks/libmono-native.dylib",
+      "sha256": "50dee702ad6a71692322029ae8c8351ddab71b87b080f8659fd508c7183562ce"
+    },
+    {
+      "relative_path": "Contents/Frameworks/libmonobdwgc-2.0.dylib",
+      "sha256": "80dbf58e472f1557ad2e8b161dbb22f8942adf9f7fee041f8cfad2b2d32ea3cc"
+    },
+    {
+      "relative_path": "Contents/Info.plist",
+      "sha256": "2537492add452cd067c0bb09776a83c5f154b430e0ab5a30f4fcaeef7765559a"
+    },
+    {
+      "relative_path": "Contents/MacOS/AVSimulation",
+      "sha256": "9ee6f4eb0f88edb723f63721bbca3eebdfc1dfb43abdb5e49022b77ab53f218a"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/2.0/Browsers/Compat.browser",
+      "sha256": "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/2.0/DefaultWsdlHelpGenerator.aspx",
+      "sha256": "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/2.0/machine.config",
+      "sha256": "e91782a27fa39fc6c1d6ee8b08529f5d35052310d0006034b878eb04b8f2af30"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/2.0/settings.map",
+      "sha256": "49c6160f9d54af4270a3b4e997fc4a8301f79b9e2070118fa46ddbcbbc44f9a2"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/2.0/web.config",
+      "sha256": "cf2b54339e069b9e42f7d6795eecbf562c50c1011f4ca8f65f578fe52d97ff92"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.0/Browsers/Compat.browser",
+      "sha256": "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.0/DefaultWsdlHelpGenerator.aspx",
+      "sha256": "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.0/machine.config",
+      "sha256": "e60aec2c5115d65b3acb3c55ea21576dbd770f579166c017125571e46ae560ed"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.0/settings.map",
+      "sha256": "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.0/web.config",
+      "sha256": "e38bb8cc68fe5b4edecdfd288d094b9e8ced7629039b2a347682aba0d8bd7492"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.5/Browsers/Compat.browser",
+      "sha256": "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.5/DefaultWsdlHelpGenerator.aspx",
+      "sha256": "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.5/machine.config",
+      "sha256": "ee950004b576fb28dc85f4b0435ed04bf96612de2e8b53be84d07afe85a0de6c"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.5/settings.map",
+      "sha256": "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/4.5/web.config",
+      "sha256": "c4cbddd4fd9347b58cc5a72b36dc4ba1ad2bb699e65869d05cd3fb9865f0d824"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/browscap.ini",
+      "sha256": "4ddd50f31fb968f30bedefc253a46dc3f2890192d05cdaa9e0a64a056eee807e"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/config",
+      "sha256": "5776169973a26a387b8b3e5c0f2301a7ab9a6dd7c7d3efa22a96abc47fbf8662"
+    },
+    {
+      "relative_path": "Contents/MonoBleedingEdge/etc/mono/mconfig/config.xml",
+      "sha256": "0c56e34c69124510fa8c19e7b4c2ca6c1c4ff460ae19f798dd0ca035809e396d"
+    },
+    {
+      "relative_path": "Contents/PlugIns/libAppUINativePlugin.dylib",
+      "sha256": "433ada02f9c41ead49939ab860a6dafe79eddd7498a7bca847960530b19d429d"
+    },
+    {
+      "relative_path": "Contents/PlugIns/lib_burst_generated.bundle",
+      "sha256": "505c89524034cd554b7273d5a06df695448b4cff6c7f1392a672bff8eb869e43"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Assembly-CSharp.dll",
+      "sha256": "96b240d75ea299a9a1525bc65198c9640d6170af3bf41daf5678115bd2cc8dba"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Mono.Security.dll",
+      "sha256": "b4333dd919cf093b4fea030f650f1bcfde0e889a35ec305415017a7161b70f19"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Newtonsoft.Json.dll",
+      "sha256": "a56146202232958f46bd6a28b5a7da166aea123ee0d646735a46e5c341dfbf1f"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.ComponentModel.Composition.dll",
+      "sha256": "fdd03c1ecdc0b70daef6b8b197503de28a662705e96c5cec53811b83b10025be"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Configuration.dll",
+      "sha256": "a228e1973a15f516dade0c2ea288a7799f5a78319f561da20170186b26adc55a"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Core.dll",
+      "sha256": "7f4fdc03da703285cd7a04309b14400030ca439c8392ca659579fab79ae475e3"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Data.DataSetExtensions.dll",
+      "sha256": "f382d8b40b7b89813781b4fe6029d0a03b184884bcf5eb2b99aad105e3670e1f"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Data.dll",
+      "sha256": "0808979ed5cffdae49dacf0cd19e4dc8b04a4962ea865c998f00936afbf917fc"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Drawing.dll",
+      "sha256": "015b2b347d759922c79e87a48a5f6da07e3c5e108f947a3bc5d599b05ab88320"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.EnterpriseServices.dll",
+      "sha256": "39c0df5c6ace773bf343df5859cfd0070d8c4b0522289704163c5ec551eb8b03"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.IO.Compression.FileSystem.dll",
+      "sha256": "de9176a1bab02223cecd14be43b1bc96d292642964229f16aa1630b25e96febb"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.IO.Compression.dll",
+      "sha256": "942d16be82dd81ed139e3ec92021fad248c9a5459b0ed0b9551daff61f564664"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.IO.Hashing.dll",
+      "sha256": "ac7ac3e83805b0b621c48b90543dc733c9a89106835278618357d6187e3da74e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Memory.dll",
+      "sha256": "c4f030a2cba7da7cdcf493257c24560e203d355904aee490d645a935842f834a"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Net.Http.dll",
+      "sha256": "20669d73f19650429af8ef43f059cd6f06d1d7198a653e93e4448806e38e1ad1"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Numerics.dll",
+      "sha256": "73bf7b73f315a8ea3929c4e354d15f9610e16e4dee04ac71a4c9a212b49003f6"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Runtime.CompilerServices.Unsafe.dll",
+      "sha256": "01748200f2400c742aa689f1f5101bd6298efdfd92c00c18f4fa473847235ba9"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Runtime.Serialization.dll",
+      "sha256": "c26f6abf90b5fa49bd6afb74105524cb0349d5f4f9587798e0c35b9973221cfe"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Runtime.dll",
+      "sha256": "fbc8607d8c4312460f5234c1950a74d098ff8cab5abcc1a093e55b2bbed75d30"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Security.dll",
+      "sha256": "4c329850c45d661f6c551f46e877e2928570480eb80505c2da60e081324b45d5"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.ServiceModel.Internals.dll",
+      "sha256": "c895d81b9ea09306cf30b47eac12261e3dc805bd8efd5ef2454cb6509653e51e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Transactions.dll",
+      "sha256": "e6d13e8d6acf66041d6f49553fae415ebc4efca607c37b6c577dbc49d5a78eb6"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Xml.Linq.dll",
+      "sha256": "5c4eaeec10151f2093791a0fec4e2db68057537cc8ceef991dfd04f66b5f8bed"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.Xml.dll",
+      "sha256": "872792da8e6c7467f1d5776d658b741bffc3a360ea545872f5507d4f1cc65df3"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/System.dll",
+      "sha256": "81ffb8b6cc46f8055da7d59ff324e1b12eef546f442fc3309bb4697739e8a924"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.AI.Navigation.dll",
+      "sha256": "2cc309c315fe11dbfaa9eebd59032d1a91cb8fc6d440d5b36d07e452f135121a"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.Burst.Unsafe.dll",
+      "sha256": "9d9c1ff52411decbee5d9f0d1cd61ebeaa222077aa77a52101ea3debafae98e2"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.Burst.dll",
+      "sha256": "7fb80eb6a8a489a9e6b09313136fa935de4b77c12a70410645285cbd1a9f08cc"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.Collections.LowLevel.ILSupport.dll",
+      "sha256": "ff50383f807f9692e4913b97e47d86fefcb8faa33d6d48cd3e3fd6fc7ffb448d"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.Collections.dll",
+      "sha256": "cec3e427a89842527f3c6f24402e60c13b6fcae7d63b1173f29f7f746362173a"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.InferenceEngine.MacBLAS.dll",
+      "sha256": "a8178c053f74639d62a328983fdf7eb077e7c3f369edca261d23a116291dd083"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.InferenceEngine.Tokenization.dll",
+      "sha256": "18e790abe631190b7ce8212bf9a1dd52d09fc14acf01d5e796d809d9017711e8"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.InferenceEngine.dll",
+      "sha256": "4169012c99cd3c8c9d357487545aae2ef4d2b5f499d5dac27289ff47abf3df9b"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.InputSystem.ForUI.dll",
+      "sha256": "cccf18c823d99b251c1563ffa61297c2c5ecca128ffdefd341dc959906584336"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.InputSystem.dll",
+      "sha256": "288b597d8305494b47fe7c0968fc574bbfb753e01d6b4722cc1dd5b7befdeb80"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.InternalAPIEngineBridge.004.dll",
+      "sha256": "54a639503a2fd627f34da5f8612a172cd1609ae84685e5c76ebd408d43e588bf"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime.Shared.dll",
+      "sha256": "d29df74d13c5c6f40cff71ea959f8f0641ed01f379c66f5f160a019fb878e25a"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.Mathematics.dll",
+      "sha256": "31f7581433542dba2f2a61e2dc07c2200d3410b3f10fd5275dc523d5b48ad93f"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.Multiplayer.Center.Common.dll",
+      "sha256": "d50b01fbaea936beb1ce36e3f05e02d5844658e2dd8e3df2ddd2a3cf561bba84"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.PathTracing.Runtime.dll",
+      "sha256": "3a74cce16c8f3af3dd84b562812b7451228b27ec4359d747cd948069d4b15eec"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipeline.Universal.ShaderLibrary.dll",
+      "sha256": "7dd71552351b8914011591f1825933c7574badd158049fea548a0e1e49f92b91"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipelines.Core.Runtime.Shared.dll",
+      "sha256": "7b237441c949891972dab73093ba9d20fadaf88911b268cebb128aa06c2131cb"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipelines.Core.Runtime.dll",
+      "sha256": "20171f8ee2a0a407ffe3e41f485f26a8e72e0d61c150093ccadd2216b44093ae"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipelines.Core.ShaderLibrary.dll",
+      "sha256": "1b165553270ea015147b6928086c3d69f8efbf938b1f8c127d3922c9e2b1c0d6"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipelines.GPUDriven.Runtime.dll",
+      "sha256": "ed04450ca26f7d8d69581f3f9b3a21695c52d1f394dfa5eeb60ad085a97bfe20"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll",
+      "sha256": "3e06fa57607b529580f4ae1d1d980c84ef86506784eca8cd2a4f5a8343f82af3"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipelines.Universal.2D.Runtime.dll",
+      "sha256": "4db6ede32c55deb5fb119f1fc152fc6bfc44688ed536cfcdb6cce8d95b9a4a8d"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipelines.Universal.Config.Runtime.dll",
+      "sha256": "c57c7c48f2b8a6d4f23dc60c61596a1a6e830a81cc848c9bfbfe1b6fa5688f3c"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipelines.Universal.Runtime.dll",
+      "sha256": "6f67dd9a2a6f63b7eda0b5f609a95bf551512c6231998afdf6954c70095dfbba"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.RenderPipelines.Universal.Shaders.dll",
+      "sha256": "51da986db3fc7586197bb9a578da137421ad7fed94007394b84b7f447728d6c5"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.Scripting.dll",
+      "sha256": "819538dca2366619b2931816d279a6650c45bcc6dd258fa11338ba7f151da5d2"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.Serialization.dll",
+      "sha256": "d7e7d5429c942d94d08059016e2f2e84c93a0e691da72b2ab54b9cb9dd4b7a8a"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.SurfaceCache.Runtime.dll",
+      "sha256": "6d69cfb95c9e27acc1910c2431a86febba232f071ef4b802911e1b3fad771098"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.TextMeshPro.dll",
+      "sha256": "ec49060500b8b679db7cb6ffe629a67c6494684675ae33dc6f1d56939b53b14a"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.Timeline.dll",
+      "sha256": "1e844a77546b71a4935e7d587def7917f06e03bdda2a831d27cd6a4ce6af420e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.UnifiedRayTracing.Runtime.dll",
+      "sha256": "09466ab339e762a15a2f9acccd6925fe16186ca61f278abba5c21b6ef9d41f0a"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.VisualScripting.Antlr3.Runtime.dll",
+      "sha256": "ed7ce205f66eafe39bbb5d084d42e7fe11cb4b386ff208e5d5110891be0b7b37"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.VisualScripting.Core.dll",
+      "sha256": "6d522bb5b1c880d6ccf5c57695a462a497b054154adbe6aa3e646333f0512602"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.VisualScripting.DocCodeExamples.dll",
+      "sha256": "5e97161db1f690cb43e0f9ca272652ac946fd978852f23f02cd8949f33eeaa52"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.VisualScripting.Flow.dll",
+      "sha256": "7b0247913d247cf328fb1350e6b65f98a2e6170ee89b9095854bfb4affd0789c"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/Unity.VisualScripting.State.dll",
+      "sha256": "1d4f288384c137455bf42dab2143cf6761d80157e15efb12b748f9efc6480465"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.AIModule.dll",
+      "sha256": "0770146a092e2cdced9616b5ecdb2f08b5800e7426feb44cb17b9c67aea454bf"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ARModule.dll",
+      "sha256": "7ddb4eb73a0ec1f4c813ecc7d2cf058831edce32c284da008f4886d685138f85"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.AccessibilityModule.dll",
+      "sha256": "f301d4335c3a64efbcb2842bd74bd05e6147232ce03f51577c705d5801299f85"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.AdaptivePerformanceModule.dll",
+      "sha256": "c34db9b24d4c0a68fc4295b50364ce37fe59760c9b30e1a2e01722ba5850aed0"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.AndroidJNIModule.dll",
+      "sha256": "de289d50aef3e26970a5e0a94c1ced8890142f364c3d9b4c3ccdf92ec05d61e4"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.AnimationModule.dll",
+      "sha256": "7f72b78f1360f38a97b2f20b6329aff83c31845814dbf0e0634860acb9daeaa0"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.AssetBundleModule.dll",
+      "sha256": "a875ea2509dcbad913b648bce4663f31e5169758d63f859b1ffce9c2d74072b5"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.AudioModule.dll",
+      "sha256": "0b2044235ba1eb4400f4d509530667903af41040059b724bb860dcfdfee0e619"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ClothModule.dll",
+      "sha256": "6c91cbefe77971ea888fcd0814c6e101b2ae529dcb69ba094a6826c98d4da1ff"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ClusterInputModule.dll",
+      "sha256": "72103c66931855a389e4c815b39b66b25900aebfe041f700967d5fe68b5d9b3e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ClusterRendererModule.dll",
+      "sha256": "3ae1aa2b2398abcdffe7b7f311e17904bf943bf46417cfbf3192629aa6c1bd06"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ContentLoadModule.dll",
+      "sha256": "faee39161d9bfddb0afef53846a618cf441e7edde050eb5c9e3cc6a52c2be52b"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.CoreModule.dll",
+      "sha256": "ab4a58d216f92ee67c469c73f365167c0e6d9ae2c2ac323e94fc731c7e5597c8"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.CrashReportingModule.dll",
+      "sha256": "0efc8740851ecd482d8e4caec9bc9e0e9caffec4a28851d88ea366109cf27275"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.DSPGraphModule.dll",
+      "sha256": "d35f4747f453db75a4c3060470e6c7262f75523f1c0604002412ae7ce7113ea3"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.DirectorModule.dll",
+      "sha256": "e737435586e2d6dcbb737a9a318490364b1b47f1028665eb105164c489f2fb77"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.GIModule.dll",
+      "sha256": "78db2093485389653be63b9b7f429bcbd53a1be4db9241712514cc0be21b8815"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.GameCenterModule.dll",
+      "sha256": "b3a32fb7cd64647baf48b384a7d5c12b0d2bc1832b7f8372c6b4759a14fe6069"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.GraphicsStateCollectionSerializerModule.dll",
+      "sha256": "7a8d7fb16e992610e1fd2b8cde8fbaa8021ff3755064e98762e28d461c55499e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.GridModule.dll",
+      "sha256": "a2686ed36c262c98c50ed9db13a09afb1d82ea006e4a1ee4a065a9f2607e2f12"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.HierarchyCoreModule.dll",
+      "sha256": "27de245a012c96e10c818ab82433f84d977a030e45fe7532c6bfe5469c89a44c"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.HierarchyModule.dll",
+      "sha256": "8bab537fe0ac0e19a03b1b377f650c6f8de3a20724e3fe2e0bad00d84afeea37"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.HotReloadModule.dll",
+      "sha256": "66c0ba78ce67e5f619037f2e6c944f33f3c537416aa8d71ee3c1716049670144"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.IMGUIModule.dll",
+      "sha256": "11c08e7a2592452da71a33bc031bdcf36c910d3eb3e26daf60675059283fef39"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.IdentifiersModule.dll",
+      "sha256": "1b705e9f6feb08090b4621f2d8663e93d1dc88a1967905a66ef2aaa95e08d0f3"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ImageConversionModule.dll",
+      "sha256": "06086f7072370a259777ff384bffe39d3c40da26850d01061ee41ccc15c40db0"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.InputForUIModule.dll",
+      "sha256": "1886944fd7e0663f1a4c6328b24b0d76050deea9c0d787cf463ccf4ab6a0781f"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.InputLegacyModule.dll",
+      "sha256": "d45f447a882b01566d9f170cdd940bcc1a4755ea2e16630d5b17b91603e3c993"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.InputModule.dll",
+      "sha256": "16d073bc713bf00f4dcf573f95351f07be99e1eb748d34a9ff8d23df43de5a6c"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.InsightsModule.dll",
+      "sha256": "3c1f13004c8b9c769f2d5e73ca7c1b0a01ee6bb93471d95a7bda7f1ce43761c6"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.JSONSerializeModule.dll",
+      "sha256": "dbcb8ca61cc4ebfaebeeeb9819b95d03449bdfa714b38cfc84c3139c4cfac7b0"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.LocalizationModule.dll",
+      "sha256": "a445b986410813a090396e131b788b10026c075366896fdaf63a726967e3eab7"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.MarshallingModule.dll",
+      "sha256": "48bcf716263feb449072bfba59802c38cf0d698f27a5d934fb652bdcb4593da8"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.MultiplayerModule.dll",
+      "sha256": "45f910628790b19c81e74913ea8d7720a6e3328d58984d81559c6c499d9f83eb"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ParticleSystemModule.dll",
+      "sha256": "896ea4d736e675feff5f155c0514f90eddec1da806e0f4b9d4729a7aff11a2d0"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.PerformanceReportingModule.dll",
+      "sha256": "185174b53711397c6d0d2c474bc00d225f7237ee528dc85a629d87a1a98546e1"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.Physics2DModule.dll",
+      "sha256": "ab8f50e534a42798b1fe33e67dafd5d834a15cbfa46a79e142830a1f2e29962e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.PhysicsBackendPhysXModule.dll",
+      "sha256": "35cd7d755d6a3fcaaeac6a2e7d075ab0ea6024436b5e08c5290f9810226ace1e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.PhysicsModule.dll",
+      "sha256": "e4db0a15a8e75bb3c9ba03cdf04b44c0dbdd0054bda6e9506bac0b1d994247c9"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.PropertiesModule.dll",
+      "sha256": "8dde9246176c96b716e3977f02f925679e2ba6ab01d47230594be4d79c557d8e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.RenderAs2DModule.dll",
+      "sha256": "0cc48a9fa098bbb1343033b48596a7ae464b1dcab467216ebbeab98c3e9443ed"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll",
+      "sha256": "686125ea1d07d1c8349fba525645ddd4085cdb8e42119eabaefbed55258bbb7d"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ScreenCaptureModule.dll",
+      "sha256": "72526f4040fd8e90c5c50f741dafed98bd184c56b9d8749b25319489e8956882"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ScriptingModule.dll",
+      "sha256": "e5833b4c91ebfa2bada84b4fdb703464c3a3d1347598914d5fe3c3bee47aaee3"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.ShaderVariantAnalyticsModule.dll",
+      "sha256": "80ac78f24b6b06a89e1fccdee51d83e138247b99a83822cfe5ab34ec630fa00b"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.SharedInternalsModule.dll",
+      "sha256": "0e9d5644737c4b123045490734a60c158d4844436ddbfd98ef6c9064cd1f65cc"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.SpriteMaskModule.dll",
+      "sha256": "017c20287d38e056aaafc48dfdb65a3e6f399d00ca56d0615b5d30c82273a6a7"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.SpriteShapeModule.dll",
+      "sha256": "efec9a3d7d023c8bd3a65370c27fb3174b05732859d6f6a68de93438d5726f73"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.StreamingModule.dll",
+      "sha256": "8774870638573da9d44ff11003adaf066b4ca909206dafad142e2b5f72470eaf"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.SubstanceModule.dll",
+      "sha256": "da19b6bbafdbd02ecfe9c925f518fae3c05c668f30606cf2a8b46dc1e5ab5948"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.SubsystemsModule.dll",
+      "sha256": "d2d1d9ab0eece56180004e7eaadc16f872eea1df051ad97f42e476a48bdf172e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.TLSModule.dll",
+      "sha256": "3be7458f30d2dbae91e617740c981b9912bc91953be88c68126705526a04a1bb"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.TerrainModule.dll",
+      "sha256": "56fffb4cd765385f5bcd22fb36233074700e865b5731474624e765d7d1e1974c"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.TerrainPhysicsModule.dll",
+      "sha256": "ea43255d268e3360082690465bc3ca6efa691a88bf4ee062669cd50512d720fa"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.TextCoreFontEngineModule.dll",
+      "sha256": "75a27ace204fa55606c740dfaa876d379e8f39b39402a590e283792f2d5e8e50"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.TextCoreTextEngineModule.dll",
+      "sha256": "7a4920efccc160d5e58227eba9f449c6b19aa3feaeabee205bee5f36ba6c3168"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.TextRenderingModule.dll",
+      "sha256": "df585331f3c4ade0304fed77ea37023785a8f8a4464a8c3ee16f8a3c00d76396"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.TilemapModule.dll",
+      "sha256": "bfbea65ff794c94b02a973e0b83fe177579bc3f244fa118f47541bd018de8f41"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UI.dll",
+      "sha256": "8054bc8b14cc899b28953c82d8645bba3e32af804e86bd425acb78eec3e80318"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UIElementsModule.dll",
+      "sha256": "c5cb46fc25bea0c6920d44eb4a4fa1672f2a0a58769a335694784d906557b047"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UIModule.dll",
+      "sha256": "f6fd86e0d3053b8c01891d37a0d015f0e90babda0e5a63c7ba95b6fa40561b67"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UmbraModule.dll",
+      "sha256": "72551a2c4cdf643c1187d8d3c7c8264abe1db66ad227846597e0ed040efc5da3"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityAnalyticsCommonModule.dll",
+      "sha256": "5ba72af547c2eec931678b1cf740a84611f2e83cc096d349bf18c99587d1c05e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityAnalyticsModule.dll",
+      "sha256": "51ebf0f254d4adf1351d3ee68c264f340ebfa42a778a4a567eff808f828788da"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityConnectModule.dll",
+      "sha256": "703e160b19317da0d511eae84558c3f18cc0025e967aefd2f9eb4c3b066e527b"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityConsentModule.dll",
+      "sha256": "9324dcb6138d0943e59fd0debd400c036a18c89eb432d9ce562712529aab8a2d"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityCurlModule.dll",
+      "sha256": "222258956ed135bfaf85c21209c338dd5f53a726d8ec637511896a988f5d689b"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll",
+      "sha256": "86b51221ad4b64bb276356f3e0a233bf5a3dd16aadb42afa904a6ecbd247cae3"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestAudioModule.dll",
+      "sha256": "b301bdae5152d9af1465358a344714b9a29aeddb1895bb4c8b09208882bd462f"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestModule.dll",
+      "sha256": "2244838546066c8be33df94fbc510d9a506eab3994ba28be507f32143b594321"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestTextureModule.dll",
+      "sha256": "723c58fbbd7d6bbbb68d8f64bb1a0f4394b487e6f28e267b94eb97d2001527b0"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestWWWModule.dll",
+      "sha256": "db7d489e7581d6e33cccb96c525577c83e4c9292f05880ae3e73d3429b518394"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.VFXModule.dll",
+      "sha256": "64a39ca4c86cb68ca03775a1c0fd11fe2623a30c088bf03806732a000715461e"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.VRModule.dll",
+      "sha256": "6ce581c819faccd7a0d4b44e7292ceef81b88cfa0887fd7c80015e72f06dbfe9"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.VectorGraphicsModule.dll",
+      "sha256": "1f5c635c003a1609f946852cb694b95bbfa83e06f14b640de69890940fe216d5"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.VehiclesModule.dll",
+      "sha256": "9387c5d5be3caa56ced26c7ae611bfca460192c674a1ecb45af2df4ae3c4ca89"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.VideoModule.dll",
+      "sha256": "c90edee0f96d73455162f16ddb2d2d46475018171a40694319718325aeb78357"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.VirtualTexturingModule.dll",
+      "sha256": "ebb0291327578159891a67ac21e7ac925bdb70338d052428340ec265b8818230"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.WindModule.dll",
+      "sha256": "7003ea71e014388d9e3f439833c30d53fef5dd87544c82bd4b94cb71f6cb3df5"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.XRModule.dll",
+      "sha256": "8d72269c886541aa48f262419e231fb3f8968e0dac3563ff73a096ffc66a5f47"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/UnityEngine.dll",
+      "sha256": "449805e3ccd213b0aa2af65a3f084fd43c2615b55f0dd8156d9446e14ab271e2"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/mscorlib.dll",
+      "sha256": "3748a5a8ff5adfe24837b4bb6cfe9d8dcf8884d1bf3780ee0e0c17779a6c006a"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Managed/netstandard.dll",
+      "sha256": "bf0b7eac9010b75413e4ec1a07a3453bc6a68eeb8e916fbed7c1f2777841f7c7"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Resources/unity default resources",
+      "sha256": "4d66103dda8d54db31e52d3746fa872ed7a9cffb2ca0d284146af12691cf28e9"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/Resources/unity_builtin_extra",
+      "sha256": "843bdb3457142e4af2b33f56f9162bdc438913e7327ad1fd89fafdabb12bb062"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/RuntimeInitializeOnLoads.json",
+      "sha256": "b3896d721d166ecf1f3d820c7204869e19133995029a817c253b440d1e491483"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/ScriptingAssemblies.json",
+      "sha256": "5c509569492716cd1912610a3b1385e531b87c50fadee79662fa157dd10ff5b5"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/app.info",
+      "sha256": "d6b843c9e9f64528a0781eb5733a48e9ec3965248f2253949e56d8bef5acfde2"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/boot.config",
+      "sha256": "1c010917e8c8010a7ffa127d64f51ba897ed8a5a2200e2f2e23e7029f8a881db"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/globalgamemanagers",
+      "sha256": "0823f8e0859ede25d2863ac933894d8df1b755aa060c4c208d39bcd4504e8d1b"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/globalgamemanagers.assets",
+      "sha256": "ad37b4dfa1130b5ab17f79b7d5243e5b0e5c76c3adc8336f101fae19fc466f91"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/globalgamemanagers.assets.resS",
+      "sha256": "26b24bbd0bdb7017ecbac3b829c0ed7c4848bc343af5702e96ebdb75a7258b04"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/level0",
+      "sha256": "8e0b57f72e942f1ca8e35058f75fc8b586b10c6c6ee894a8cf202e476febc8a6"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/resources.assets",
+      "sha256": "a2455c572f06ab3d0803981425b1c3c98dd44606b542c84c457ad81f7a65330b"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/resources.assets.resS",
+      "sha256": "f12f30b4c1648273e460dab9f8ec974e616980f7a3027d54ac4ca0f19ba89cd3"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/sharedassets0.assets",
+      "sha256": "fb72b4671f1d4827853fe65dc1eafb20aae96fc4eac9e4b8a8c6e4e416c770dc"
+    },
+    {
+      "relative_path": "Contents/Resources/Data/sharedassets0.assets.resS",
+      "sha256": "019e70fdf36bd3c12c91a28a26de6e90e2c4408b6899851521e35d2bf9de4ffe"
+    },
+    {
+      "relative_path": "Contents/Resources/DefaultPreferences.plist",
+      "sha256": "ded1c9b6f74702f812abb4d80bc08528fd8426e17808a04cde015b4d34b498f3"
+    },
+    {
+      "relative_path": "Contents/Resources/MainMenu.nib/designable.nib",
+      "sha256": "57188221ba9dc889be4c9e03f0c867bce820726491e32a2fa4928681f006f308"
+    },
+    {
+      "relative_path": "Contents/Resources/MainMenu.nib/keyedobjects.nib",
+      "sha256": "1fae5b7c6ee9b17a767b1636867a41b3e44eaf8f654b1c5e2cafa3261463104d"
+    },
+    {
+      "relative_path": "Contents/Resources/PrivacyInfo.xcprivacy",
+      "sha256": "49e478b0532f9be76ceb77619c2e1b80ea209cd1f40aac300a42a66adb84ad1b"
+    },
+    {
+      "relative_path": "Contents/_CodeSignature/CodeResources",
+      "sha256": "2cff4a3cb57720f94f1a6474e55e3648af62e9e06dac06e4ec3dd4ec88fee52d"
+    }
+  ],
+  "native_inputs": {
+    "unity/AVSimulation/AVSimulation.slnx": "9893ccd55a72201c1dc024ca613d837577205570ea963b5ca0e0edeb5eb9458f",
+    "unity/AVSimulation/Assets/Art.meta": "ba46d55c759f34ae082906e261a4e23f54f8e1b6ee9e3b663e2467500406ee87",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit.meta": "834ac8cdad77b42c9ab8507287c51d073441ba7cfa4d58ef6c693b1052b43686",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit/License.txt": "abbfe5e59c835e2e7578994f019dca5f1b2bb9aa3aa50e7efd42717535356bee",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit/License.txt.meta": "3f489d6486a25bf4b613219b928395bc16996898e661482ae9b30110e3316dd8",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit/Models.meta": "3c2866ab3f39cc5161a8a41523bc771119d6b085ba71f5cc548e44a259c63784",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format.meta": "e10256881a38da55121b6688e7f1490ac5c412d9ca3ba5113d188b5ff1c5a97a",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/Textures.meta": "4fc7a544362fa848a8b59b9dec129431fb12bd5c90443ed9b951a55b9fb940ae",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/Textures/colormap.png": "2ab4aad26098bbf8258be9a884527f9f61438f35f40ed9dbf1a195bad9f793fe",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/Textures/colormap.png.meta": "40099b43c785cd69c6e7229dde6c305eb6d583f54bd322007e4183652795311c",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/sedan-sports.fbx": "655ed5a87b37834eb4d52d45fea28de5eb119480027ec644a1ee89e816f8ce9f",
+    "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/sedan-sports.fbx.meta": "a4282874b4260ae2ec9af3d1243b5f0550ac91384bb3c4a05df89723486914d0",
+    "unity/AVSimulation/Assets/Editor.meta": "475d2de8a5d0462d7baea03dab99f7ac10de6802f6d2c4c2d0e8ae2d780cd943",
+    "unity/AVSimulation/Assets/Editor/Tests.meta": "3c55b188da221cf04da15a86bd7fb2aeeb402921eaf42d77ccafdc76601e7860",
+    "unity/AVSimulation/Assets/Editor/Tests/AppliedLaneIndicationTests.cs": "40c0de93867e9d398c35cbcac670a60122303ef57e95e1d798667146e8dee020",
+    "unity/AVSimulation/Assets/Editor/Tests/AppliedLaneIndicationTests.cs.meta": "c3f0bacd0a783ff50268dc02f9be032a780e92babeaa74d7f4365e57d51f0d93",
+    "unity/AVSimulation/Assets/Editor/Tests/CameraFeedbackDeadlineTests.cs": "c8b3264342c647d52f78bf7548da08ba44fa20b1b241e28e5dd0a7058d90785d",
+    "unity/AVSimulation/Assets/Editor/Tests/CameraFeedbackDeadlineTests.cs.meta": "f827e79906d4420d99e7be222c6177965059cd8d0968f599ece750168d43478a",
+    "unity/AVSimulation/Assets/Editor/Tests/ConnectedRoadRuntimeTests.cs": "1204c10c3e49ee546d0433b2eaa52bde8394d6dac0c9f09d74ead30433f9b6d3",
+    "unity/AVSimulation/Assets/Editor/Tests/ConnectedRoadRuntimeTests.cs.meta": "f2c28de8c8b43b476a711c2aebb6504a302f61a04acf0f2f2a598b6f33c73826",
+    "unity/AVSimulation/Assets/Editor/Tests/ControlCommandTraceTests.cs": "c92b1df786ae136a250a66e0c9f654fc4a2c250b1f11051f0b44be69705fd780",
+    "unity/AVSimulation/Assets/Editor/Tests/ControlCommandTraceTests.cs.meta": "9f4499d40a8b101895f5e0aafce063985df17dcb9cd41631cf220d3ead0becdc",
+    "unity/AVSimulation/Assets/Editor/Tests/DriverGapResponseTests.cs": "3c40b43998314a3564710931771e979ba69aa9c2edf40043ca37dff10da2332d",
+    "unity/AVSimulation/Assets/Editor/Tests/DriverGapResponseTests.cs.meta": "e11ac23a2f5d9e549d144f85eaa0a74332de755f82862f183c226465f5ffce49",
+    "unity/AVSimulation/Assets/Editor/Tests/DriverResponseModelReferenceTests.cs": "941f5faf0f426bae37cc3e35f4706032c13a636e1c5d133c40329a2f0a1bc1db",
+    "unity/AVSimulation/Assets/Editor/Tests/DriverResponseModelReferenceTests.cs.meta": "b71180d0e0fb1d2051d6859964d763114ec0e5eedae2c55a9be7f444d8a0e83b",
+    "unity/AVSimulation/Assets/Editor/Tests/ForwardRadarLaneOccupancyTests.cs": "cc8e0fbbb0ff2382601fbb134ed8b3b2ec0346b8828e5ec18cd2bf27fdff11aa",
+    "unity/AVSimulation/Assets/Editor/Tests/ForwardRadarLaneOccupancyTests.cs.meta": "6936f5fbf33a5235f7f792abe3c6a701cf92e37f9f76d3eef69e9c1c8e73fddd",
+    "unity/AVSimulation/Assets/Editor/Tests/GroundTruthReporterTests.cs": "d2e3785dd12bf6ffe0dd9f0e933eaae61f84fdd67ae2563edb965af3112d246d",
+    "unity/AVSimulation/Assets/Editor/Tests/GroundTruthReporterTests.cs.meta": "a8f0c637067e40f596cdd5b8714e8b3c4a3bf758d913288e7dbd2cd2a067ad6e",
+    "unity/AVSimulation/Assets/Editor/Tests/JunctionMountedCameraTests.cs": "21203bd019151997bec979b1a264cbdd58bf6d2c4c185fe99839e3c6fcef4b91",
+    "unity/AVSimulation/Assets/Editor/Tests/JunctionMountedCameraTests.cs.meta": "d7e495b69cca7d11195c6a7e318989c20e63c59457fffec1659ebf60826ece61",
+    "unity/AVSimulation/Assets/Editor/Tests/JunctionShadowSurfaceTests.cs": "d875608fcbfe62107c2eed027483a92f76a6fd76ed284faa4af8a51c9b2d4863",
+    "unity/AVSimulation/Assets/Editor/Tests/JunctionShadowSurfaceTests.cs.meta": "cc058eb22367dbcca362805376ed895ea3c34c59dee9629e94923b2982110911",
+    "unity/AVSimulation/Assets/Editor/Tests/LaneTrafficTableTests.cs": "e4e04b0f275aa8bee99fec10fec47c88c1f88c8d06b1d2fae6e636174ea22277",
+    "unity/AVSimulation/Assets/Editor/Tests/LaneTrafficTableTests.cs.meta": "ece20f2f51e101ebed9e019b078228c824916b7820eb47ff9a958d17bbb9c4ea",
+    "unity/AVSimulation/Assets/Editor/Tests/ResponseDepartureExperimentTests.cs": "84075a5a3e2fd05c0ce2516c8a8a5ab3a529df42e90d2aaf2195491566623069",
+    "unity/AVSimulation/Assets/Editor/Tests/ResponseDepartureExperimentTests.cs.meta": "29f9a4eced4c001a4a88786a12e125946a856184d32368c608badf6d81800fca",
+    "unity/AVSimulation/Assets/Editor/Tests/ResponseQualificationTests.cs": "f0ccfbdf7c5038f1254776a926b59c6527c958a0a82f169eaa2516dc3c014f67",
+    "unity/AVSimulation/Assets/Editor/Tests/ResponseQualificationTests.cs.meta": "4bbfcab9f8260b7ca128b40a2983af9a4c4d7f870481ce87aff0cef70c44db84",
+    "unity/AVSimulation/Assets/Editor/Tests/RoadJunctionSurfaceTests.cs": "47c8828ba8570d17d047f9a6c4ed3bf85d1b36f7dc80e1cd315fd65e782c08ed",
+    "unity/AVSimulation/Assets/Editor/Tests/RoadJunctionSurfaceTests.cs.meta": "07f6a7c38f97b5a7549852f7a51154f636f415ab32785924e2f06bb60e2d6d98",
+    "unity/AVSimulation/Assets/Editor/Tests/RoadNetworkGeometryTests.cs": "f1e39c8f00e70e6bc26900f888c6c22959ff7d1da98fd091097c051495c2670b",
+    "unity/AVSimulation/Assets/Editor/Tests/RoadNetworkGeometryTests.cs.meta": "e82d4b92e4f230c92cb22e69c94f4e232d11db719f8df64c818823d83bfbb11f",
+    "unity/AVSimulation/Assets/Editor/Tests/RouteTopologyMetadataTests.cs": "27b8b161ed55e0897e894020f942be73a1964e8b253b1a797baed2092c3aa954",
+    "unity/AVSimulation/Assets/Editor/Tests/RouteTopologyMetadataTests.cs.meta": "b8290b2db61bf5b0a9ba2c905f978dc3789a74e0154b46f345db5b525330b869",
+    "unity/AVSimulation/Assets/InputSystem_Actions.inputactions": "1c6cbb519d65ecfe19a29231735b7f54741a20ac1a8ad4f46a18e1bfb28a3c39",
+    "unity/AVSimulation/Assets/InputSystem_Actions.inputactions.meta": "3b4e424a80f5b4fa76b6abd774884a24285eaa61f22ff9bb20e5ad505fd8b569",
+    "unity/AVSimulation/Assets/Materials.meta": "5174d6c7666649d86dad9db9634a6029763eabfda751305255a11996115aa1da",
+    "unity/AVSimulation/Assets/Materials/CarMaterialBlue.mat": "9858c5c046be012fd65e0efb7a68a17a98c8fda6a12b22c3becb0365aac74626",
+    "unity/AVSimulation/Assets/Materials/CarMaterialBlue.mat.meta": "992ad82f07309d2a35bafb8eb12a11782831fc89df9bec6db046b9cd84849d3b",
+    "unity/AVSimulation/Assets/Materials/RoadMaterial.mat": "1e5e60b7d69c7f633752e7fe732f2902b1253a9c05499a2a6a065fbc0be630b7",
+    "unity/AVSimulation/Assets/Materials/RoadMaterial.mat.meta": "872b2b706aa91a1755d19079613f08fde8a4d7a5631a016a613c7ba84383c5d6",
+    "unity/AVSimulation/Assets/Materials/WhiteLaneMarking.mat": "77005b1a800b4bc8292420620f4cb3af84fab7e2260d944ccf36b3568c555081",
+    "unity/AVSimulation/Assets/Materials/WhiteLaneMarking.mat.meta": "c0e66d521db49ccef77862e3587fe27bcf77c41eff48435f0ed73aea1c56ac99",
+    "unity/AVSimulation/Assets/Materials/YellowLaneMarking.mat": "a31205eef9d12a4850fb701442f8a3e136ad06f4d92b0add0fb96a1d15a14748",
+    "unity/AVSimulation/Assets/Materials/YellowLaneMarking.mat.meta": "605aa650e699333580e0cb027cc42706434429b34467b7a9c6ccca48cb34b644",
+    "unity/AVSimulation/Assets/Prefabs.meta": "fa756da81be519899ea28b9e0ef96d8be8a202d2d201f21447acc44b1a62ac8a",
+    "unity/AVSimulation/Assets/Prefabs/CarPrefab.prefab": "a9328a01d9ff17ecac72d98fde7531d1f8d8a94f060c0414812ecf00235793f1",
+    "unity/AVSimulation/Assets/Prefabs/CarPrefab.prefab.meta": "0147182fdcffe0280628bff255143568396fc7704d6b143260631ecc6f14a3db",
+    "unity/AVSimulation/Assets/Readme.asset": "6d098604e909b6a0e64fe5910c2719704864d49678bcf5413bd47b67e5490107",
+    "unity/AVSimulation/Assets/Readme.asset.meta": "46c6b89ac1d47bd0c0d1a8b141ae3e32cd95d3e74c49381f0d9f942488c254ce",
+    "unity/AVSimulation/Assets/Resources.meta": "399554836cc7563ab6b65cf49c945d6d4f9d6764ec7b45b4c0728b7364eb9e9c",
+    "unity/AVSimulation/Assets/Scenes.meta": "cf8c3477d73cb3f4f0827b4e50fe80e2525bb0a3ba2fd4b5d8ede45c26999ecf",
+    "unity/AVSimulation/Assets/Scenes/OvalTrackScene.unity": "be94c3b239c3ce7027749e23add3fb83dfc312721659cee74adc9f1180cbdb4a",
+    "unity/AVSimulation/Assets/Scenes/OvalTrackScene.unity.meta": "41dc96e5aace07e5ecebf66e4f36deddc9b99ed86bbc227ec83deeaba9e6b031",
+    "unity/AVSimulation/Assets/Scenes/SampleScene.unity": "eced119013c9e51477965a7f2dfd82aa5b1e9f3fdac38461790a7b191cd89ed9",
+    "unity/AVSimulation/Assets/Scenes/SampleScene.unity.meta": "b5815a6b12afaf810577bc89041c4ce46516c7cd6609693f8db616f8e5584d80",
+    "unity/AVSimulation/Assets/Scripts.meta": "8873061dddf2bb77a83f3681e3ef6ed148692d7a7861db48a77145d0d9f52b91",
+    "unity/AVSimulation/Assets/Scripts/AVBridge.cs": "2608494f5ca1a75d22e6785fbbad8dfcdc11d95c56fa964b56af10953e410075",
+    "unity/AVSimulation/Assets/Scripts/AVBridge.cs.meta": "9dcd936eab1f02e6885d73924383faf0230bfb4c5a2469b8f010ece43cd99501",
+    "unity/AVSimulation/Assets/Scripts/AppliedLaneIndication.cs": "7ae10de998ef3c7fb57444e0f175ea16ebe0b422a8ba4084ed014ab5c3d2f1a8",
+    "unity/AVSimulation/Assets/Scripts/AppliedLaneIndication.cs.meta": "52604a2b93557bcefd37bfbab9c22bfa101d2a151ace5a1a09499e0b49fdc806",
+    "unity/AVSimulation/Assets/Scripts/CameraCalibration.cs": "0efd9371178d0e80e972e887f722bd6011d26cce5b58483f57cd94287a1a0e70",
+    "unity/AVSimulation/Assets/Scripts/CameraCalibration.cs.meta": "3dfcb8637b1ceb1734081b229bddf97110614c822606ba350ac8c424707f07b3",
+    "unity/AVSimulation/Assets/Scripts/CameraCapture.cs": "14433fbbdbb501f3bc68c0d22b88f08a355255344956a5b4a1913b5197138a69",
+    "unity/AVSimulation/Assets/Scripts/CameraCapture.cs.meta": "6ca062c2af39ad07d113dfe063a6b96d79172678cdb2ab3bbeadf0f6cee2d1fb",
+    "unity/AVSimulation/Assets/Scripts/CameraFeedbackDeadline.cs": "8b56414feef5fae9b61c9264fd39945c71f892d0aea9325fa86f8967433e3fdd",
+    "unity/AVSimulation/Assets/Scripts/CameraFeedbackDeadline.cs.meta": "0171c92c625b3a361f09f42f3a283585d6436701b5ca818e1f41139357c937c4",
+    "unity/AVSimulation/Assets/Scripts/CameraFollow.cs": "8ac00edb47ea781cd654477cd709139ad78ffd04e71debc706d1d197e715e92b",
+    "unity/AVSimulation/Assets/Scripts/CameraFollow.cs.meta": "dbae6877eccd97b8ef684ee728ee4a675ec85ac3856d263f08c91ac8fcdafabf",
+    "unity/AVSimulation/Assets/Scripts/CarController.cs": "253ca178256cb39b7fa8a11aaa86a42d112588c7d8e5bb206c2243ac8cff1790",
+    "unity/AVSimulation/Assets/Scripts/CarController.cs.meta": "3f0ad7e9217ccee3ea3fb5758ae7642b56acda2cd55668a929463611357eb5ae",
+    "unity/AVSimulation/Assets/Scripts/ConnectedRoadRuntime.cs": "6f1a39a9ac5afb4791f4d1ce1cb233a65322be68d152555c6ad59cd7301ae8ee",
+    "unity/AVSimulation/Assets/Scripts/ConnectedRoadRuntime.cs.meta": "39dcd3a61d7b643eaac028f0adbca25a76f2438fe25bc944a836aec742ea9f9a",
+    "unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs": "1b4179002281e8fb3d6a218421363f54544197e76e2cb8b8a0a884ad3519a806",
+    "unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs.meta": "a117709adbeab21ae9799f7fff18d5600dddf8244624116d82205a7e6f1fad3b",
+    "unity/AVSimulation/Assets/Scripts/DriverGapResponse.cs": "72f0fda532d0cd5d2c728bdc3df755df200e64f88ddee7fd7e0cb56462f0b287",
+    "unity/AVSimulation/Assets/Scripts/DriverGapResponse.cs.meta": "78d098fa43fbb7d1c94f49260545fa8ab24ba2a8cb56199a5670c55d641e24ca",
+    "unity/AVSimulation/Assets/Scripts/Editor.meta": "ad91f5b16ac2dc66f410a606880045ebc385cd7231965fdfc3cd0b7976226266",
+    "unity/AVSimulation/Assets/Scripts/Editor/AutoPlayScene.cs": "cff4bd9bed4da4b8a87e4370afa87a9db157365fdbf09cfcebfbadccb6dd9ca9",
+    "unity/AVSimulation/Assets/Scripts/Editor/AutoPlayScene.cs.meta": "64ba95408db1069ff5173e0a8989ad2edf8a69e28ed81a05547389a56b6f5d10",
+    "unity/AVSimulation/Assets/Scripts/Editor/BuildPlayerCLI.cs": "838c8147682e524427f6f4a70cad01e458304c2b56496bcf16a6cdb18ef0d702",
+    "unity/AVSimulation/Assets/Scripts/Editor/BuildPlayerCLI.cs.meta": "fa0ccc83d8a27fb13de0ec542b7ac662462cd9c859e6f891e064393b8f27668b",
+    "unity/AVSimulation/Assets/Scripts/Editor/JunctionMountedCameraCLI.cs": "61f00255489de6f45df5e1402185539fad124ef3ae29a00943bb4138d9b47ccf",
+    "unity/AVSimulation/Assets/Scripts/Editor/JunctionMountedCameraCLI.cs.meta": "97877f750edd4fa21e3a7c806de1a72792edddf2992e7ba89fe9c7502eacc2f4",
+    "unity/AVSimulation/Assets/Scripts/Editor/JunctionPreviewCLI.cs": "4774036ab751b0a4b73b5d4f63f191f536f72fdbf0500dea8ed9d0dab778ca84",
+    "unity/AVSimulation/Assets/Scripts/Editor/JunctionPreviewCLI.cs.meta": "6136b52b2dd477ed661bdf943362044c9246cc8acccb9016f918e3faf4e87bdf",
+    "unity/AVSimulation/Assets/Scripts/EgoLaneSignal.cs": "814e71eb0cc04c3cede50c84afaf21a5e5c679a55f8dab7e66697b87a6bebea4",
+    "unity/AVSimulation/Assets/Scripts/EgoLaneSignal.cs.meta": "6ec3f47aecb9086b4aaefe068a8528207e8836a1aed77090ff8e3cbc1ab1f640",
+    "unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs": "370c92808db9aeb5d259c359649ca55a0f91ec9620c1c596947b95e198d76fb2",
+    "unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs.meta": "dcbac2a0bb59800e81f9937bb75e2df4c35bc10eb368400f2f643dba9e925754",
+    "unity/AVSimulation/Assets/Scripts/JunctionShadowSurface.cs": "c60d3943edf87f5af6127b75eac85320d253ae0f2762c90a3041b8be5a0fcb58",
+    "unity/AVSimulation/Assets/Scripts/JunctionShadowSurface.cs.meta": "bd78e42d4a7a1e1cf64d531c22108c72878357a0469db3b4fb36582d888a5467",
+    "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs": "b326f80166caa9057db6fb44ca4ffab70183b9a3d2b57bb21b57e3b77f387ed0",
+    "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs.meta": "67f6f82903f4b48757a0cac269fa56155b06d1a6468acdf93633f651f3773590",
+    "unity/AVSimulation/Assets/Scripts/LeadVehicle.cs": "f936f1d7153e96e1621731d53ca97c3f7adc05d0d7588042f20b42f0c2d2f5fd",
+    "unity/AVSimulation/Assets/Scripts/LeadVehicle.cs.meta": "e121dcf98bc5083d3b2c41d9c04582caf9d496c09aebd0e22b0df33c9b5733cc",
+    "unity/AVSimulation/Assets/Scripts/PhysicsClockTrace.cs": "5785e22111da47f8900723d26daba61e5192728a394db4c8510a0e4ee99c9e5d",
+    "unity/AVSimulation/Assets/Scripts/PhysicsClockTrace.cs.meta": "2ebc553b45e2882a2451a00292db4cc7dd3388953938ca6b2c9283a06d9033b3",
+    "unity/AVSimulation/Assets/Scripts/ResponseDepartureExperiment.cs": "fc2adee5da107add6b11ba3f8e111f72a8746ca54a6776fc80a542d9a8b8def9",
+    "unity/AVSimulation/Assets/Scripts/ResponseDepartureExperiment.cs.meta": "62339924c4c8870fdeaa13bb71c2bec3805bf64bd2861e0cc170b6b0897c3c4b",
+    "unity/AVSimulation/Assets/Scripts/ResponseQualification.cs": "01c94f241f9a07cbc85cf2f384d1940c5958c13f18d93af76010ed2707ac5228",
+    "unity/AVSimulation/Assets/Scripts/ResponseQualification.cs.meta": "0cbc85768027ff94e1aa58967b843f198e66e26bb469eac19dfb6230eeb46b46",
+    "unity/AVSimulation/Assets/Scripts/RoadGenerator.cs": "15ff50fea279f302e4c3547fb3796fd3909704a1e7049486d225b572921586be",
+    "unity/AVSimulation/Assets/Scripts/RoadGenerator.cs.meta": "656c1536cfa485dafb529c1be1b8e0c374f25dc44ffe6366c76001aba732f696",
+    "unity/AVSimulation/Assets/Scripts/RoadJunctionSurface.cs": "53a84db322e8e17adf59bcf670e55e4ff126909d847b9b1b38a3673c14923008",
+    "unity/AVSimulation/Assets/Scripts/RoadJunctionSurface.cs.meta": "2dd84379042bb72d6bb4919122516f421265e6325f57b22ca548a1dfdae4d1cf",
+    "unity/AVSimulation/Assets/Scripts/RoadNetworkGeometry.cs": "05e4e54145a41cc403807967e659c838d8249eedbb01a7e48e05df15d2d85bf1",
+    "unity/AVSimulation/Assets/Scripts/RoadNetworkGeometry.cs.meta": "e7c69e6f0f0557548109c1bf86e7e9e39e74a971378790f8e434cb3506499412",
+    "unity/AVSimulation/Assets/Scripts/RunInBackground.cs": "92d7b949f635d5df176e4d5f0c999ff3d5e4a07f93a49cbf2d819b2711acb074",
+    "unity/AVSimulation/Assets/Scripts/RunInBackground.cs.meta": "be85df30be4bec82fbc69867b1f15456c111384cabdc7085e7208cf64b3d9791",
+    "unity/AVSimulation/Assets/Scripts/ShaderPrewarmer.cs": "bcf9b2f9d3a02116ea1ae2f9ad846b6921f3bd373284de7f179729e182f60a4b",
+    "unity/AVSimulation/Assets/Scripts/ShaderPrewarmer.cs.meta": "ed1fa5c0f195788a4735fed613c21d4ae9acf42fc8ba0700bf841ae5ba33e00f",
+    "unity/AVSimulation/Assets/Scripts/SpeedProfiler.cs": "ff647e9698d2112a9dfbb2aed721fb7c128dd45d7e6fb9db817101cd0a6449a3",
+    "unity/AVSimulation/Assets/Scripts/SpeedProfiler.cs.meta": "538f64974149d19b15014ff979f62468d52329b581dc79d9a12d6b33c47e8685",
+    "unity/AVSimulation/Assets/Scripts/TRAJECTORY_VISUALIZATION_SETUP.md": "415e7fbfa545ba4f99ef69de9a9a15e013c412c2c924c4058ef33ddc6a8b9154",
+    "unity/AVSimulation/Assets/Scripts/TRAJECTORY_VISUALIZATION_SETUP.md.meta": "7a016826f493c187df2f9b4d5cc32f42c132a60708b74707aeb1592421cd9886",
+    "unity/AVSimulation/Assets/Scripts/TrackBuilder.cs": "268055ceeaa7170314e9a55b9a4371cbb51c1d683865465295b9bb2b7bbc457f",
+    "unity/AVSimulation/Assets/Scripts/TrackBuilder.cs.meta": "0e385b423bdbb0d02fdccf517675d23be0d1b37dca667e76dfadbad7848f3505",
+    "unity/AVSimulation/Assets/Scripts/TrackConfig.cs": "b1bf3ac05889bedcdceb7a8c03f8cb76065ec1e6b8f64444902b923d2f3da492",
+    "unity/AVSimulation/Assets/Scripts/TrackConfig.cs.meta": "3a4a4d563eaf8c390b0dec33e46f77522d6d03a7c39be2affc784a4d704fd045",
+    "unity/AVSimulation/Assets/Scripts/TrackLoader.cs": "d1a4d0383333a9ffcfc4022b838617e481ab39750673298902db08dbf6098422",
+    "unity/AVSimulation/Assets/Scripts/TrackLoader.cs.meta": "e62e75a1a9cd9c412a2957fa2382bb6296d9b9c773b0dc6063d8379f934f58d4",
+    "unity/AVSimulation/Assets/Scripts/TrackPath.cs": "b454c1fbfddfaf30323d8658e0b0de93ee845185d657d630bf17898e875e64f0",
+    "unity/AVSimulation/Assets/Scripts/TrackPath.cs.meta": "b33a80afd2102c602b276b0cbc76294da8ce363824c5402000e6c18998103f39",
+    "unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs": "05a734435e77d901d4fa638c162163cad26165737c8817a0ffdd10a0a581bd4f",
+    "unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs.meta": "7585f25545555ffd5751d962d752358238d47fe5b172bad68d8b699967a0ccd6",
+    "unity/AVSimulation/Assets/Scripts/TrajectoryVisualizer.cs": "3b4f92f9fb7f76324f390c7b3f50f0b506e5ef1679fe94541006fe276fd11dde",
+    "unity/AVSimulation/Assets/Scripts/TrajectoryVisualizer.cs.meta": "67c2010f62a7e743d31d825ce909738ee7209737b5cf086d805d9e4beadf48a8",
+    "unity/AVSimulation/Assets/Settings.meta": "73c8e19843240273facb0af6bdbf430d719e397aded705629594060ce25ce7ad",
+    "unity/AVSimulation/Assets/Settings/Build Profiles.meta": "71bbde64a6a1b4923930112addd6faa4dde2fab6c38240f0d556fc93429021bf",
+    "unity/AVSimulation/Assets/Settings/Build Profiles/macOS.asset": "81bfb51043051605bddbc219869aa468e33d58bb5dcd31aa6a7ef66ddf749e99",
+    "unity/AVSimulation/Assets/Settings/Build Profiles/macOS.asset.meta": "18dc413f8c452568a990eee2e69e62e7ebac7919c5492498b2a3a16ca0d1d3b8",
+    "unity/AVSimulation/Assets/Settings/DefaultVolumeProfile.asset": "463776c51ae49d4fef980e8fd268081b2f505610d79315003faae1acff8f4115",
+    "unity/AVSimulation/Assets/Settings/DefaultVolumeProfile.asset.meta": "efbcb026cee6b8e32fdf27018c06b0515296a6ccbb43969e792fea270310700a",
+    "unity/AVSimulation/Assets/Settings/Mobile_RPAsset.asset": "2d5182d2b8884ac88bc6ed033a0a722c23cfb15a7bc8b7daa38db37227bafd09",
+    "unity/AVSimulation/Assets/Settings/Mobile_RPAsset.asset.meta": "53ea46647712c615fd1a3f2e0dddfa8559eeedc649e9a1dbf93ff913de28544c",
+    "unity/AVSimulation/Assets/Settings/Mobile_Renderer.asset": "aa93274c9521fa941170becec9e87c5fa36b8587eefd5eeb5c0eed0d1d4b1dbe",
+    "unity/AVSimulation/Assets/Settings/Mobile_Renderer.asset.meta": "a148ee2b4987b05b8ff7ae5f9bf84916184f77aefddc821dceb551f5a69f8179",
+    "unity/AVSimulation/Assets/Settings/PC_RPAsset.asset": "70b76a59fb5b3ee0bbc0269df512833053efb96fd7abd681fd0b064a6c5cb564",
+    "unity/AVSimulation/Assets/Settings/PC_RPAsset.asset.meta": "bb469b9b6f318e9e9bed29c3b2e73e79371c04743c6f95dd6603941f1cd3e53e",
+    "unity/AVSimulation/Assets/Settings/PC_Renderer.asset": "3d0b01d8ded3327263b6690be128a3de58d17c514943ae42fe743a3e084a9c79",
+    "unity/AVSimulation/Assets/Settings/PC_Renderer.asset.meta": "b5df8ddb2708c6ed4c133a5ff9ee95a75cc20e4ee3ed6181366a61aedbaf31ec",
+    "unity/AVSimulation/Assets/Settings/SampleSceneProfile.asset": "a8677d4bac051d24caa11cd622e39f968155ee277bfce132274f1de225692fe9",
+    "unity/AVSimulation/Assets/Settings/SampleSceneProfile.asset.meta": "2e23abc214069f0adbf2b2207f1db54be7876629ec2a3681d0f4aa5b61622ef0",
+    "unity/AVSimulation/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset": "dbf94469422b1c760ef3bb7256d80043033854aa45886ce6d2338018f4c0f01b",
+    "unity/AVSimulation/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset.meta": "f61661d8bc8dbe531daf09f6211ef978c7ba145c9207c8e76524396ae0722d7c",
+    "unity/AVSimulation/Assets/Tests.meta": "233926e3e01e5e2aff9d194a3f464621519377b2afde6cc84b49ebb89674ec02",
+    "unity/AVSimulation/Assets/Textures.meta": "541aa66ce63342946a1e01db08c7a6aac24ed14b35413c2b0c157df06eeecd81",
+    "unity/AVSimulation/Assets/TutorialInfo.meta": "07f022e5932c833d026e020b27d73452ebd781993b616d76003494af1e140946",
+    "unity/AVSimulation/Assets/TutorialInfo/Icons.meta": "546e7d7af6b4d5e17d284c8f1188d05472e681911b8359905ee9b9e20769a106",
+    "unity/AVSimulation/Assets/TutorialInfo/Icons/URP.png": "1d17a9ff3537859abe2c008603d29d90cf43191ae77aa386167cc65e53ba03d9",
+    "unity/AVSimulation/Assets/TutorialInfo/Icons/URP.png.meta": "b330f1fcfc4e6ceccc95fc34a38434141603469b135633e1c4e8a03c19f9fdbc",
+    "unity/AVSimulation/Assets/TutorialInfo/Layout.wlt": "0a18bf035aa7ce914f19f7ce6b60a5a2d33e2371af6f492a8ea7a1bc78755b8b",
+    "unity/AVSimulation/Assets/TutorialInfo/Layout.wlt.meta": "b8745a251df078ffa75dbaac0c4c6debecb61ab306b5b119a490ce6c635a11d8",
+    "unity/AVSimulation/Assets/TutorialInfo/Scripts.meta": "930d0c8276cea1559a3e315f8500ea6ca8b58d980eee3b44aaa1d461742c47e0",
+    "unity/AVSimulation/Assets/TutorialInfo/Scripts/Editor.meta": "7036bdbc8af05799b5fd508484343b35c28a68b390198da4673d34357d7d667f",
+    "unity/AVSimulation/Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs": "d2023934bc2be23af69cd930ade85eff41c5db0a6f6666b05324b975befdb5b5",
+    "unity/AVSimulation/Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs.meta": "f59080b424c16fa13edd105bf006fdbad98c11fce0c921043e63c8877f144cd9",
+    "unity/AVSimulation/Assets/TutorialInfo/Scripts/Readme.cs": "c09c93844f93eb252a6fb39c222d169c63a63e96008fd040b9e7628c3e7ccc2e",
+    "unity/AVSimulation/Assets/TutorialInfo/Scripts/Readme.cs.meta": "80a3df9969fab6e656583ee9bbca884d0507e2b7de3417f6ea3118fba901cd60",
+    "unity/AVSimulation/Assets/_Recovery.meta": "f44910916d27980978ee3593f56487659db3e8f9473098768dce7e92691ab14c",
+    "unity/AVSimulation/Packages/manifest.json": "aa50c2089f57f5c88cd91ef7bccba65338f45447f5701a5305f481b40249379b",
+    "unity/AVSimulation/Packages/packages-lock.json": "5025f646133194e8f2a64ad5eadecb3be9b67d02c991640d89db0c62a33311d1",
+    "unity/AVSimulation/ProjectSettings/AudioManager.asset": "aeedeb3243f07b61dbbe854aa08b5ef6f0b5274dd9852ad9f6129dde3e105a31",
+    "unity/AVSimulation/ProjectSettings/ClusterInputManager.asset": "40e65dd214bf254955d2c8829ca8ce2130fd3510485560ce012e9a1ddd93e623",
+    "unity/AVSimulation/ProjectSettings/DynamicsManager.asset": "245badf7db822820e83f5ad2f0e22e09bd28ee7be14ce8aa0a95f9e415b26c1a",
+    "unity/AVSimulation/ProjectSettings/EditorBuildSettings.asset": "71ed281bf08b90f8911f8bb96653dbd68e1c620ec1266094c6e959b66bec40f0",
+    "unity/AVSimulation/ProjectSettings/EditorSettings.asset": "32d6a9be4c9aa9795a96bd951820a2d9be1bfefab82ed05a5db111af0863938f",
+    "unity/AVSimulation/ProjectSettings/GraphicsSettings.asset": "6736f33dc62c35b0e7a88e275242080bc7a1d94c91154d18fceb332b661a6bce",
+    "unity/AVSimulation/ProjectSettings/InputManager.asset": "7a1bb836a1008d26d0860d143e9d9df7ca41731d30a72901b518063819c62df2",
+    "unity/AVSimulation/ProjectSettings/MemorySettings.asset": "1e8379a461b10ae09f3f696911088c16875d63e87ed5f2d95df9e1892703f9fd",
+    "unity/AVSimulation/ProjectSettings/MultiplayerManager.asset": "aba89fd1a1ddad182727ad82727e536d27372e90328a8196da2a4560398983dd",
+    "unity/AVSimulation/ProjectSettings/NavMeshAreas.asset": "80106cfa7e6181a1928b142c075f3e510d527441e3d79bc83590e4ac91e7cd66",
+    "unity/AVSimulation/ProjectSettings/PackageManagerSettings.asset": "a7dabba589abe7fc2b45bd3d3fba3fe9be97043492703f716da2d9131c13a807",
+    "unity/AVSimulation/ProjectSettings/Packages/com.unity.dedicated-server/MultiplayerRolesSettings.asset": "66f5310616983159b47ac6b1dfa249b1ea29385b1cecf077e5d596132fc5f0d8",
+    "unity/AVSimulation/ProjectSettings/Physics2DSettings.asset": "e3cbdbf0be15244b7b67d2f07bdb8e8981911c11a8c7fe8035f5261272fec658",
+    "unity/AVSimulation/ProjectSettings/PresetManager.asset": "29c125923fe6e29f90190d4fce1c82d660e7051546e2c9d02908d18c9cf2436c",
+    "unity/AVSimulation/ProjectSettings/ProjectSettings.asset": "f9b333efd80819cb3ad66be1b9a81004b9190d8e5b1f8eda683d837fb7830160",
+    "unity/AVSimulation/ProjectSettings/ProjectVersion.txt": "1378d2e073601f5c7acf18b6f191225922c87c6a591aab460e503fe0b8d80f21",
+    "unity/AVSimulation/ProjectSettings/QualitySettings.asset": "6814d6cc3eb850dd7d2a069a8b17ba9f7591deba8b1758a855978bd9c8627643",
+    "unity/AVSimulation/ProjectSettings/SceneTemplateSettings.json": "bb9098b3bfcde78d93e264b96f7b77b5430e64e8c57a7aad7f5a5d9c3945e16a",
+    "unity/AVSimulation/ProjectSettings/ShaderGraphSettings.asset": "cdba1e5d65bcf6e3269d76ed3e60b6c21f98322002996642c9d74f1eb89f6b91",
+    "unity/AVSimulation/ProjectSettings/TagManager.asset": "23fc56b484aa3d7edf5914cd3591f7a823ccef5e3f3496f8a51f30388ead63dc",
+    "unity/AVSimulation/ProjectSettings/TimeManager.asset": "1a83e54adbbda7c9f4851103a0c6ab7f6448a3343d4ea5b7620452fa08416ecd",
+    "unity/AVSimulation/ProjectSettings/TimelineSettings.asset": "de43ff94910a26c658e7228213b553ac66f7c5d27cb513c3bc6ba2924eb0455c",
+    "unity/AVSimulation/ProjectSettings/URPProjectSettings.asset": "c317fe22b9488785c0611f0642429922e5d324430d929bffb41648130f30c218",
+    "unity/AVSimulation/ProjectSettings/UnityConnectSettings.asset": "98f142992d8a623501c99648e1b7363adca08b67bb50390b566df368d00bc9a0",
+    "unity/AVSimulation/ProjectSettings/VFXManager.asset": "f066c6483919961332415ee64204f74fe52f38c02e82892eb02b7a5b2e381f0e",
+    "unity/AVSimulation/ProjectSettings/VersionControlSettings.asset": "e7bda45bf7a394745fee1316e6c71fa676004d591ad1f3aa247fd3e4ceb86071",
+    "unity/AVSimulation/ProjectSettings/XRSettings.asset": "edd2beb4a2e388312b4b7da241aa51070434005d82c59363f1237dd2e567585f"
+  },
+  "probe_sha256": "5cf61d0db603e008fa94eaae357193f71ae4311bf166bb62d62754f62e50dc54",
+  "editor_helper_sha256": "0205bc8cd66c6dfcb03dc6b84644d159d27d45f3f4f2792e46f7e8d4357d6cce",
+  "drive_started": false
+}

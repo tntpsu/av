@@ -1,0 +1,157 @@
+[
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/plan.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/plan.json",
+    "sha256": "b8766d5d8c27d89149a1212b0f9e4c51bed9153c38a829c07d8914c4817d7e92"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/independent-qualification/qualification.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/qualification.json",
+    "sha256": "9d09102d0b64b4f219180427362ed1e82ec9f399ce0d1d0a79409b4372513d6f"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/admission-traffic-exit-c9/plan.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/enabled/plan.json",
+    "sha256": "ed1a170bed56ebb4ffa754bbd8c79d9696061a606f9068a81587c51000cd00f1"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/awake_yield_behind/receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/awake_yield_behind/receipt.json",
+    "sha256": "0c549553b0df0b7f461358e2fc194416c625a9a44f1ce224530be56940231744"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/awake_yield_behind/storage-admission.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/awake_yield_behind/storage-admission.json",
+    "sha256": "c58a09da898ae8752f3e179cbed16acce5c7fc2cb48af458a687d93d13b5c9fa"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/awake_yield_behind/assessment/report.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/awake_yield_behind/assessment/report.json",
+    "sha256": "f650875658a980bb3e548f9fd06e5d97069a6257ad9b44e2a51fc71b222da357"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/awake_available_gap/receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/awake_available_gap/receipt.json",
+    "sha256": "482be13fb24bf48496101a7563074d95661a20732c0705fb1e0002d2f046569d"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/awake_available_gap/storage-admission.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/awake_available_gap/storage-admission.json",
+    "sha256": "5d6c1faa3384176571c6363a74be89d31f6e1ef48ba726a1ce35113c44d46b47"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/awake_available_gap/assessment/report.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/awake_available_gap/assessment/report.json",
+    "sha256": "3e52a5184b03c2304d6ec2d52d3bab6cc8547c198276cec1858898ab80f8b76d"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/awake_braking_follow/receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/awake_braking_follow/receipt.json",
+    "sha256": "e3cc12ad4df29cf05e85e1df413fa47bda7a21bf17b01b1b56a6b596a1625ebb"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/awake_braking_follow/storage-admission.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/awake_braking_follow/storage-admission.json",
+    "sha256": "1e9e7609f27c957917f941e69e4b6d08a5a8a3f250ce75d7c42fab523eaa212a"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/awake_braking_follow/assessment/report.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/awake_braking_follow/assessment/report.json",
+    "sha256": "7db201d474ab686f98a3f04e74e1a6322a9f0e3a2170c2a1efc6875539c691e7"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/asleep_yield_behind/receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/asleep_yield_behind/receipt.json",
+    "sha256": "a3d5e6915dd607d92c9c53397339505452f688c31b885c75d231cf22bbc905c3"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/asleep_yield_behind/storage-admission.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/asleep_yield_behind/storage-admission.json",
+    "sha256": "d496926a9c5b13688716ab10cdaf02301361899eaa20a537d1ee511d93ab9db0"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/asleep_yield_behind/assessment/report.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/asleep_yield_behind/assessment/report.json",
+    "sha256": "8ad95f9575cdd5ec89ac60dd3cb32669c6060f461a217a5ee5c50811da686dbe"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/asleep_available_gap/receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/asleep_available_gap/receipt.json",
+    "sha256": "af2badc0663ae8be43084177266fc033aabb155ff28ee51db2f0673d3f329a85"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/asleep_available_gap/storage-admission.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/asleep_available_gap/storage-admission.json",
+    "sha256": "067e8c32bbc7b43aaa770c7efd591a88e64e9f59c95b11110826ca3584ffc407"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/asleep_available_gap/assessment/report.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/asleep_available_gap/assessment/report.json",
+    "sha256": "41c1a3f50c964e1d0508e89ce25d093fdf14f447bf5d79e159c16bc3decb9bec"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/asleep_braking_follow/receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/asleep_braking_follow/receipt.json",
+    "sha256": "5b0d285db403b37bad31d1f627384291389e460d156b32771c3f0cb03a8927c2"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/asleep_braking_follow/storage-admission.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/asleep_braking_follow/storage-admission.json",
+    "sha256": "ac07d5f2f20cae8547353da76835a74196758d65e2b68a82adb7de192afd5f0d"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/holdout-traffic-exit-c9/asleep_braking_follow/assessment/report.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model/asleep_braking_follow/assessment/report.json",
+    "sha256": "2b30026fa85ffc9ecc0b6e0d0d7c9b60fff9abb34b12050bb4f1fd8064187ca1"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/admission-traffic-exit-c9/awake_enabled/receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/enabled/awake_enabled/receipt.json",
+    "sha256": "4dba34fccbd4c04059e2cc5271acff62219da673cd4dfe5b71309d17eb0078f7"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/admission-traffic-exit-c9/awake_enabled/storage-admission.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/enabled/awake_enabled/storage-admission.json",
+    "sha256": "165959398fa93e484ee7a82694eacb0181d50656023cef258d68269aebf91e4c"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/admission-traffic-exit-c9/awake_enabled/assessment/report.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/enabled/awake_enabled/assessment/report.json",
+    "sha256": "1ec7ffa642720c2756eb2eb7f7de2acd0ec000de0a134c27de5728bbf2513b37"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/ci-receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/ci-receipt.json",
+    "sha256": "55093e32e1465f900523f100f62bd6634ec0eb6e9feb37736c900e9c8915d07f"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/six-model-summary.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/six-model-summary.json",
+    "sha256": "cfe3c370a2d289061f0c237fda1444c848fe00afe307bf7dbc45c099b139bae0"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/model-preflight.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/model-preflight.json",
+    "sha256": "560182315a3849b1a07bc572ca7568466e55c697ced01330ab7f5000e62bc17a"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/delivery-diagnosis-c9.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/delivery-diagnosis-c9.json",
+    "sha256": "8d02af6ed136e44445aadbe21eea9cb78a19ca2e2499ff71b1f8b68a339a9f42"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/cadence-enabled-c9.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/cadence-enabled-c9.json",
+    "sha256": "adaf9653c7fff276af55f30e764a0314245e5510e985050b25cc53dc59a5ec48"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/enabled-awake-contract.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/enabled-awake-contract.json",
+    "sha256": "0a8ba025a6ba185af63686e5eee053823321cac7d2ecd543dc0bba8aad3e3022"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/admission-traffic-exit-c9/awake_enabled/coordination-driving-evidence.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/outcome/enabled/awake_enabled/coordination-driving-evidence.json",
+    "sha256": "09ed38000d40974b21d28cd73a55ca03ac964cd0bc0867f6ae9f24e74994292d"
+  }
+]
