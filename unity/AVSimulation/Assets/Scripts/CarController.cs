@@ -2269,6 +2269,7 @@ public class VehicleState
     public float[] trafficActorReaction = new float[0];
     public float[] trafficActorSpeedMps = new float[0];
     public float[] trafficActorDesiredSpeedMps = new float[0];
+    public bool[] trafficActorDesiredSpeedInitialized = new bool[0];
     public float[] trafficActorIdmAccelMps2 = new float[0];
     public float[] trafficActorLeaderGapM = new float[0];
     public float[] trafficActorLeaderKind = new float[0];

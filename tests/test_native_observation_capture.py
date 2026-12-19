@@ -19,7 +19,8 @@ def raw(t=1., frame=50):
         position=dict(x=1., y=2., z=3.), rotation=dict(x=0., y=0., z=0., w=1.),
         velocity=dict(x=0., y=0., z=12.), speed=12.,
         trafficActorStationM=[100., 200.], trafficActorSpeedMps=[9., 9.],
-        trafficActorDesiredSpeedMps=[9., 9.], trafficActorIdmAccelMps2=[0., 0.],
+        trafficActorDesiredSpeedMps=[9., 9.], trafficActorDesiredSpeedInitialized=[True, True],
+        trafficActorIdmAccelMps2=[0., 0.],
         trafficActorLeaderKind=[0, 0], trafficActorReaction=[1, 1],
         egoAppliedIndicationJson='{}', responseDepartureExperimentJson='{}',
         trafficDriverResponseObservationJson='{}', trafficDriverResponseAuditJson='{}')

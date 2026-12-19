@@ -190,3 +190,113 @@ def test_noninteger_receipt_counts_do_not_establish_complete_capture(recording):
         meta['recording_provenance']['native_observation_evidence']['received_packets']=3.0
         f.attrs['metadata']=json.dumps(meta)
         with pytest.raises(ValueError,match='integer native receipt counts'):load(f,recording)
+
+
+
+def startup_packet():
+    p=packet(10.,500)
+    p['trafficActorDesiredSpeedInitialized']=[False,False]
+    p['trafficActorSpeedMps']=[0.,0.];p['trafficActorDesiredSpeedMps']=[0.,0.]
+    p['trafficActorIdmAccelMps2']=[0.,0.];p['speed']=1.;p['velocity']=dict(x=0.,y=0.,z=1.)
+    p['egoAppliedIndicationJson']=''
+    o=json.loads(p['trafficDriverResponseObservationJson'])
+    for a in o['actors']:a.update(baseDesiredMps=0.,effectiveDesiredMps=0.)
+    p['trafficDriverResponseObservationJson']=json.dumps(o)
+    m=json.loads(p['responseDepartureExperimentJson']);m.update(native_samples=0,bounds_valid=False,maximum_observed_own_speed_mps=0.)
+    p['responseDepartureExperimentJson']=json.dumps(m)
+    return p
+
+
+def set_startup(f,recording):
+    p=startup_packet();ds=f['native_observations/packets_json'];r=json.loads(ds[0]);r['packet']=p;ds[0]=json.dumps(r)
+    f['vehicle/speed'][0]=p['speed']
+    f['vehicle/traffic_actor_speed_mps'][0,:2]=[0.,0.]
+    f['vehicle/traffic_actor_desired_speed_mps'][0,:2]=[0.,0.]
+    f['vehicle/ego_applied_indication_json'][0]=''
+    f['vehicle/traffic_driver_response_observation_json'][0]=p['trafficDriverResponseObservationJson']
+    f['vehicle/response_departure_experiment_json'][0]=p['responseDepartureExperimentJson']
+    recording[3]['signal_start_time_s']=60.
+
+
+def test_actual_uninitialized_prefix_keeps_measured_zeros_and_original_camera_interval(recording):
+    with h5py.File(recording[0],'r+') as f:set_startup(f,recording)
+    with h5py.File(recording[0],'r') as f:
+        before=f['native_observations/packets_json'][:].tolist();result=load(f,recording)
+        assert result.times.tolist()==[10.,10.18,10.22]
+        assert result.actor_speeds[0].tolist()==[0.,0.]
+        assert result.source_packets[0]['trafficActorDesiredSpeedMps']==[0.,0.]
+        assert result.evidence()['uninitialized_receipts']==1
+        assert result.evidence()['registered_interval']=='original camera-body first through last epoch'
+        assert f['native_observations/packets_json'][:].tolist()==before
+
+
+@pytest.mark.parametrize('fault',['missing','numeric_flag','partial','rewound','wrong_initialized_base',
+    'moving_speed','moving_desire','moving_accel','response','applied_command','claimed_monitor','late_startup','old_schema'])
+def test_initialization_cannot_hide_missing_or_changed_native_state(recording,fault):
+    with h5py.File(recording[0],'r+') as f:
+        set_startup(f,recording);ds=f['native_observations/packets_json'];row=json.loads(ds[0]);p=row['packet']
+        if fault=='missing':p['trafficActorDesiredSpeedInitialized']=None
+        elif fault=='numeric_flag':p['trafficActorDesiredSpeedInitialized']=[0,0]
+        elif fault=='partial':p['trafficActorDesiredSpeedInitialized']=[False,True]
+        elif fault=='rewound':
+            other=json.loads(ds[1]);other['packet']['trafficActorDesiredSpeedInitialized']=[False,False]
+            ds[1]=json.dumps(other);p['trafficActorDesiredSpeedInitialized']=[True,True]
+            o=json.loads(p['trafficDriverResponseObservationJson'])
+            for a in o['actors']:a.update(baseDesiredMps=9.,effectiveDesiredMps=9.)
+            p['trafficDriverResponseObservationJson']=json.dumps(o);p['trafficActorDesiredSpeedMps']=[9.,9.]
+        elif fault=='wrong_initialized_base':p['trafficActorDesiredSpeedInitialized']=[True,True]
+        elif fault.startswith('moving_'):
+            p[{'moving_speed':'trafficActorSpeedMps','moving_desire':'trafficActorDesiredSpeedMps','moving_accel':'trafficActorIdmAccelMps2'}[fault]][0]=.001
+        elif fault=='response':
+            o=json.loads(p['trafficDriverResponseObservationJson']);o.update(targetLane=2,side=1)
+            p['trafficDriverResponseObservationJson']=json.dumps(o)
+        elif fault=='applied_command':p['egoAppliedIndicationJson']=json.dumps(dict(schema='native_applied_indication_v1',accepted=True,target_lane=-1,side=0,trace_seq=1,last_event_seq=0,events=[]))
+        elif fault=='claimed_monitor':
+            m=json.loads(p['responseDepartureExperimentJson']);m['native_samples']=1;p['responseDepartureExperimentJson']=json.dumps(m)
+        elif fault=='late_startup':recording[3]['signal_start_time_s']=10.
+        elif fault=='old_schema':row['schema']='recorded_native_vehicle_receipt_v1'
+        ds[0]=json.dumps(row)
+        with pytest.raises(ValueError):load(f,recording)
+
+
+def test_pre_initialization_station_cannot_move(recording):
+    with h5py.File(recording[0],'r+') as f:
+        set_startup(f,recording);ds=f['native_observations/packets_json']
+        first=json.loads(ds[0]);second=json.loads(ds[1]);p=startup_packet()
+        p.update(physicsClockJson=packet(10.18,509)['physicsClockJson'],unityFrameCount=509)
+        for key in ('trafficDriverResponseObservationJson','trafficDriverResponseAuditJson','responseDepartureExperimentJson'):
+            obj=json.loads(p[key]);obj['unityFrameCount' if key!='responseDepartureExperimentJson' else 'unity_frame_count']=509
+            if key=='responseDepartureExperimentJson':obj['physics_time_s']=10.18
+            p[key]=json.dumps(obj)
+        p['trafficActorStationM'][0]+=.001;second['packet']=p;ds[1]=json.dumps(second)
+        with pytest.raises(ValueError,match='cannot change station'):load(f,recording)
+
+
+def test_v1_recording_never_acquires_v2_initialization_credit(recording):
+    recording[1]['native_observation_policy']='recorded_vehicle_get_receipts_v1'
+    with h5py.File(recording[0],'r') as f,pytest.raises(ValueError,match='Prospectively pinned'):
+        load(f,recording)
+
+
+def test_all_uninitialized_receipts_cannot_complete_a_drive(recording):
+    with h5py.File(recording[0],'r+') as f:
+        set_startup(f,recording);ds=f['native_observations/packets_json']
+        for i in (1,2):
+            row=json.loads(ds[i]);old=row['packet'];p=startup_packet()
+            p['physicsClockJson']=old['physicsClockJson'];p['unityFrameCount']=old['unityFrameCount']
+            for key in ('trafficDriverResponseObservationJson','trafficDriverResponseAuditJson','responseDepartureExperimentJson'):
+                value=json.loads(p[key]);value['unity_frame_count' if key=='responseDepartureExperimentJson' else 'unityFrameCount']=p['unityFrameCount']
+                if key=='responseDepartureExperimentJson':value['physics_time_s']=json.loads(p['physicsClockJson'])['physics_time_s']
+                p[key]=json.dumps(value)
+            row['packet']=p;ds[i]=json.dumps(row)
+        with pytest.raises(ValueError,match='initialization was never observed'):load(f,recording)
+
+
+def test_off_control_keeps_actual_startup_truth_without_response_authority(recording):
+    with h5py.File(recording[0],'r+') as f:set_startup(f,recording)
+    _,case,domain,scope=recording;case['source_selection']='no_request_off_control'
+    with h5py.File(recording[0],'r') as f:
+        result=load_native_truth(f,case,domain,scope=scope)
+        assert result.evidence()['uninitialized_receipts']==1
+        assert result.evidence()['command_authority'] is False
+        assert result.actor_speeds[0].tolist()==[0.,0.]

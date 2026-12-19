@@ -7,12 +7,13 @@ from copy import deepcopy
 from dataclasses import dataclass
 import json
 
-POLICY = 'recorded_vehicle_get_receipts_v1'
-SCHEMA = 'recorded_native_vehicle_receipt_v1'
+POLICY = 'recorded_vehicle_get_receipts_v2'
+SCHEMA = 'recorded_native_vehicle_receipt_v2'
 FIELDS = (
     'unityFrameCount', 'physicsClockJson', 'position', 'rotation', 'velocity', 'speed',
     'trafficActorStationM', 'trafficActorSpeedMps',
-    'trafficActorDesiredSpeedMps', 'trafficActorIdmAccelMps2', 'trafficActorLeaderKind',
+    'trafficActorDesiredSpeedMps', 'trafficActorDesiredSpeedInitialized',
+    'trafficActorIdmAccelMps2', 'trafficActorLeaderKind',
     'trafficActorReaction', 'egoAppliedIndicationJson', 'responseDepartureExperimentJson',
     'trafficDriverResponseObservationJson', 'trafficDriverResponseAuditJson',
 )

@@ -1566,3 +1566,9 @@ and stop on a functional failure. Never deserialize archived controller inputs.
 ## C31 native observation compatibility
 
 `tools/response_prediction_validation.py`, `tools/response_holdout_qualification.py` and `tools/response_selective_design.py` pass the optional native truth argument only for a prospectively declared, successfully verified receipt channel. Legacy cases retain their original analyzer/source-audit call signature. A declared new policy never falls back when its channel is missing or invalid. Existing camera, physical, duration and error gates are unchanged. [Retained full-suite failure and correction](../data/reports/o4_response_holdout_c31_2026_12_18/native-observation-legacy-wiring/README.md).
+
+## C31 actual actor initialization observations
+
+The native `TrackWaypointFollower.DesiredSpeedInitialized` observation latches at the existing first profile/dynamics step. `AVBridge` publishes `trafficActorDesiredSpeedInitialized` through the native vehicle state; the Python bridge preserves strict booleans. This field supplies no planner or controller input.
+
+The explicit receipt capture now uses `recorded_vehicle_get_receipts_v2` / `recorded_native_vehicle_receipt_v2`. `tools/response_native_observation_truth.py` requires the original complete flags. It retains actual zero startup state, rejects partial/reset initialization, movement/response/command claims while uninitialized, and requires the real transition before applying the unchanged initialized preference contract. The whole original camera interval, actual body samples, physical monitor and numerical/error/source gates remain. Old v1 recordings cannot receive v2 credit; missing flags never become initialized defaults. Fresh cases must pin v2 before acquisition. [Retained failure and tests](../data/reports/o4_response_holdout_c31_2026_12_18/native-response-initialization/README.md).

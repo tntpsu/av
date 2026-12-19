@@ -62,11 +62,13 @@ class NativeTruth:
     recording_sha256: str
     case_id: str
     recorded_receipts: int
+    uninitialized_receipts: int = 0
     policy: str = POLICY
 
     def evidence(self):
         return dict(policy=self.policy, actual_receipts=len(self.times),
             recorded_receipts=self.recorded_receipts,
+            uninitialized_receipts=self.uninitialized_receipts,
             outside_registered_interval_receipts=self.recorded_receipts-len(self.times),
             first_physics_s=float(self.times[0]), last_physics_s=float(self.times[-1]),
             maximum_gap_s=float(np.diff(self.times).max()),
@@ -123,6 +125,9 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
     all_samples = []
     selected = []
     native_history = []
+    initialized_seen = False
+    startup_station = None
+    uninitialized_receipts = 0
     for index, encoded in enumerate(dataset):
         receipt = _json(encoded)
         if (set(receipt) != {'schema', 'receipt_seq', 'received_monotonic_ns', 'capture_site', 'packet'}
@@ -185,9 +190,39 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
             raise ValueError('Native receipt differs from the registered truth world')
         if observed['signalProbe'] is not False:
             raise ValueError('Native receipt cannot substitute a signal probe')
+        initialized = raw['trafficActorDesiredSpeedInitialized']
+        if (type(initialized) is not list or len(initialized) != n
+                or any(type(value) is not bool for value in initialized)):
+            raise ValueError('Complete original native initialization flags required')
+        ready = all(initialized)
+        if not ready:
+            if any(initialized) or initialized_seen:
+                raise ValueError('Native actor initialization is partial or rewound')
+            # Actual pre-first-step samples remain in truth, with their actual
+            # zeros. They never impersonate the registered initialized profile.
+            if (observed['targetLane'] != -1 or observed['side'] != 0 or observed['lit'] is not False
+                    or any(np.any(arrays[key] != 0) for key in (
+                        'trafficActorSpeedMps','trafficActorDesiredSpeedMps','trafficActorIdmAccelMps2'))
+                    or any(any(actor[key] != 0 for key in (
+                        'phase','role','baseDesiredMps','effectiveDesiredMps','ageS','offsetMps','offsetRateMps2'))
+                        for actor in observed['actors'])):
+                raise ValueError('Uninitialized native actors cannot claim motion or response')
+            if startup_station is not None and not np.array_equal(startup_station, arrays['trafficActorStationM']):
+                raise ValueError('Uninitialized native actors cannot change station')
+            startup_station = arrays['trafficActorStationM'].copy()
+            if raw['egoAppliedIndicationJson']:
+                indication = _json(raw['egoAppliedIndicationJson'])
+                if (indication.get('schema') != 'native_applied_indication_v1'
+                        or indication.get('accepted') is not False or indication.get('target_lane') != -1
+                        or indication.get('side') != 0 or indication.get('trace_seq') != 0
+                        or indication.get('last_event_seq') != 0 or indication.get('events') != []):
+                    raise ValueError('Uninitialized native actors cannot follow an applied command')
+            uninitialized_receipts += 1
+        else:
+            initialized_seen = True
         for j, actor in enumerate(observed['actors']):
             if (actor['capable'] is not (j == subject)
-                    or actor['baseDesiredMps'] != domain.base_preferences[j][1]):
+                    or actor['baseDesiredMps'] != (domain.base_preferences[j][1] if ready else 0)):
                 raise ValueError('Native receipt response registry or base preference changed')
         if any(abs(observed['actors'][subject][key] - value) > 1e-9 for key, value in traits.items()):
             raise ValueError('Native receipt response operating traits changed')
@@ -207,6 +242,8 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
             count = monitor.get('native_samples')
             if type(count) is not int or count < 0:
                 raise ValueError('Original native receipt monitoring counter required')
+            if not ready and (count != 0 or t >= parent['signal_start_time_s']):
+                raise ValueError('Uninitialized actors cannot claim monitored response-domain coverage')
             if count > 0 and (monitor.get('bounds_valid') is not True
                     or not 0 <= _number(monitor.get('maximum_observed_own_speed_mps')) <= maximum_own):
                 raise ValueError('Original native receipt monitoring bounds required')
@@ -217,6 +254,8 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
                            for a in observed['actors'])):
                 raise ValueError('Off-control native receipt has an actual response or indication')
         selected.append(sample)
+    if not initialized_seen:
+        raise ValueError('Original native actor initialization was never observed')
     if len(selected) < 2 or selected[0]['time'] != first or selected[-1]['time'] != last:
         raise ValueError('Native receipts must cover both unchanged registered camera-body endpoints')
     # Preserve every original camera body observation and its exact storage form.
@@ -282,7 +321,7 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
         actor_stations=station, actor_speeds=actor_speed, counts=np.full(len(selected), n),
         source_packets=tuple(s['raw'] for s in selected), original_camera_times=camera_times,
         recording_path=str(Path(f.filename).resolve()), recording_sha256=_file_sha(f.filename), case_id=case['id'],
-        recorded_receipts=len(dataset))
+        recorded_receipts=len(dataset), uninitialized_receipts=uninitialized_receipts)
 
 
 def _file_sha(path):

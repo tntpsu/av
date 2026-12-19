@@ -19,7 +19,7 @@ from datetime import datetime
 import numpy as np
 from fastapi import FastAPI, File, Form, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool
 import uvicorn
 from PIL import Image
 from starlette.responses import Response
@@ -2610,6 +2610,7 @@ class VehicleState(BaseModel):
     trafficActorReaction: list[float] = []
     trafficActorSpeedMps: list[float] = []
     trafficActorDesiredSpeedMps: list[float] = []
+    trafficActorDesiredSpeedInitialized: list[StrictBool] = []
     trafficActorIdmAccelMps2: list[float] = []
     trafficActorLeaderGapM: list[float] = []
     trafficActorLeaderKind: list[float] = []

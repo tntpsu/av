@@ -3210,6 +3210,7 @@ private float? lastCarT = null;
     {
         int m = trafficActors.Count;
         float[] r = new float[m], v = new float[m], v0 = new float[m], acc = new float[m], gap = new float[m], kind = new float[m], station = new float[m];
+        bool[] initialized = new bool[m];
         for (int i = 0; i < m; i++)
         {
             TrackWaypointFollower f = trafficActors[i] != null ? trafficActors[i].GetComponent<TrackWaypointFollower>() : null;
@@ -3218,12 +3219,14 @@ private float? lastCarT = null;
             float h1, h2, h3, off, s;
             if (groundTruthReporter != null && groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(trafficActors[i].transform.position, trafficActors[i].transform.forward.normalized, out h1, out h2, out h3, out off, out s))
                 station[i] = s;
+            initialized[i] = f.DesiredSpeedInitialized;
             r[i] = f.reactionIdm ? 1f : 0f; v[i] = f.CurrentSpeed; v0[i] = f.DesiredSpeed; acc[i] = f.reactionIdm ? f.IdmAccel : 0f;
             gap[i] = f.reactionIdm ? f.LeaderGapM : -1f; kind[i] = f.reactionIdm ? f.LeaderKind : 0f;
         }
         state.trafficActorReaction = r; state.trafficActorSpeedMps = v; state.trafficActorDesiredSpeedMps = v0;
         state.trafficActorIdmAccelMps2 = acc; state.trafficActorLeaderGapM = gap; state.trafficActorLeaderKind = kind;
         state.trafficActorStationM = station;
+        state.trafficActorDesiredSpeedInitialized = initialized;
         PopulateDriverResponseState(state);
     }
 

@@ -305,4 +305,56 @@ public class DriverGapResponseTests
         finally {UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(road);}
     }
 
+
+    [TestCase(false,false)] [TestCase(false,true)] [TestCase(true,false)] [TestCase(true,true)]
+    public void DesiredSpeedReadinessRequiresTheActualFirstDynamicsStep(bool movement,bool path)
+    {
+        var go=new GameObject("desired-speed-readiness");
+        try {
+            var f=go.AddComponent<TrackWaypointFollower>();
+            typeof(TrackWaypointFollower).GetMethod("Awake",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(f,null);
+            go.GetComponent<SpeedProfiler>().Initialise(new LeadVehicleConfig {speedProfileType="constant",speedMps=9});
+            f.reactionIdm=true;f.loop=false;f.isMovementEnabled=movement;
+            if(path) {
+                f.waypoints=new System.Collections.Generic.List<Vector3>{Vector3.zero,Vector3.forward*100};
+                f.SetArcDistance(0,new System.Collections.Generic.List<float>{0,100});
+            }
+            Assert.IsFalse(f.DesiredSpeedInitialized);Assert.AreEqual(0,f.BaseDesiredSpeed);Assert.AreEqual(0,f.CurrentSpeed);
+            var step=typeof(TrackWaypointFollower).GetMethod("FixedUpdate",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+            step.Invoke(f,null);
+            Assert.AreEqual(movement&&path,f.DesiredSpeedInitialized);
+            Assert.AreEqual(movement&&path?9:0,f.BaseDesiredSpeed);Assert.AreEqual(movement&&path?9:0,f.DesiredSpeed);
+            Assert.AreEqual(movement&&path?9:0,f.CurrentSpeed);Assert.AreEqual(0,f.IdmAccel);
+            f.isMovementEnabled=false;step.Invoke(f,null);
+            Assert.AreEqual(movement&&path,f.DesiredSpeedInitialized); // observation latch, never a movement switch
+        }
+        finally {UnityEngine.Object.DestroyImmediate(go);}
+    }
+
+    [Test]
+    public void ActualBridgePublishesTheNativeInitializationTransitionAsBooleans()
+    {
+        var root=new GameObject("initialization-observation-bridge");var actorObject=new GameObject("initialization-observation-actor");
+        try {
+            var actor=actorObject.AddComponent<LeadVehicle>();var f=actorObject.GetComponent<TrackWaypointFollower>();
+            typeof(TrackWaypointFollower).GetMethod("Awake",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(f,null);
+            actorObject.GetComponent<SpeedProfiler>().Initialise(new LeadVehicleConfig {speedProfileType="constant",speedMps=9});
+            f.reactionIdm=true;f.loop=false;f.waypoints=new System.Collections.Generic.List<Vector3>{Vector3.zero,Vector3.forward*100};
+            f.SetArcDistance(0,new System.Collections.Generic.List<float>{0,100});
+            var bridge=root.AddComponent<AVBridge>();bridge.trafficActors.Add(actor);
+            var populate=typeof(AVBridge).GetMethod("PopulateTrafficActorState",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+            var before=new VehicleState();populate.Invoke(bridge,new object[]{before});
+            Assert.AreEqual(new[]{false},before.trafficActorDesiredSpeedInitialized);Assert.AreEqual(new[]{0f},before.trafficActorDesiredSpeedMps);
+            f.isMovementEnabled=true;
+            typeof(TrackWaypointFollower).GetMethod("FixedUpdate",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(f,null);
+            var after=new VehicleState();populate.Invoke(bridge,new object[]{after});
+            Assert.AreEqual(new[]{true},after.trafficActorDesiredSpeedInitialized);Assert.AreEqual(new[]{9f},after.trafficActorDesiredSpeedMps);
+            string first=JsonUtility.ToJson(before),second=JsonUtility.ToJson(after);
+            StringAssert.Contains("\"trafficActorDesiredSpeedInitialized\":[false]",first);
+            StringAssert.Contains("\"trafficActorDesiredSpeedInitialized\":[true]",second);
+            string output=Environment.GetEnvironmentVariable("AV_NATIVE_INITIALIZATION_TEST_OUTPUT");
+            if(!String.IsNullOrEmpty(output))System.IO.File.WriteAllText(output,"{\"before\":"+first+",\"after\":"+second+"}");
+        }
+        finally {UnityEngine.Object.DestroyImmediate(actorObject);UnityEngine.Object.DestroyImmediate(root);}
+    }
 }
