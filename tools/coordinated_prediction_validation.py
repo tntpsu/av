@@ -84,13 +84,16 @@ def completed_artifact(reference, recording):
     return prediction
 
 
-def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sha256=None):
+def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sha256=None, native_truth=None):
     path = Path(recording)
     out = Path(output)
     if out.exists():
         raise ValueError("Output must be new")
     with path.open("rb") as stream:
         before = hashlib.file_digest(stream, "sha256").hexdigest()
+    if native_truth is not None:
+        from tools.response_native_observation_truth import bind_native_truth
+        bind_native_truth(native_truth, path, recording_sha256=before)
     with h5py.File(path, "r") as f:
         clock = direct_physics_clock(f, "vehicle")
         if not clock["supported"] or not all(
@@ -178,6 +181,26 @@ def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sh
         indices = np.r_[np.flatnonzero(np.diff(times) > 0), len(times) - 1]
         unique_times = times[indices]
         values = {key: value[indices] for key, value in arrays.items()}
+        # Camera rows retain their source indices and every original eligibility
+        # and trajectory-domain test. Only independent future truth is richer.
+        camera_unique_times = unique_times
+        camera_indices = indices
+        if native_truth is not None:
+            if truth_basis != 'native_body_position_in_source_bound_straight_root_chart':
+                raise ValueError('Receipt truth needs the original source-bound straight body chart')
+            if not np.array_equal(native_truth.original_camera_times, times):
+                raise ValueError('Receipt truth changed original camera-body source indices')
+            truth_stations = (native_truth.positions - frame.point) @ frame.tangent
+            truth_stations = np.where((truth_stations >= segment.start_m)
+                & (truth_stations <= segment.end_m), truth_stations, np.nan)
+            truth_indices = np.r_[np.flatnonzero(np.diff(native_truth.times) > 0), len(native_truth.times)-1]
+            unique_times = native_truth.times[truth_indices]
+            values = {
+                'vehicle/gt_station_m': truth_stations[truth_indices],
+                'vehicle/speed': native_truth.speed[truth_indices],
+                'vehicle/traffic_actor_station_m': native_truth.actor_stations[truth_indices],
+                'vehicle/traffic_actor_speed_mps': native_truth.actor_speeds[truth_indices],
+            }
         counts = {}
         errors = []
         forecasts = []
@@ -345,7 +368,11 @@ def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sh
                 ):
                     info["outside_domain_points"] += 1
                     continue
-                lo, hi = indices[j - 1], indices[j]
+                camera_j = int(np.searchsorted(camera_unique_times, target, side='left'))
+                if camera_j == 0 or camera_j >= len(camera_unique_times):
+                    info['outside_domain_points'] += 1
+                    continue
+                lo, hi = camera_indices[camera_j - 1], camera_indices[camera_j]
                 if any(
                     feedback[k].get("road_id") != "main"
                     or not feedback[k].get("local_candidate_eligible")
@@ -435,6 +462,7 @@ def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sh
         producer_model_contexts=list(producer_contexts.values()),
         missing_model_context_forecasts=missing_contexts,
         truth_basis=truth_basis,
+        **({'native_observation_truth': native_truth.evidence()} if native_truth is not None else {}),
         **({'verified_external_purpose_boundaries':purpose_boundaries,
             'purpose_withdrawal_manifest_sha256':purpose_withdrawal_sha256} if purpose_withdrawal_sha256 is not None else {}),
         horizon_bands=bands,

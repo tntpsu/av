@@ -1,0 +1,48 @@
+{
+  "schema": "recorded_interframe_clock_gap_diagnostic_v1",
+  "source": "original recorded client command JSON only; no pickle or generated state",
+  "source_sample_count": 9224,
+  "source_writer_counts": {
+    "camera": 7839,
+    "interframe": 1385
+  },
+  "source_receipt_epoch_rewinds": 0,
+  "sorted_epoch_union_maximum_gap_s": 0.1799999362244762,
+  "original_camera_vehicle_gap_s": 0.21999992205212493,
+  "gap_filling_samples": [
+    {
+      "seq": 7674,
+      "writer": "camera",
+      "physics_s": 293.51989600340136,
+      "native_frame": 17508,
+      "vehicle_keys": [
+        "physics_clock_json",
+        "unity_frame_count"
+      ]
+    },
+    {
+      "seq": 7675,
+      "writer": "interframe",
+      "physics_s": 293.69989593962583,
+      "native_frame": 17518,
+      "vehicle_keys": [
+        "physics_clock_json",
+        "unity_frame_count"
+      ]
+    },
+    {
+      "seq": 7676,
+      "writer": "camera",
+      "physics_s": 293.7398959254535,
+      "native_frame": 17521,
+      "vehicle_keys": [
+        "physics_clock_json",
+        "unity_frame_count"
+      ]
+    }
+  ],
+  "full_body_and_actor_values_captured_at_interframe_sources": false,
+  "observation": "An actual interframe own-state epoch exists within the camera-row gap; its full own body and24actor observation is not retained by the command metadata. This diagnostic cannot create complete future truth or retroactively pass the original drive.",
+  "original_grade": "NOT_MET",
+  "qualification_credit": false
+}

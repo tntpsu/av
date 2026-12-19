@@ -111,3 +111,16 @@ Deliver the frozen prospective manifest/development ledger; native input/test/bu
 **C31 recorded producer reader and delivery diagnosis (2026-12-19):** Source2e91605 passes CI344,9243 Mac Python,4 isolated timing plus existing XPASS,83goldens and226 native checks; its new private build/loaded13mps probe is verified. The first valid350s awake acquisition remains NOT_MET because the collector used a filtered dashboard snapshot. The reader/routing correction passes232affected checks. Read-only analysis yields45,775correlated future comparisons/zero original-envelope violations, but physical grading exposes81.5330%moving camera-command availability and failed awake render cadence (36.85Hz). All failures/raw and seven unrun cases remain preserved. No model/B05 qualification; measured delivery diagnosis precedes further captures. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/recorded-producer-reader/README.md).
 
 The complete recorded startup producer is authoritative; the dashboard remains a diagnostic subset. Keep independent registration separate from development routing. Before any more native cases, isolate the observed camera-delivery/render degradation using original command clocks and canonical stage attribution, with source-bound bounded profiling if needed. Do not change the99% availability bar,200ms deadline, original model/error/speed/controller gates or the frozen failed attempts. Required code checks and exact-head CI remain pending for this grader candidate; unchanged native226/private build/probe can be reused by exact hashes.
+
+
+## Complete actual native observation capture
+
+The541bdf94recorded-duration repair covers the full350s, but its first fresh
+recovery case is retained NOT_MET: an actual interframe epoch is present in the
+journal while its complete native body/actor truth is absent from the camera-
+sampled table. The prospective receipt channel records the actual packets and
+uses them only for independent truth over the original registered interval.
+Original camera/eligibility/source/physical/12s/error/comfort gates remain.
+The376affected checks pass; required full Mac/CI and fresh eight designs are
+pending. Keep the original raw/failures/sevenunrun and independently frozen48
+separate. [Evidence and remaining work](../../data/reports/o4_response_holdout_c31_2026_12_18/complete-native-observations/README.md).

@@ -85,7 +85,7 @@ def validate_design_sources(plan):
         executable_revisions=sorted(revisions),native_players=len(players),independent_qualification_credit=False)
 
 
-def assess_off_control(f,domain,lanes,scope):
+def assess_off_control(f,domain,lanes,scope,*,native_truth=None):
     """Inspect every original row/journal, rather than an annotated OFF label."""
     import numpy as np
     from behavior.response_observation import decode_indication
@@ -95,9 +95,16 @@ def assess_off_control(f,domain,lanes,scope):
     frames=[c['unity_frame_count'] for c in clocks];times=np.asarray([c['physics_time_s'] for c in clocks],float)
     count=np.asarray(f['vehicle/traffic_actor_count'][:],int);speed=np.asarray(f['vehicle/speed'][:],float)
     actors=np.asarray(f['vehicle/traffic_actor_speed_mps'][:,:n],float)
+    source_times=times
+    if native_truth is not None:
+        from tools.response_native_observation_truth import bind_native_truth
+        bind_native_truth(native_truth,f.filename)
+        if not np.array_equal(native_truth.original_camera_times,times):
+            raise ValueError('Native receipt source changed original off-control camera rows')
+        source_times=native_truth.times
     if (len(times)<2 or len(count)!=len(times) or not np.all(count==n) or len(speed)!=len(times)
             or actors.shape!=(len(times),n) or not np.isfinite(times).all() or not np.isfinite(speed).all()
-            or not np.isfinite(actors).all() or np.any(np.diff(times)<0) or np.any(np.diff(times)>domain.maximum_source_gap_s)
+            or not np.isfinite(actors).all() or np.any(np.diff(times)<0) or np.any(np.diff(source_times)>domain.maximum_source_gap_s)
             or np.any(speed<0) or np.any(speed>scope['maximum_own_speed_mps'])
             or np.any(actors<0) or np.any(actors>scope['actor_speed_upper_mps'])):
         raise ValueError('Complete current original off-control body/actor history required')
@@ -148,7 +155,8 @@ def assess_off_control(f,domain,lanes,scope):
         failures=sorted(set(failures)),checked_rows=len(times),published_commands=len(commands),
         actual_signal_episodes=0 if not failures else None,actual_response_phases=0 if not failures else None,
         **({'inactive_startup_rows':startup} if startup else {}),
-        initial_actual_episode_role=None,model_predictions_scored=0,independent_qualification_credit=False)
+        initial_actual_episode_role=None,model_predictions_scored=0,independent_qualification_credit=False,
+        **({'native_observation_truth':native_truth.evidence()} if native_truth is not None else {}))
 
 
 def grade_off_control(plan,plan_sha,cell,entry,acquisition,acquisition_sha,output):
@@ -173,7 +181,11 @@ def grade_off_control(plan,plan_sha,cell,entry,acquisition,acquisition_sha,outpu
         times=np.asarray([_json(v)['physics_time_s'] for v in f['vehicle/physics_clock_json'][:]],float)
         if abs(times[-1]-times[0]-case['duration_s'])>domain.maximum_source_gap_s:
             raise ValueError('Complete original control duration required')
-        audit=assess_off_control(f,domain,lanes,scope)
+        native_truth=None
+        if case.get('native_observation_policy') is not None:
+            from tools.response_native_observation_truth import load_native_truth
+            native_truth=load_native_truth(f,case,domain,scope=scope)
+        audit=assess_off_control(f,domain,lanes,scope,native_truth=native_truth)
         network=recorded_network(f);root=network.curves[network.topology.root_road_id];frame=root.frame(0.)
         offset=(np.asarray(f['vehicle/position'][:],float)-frame.point)@frame.right
         center=list(root.road.section(0.).layout(0.).values())[1][0]

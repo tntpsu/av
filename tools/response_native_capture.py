@@ -100,6 +100,13 @@ def launch_command(registration,cell,entry,execution,duration):
         '--duration',str(duration),'--duration-clock','recorded_physics','--camera-stride','1','--config',execution['overlay']['path'],
         '--recording_dir',entry['recording_directory'],'--gt-ego-station-continuous','true',
         '--segmentation-checkpoint',execution['segmentation_checkpoint']['path']]
+    from tools.response_holdout_registration import _read_ref
+    from data.native_observations import POLICY as NATIVE_OBSERVATION_POLICY
+    case=_read_ref(cell['validation_case'],registration['source_sha256'])
+    if case.get('native_observation_policy') not in (None,NATIVE_OBSERVATION_POLICY):
+        raise ValueError('Unknown prospectively bound native observation policy')
+    if case.get('native_observation_policy')==NATIVE_OBSERVATION_POLICY:
+        command.append('--record-native-observations')
     return ['caffeinate',*(['-d','-u','-i'] if cell['regime']=='awake' else ['-i']),*command]
 
 

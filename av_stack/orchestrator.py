@@ -3981,7 +3981,7 @@ class AVStack:
             logger.info("Track loop verified at odometer=%.1fm (total=%.1fm).", odo, total)
         return None
 
-    def run(self, max_frames: Optional[int] = None, duration: Optional[float] = None, duration_clock: str = "wall"):
+    def run(self, max_frames: Optional[int] = None, duration: Optional[float] = None, duration_clock: str = "wall", record_native_observations: bool = False):
         """
         Run AV stack main loop.
         
@@ -4000,6 +4000,16 @@ class AVStack:
             duration_meter=recorder.enable_recorded_physics_duration(duration)
             duration_wall_start=time.monotonic()
         
+        if type(record_native_observations) is not bool:
+            raise ValueError('Native observation capture flag must be boolean')
+        if record_native_observations:
+            recorder = getattr(self, 'recorder', None)
+            attach = getattr(getattr(self, 'bridge', None), 'set_native_observation_sink', None)
+            if recorder is None or not callable(attach):
+                raise ValueError('Native observation capture requires a live recorder and bridge')
+            recorder.enable_native_observations()
+            attach(recorder.record_native_observation)
+
         # Check bridge connection with retry
         if not self._wait_for_bridge(max_retries=10, initial_delay=1.0):
             logger.error("Bridge server is not available after retries!")
@@ -14524,6 +14534,10 @@ class AVStack:
     def stop(self):
         """Stop AV stack."""
         self.running = False
+        # End the declared observation interval before worker/shutdown cleanup.
+        detach = getattr(getattr(self, 'bridge', None), 'set_native_observation_sink', None)
+        if callable(detach):
+            detach(None)
         _coord_route = getattr(self, '_exit_route_runtime', None)
         _close_prediction = getattr(_coord_route, 'close', None)
         if callable(_close_prediction):
@@ -14597,6 +14611,8 @@ def main():
                        help='Maximum duration in seconds (similar to ground_truth_follower.py)')
     parser.add_argument('--duration-clock', choices=('wall','recorded_physics'), default='wall',
                        help='Duration basis; recorded_physics measures the original recorded direct-body interval')
+    parser.add_argument('--record-native-observations', action='store_true',
+                       help='Record actual decoded native vehicle receipts for independent validation')
     parser.add_argument('--config', type=str, default=None,
                        help='Path to configuration YAML file (default: config/av_stack_config.yaml)')
     parser.add_argument('--track-yaml', type=str, default=None,
@@ -14662,7 +14678,7 @@ def main():
         pr = cProfile.Profile()
         pr.enable()
         try:
-            av_stack.run(max_frames=args.max_frames, duration=args.duration, duration_clock=args.duration_clock)
+            av_stack.run(max_frames=args.max_frames, duration=args.duration, duration_clock=args.duration_clock, record_native_observations=args.record_native_observations)
         finally:
             pr.disable()
             pr.dump_stats(str(out_p))
@@ -14672,7 +14688,7 @@ def main():
             out_p,
         )
     else:
-        av_stack.run(max_frames=args.max_frames, duration=args.duration, duration_clock=args.duration_clock)
+        av_stack.run(max_frames=args.max_frames, duration=args.duration, duration_clock=args.duration_clock, record_native_observations=args.record_native_observations)
 
 
 

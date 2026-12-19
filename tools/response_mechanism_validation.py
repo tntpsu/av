@@ -16,7 +16,7 @@ def native_monitor_progress(history):
     return True
 
 
-def assess_mechanism(f, cell, parent, parent_sha256, domain, activation, forecasts, returns):
+def assess_mechanism(f, cell, parent, parent_sha256, domain, activation, forecasts, returns, *, native_truth=None):
     from driver_response_contract import parse_observation
     from tools.exit_execution import recorded_network
     from control.acc_controller import ACCParams
@@ -34,7 +34,14 @@ def assess_mechanism(f, cell, parent, parent_sha256, domain, activation, forecas
         raise ValueError('Complete whole-drive native body/actor registry required')
     dt=np.diff(t)
     if np.any(dt<0):failures.append('nonmonotonic_native_body_history')
-    if np.any(dt>domain.maximum_source_gap_s):failures.append('original_native_source_gap_exceeded')
+    source_times=t
+    if native_truth is not None:
+        from tools.response_native_observation_truth import bind_native_truth
+        bind_native_truth(native_truth,f.filename,case_id=cell['id'])
+        if not np.array_equal(native_truth.original_camera_times,t):
+            raise ValueError('Native receipt source changed original mechanism camera rows')
+        source_times=native_truth.times
+    if np.any(np.diff(source_times)>domain.maximum_source_gap_s):failures.append('original_native_source_gap_exceeded')
     if np.any(np.diff(station,axis=0)<-2.):failures.append('actor_identity_or_station_continuity')
     residual=abs(np.diff(station,axis=0)-av[1:]*dt[:,None])
     if np.any(residual>2+12*dt[:,None]**2+1e-4):
@@ -221,4 +228,5 @@ def assess_mechanism(f, cell, parent, parent_sha256, domain, activation, forecas
         startup_unavailable_receipt_rows=startup,scored_native_phases=sorted(phases),required_native_phases=sorted(needed),
         scored_roles=sorted(roles),required_roles=sorted(required),coupling=coupling,
         native_private_truth_used_for_audit_only=True,authority=False,
-        physical_response_policy='Original 8s signed 0.25m/s physical effect; holding offset remains zero while coupled IDM motion is independently graded')
+        physical_response_policy='Original 8s signed 0.25m/s physical effect; holding offset remains zero while coupled IDM motion is independently graded',
+        **({'native_observation_truth':native_truth.evidence()} if native_truth is not None else {}))

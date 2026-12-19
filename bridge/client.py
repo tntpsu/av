@@ -67,6 +67,7 @@ class UnityBridgeClient:
         self.session = self._new_bridge_session()
         # Second session for parallel vehicle GET (Session is not thread-safe across threads).
         self._vehicle_parallel_session = self._new_bridge_session()
+        self._native_observation_sink = None
         # Persistent executor for parallel vehicle fetch — reused every frame to avoid
         # per-call thread creation/join overhead (~20-80 ms on macOS per call).
         self._parallel_executor = concurrent.futures.ThreadPoolExecutor(
@@ -471,6 +472,12 @@ class UnityBridgeClient:
         except requests.RequestException:
             return None
     
+    def set_native_observation_sink(self, sink):
+        """Attach an opt-in recorder at actual decoded vehicle GET receipts."""
+        if sink is not None and not callable(sink):
+            raise TypeError("Native observation sink must be callable or None")
+        self._native_observation_sink = sink
+
     def _sync_get_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:
         """GET /api/vehicle/state/latest using the given Session (thread-local for parallel fetch)."""
         if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
@@ -482,7 +489,7 @@ class UnityBridgeClient:
                 if include_response_history:kwargs['params']['include_response_history']=True
             response = session.get(f"{self.base_url}/api/vehicle/state/latest", **kwargs)
             response.raise_for_status()
-            return response.json()
+            data = response.json()
         except requests.exceptions.Timeout:
             return None
         except requests.exceptions.HTTPError as e:
@@ -491,6 +498,10 @@ class UnityBridgeClient:
             return None
         except requests.RequestException:
             return None
+        sink = getattr(self, "_native_observation_sink", None)
+        if sink is not None:
+            sink(data)
+        return data
 
     def get_latest_vehicle_state(self, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:
         """

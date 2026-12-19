@@ -127,6 +127,10 @@ def analyze(recording,output,case_path,*,case_sha256,registration_path=None,regi
     elif registration_path is not None or registration_sha256 is not None:
         raise ValueError('Development data cannot be relabeled through a holdout registration')
     mode={'open':1,'hold':2,'close':3}[case['truth_branch']]
+    native_truth=None
+    from data.native_observations import POLICY as NATIVE_OBSERVATION_POLICY
+    if case.get('native_observation_policy') not in (None,NATIVE_OBSERVATION_POLICY):
+        raise ValueError('Unknown prospectively registered native observation policy')
     with h5py.File(recording,'r') as f:
         config=json.loads(f['meta/runtime_config_json'][0])
         if registration is not None:
@@ -246,7 +250,14 @@ def analyze(recording,output,case_path,*,case_sha256,registration_path=None,regi
             audit=json.loads(line)
             if audit.get('modes')!=expected or audit.get('actorIds')!=list(range(len(expected))):
                 raise ValueError('Native audited world differs from the preregistered truth branch')
-    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=departure_program if departure_sha is not None else program,expected_preparation_window=window,expected_departure_sha256=departure_sha,departure_selected_only=case.get('source_selection') in ('current_source_selected_departure_or_continuation','current_source_selected_departure_return_or_continuation','current_keep_before_departure_window_or_selected_maneuver'),expected_return_sha256=return_sha,expected_return_request_id=return_request,expected_return_path=return_path,expected_return_source_time_s=return_source,expected_activation_sha256=activation_sha,expected_activation_receipt=activation_report['receipt'] if activation_report is not None else None,preselection_keep_end_s=departure['start_time_s'] if early_policy else None),purpose_withdrawal_sha256=return_sha)
+        if case.get('native_observation_policy') is not None:
+            if departure_sha is None:
+                raise ValueError('Receipt response truth requires its original registered departure parent')
+            from response_prediction_contract import load_domain
+            from tools.response_native_observation_truth import load_native_truth
+            native_truth=load_native_truth(f,case,load_domain(settings)[0],
+                parent=departure,parent_sha256=departure_sha)
+    report=analyze_executed(recording,output,project_prediction=lambda p:project_truth_branch(p,case['truth_branch'],case['signal_origin'],expected_experiment_sha256=experiment_sha,expected_program=departure_program if departure_sha is not None else program,expected_preparation_window=window,expected_departure_sha256=departure_sha,departure_selected_only=case.get('source_selection') in ('current_source_selected_departure_or_continuation','current_source_selected_departure_return_or_continuation','current_keep_before_departure_window_or_selected_maneuver'),expected_return_sha256=return_sha,expected_return_request_id=return_request,expected_return_path=return_path,expected_return_source_time_s=return_source,expected_activation_sha256=activation_sha,expected_activation_receipt=activation_report['receipt'] if activation_report is not None else None,preselection_keep_end_s=departure['start_time_s'] if early_policy else None),purpose_withdrawal_sha256=return_sha,native_truth=native_truth)
     if binding is not None:
         from tools.response_holdout_registration import verify_producer_contexts
         verify_producer_contexts(report,binding['registered_cell'])

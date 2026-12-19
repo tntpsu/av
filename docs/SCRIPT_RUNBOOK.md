@@ -1532,3 +1532,33 @@ The existing wall watchdog remains bounded; ordinary runs default to `wall`.
 No target, sampling tolerance, acceptance gate or event window is changed.
 Always verify the actual original HDF span; metadata alone cannot qualify it.
 See [preserved duration failure and diagnostics](../data/reports/o4_response_holdout_c31_2026_12_18/recorded-physics-duration/README.md).
+
+
+## C31 native receipt observation contract (2026-12-19)
+
+`av_stack/orchestrator.py --record-native-observations` is opt-in capture only.
+`bridge/client.py` supplies actual decoded vehicle GET receipts to the recorder;
+`data/native_observations.py` defines immutable packet snapshots and the policy,
+and `data/recorder.py` writes their separate channel on its existing writer.
+No images or full camera rows are synthesized, and the default flag is off.
+
+`tools/response_design_inputs.py` pins the observation policy before acquisition.
+`tools/response_native_capture.py` adds the flag only for that actual pinned case.
+`tools/response_holdout_registration.py` rejects unknown policies.
+`tools/response_native_observation_truth.py` validates original write counts,
+clock/receipt order, actual body/actor/monitor/audit data and exact camera-source
+storage, keeping the unchanged camera-body interval and0.2s source bound.
+`tools/coordinated_prediction_validation.py` keeps camera/forecast source indices
+and eligibility/route gates separate from additional independent future truth.
+`tools/response_prediction_validation.py`, `tools/response_holdout_qualification.py`,
+`tools/response_mechanism_validation.py` and `tools/response_selective_design.py`
+require that source-bound reader for declared new-policy cases; legacy cases
+retain their original semantics and cannot gain new receipt-channel credit.
+
+Run affected bridge/recorder/native-truth/prediction/registration/absence checks,
+then required full MacPython, four isolated timing plus existingXPASS,83goldens
+and exact-headCI before fresh selective driving. Unchanged native evidence can
+be reused only by exact input hashes. Full independent48drives remain separately
+frozen/scheduled overnight after selective success; protected01:30–05:30jobs and
+complete SSD reservation/floors remain required. Preserve original failures/raw
+and stop on a functional failure. Never deserialize archived controller inputs.

@@ -87,6 +87,11 @@ class DataRecorder:
         self.flush_queue: "queue.Queue[List[RecordingFrame]]" = queue.Queue()
         self.flush_stop_event = threading.Event()
         self.frame_count = 0
+        self.native_observations_enabled = False
+        self._native_observation_buffer = []
+        self._native_observation_count = 0
+        self._native_observation_error = None
+        self._native_observation_closed = False
         self.last_unity_time: Optional[float] = None
         self.last_unity_frame_count: Optional[int] = None
         self.last_record_wall_time: Optional[float] = None
@@ -5092,6 +5097,38 @@ class DataRecorder:
             provenance.update(duration_clock='recorded_physics',duration_target_s=meter.target_s)
             return meter
 
+    def enable_native_observations(self):
+        """Declare the channel before any frame or source receipt is recorded."""
+        from data.native_observations import POLICY
+        with self.frame_buffer_lock:
+            if self.native_observations_enabled or self.frame_count or self._native_observation_closed:
+                raise ValueError('Native observation capture must be enabled once before recording')
+            group = self.h5_file.create_group('native_observations')
+            group.attrs['policy'] = POLICY
+            group.create_dataset('packets_json', shape=(0,), maxshape=(None,),
+                dtype=h5py.string_dtype('utf-8'), chunks=True)
+            self.metadata.setdefault('recording_provenance', {})['native_observation_policy'] = POLICY
+            self.native_observations_enabled = True
+
+    def record_native_observation(self, raw):
+        """Queue an immutable actual receipt, independently of camera/publication."""
+        from data.native_observations import NativeObservationBatch, encode_receipt
+        with self.frame_buffer_lock:
+            if not self.native_observations_enabled or self._native_observation_closed:
+                raise RuntimeError('Native observation channel is not open')
+            self._native_observation_count += 1
+            packet = encode_receipt(raw, self._native_observation_count, time.monotonic_ns())
+            self._native_observation_buffer.append(packet)
+            if len(self._native_observation_buffer) >= self.flush_every:
+                self.flush_queue.put(NativeObservationBatch(tuple(self._native_observation_buffer)))
+                self._native_observation_buffer = []
+
+    def _flush_native_observations(self, batch):
+        dataset = self.h5_file['native_observations/packets_json']
+        offset = len(dataset)
+        dataset.resize((offset + len(batch.packets),))
+        dataset[offset:] = batch.packets
+
     def record_frame(self, frame: RecordingFrame):
         """
         Record a complete frame of data.
@@ -5172,13 +5209,16 @@ class DataRecorder:
     
     def flush(self):
         """Flush buffered frames to disk."""
+        from data.native_observations import NativeObservationBatch
         with self.frame_buffer_lock:
-            if not self.frame_buffer:
-                return
-            frames = self.frame_buffer
-            self.frame_buffer = []
-        self._debug_print(f"[RECORDER_FLUSH_START] buffer={len(frames)}")
-        self.flush_queue.put(frames)
+            if self.frame_buffer:
+                frames = self.frame_buffer
+                self.frame_buffer = []
+                self._debug_print(f"[RECORDER_FLUSH_START] buffer={len(frames)}")
+                self.flush_queue.put(frames)
+            if self._native_observation_buffer:
+                self.flush_queue.put(NativeObservationBatch(tuple(self._native_observation_buffer)))
+                self._native_observation_buffer = []
     
     def _flush_worker(self):
         while not self.flush_stop_event.is_set() or not self.flush_queue.empty():
@@ -5192,8 +5232,17 @@ class DataRecorder:
                     self.flush_queue.qsize(),
                     self.flush_queue_warn_threshold,
                 )
+            from data.native_observations import NativeObservationBatch
             try:
-                self._flush_frames(frames)
+                if isinstance(frames, NativeObservationBatch):
+                    try:
+                        self._flush_native_observations(frames)
+                    except Exception as error:
+                        if self._native_observation_error is None:
+                            self._native_observation_error = repr(error)
+                        logger.exception('Native observation write failed; recording cannot qualify')
+                else:
+                    self._flush_frames(frames)
             finally:
                 self.flush_queue.task_done()
 
@@ -12643,10 +12692,8 @@ class DataRecorder:
         """Close the recording file."""
         try:
             with self.frame_buffer_lock:
-                if self.frame_buffer:
-                    frames = self.frame_buffer
-                    self.frame_buffer = []
-                    self.flush_queue.put(frames)
+                self._native_observation_closed = True
+            self.flush()
             self.flush_stop_event.set()
             # A timed join can return while HDF5 writes are still in flight.
             # Final metadata and close must wait for the writer to drain.
@@ -12665,6 +12712,12 @@ class DataRecorder:
         meter=getattr(self, '_recorded_physics_duration', None)
         if meter is not None:
             self.metadata.setdefault('recording_provenance', {})['duration_clock_evidence']=meter.snapshot()
+        if self.native_observations_enabled:
+            self.metadata.setdefault('recording_provenance', {})['native_observation_evidence'] = dict(
+                received_packets=self._native_observation_count,
+                stored_packets=len(self.h5_file['native_observations/packets_json']),
+                writer_error=self._native_observation_error,
+                capture_scope='decoded vehicle GET receipts during run, before stop cleanup')
         # Save metadata
         self.metadata["recording_end_time"] = datetime.now().isoformat()
         self.metadata["total_frames"] = self.frame_count
@@ -12681,6 +12734,9 @@ class DataRecorder:
         except Exception as e:
             logger.error(f"Error closing HDF5 file: {e}", exc_info=True)
             raise
+        if self._native_observation_error is not None:
+            raise RuntimeError('Native observation writer failed; original recording retained: '
+                + self._native_observation_error)
     
     def __enter__(self):
         return self

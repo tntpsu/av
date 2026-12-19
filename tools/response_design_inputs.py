@@ -121,7 +121,9 @@ def assemble_case(folder,cid,regime,kind,assets,domain_ref,scope,common,common_c
     if negative:expected.pop('response_domain_sha256',None)
     for name,value in permissions.items():expected['response_'+name+'_experiment_sha256']=value['sha256']
     if digest(actual_config)!=digest(expected):raise ValueError('Actual case overlay changed frozen numerical configuration')
+    from data.native_observations import POLICY as NATIVE_OBSERVATION_POLICY
     case=dict(schema='driver_response_validation_case_v1',partition='development',id=cid,truth_branch=branch,
+        native_observation_policy=NATIVE_OBSERVATION_POLICY,
         signal_origin='accepted_command',duration_s=350.,track_sha256=assets['track_sha256'],domain_sha256=domain_ref['sha256'],
         source_selection='no_request_off_control' if negative else 'current_applied_indication_or_evolving_response_episode'
             if family=='keep' else 'current_keep_before_departure_window_or_selected_maneuver')

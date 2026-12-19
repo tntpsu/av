@@ -157,3 +157,21 @@ def test_no_request_declaration_is_explicit_exclusive_and_never_inherited(acquis
     assert env['AV_RESPONSE_NO_REQUEST_CONTROL']==public['AV_RESPONSE_NO_REQUEST_CONTROL']=='1'
     assert 'AV_RESPONSE_DEPARTURE_EXPERIMENT' not in env
     assert 'AV_RESPONSE_QUALIFICATION' not in env
+
+
+@pytest.mark.parametrize('policy',[None,'recorded_vehicle_get_receipts_v1','unknown'])
+def test_native_observation_capture_flag_comes_only_from_the_pinned_case(acquisition,policy):
+    registration,plan,_,_,save=acquisition;cell=registration['cells'][0]
+    case=json.loads(Path(cell['validation_case']['path']).read_bytes())
+    if policy is not None:case['native_observation_policy']=policy
+    cell['validation_case']=save('native-observation-case.json',case)
+    execution=capture.execution_contract(registration,cell)
+    if policy=='unknown':
+        with pytest.raises(ValueError,match='Unknown prospectively bound'):
+            capture.launch_command(registration,cell,plan['cells'][0],execution,350.)
+    else:
+        command=capture.launch_command(registration,cell,plan['cells'][0],execution,350.)
+        assert ('--record-native-observations' in command) is (policy is not None)
+    Path(cell['validation_case']['path']).write_text('{}')
+    with pytest.raises(ValueError):
+        capture.launch_command(registration,cell,plan['cells'][0],execution,350.)

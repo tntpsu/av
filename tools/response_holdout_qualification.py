@@ -413,7 +413,12 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
     from tools.response_holdout_registration import verify_producer_contexts
     verify_producer_contexts(report,cell)
     with h5py.File(path,'r') as f:
-        mechanism=assess_mechanism(f,cell,parent,cell['permissions']['departure']['sha256'],domain,source,report['forecasts'],returns)
+        native_truth=None
+        if case.get('native_observation_policy') is not None:
+            from tools.response_native_observation_truth import load_native_truth
+            native_truth=load_native_truth(f,case,domain,parent=parent,
+                parent_sha256=cell['permissions']['departure']['sha256'])
+        mechanism=assess_mechanism(f,cell,parent,cell['permissions']['departure']['sha256'],domain,source,report['forecasts'],returns,native_truth=native_truth)
     _write(out/'mechanism-assessment.json',mechanism)
     # Recompute all original numerical grades; a report's PASS label is insufficient.
     from tools.coordination_qualification import grade_errors
