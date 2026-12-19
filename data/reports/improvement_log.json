@@ -4406,5 +4406,21 @@
     "prevention": "Exercise absent diagnostic fields directly and preserve the established historical synthetic lint regressions.",
     "detection_method": "Required full Python regression",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-19",
+    "commit_summary": "Add draft whole-drive response collector and independent source audits",
+    "commit": "373dd2e90646a3cf671ce683a5edfd1e7e853577",
+    "issue": "The successful initial-role analyzer wrote its audit directory before the base forecast analyzer, which requires a new output directory.",
+    "deduction_eliminated": "Public grading API failure corrected; no physical score or model qualification is claimed.",
+    "tracks_affected": [
+      "C31 synthetic analyzer/source contracts"
+    ],
+    "root_cause": "Integration test callback did not assert the real base-analyzer output-directory contract.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "Keep the real output-ownership assertion in the public analyzer regression and original failed evidence.",
+    "detection_method": "Collector integration review plus preserved failing reproducer and initial focused corrected pass.",
+    "detection_delay_iterations": 0
   }
 ]

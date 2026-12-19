@@ -5583,13 +5583,14 @@ class AVStack:
             from av_stack.response_prediction import ResponseCoordinationRuntime
             if isinstance(route.coordination_runtime,ResponseCoordinationRuntime):
                 activation=getattr(route.coordination_runtime,'activation_experiment',None)
-                if activation is not None and not activation.activated:
+                if activation is not None:
                     now=snapshot.get('input_physics_time_s')
                     if type(now) in (int,float) and activation.value['start_time_s']<=now<=activation.value['end_time_s']:
                         from av_stack.activation_experiment import RAW_FIELDS
                         from copy import deepcopy
                         # Independent original native inputs, outside the model's
-                        # role proof. Both writers preserve interframe sources.
+                        # role proof. Keep the complete registered window: a
+                        # second writer can see an already-applied same epoch.
                         snapshot['activation_native_input']={k:deepcopy(raw.get(k)) for k in RAW_FIELDS}
                 snapshot['indication_request']=route.coordination_runtime.indication_request(self,raw)
         path = getattr(self, '_lane_change_path', None)

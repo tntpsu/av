@@ -165,3 +165,30 @@ def test_every_retained_branch_requires_original_12s_grid_even_if_not_the_truth_
     elif fault=='wrong_spacing':trace[120]['time_s']+=.001
     else:trace[120]['time_s']=float('nan')
     with pytest.raises(ValueError,match='complete original 12-second'):project_truth_branch(p,'open','accepted_command',**kwargs)
+
+
+@pytest.mark.parametrize('writer',['camera','interframe'])
+def test_independent_capture_survives_actual_activation_until_window_closes(registered,writer):
+    route,_,_=registered;rt,owner,raw,_,_=inactive(route)
+    rt.indication_request(owner,raw)
+    rt,owner,raw,_,_,_=acknowledged(route,when=80.04,applied_time=80.04)
+    assert rt.indication_request(owner,raw)['activation']['state']=='applied'
+    assert rt.activation_experiment.activated
+    owner.config=route.config;owner._exit_route_runtime=route
+    owner.bridge=SimpleNamespace(require_new_camera_prefetch_frames=False)
+    context=AVStack._camera_lane_trace_context(owner,writer,raw)
+    assert context['feedback']['activation_native_input']=={k:raw[k] for k in RAW_FIELDS}
+    assert context['feedback']['indication_request']['activation']['state']=='applied'
+
+
+def test_same_epoch_capture_cannot_claim_a_different_actual_first_application(registered,tmp_path):
+    route,_,_=registered;path=captured_recording(tmp_path,route)
+    add_source(path,route,80.04,already_applied=True)
+    with h5py.File(path,'r+') as f:
+        batch=json.loads(f['vehicle/control_client_events_json'][0]);fb=batch['events'][-1]['source']['feedback']
+        raw=fb['activation_native_input'];applied=json.loads(raw['egoAppliedIndicationJson'])
+        applied['events'][0]['trace_seq']+=10;raw['egoAppliedIndicationJson']=json.dumps(applied)
+        f['vehicle/control_client_events_json'][0]=json.dumps(batch)
+    report=earliest(path,route)
+    assert report['status']=='NOT_MET'
+    assert 'same_epoch_actual_first_application_identity_differs' in report['failures']
