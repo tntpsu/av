@@ -131,7 +131,7 @@ def test_original_geometry_and_operating_assumptions_remain_mandatory(intended_l
 def test_frozen_executable_inventory_includes_recorder_root_helpers_and_all_original_graders(tmp_path):
     files=['tools/response_holdout_qualification.py','tools/response_mechanism_validation.py',
         'tools/response_activation_validation.py','tools/response_prediction_validation.py',
-        'data/recorder.py','data/formats/data_format.py','bridge/server.py','start_av_stack.sh',
+        'tools/response_native_capture.py','data/recorder.py','data/formats/data_format.py','bridge/server.py','start_av_stack.sh',
         'requirements.txt','docs/notes.md']
     for name in files:
         p=tmp_path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('# original '+name+'\n')

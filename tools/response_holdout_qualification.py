@@ -19,7 +19,7 @@ from tools.response_holdout_registration import load_registration,_read_ref,_jso
 
 COLLECTION_SCHEMA='response_whole_drive_collection_case_v1'
 COLLECTION_KEYS=frozenset(('schema','physical_registry','physical_case_id','surface','private_player',
-    'native_preparation','coupled','source_capture_schema','source_revision'))
+    'native_preparation','coupled','source_capture_schema','source_revision','execution'))
 EARLY_POLICY='current_keep_before_departure_window_or_selected_maneuver'
 COUPLED_KEYS=frozenset(itertools.product(('awake','asleep'),('open','hold','close'),(-1,1)))
 
@@ -38,7 +38,7 @@ def _source_closure(root,revision):
     wanted=[n for n in names if (Path(n).suffix in ('.py','.c','.h','.sh') or n=='requirements.txt')
         and ('/' not in n or n.startswith(roots) or n.startswith('data/') and n.count('/')==1)]
     mandatory={'tools/response_holdout_qualification.py','tools/response_mechanism_validation.py',
-        'tools/response_activation_validation.py','tools/response_prediction_validation.py'}
+        'tools/response_activation_validation.py','tools/response_prediction_validation.py','tools/response_native_capture.py'}
     if not mandatory<=set(wanted):raise ValueError('Frozen executable revision lacks the complete original collector')
     raw=subprocess.check_output(['git','archive','--format=tar',revision,'--',*wanted],cwd=root)
     with tarfile.open(fileobj=io.BytesIO(raw),mode='r:') as archive:
@@ -224,6 +224,8 @@ def collection_contract(registration):
         world=Path(physical_case['track']);world=world if world.is_absolute() else ROOT/world
         if str(world)!=cell['world']['path'] or file_sha(world)!=cell['world']['sha256'] or physical_case.get('requested') is not False:
             raise ValueError('Physical grader case differs from the registered laboratory world')
+        from tools.response_native_capture import execution_contract
+        execution_contract(registration,cell)
         physical[cell['id']]=dict(registry=registry,case=physical_case)
         key=value['private_player']['sha256']
         if key not in players:players[key]=_player_context(registration,value)
@@ -245,31 +247,58 @@ def _acquisition_manifest(path,sha256,registration,registration_sha256):
             or {c.get('id') for c in p['cells']}!={c['id'] for c in registration['cells']}):
         raise ValueError('Complete separately frozen independent acquisition roster required')
     helper=p['capture_helper']
-    if (type(helper) is not dict or set(helper)!={'path','sha256'} or not Path(helper['path']).is_absolute()
+    if (type(helper) is not dict or set(helper)!={'path','sha256'}
+            or helper['path']!=str(ROOT/'tools/response_native_capture.py')
             or registration['source_sha256'].get(helper['path'])!=helper['sha256']
             or file_sha(helper['path'])!=helper['sha256']):
         raise ValueError('Original acquisition helper source pin required')
+    directories=[];receipts=[];case_folders=[]
     for c in p['cells']:
-        if set(c)!={'id','recording_path','receipt_path'} or any(not Path(c[k]).is_absolute() for k in ('recording_path','receipt_path')):
-            raise ValueError('Exact prospective acquisition output paths required')
-        for k in ('recording_path','receipt_path'):
+        if set(c)!={'id','recording_directory','receipt_path'} or any(not Path(c[k]).is_absolute() for k in ('recording_directory','receipt_path')):
+            raise ValueError('Exact prospective acquisition folder and receipt paths required')
+        for k in ('recording_directory','receipt_path'):
             if not Path(c[k]).is_relative_to(p['capture_root']):raise ValueError('Acquisition must remain on its registered SSD capture root')
-    outputs=[Path(c[k]).resolve() for c in p['cells'] for k in ('recording_path','receipt_path')]
-    if len(outputs)!=len(set(outputs)):
-        raise ValueError('Every recording and receipt requires a distinct original physical output path')
+        directory=Path(c['recording_directory']);receipt_path=Path(c['receipt_path'])
+        if directory.parent!=receipt_path.parent or receipt_path.parent==Path(p['capture_root']):
+            raise ValueError('Each fresh acquisition requires its own output folder and adjacent original recording folder')
+        directories.append(directory.resolve());receipts.append(receipt_path.resolve());case_folders.append(receipt_path.parent.resolve())
+    outputs=directories+receipts
+    if len(case_folders)!=len(set(case_folders)) or len(outputs)!=len(set(outputs)) or any(a.is_relative_to(b) or b.is_relative_to(a)
+            for i,a in enumerate(directories) for b in directories[i+1:]):
+        raise ValueError('Every acquisition requires distinct nonoverlapping original physical output folders')
+    if any(r.is_relative_to(d) for r in receipts for d in directories):
+        raise ValueError('Acquisition receipts must remain separate from original recording payload folders')
     if any(not path.is_relative_to(Path(p['capture_root']).resolve()) for path in outputs):
         raise ValueError('Actual acquisition outputs must stay on their registered SSD root, including symlinks')
     return p
 
 
+def original_recording(entry,receipt):
+    """Bind the sole original runtime-named HDF without moving any source file."""
+    value=receipt.get('recording')
+    if type(value) is not dict or set(value)!={'path','sha256'} or not _sha(value['sha256']):
+        raise ValueError('Original acquisition recording path and byte hash required')
+    folder=Path(entry['recording_directory']);path=Path(value['path'])
+    if (not path.is_absolute() or path.parent!=folder or path.is_symlink() or not path.is_file()
+            or not path.name.startswith('recording_') or path.suffix!='.h5'
+            or path.resolve().parent!=folder.resolve()):
+        raise ValueError('Original runtime recording must stay in its exact prospective folder')
+    payloads=[p for p in folder.glob('*.h5') if p.is_file()]
+    if payloads!=[path] or any(p.is_symlink() for p in folder.glob('*.h5')):
+        raise ValueError('Exactly one original whole recording required in the unique acquisition folder')
+    return path
+
+
 def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,acquisition_sha256):
     """Receipt claims are checked against original bytes and later raw metadata."""
-    r=_json(Path(entry['receipt_path']).read_bytes());path=Path(entry['recording_path'])
+    r=_json(Path(entry['receipt_path']).read_bytes());path=original_recording(entry,r)
     if (r.get('schema')!='driver_response_whole_drive_acquisition_v1' or r.get('case_id')!=cell['id']
             or r.get('registration_sha256')!=registration_sha256 or r.get('acquisition_contract_sha256')!=acquisition_sha256
             or r.get('prospective_case_sha256')!=cell['validation_case']['sha256']
             or r.get('recording',{}).get('path')!=str(path) or r['recording'].get('sha256')!=file_sha(path)
-            or r.get('process_exit_code')!=0 or r.get('stop_reason')!='duration'
+            or type(r.get('process_exit_code')) is not int or r['process_exit_code']!=0 or r.get('stop_reason')!='duration'
+            or r.get('partition')!=registration['partition'] or r.get('acquisition_valid') is not True
+            or r.get('failures')!=[]
             or _time(r['started_at'])<=_time(acquisition['created_at']) or _time(r['finished_at'])<=_time(r['started_at'])):
         raise ValueError('Original unique completed acquisition receipt/raw/case binding required')
     duration=_read_ref(cell['validation_case'],registration['source_sha256'])['duration_s']
@@ -277,16 +306,27 @@ def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,a
     if (r.get('requested_duration_s')!=duration or type(wall) not in (int,float)
             or not math.isfinite(wall) or wall<duration):
         raise ValueError('Original complete finite acquisition duration required')
-    for key in ('launch_command','capture_log','storage_admission','storage_completion'):
+    for key in ('launch_command','capture_environment','capture_log','storage_admission','storage_completion',
+            'display_events','power_before','power_after'):
         ref=r.get(key)
         if type(ref) is not dict or set(ref)!={'path','sha256'} or not _sha(ref['sha256']) or file_sha(ref['path'])!=ref['sha256']:
             raise ValueError('Original hashed acquisition process/storage evidence required')
     command=_json(Path(r['launch_command']['path']).read_bytes())
-    player=_read_ref(cell['collection']['private_player'],registration['source_sha256'])
-    if (type(command) is not list or '--duration' not in command
-            or float(command[command.index('--duration')+1])!=duration
-            or '--unity-build-path' not in command or command[command.index('--unity-build-path')+1]!=player['source']):
-        raise ValueError('Actual launch differs from the original duration/private player')
+    from tools.response_native_capture import execution_contract,launch_command,launch_environment,display_events,active_remote
+    execution=execution_contract(registration,cell)
+    expected_command=launch_command(registration,cell,entry,execution,duration)
+    if command!=expected_command:
+        raise ValueError('Actual complete launch differs from the frozen native/camera/world/duration inputs')
+    environment=_json(Path(r['capture_environment']['path']).read_bytes())
+    if environment!=launch_environment(cell,execution,duration,expected_command)[1]:
+        raise ValueError('Actual public capture environment differs from original duration/permission/source inputs')
+    start=_time(r['started_at']);finish=_time(r['finished_at'])
+    wakes,interactions=display_events(Path(r['display_events']['path']).read_text(),start,finish)
+    if (interactions or cell['regime']=='asleep' and (wakes or active_remote(Path(r['power_before']['path']).read_text()))
+            or r.get('physical_display_wakes')!=wakes or r.get('external_display_interactions')!=interactions):
+        raise ValueError('Original display/remote acquisition evidence is invalid or differs from its receipt')
+    if 'Traceback (most recent call last)' in Path(r['capture_log']['path']).read_text(errors='replace'):
+        raise ValueError('Original acquisition log contains a Python failure')
     for key in ('storage_admission','storage_completion'):
         storage=_json(Path(r[key]['path']).read_bytes())
         if (storage.get('volume_uuid')!='15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E'
@@ -309,7 +349,7 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
     from response_prediction_contract import load_domain
     pins=registration['source_sha256'];out=Path(output);out.mkdir(parents=True,exist_ok=False)
     receipt=verify_acquisition(cell,entry,acquisition,registration,registration_sha256,acquisition_sha256)
-    path=Path(entry['recording_path']);raw_sha=file_sha(path);case=_read_ref(cell['validation_case'],pins)
+    path=original_recording(entry,receipt);raw_sha=file_sha(path);case=_read_ref(cell['validation_case'],pins)
     domain,lanes=load_domain(dict(domain_path=registration['domain']['path'],domain_sha256=registration['domain']['sha256']))
     parent=_read_ref(cell['permissions']['departure'],pins);child=_read_ref(cell['permissions']['activation'],pins)
     with h5py.File(path,'r') as f:
@@ -392,7 +432,8 @@ def qualify(registration_path,registration_sha256,acquisition_path,acquisition_s
     context=dict(registration,_original_path=str(registration_path))
     for cell in registration['cells']:
         try:
-            raw_sha=file_sha(entries[cell['id']]['recording_path'])
+            entry=entries[cell['id']]
+            raw_sha=file_sha(original_recording(entry,_json(Path(entry['receipt_path']).read_bytes())))
             if raw_sha in used or raw_sha in registration['development_recording_sha256']:
                 raise ValueError('Every independent whole recording must be unique and development-disjoint')
             used.add(raw_sha)

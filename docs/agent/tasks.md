@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-19 — C31 collector candidate in progress. Previous: 2026-12-19 — C31 first-applied role/source binding.
+**Last updated:** 2026-12-19 — C31 SSD capture engine candidate. Previous: 2026-12-19 — C31 collector candidate in progress.
+
+**C31 SSD capture engine candidate (2026-12-19):** Prior collector39db1be passes exact-headCI340, including144new contracts; Mac checks remain pending. The new untested capture engine binds original launch inputs, true duration provenance, SSD reservation/floors, protected jobs and display/source evidence. Prospective folders preserve original runtime filenames and sidecars. All202native inputs remain unchanged. Selective-design registration/controls, the24-actor scene compiler, eight fresh drives and frozen independent qualification remain open; no model/B05completion. [Scope and original CI evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/capture-engine-candidate/README.md).
 
 **C31 collector candidate in progress (2026-12-19):** The whole-drive collector, independent first-source capture/replay, original full-grid/early-keep scoring and24-actor/native/source/acquisition checks are implemented as a draft with synthetic tests; current tests and required checks are pending. Fresh private player build and actual loaded-Editor13m/s probe pass under unchanged native inputs, without driving. Prior exact-headCI339 on92f1336 is green. The scene/acquisition helper, eight fresh selective designs and separately frozen independent matrix remain open; no model or traffic-exit qualification is issued. [Candidate scope and original evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/collector-candidate/README.md).
 

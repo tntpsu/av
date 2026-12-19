@@ -4422,5 +4422,21 @@
     "prevention": "Keep the real output-ownership assertion in the public analyzer regression and original failed evidence.",
     "detection_method": "Collector integration review plus preserved failing reproducer and initial focused corrected pass.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-19",
+    "commit_summary": "Preserve independent capture through the complete activation window",
+    "commit": "39db1be596e860c5a4ba4399ede1fb8754b15286",
+    "issue": "A second publisher can observe an already-applied first signal at the same native epoch, after activation was marked complete.",
+    "deduction_eliminated": "No physical/model score claim; independent source audit remains available for the complete registered window.",
+    "tracks_affected": [
+      "C31 first-signal source contracts"
+    ],
+    "root_cause": "Raw capture stopped at the activation flag rather than the original source window.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/source-lifetime",
+    "prevention": "Exercise actual activated camera/interframe writer contexts and same-epoch identity negatives; retain original whole source window.",
+    "detection_method": "Source audit integration review, then exact-headCI340 positive and negative regressions.",
+    "detection_delay_iterations": 0
   }
 ]
