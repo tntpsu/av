@@ -1,0 +1,54 @@
+{
+  "scope": "Prospective C12 paths, all seven C11 recording exclusions (1212 total), new lane-change model dependency, and an additional recorded current-gap continuity audit. All original gates remain; old NOT_MET outcomes are unchanged. Backend copied without rebuild.",
+  "helpers": [
+    {
+      "helper": "ssd_native_capture.py",
+      "original_sha256": "799502626ecef354d02ca795d657922e533d6dfcb0d65cb26b3db27271c64335",
+      "prepared_sha256": "799502626ecef354d02ca795d657922e533d6dfcb0d65cb26b3db27271c64335"
+    },
+    {
+      "helper": "verify_ssd_capture_setup.py",
+      "original_sha256": "9e873014d5eca070c9d684f1ec1a909e4609e3d44dc343bdbb19dade289fc0e1",
+      "prepared_sha256": "313dd9cb2c8b3ec22e8ac4e71c5e173acb5e3b777f96694981c4a91c45f16141"
+    },
+    {
+      "helper": "test_ssd_capture_contract.py",
+      "original_sha256": "7b404309291df1243ec0c0c25c7e6f4f1d616b05d4e55d4fbd83c895386d861f",
+      "prepared_sha256": "7b404309291df1243ec0c0c25c7e6f4f1d616b05d4e55d4fbd83c895386d861f"
+    },
+    {
+      "helper": "assess_holdout.py",
+      "original_sha256": "c0b18a1ced6c9cb7ccd74fd5c851b285bc337a2c4ea2d3fe24c52bf819610ffe",
+      "prepared_sha256": "c0b18a1ced6c9cb7ccd74fd5c851b285bc337a2c4ea2d3fe24c52bf819610ffe"
+    },
+    {
+      "helper": "assess_enabled_drive.py",
+      "original_sha256": "6bc7fe1051f3153aab25e9c79c6734283b436f9eb57b4ff15ded05468beb3f5a",
+      "prepared_sha256": "6dc14b291455923d642072f1ab3947339b8dd10a7d2fb7775e1e712625b61363"
+    },
+    {
+      "helper": "check_model_cell.py",
+      "original_sha256": "dd877b59e9c8dac6781869e22347c83376ed98fedfcac667af811f662eb0bd9f",
+      "prepared_sha256": "dd877b59e9c8dac6781869e22347c83376ed98fedfcac667af811f662eb0bd9f"
+    },
+    {
+      "helper": "prepare_fresh_model_holdout.py",
+      "original_sha256": "49fc7b7866e918c7cce0380757b7826ea5ad5f7f29f641a48ad99c3594c797f3",
+      "prepared_sha256": "8a327da039fb900e6f29199b98b2f01c3e18d5ecaaab62823e46a5f909a6f9f8"
+    },
+    {
+      "helper": "prepare_fresh_enabled_exit.py",
+      "original_sha256": "9698762772dbf670c3d53affacf74b3c16b3dc2375723b3eee8a17b3fa253614",
+      "prepared_sha256": "696e05052e4a9e62d8fa4141f08c7f35cc3f6afbf90562a7bd9aad7f00548cf8"
+    },
+    {
+      "helper": "finish_model_checks.py",
+      "original_sha256": "efe1af6860dbbe62507229d8135f6c34de6752835be3d0e8c2014c3259796874",
+      "prepared_sha256": "d729a2115c551c1f261b8f6eb23d30ce0759473a3e38d816570fdcabcb16e412"
+    }
+  ],
+  "post_preparation_changes": [
+    "Storage-only verifier creates the output root only after exact mount/UUID/space verification, then rechecks the same device before probe creation. Initial missing-directory setup error retained; no native capture ran.",
+    "Prospective enabled grader retains every old gate and adds an independently audited recorded current-gap continuity gate; consecutive full-forecast pass duration remains a separate diagnostic."
+  ]
+}
