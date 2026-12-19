@@ -125,3 +125,52 @@ def test_direct_recording_binding_cannot_mix_development_and_independent_partiti
     else:plan['schema']='driver_response_holdout_registration_v1'
     with h5py.File(raw,'r') as f,pytest.raises(ValueError,match='partitions'):
         verify_recording(plan,'a'*64,case,cell['validation_case']['sha256'],cfg,file_sha(raw),json.loads(f.attrs['metadata']))
+
+
+@pytest.mark.parametrize('fault',['none','physical_failure','source_failure','missing_report',
+    'changed_status','changed_metric','typed_metric'])
+def test_off_collector_binds_original_canonical_physical_report(tmp_path,physical_worlds,monkeypatch,fault):
+    """Real recorded startup; physical/source spies isolate report publication."""
+    import numpy as np
+    from tools import response_selective_design as s
+    from tools.exit_traffic import clean
+    raw,plan,cell,_,_,domain,scope=recorded_case(tmp_path,physical_worlds,'off_no_request')
+    receipt=tmp_path/'synthetic-receipt.json';receipt.write_text('{}')
+    cell['collection'].update(physical_case_id='synthetic-only',surface=dict(path=str(raw)),physical_registry=dict(path=str(raw)))
+    monkeypatch.setattr(s,'verify_acquisition',lambda *a:dict(recording=dict(path=str(raw),sha256=file_sha(raw))))
+    monkeypatch.setattr(s,'original_recording',lambda *a:raw)
+    monkeypatch.setattr(s,'laboratory_context',lambda *a:(domain,scope['actor_lanes'],scope))
+    monkeypatch.setattr(s,'assess_off_control',lambda *a:dict(status='NOT_MET' if fault=='source_failure' else 'PASS',failures=[]))
+    section=SimpleNamespace(layout=lambda _: {0:(-3.6,),1:(0.,),2:(3.6,)})
+    root=SimpleNamespace(frame=lambda _:SimpleNamespace(point=np.zeros(3),right=np.array([1.,0.,0.])),
+        road=SimpleNamespace(section=lambda _:section))
+    import tools.exit_execution,tools.exit_traffic
+    monkeypatch.setattr(tools.exit_execution,'recorded_network',lambda f:SimpleNamespace(
+        topology=SimpleNamespace(root_road_id='root'),curves={'root':root}))
+    api=dict(status='NOT_MET' if fault=='physical_failure' else 'PASS',
+        failures=['original_physical_gate'] if fault=='physical_failure' else [],
+        tracking_overhead=dict(rho=float('nan')),physical=dict(camera_availability_pct=100.),
+        recording_sha256=file_sha(raw),diagnostic_number=1.)
+    def physical(recording,**kwargs):
+        assert recording==raw
+        out=Path(kwargs['output']);out.mkdir(exist_ok=False)
+        published=clean(api)
+        if fault=='changed_status':published['status']='NOT_MET'
+        if fault=='changed_metric':published['physical']['camera_availability_pct']=99.
+        if fault=='typed_metric':published['diagnostic_number']=True
+        if fault!='missing_report':(out/'report.json').write_text(json.dumps(published,allow_nan=False))
+        return api
+    monkeypatch.setattr(tools.exit_traffic,'analyze',physical)
+    def grade():return s.grade_off_control(plan,'a'*64,cell,dict(receipt_path=str(receipt)),{},'b'*64,tmp_path/'grade')
+    if fault=='missing_report':
+        with pytest.raises(OSError):grade()
+    elif fault in ('changed_status','changed_metric','typed_metric'):
+        with pytest.raises(ValueError,match='canonical|published'):grade()
+    else:
+        result=grade();report=tmp_path/'grade/physical/report.json'
+        assert result['status']==('NOT_MET' if fault!='none' else 'PASS')
+        assert result['physical']==json.loads(report.read_bytes())
+        assert result['physical']['tracking_overhead']['rho'] is None
+        assert result['physical_assessment_sha256']==file_sha(report)
+        assert result['independent_qualification_credit'] is False
+        json.dumps(result,allow_nan=False)

@@ -154,7 +154,7 @@ def assess_off_control(f,domain,lanes,scope):
 def grade_off_control(plan,plan_sha,cell,entry,acquisition,acquisition_sha,output):
     import h5py
     import numpy as np
-    from tools.exit_traffic import analyze as physical_grade
+    from tools.exit_traffic import analyze as physical_grade,clean
     from tools.exit_execution import recorded_network
     from tools.response_holdout_registration import _json
     out=Path(output);out.mkdir(parents=True,exist_ok=False);pins=plan['source_sha256']
@@ -182,12 +182,19 @@ def grade_off_control(plan,plan_sha,cell,entry,acquisition,acquisition_sha,outpu
     sidecars=[p for p in record.parent.glob('*.coordination/**/*') if p.is_file() and not p.name.startswith('._')]
     if sidecars:audit['failures'].append('off_control_contains_prediction_sidecars');audit['status']='NOT_MET'
     _write(out/'off-source-assessment.json',audit)
-    physical=physical_grade(record,case_id=cell['collection']['physical_case_id'],surface_path=cell['collection']['surface']['path'],
+    physical_api=physical_grade(record,case_id=cell['collection']['physical_case_id'],surface_path=cell['collection']['surface']['path'],
         regime=cell['regime'],output=out/'physical',registry_path=cell['collection']['physical_registry']['path'])
+    # The physical grader publishes its canonical JSON (optional unavailable
+    # diagnostics are null). Bind that exact original report to the API output;
+    # do not embed raw NaNs or accept a changed report's PASS label.
+    physical_report=out/'physical/report.json'
+    physical=_json(physical_report.read_bytes())
+    if digest(physical)!=digest(clean(physical_api)):
+        raise ValueError('Original canonical published physical report differs from the grader output')
     if file_sha(record)!=before:raise ValueError('Original off-control raw changed during grading')
     result=dict(schema='response_selective_off_assessment_v1',id=cell['id'],status='PASS' if audit['status']==physical['status']=='PASS' else 'NOT_MET',
         source=audit,physical=physical,recording_sha256=before,prospective_case_sha256=cell['validation_case']['sha256'],
-        acquisition_receipt_sha256=file_sha(entry['receipt_path']),model_predictions_scored=0,
+        acquisition_receipt_sha256=file_sha(entry['receipt_path']),physical_assessment_sha256=file_sha(physical_report),model_predictions_scored=0,
         model_qualification_issued=False,independent_qualification_credit=False,driving_release_complete=False)
     _write(out/'assessment.json',result)
     return dict(result,assessment_sha256=file_sha(out/'assessment.json'))

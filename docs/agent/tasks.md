@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-19 — sampled-station source contract. Previous: 2026-12-19 — inactive native control history.
+**Last updated:** 2026-12-19 — canonical OFF physical report. Previous: 2026-12-19 — sampled-station source contract.
+
+**C31 canonical OFF physical report (2026-12-19):** Priorca62e24d Mac9277/timing4+existingXPASS/83goldens pass. A pre-capture audit reproduced seven OFF publication failures from optional raw-API NaN diagnostics. The collector now binds the original published physical JSON to its exact typed canonical API content and report hash; all physical/source failures and numerical/absence gates remain unchanged.103affected checks pass. All208native inputs and original270/private build/loaded probe remain identical and are reused. Current full Mac/CI and new eight350sawake/asleep designs remain pending; full48independent stays separate overnight and B05 remains open. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/canonical-physical-report/README.md).
 
 **C31 sampled-station source contract (2026-12-19):** The original7662ac8a Mac run passed9276checks but failed one unchanged source-pin test for the visible legacy sampled-station return. Restoring its named bestIdx form preserves the exact optimized nearest point and station.35affected and270fresh native checks pass; original native packet bytes and the test remain unchanged. Original full-suite failure/log/source are preserved. Fresh corrected full Mac/timing/goldens, changed-native build/probe, exact-head CI and eight350sawake/asleep designs remain pending. Full48independent stays separately frozen overnight; B05 remains open. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/station-source-contract/README.md).
 

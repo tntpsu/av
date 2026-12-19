@@ -1506,3 +1506,15 @@ branch remains the shared projection. Preserve the unchanged Python source-pin
 contract in `tests/test_gt_station_projection.py` alongside exact native value
 parity; a shared native geometry optimization affects both checks. The original
 7662ac8a Mac failure and corrected evidence are [preserved here](../data/reports/o4_response_holdout_c31_2026_12_18/station-source-contract/README.md).
+
+### C31 canonical OFF physical report binding
+
+`grade_off_control` reads the physical grader's original `physical/report.json`,
+requires exact typed digest agreement with its existing `clean(rawAPI)` output,
+and records `physical_assessment_sha256`. Optional unavailable diagnostic values
+use the same null representation already published by the physical grader.
+Missing/altered/retyped reports fail; original physical/source statuses and all
+gates remain authoritative. Keep strict nonfinite JSON rejection. Positive
+grading already binds physical status/report hash without embedding the raw
+API. Native/model/controller inputs remain unchanged; reuse equal native
+tests/build/probe by exact hashes. See [original regressions and correction](../data/reports/o4_response_holdout_c31_2026_12_18/canonical-physical-report/README.md).
