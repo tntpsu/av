@@ -97,7 +97,7 @@ def launch_command(registration,cell,entry,execution,duration):
     player=json.loads(Path(cell['collection']['private_player']['path']).read_bytes())
     command=[str(ROOT/'start_av_stack.sh'),'--run-unity-player','--skip-unity-build-if-clean',
         '--unity-build-path',player['source'],'--track-yaml',cell['world']['path'],
-        '--duration',str(duration),'--camera-stride','1','--config',execution['overlay']['path'],
+        '--duration',str(duration),'--duration-clock','recorded_physics','--camera-stride','1','--config',execution['overlay']['path'],
         '--recording_dir',entry['recording_directory'],'--gt-ego-station-continuous','true',
         '--segmentation-checkpoint',execution['segmentation_checkpoint']['path']]
     return ['caffeinate',*(['-d','-u','-i'] if cell['regime']=='awake' else ['-i']),*command]

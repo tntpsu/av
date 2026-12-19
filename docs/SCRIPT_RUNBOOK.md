@@ -1518,3 +1518,17 @@ gates remain authoritative. Keep strict nonfinite JSON rejection. Positive
 grading already binds physical status/report hash without embedding the raw
 API. Native/model/controller inputs remain unchanged; reuse equal native
 tests/build/probe by exact hashes. See [original regressions and correction](../data/reports/o4_response_holdout_c31_2026_12_18/canonical-physical-report/README.md).
+
+### C31 original recorded-physics duration
+
+Frozen response captures pass `--duration 350 --duration-clock recorded_physics`
+through `start_av_stack.sh` to `AVStack.run`. The recorder binds its duration
+once before any frame, observes only the original queued vehicle clock, and
+publishes `duration_clock_evidence` after its writer drains. The existing
+direct-body parser and fixed first epoch determine progress; malformed,
+unsupported or rewound clocks latch failure, and repeats do not advance it.
+`duration_clock_invalid`/`duration_clock_timeout` never earn duration credit.
+The existing wall watchdog remains bounded; ordinary runs default to `wall`.
+No target, sampling tolerance, acceptance gate or event window is changed.
+Always verify the actual original HDF span; metadata alone cannot qualify it.
+See [preserved duration failure and diagnostics](../data/reports/o4_response_holdout_c31_2026_12_18/recorded-physics-duration/README.md).

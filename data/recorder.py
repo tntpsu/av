@@ -5081,6 +5081,17 @@ class DataRecorder:
             dtype=np.int8
         )
     
+    def enable_recorded_physics_duration(self, target_s):
+        from data.recorded_duration import RecordedPhysicsDuration
+        with self.frame_buffer_lock:
+            if self.frame_count or getattr(self, '_recorded_physics_duration', None) is not None:
+                raise ValueError('Recorded duration must be bound once before the first recorded frame')
+            meter=RecordedPhysicsDuration(target_s)
+            self._recorded_physics_duration=meter
+            provenance=self.metadata.setdefault('recording_provenance', {})
+            provenance.update(duration_clock='recorded_physics',duration_target_s=meter.target_s)
+            return meter
+
     def record_frame(self, frame: RecordingFrame):
         """
         Record a complete frame of data.
@@ -5120,6 +5131,10 @@ class DataRecorder:
         with self.frame_buffer_lock:
             self.frame_buffer.append(frame)
             self.frame_count += 1
+            meter=getattr(self, '_recorded_physics_duration', None)
+            if meter is not None and frame.vehicle_state is not None:
+                meter.observe(getattr(frame.vehicle_state, 'physics_clock_json', ''),
+                    getattr(frame.vehicle_state, 'unity_frame_count', None))
 
             # Flush buffer periodically (async)
             if len(self.frame_buffer) >= self.flush_every:
@@ -12646,6 +12661,10 @@ class DataRecorder:
                 dataset.resize((1,))
                 dataset[0] = raw
 
+        # The writer is drained before publishing the original queued-row clock.
+        meter=getattr(self, '_recorded_physics_duration', None)
+        if meter is not None:
+            self.metadata.setdefault('recording_provenance', {})['duration_clock_evidence']=meter.snapshot()
         # Save metadata
         self.metadata["recording_end_time"] = datetime.now().isoformat()
         self.metadata["total_frames"] = self.frame_count

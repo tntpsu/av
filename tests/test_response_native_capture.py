@@ -81,6 +81,7 @@ def test_real_command_binds_original_private_app_duration_world_camera_and_outpu
     command=capture.launch_command(registration,cell,entry,execution,350.)
     assert command[:len(expected)]==expected
     for flag,value in [('--unity-build-path','/never-launched/AVSimulation.app'),('--duration','350.0'),
+            ('--duration-clock','recorded_physics'),
             ('--camera-stride','1'),('--recording_dir',entry['recording_directory']),('--track-yaml',cell['world']['path'])]:
         assert command[command.index(flag)+1]==value
 

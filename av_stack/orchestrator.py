@@ -3981,7 +3981,7 @@ class AVStack:
             logger.info("Track loop verified at odometer=%.1fm (total=%.1fm).", odo, total)
         return None
 
-    def run(self, max_frames: Optional[int] = None, duration: Optional[float] = None):
+    def run(self, max_frames: Optional[int] = None, duration: Optional[float] = None, duration_clock: str = "wall"):
         """
         Run AV stack main loop.
         
@@ -3990,6 +3990,15 @@ class AVStack:
             duration: Maximum duration in seconds (None for infinite)
         """
         logger.info("Starting AV Stack...")
+        if duration_clock not in ('wall','recorded_physics'):
+            raise ValueError('Unsupported acquisition duration clock')
+        duration_meter=None
+        duration_wall_start=None
+        if duration_clock=='recorded_physics':
+            recorder=getattr(self, 'recorder', None)
+            if recorder is None:raise ValueError('Recorded physics duration requires a live recorder')
+            duration_meter=recorder.enable_recorded_physics_duration(duration)
+            duration_wall_start=time.monotonic()
         
         # Check bridge connection with retry
         if not self._wait_for_bridge(max_retries=10, initial_delay=1.0):
@@ -4053,8 +4062,20 @@ class AVStack:
                         self._run_end_reason = "emergency_stop"
                         break
                 
-                # Check duration limit
-                if duration is not None:
+                # Acquisition uses the exact clock of the original queued vehicle
+                # rows when explicitly requested. Ordinary wall-time runs are unchanged.
+                if duration_meter is not None:
+                    if duration_meter.error is not None:
+                        self._run_end_reason = "duration_clock_invalid"
+                        break
+                    if duration_meter.complete:
+                        logger.info("Reached recorded physics duration: %ss", duration)
+                        self._run_end_reason = "duration"
+                        break
+                    if time.monotonic()-duration_wall_start>duration+300:
+                        self._run_end_reason = "duration_clock_timeout"
+                        break
+                elif duration is not None:
                     elapsed = time.time() - start_time
                     if elapsed >= duration:
                         logger.info(f"Reached duration limit: {duration}s")
@@ -14574,6 +14595,8 @@ def main():
                        help='Maximum number of frames to process')
     parser.add_argument('--duration', type=float, default=None,
                        help='Maximum duration in seconds (similar to ground_truth_follower.py)')
+    parser.add_argument('--duration-clock', choices=('wall','recorded_physics'), default='wall',
+                       help='Duration basis; recorded_physics measures the original recorded direct-body interval')
     parser.add_argument('--config', type=str, default=None,
                        help='Path to configuration YAML file (default: config/av_stack_config.yaml)')
     parser.add_argument('--track-yaml', type=str, default=None,
@@ -14639,7 +14662,7 @@ def main():
         pr = cProfile.Profile()
         pr.enable()
         try:
-            av_stack.run(max_frames=args.max_frames, duration=args.duration)
+            av_stack.run(max_frames=args.max_frames, duration=args.duration, duration_clock=args.duration_clock)
         finally:
             pr.disable()
             pr.dump_stats(str(out_p))
@@ -14649,7 +14672,7 @@ def main():
             out_p,
         )
     else:
-        av_stack.run(max_frames=args.max_frames, duration=args.duration)
+        av_stack.run(max_frames=args.max_frames, duration=args.duration, duration_clock=args.duration_clock)
 
 
 
