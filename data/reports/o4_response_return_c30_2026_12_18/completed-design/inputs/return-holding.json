@@ -1,0 +1,14 @@
+{
+  "schema": "response_return_experiment_v1",
+  "partition": "development",
+  "scope": "monitored_development_purpose_withdrawal_no_model_authority",
+  "case_id": "c30_native_body_holding",
+  "departure_manifest_sha256": "af76ac3783b3ec57d693ce73b01356b0eb6a20d267205f896d4a2b2b93199e82",
+  "track_sha256": "f577662c0a14ba0f46ea685a64d2f7f74c35aea16c3d5b01d9b15bc60dc52d2d",
+  "surface_sha256": "45b73f3b4466f4668f103860631bd01230123ecb263b29b6c1a5cb9ac4874c37",
+  "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+  "model_config_sha256": "3002c10fe8c9a3508c7f2107b9a81aaf9e75c8dc53399d13573c2be3ae0c45e5",
+  "model_sources_sha256": "1905121d7363d5a43c0cf4b7c4ef2ca2468cc0dee8fa3a672e16b7bf67908d7a",
+  "native_tree": "55c42e0a0d9f85be7556e79b91f9ac8944d85a32",
+  "request_condition": "resolved_reachable"
+}

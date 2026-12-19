@@ -40,6 +40,7 @@ from sync_contract import (
 
 from scoring_registry import (
     SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
+    SIGNAL_INTEGRITY_HEADING_SOURCE,
     ACCEL_P95_GATE_MPS2,
     JERK_P95_GATE_MPS3,
     LATERAL_P95_GATE_M,
@@ -156,6 +157,46 @@ def resolve_rate_limit_saturation_flag(ref_x_flag, bypass_active, regime, mpc_ra
     out = np.where(pp_owned, ref_flag, np.where(lmpc, mpc_flag, False))
     return out.astype(float), "active_writer"
 
+
+
+def resolve_heading_suppression_flag(pp_flag, bypass_active, regime, blend_weight,
+                                     direct_feedback, heading_input, fallback_active,
+                                     n=None, mode=None):
+    """Resolve the gate of the active heading source without assuming missing evidence.
+
+    The PP zero-heading gate does not touch a direct LMPC heading state.
+    Exclude that unused flag only on fully selected, nonfallback linear-MPC
+    frames with explicit finite direct feedback. Every unproven row retains
+    its original PP flag; partial arrays never truncate the scored population.
+    """
+    mode = SIGNAL_INTEGRITY_HEADING_SOURCE if mode is None else mode
+    if mode not in ('active_writer', 'trajectory_heading_gate'):
+        raise ValueError('Unknown heading suppression source')
+    if pp_flag is None:
+        return None, 'absent'
+    ref = np.asarray(pp_flag, dtype=float)
+    if ref.ndim != 1:
+        raise ValueError('One-dimensional heading gate required')
+    ref = ref[:n] if n is not None else ref
+    out = ref.copy()
+    if mode == 'trajectory_heading_gate':
+        return out, 'trajectory_heading_gate'
+    proof = np.ones(len(ref), dtype=bool)
+    for value, expected in ((bypass_active,1.), (regime,1.), (blend_weight,1.),
+                            (direct_feedback,1.), (heading_input,None), (fallback_active,0.)):
+        row = np.zeros(len(ref), dtype=bool)
+        if value is not None:
+            try:
+                a = np.asarray(value, dtype=float)
+                if a.ndim == 1 and len(a) >= len(ref):
+                    row[:] = np.isfinite(a[:len(ref)])
+                    if expected is not None:
+                        row[:] &= a[:len(ref)] == expected
+            except (TypeError,ValueError,OverflowError):
+                pass
+        proof &= row
+    out[proof] = 0.  # only the unused PP gate; no controller state is modified
+    return out, 'active_writer'
 
 def gt_out_of_lane_mask(frame, gt_left, gt_right, d_at_car, max_abs_m, fallback_half_m):
     """GT out-of-lane mask → (mask, error_data, half_width_m). 'lookahead' = legacy: car (x=0) not between the Unity
@@ -7312,6 +7353,10 @@ def analyze_recording_summary(
             )
             from tools.feedback_contract import mpc_state_feedback_active
             data['mpc_using_ground_truth'] = mpc_state_feedback_active(f)
+            # Preserve explicit writer evidence separately from legacy GT compatibility.
+            for _heading_key in ('mpc_state_feedback_active','mpc_gt_heading_error_rad'):
+                _heading_path = 'control/' + _heading_key
+                data[_heading_key] = np.asarray(f[_heading_path][:]) if _heading_path in f else None
             data['mpc_gt_cross_track_m'] = (
                 np.array(f['control/mpc_gt_cross_track_m'][:])
                 if 'control/mpc_gt_cross_track_m' in f else None
@@ -9169,6 +9214,8 @@ def analyze_recording_summary(
     signal_integrity_rate_limit_penalty = 0.0
     signal_integrity_speed_feasibility_penalty = 0.0
     heading_suppression_rate = 0.0
+    heading_suppression_legacy_rate = 0.0
+    heading_suppression_source = "absent"
     rate_limit_saturation_rate = 0.0
     rate_limit_saturation_legacy_ref_x_rate = 0.0      # the trajectory layer's perception-reference limiter (report-only on bypassed frames)
     signal_integrity_rate_limit_source = "absent"
@@ -9210,7 +9257,14 @@ def analyze_recording_summary(
         # turned into a penalty.
         MIN_APPROACH_FRAMES_FOR_RATE = 30
         if n_approach > 0:
-            heading_gate = data.get('diag_heading_zero_gate_active')
+            heading_gate, heading_suppression_source = resolve_heading_suppression_flag(
+                data.get('diag_heading_zero_gate_active'), data.get('pp_pipeline_bypass_active'),
+                data.get('regime'), data.get('regime_blend_weight'), data.get('mpc_state_feedback_active'),
+                data.get('mpc_gt_heading_error_rad'), data.get('mpc_fallback_active'), n_sig)
+            legacy_heading_gate = data.get('diag_heading_zero_gate_active')
+            if legacy_heading_gate is not None and len(legacy_heading_gate) >= n_sig:
+                heading_suppression_legacy_rate = safe_float(
+                    np.sum((np.asarray(legacy_heading_gate[:n_sig]) > .5) & approach_mask) / n_approach * 100.)
             # T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13): the saturation flag of the writer that OWNED the command on each frame.
             rate_limit, signal_integrity_rate_limit_source = resolve_rate_limit_saturation_flag(
                 data.get('diag_ref_x_rate_limit_active'), data.get('pp_pipeline_bypass_active'), data.get('regime'),
@@ -11055,6 +11109,9 @@ def analyze_recording_summary(
                     "name": "Heading Suppression Rate (curves)",
                     "value": signal_integrity_heading_penalty,
                     "limit": "<=20%",
+                    "source": heading_suppression_source,
+                    "rate_pct": heading_suppression_rate,
+                    "legacy_pp_gate_rate_pct": heading_suppression_legacy_rate,
                 },
                 {
                     "name": "Rate Limit Saturation Rate (curves)",

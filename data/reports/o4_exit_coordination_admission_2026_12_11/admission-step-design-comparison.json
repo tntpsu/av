@@ -1,0 +1,381 @@
+{
+  "qualified": false,
+  "scope": "development timing and candidate comparison only; no driving credit",
+  "reports": [
+    {
+      "step_s": 0.05,
+      "p50_s": 0.07979620806872845,
+      "max_s": 0.09024941734969616,
+      "primary": {
+        "schema_version": "coupled_motion_assessment_v1",
+        "command_authority": false,
+        "qualified_for_admission": false,
+        "result": "conditional_pass",
+        "checks": {
+          "mapped_crossing": {
+            "status": "pass",
+            "reason": "existing_mapped_permission",
+            "time_s": null
+          },
+          "body_clearance": {
+            "status": "pass",
+            "reason": "whole_interval_footprints",
+            "time_s": null
+          },
+          "traffic_braking": {
+            "status": "pass",
+            "reason": "existing_idm_braking_limit",
+            "time_s": null
+          },
+          "road_body_clearance": {
+            "status": "pass",
+            "reason": "continuous_rotated_body",
+            "time_s": 0.0
+          },
+          "lateral_acceleration": {
+            "status": "pass",
+            "reason": "nominal_model_and_existing_phase_tracking_budget",
+            "time_s": 0.0
+          },
+          "normal_motion": {
+            "status": "pass",
+            "reason": "no_predicted_estop_for_new_crossing",
+            "time_s": 0.0
+          },
+          "profile_completion": {
+            "status": "pass",
+            "reason": "whole_selected_path_reached",
+            "time_s": 8.399999999999984
+          },
+          "target_lane_time": {
+            "status": "pass",
+            "reason": "unchanged_production_in_lane_ruler_and_bar",
+            "time_s": 5.4999999999999885
+          },
+          "deadline": {
+            "status": "pass",
+            "reason": "whole_body_before_decision",
+            "time_s": null
+          }
+        },
+        "metrics": {
+          "completion_time_s": 8.399999999999984,
+          "target_lane_time_s": 5.4999999999999885,
+          "minimum_body_gap_lower_m": 13.226390528540708,
+          "minimum_braking_margin_lower_mps2": 0.7576493524399703,
+          "lateral_acceleration_upper_mps2": 0.5103977825869083
+        },
+        "missing_qualification": [
+          "independent_future_error_holdout",
+          "source_bound_runtime_admission",
+          "fresh_physical_continuation_and_recovery"
+        ]
+      },
+      "recovery": {
+        "schema_version": "coupled_motion_assessment_v1",
+        "command_authority": false,
+        "qualified_for_admission": false,
+        "result": "conditional_pass",
+        "checks": {
+          "mapped_crossing": {
+            "status": "pass",
+            "reason": "existing_mapped_permission",
+            "time_s": null
+          },
+          "body_clearance": {
+            "status": "pass",
+            "reason": "whole_interval_footprints",
+            "time_s": null
+          },
+          "traffic_braking": {
+            "status": "not_applicable",
+            "reason": "cancel_adds_no_lowering_or_lane_exposure;existing_acc_stop_owner",
+            "time_s": null
+          },
+          "road_body_clearance": {
+            "status": "pass",
+            "reason": "continuous_rotated_body",
+            "time_s": 0.0
+          },
+          "recovery_lane_containment": {
+            "status": "pass",
+            "reason": "whole_return_or_hold_stays_in_origin_lane",
+            "time_s": 0.0
+          },
+          "lateral_acceleration": {
+            "status": "pass",
+            "reason": "nominal_model_and_existing_phase_tracking_budget",
+            "time_s": 0.0
+          },
+          "profile_completion": {
+            "status": "not_applicable",
+            "reason": "bounded_return_or_safe_hold;no_departure_required",
+            "time_s": 6.549999999999985
+          }
+        },
+        "metrics": {
+          "completion_time_s": 6.549999999999985,
+          "target_lane_time_s": 4.3499999999999925,
+          "minimum_body_gap_lower_m": 13.226497650920784,
+          "minimum_braking_margin_lower_mps2": -0.5591456466664786,
+          "lateral_acceleration_upper_mps2": 0.0
+        },
+        "missing_qualification": [
+          "independent_future_error_holdout",
+          "source_bound_runtime_admission",
+          "fresh_physical_continuation_and_recovery"
+        ]
+      }
+    },
+    {
+      "step_s": 0.1,
+      "p50_s": 0.04066554130986333,
+      "max_s": 0.04219737462699413,
+      "primary": {
+        "schema_version": "coupled_motion_assessment_v1",
+        "command_authority": false,
+        "qualified_for_admission": false,
+        "result": "conditional_pass",
+        "checks": {
+          "mapped_crossing": {
+            "status": "pass",
+            "reason": "existing_mapped_permission",
+            "time_s": null
+          },
+          "body_clearance": {
+            "status": "pass",
+            "reason": "whole_interval_footprints",
+            "time_s": null
+          },
+          "traffic_braking": {
+            "status": "pass",
+            "reason": "existing_idm_braking_limit",
+            "time_s": null
+          },
+          "road_body_clearance": {
+            "status": "pass",
+            "reason": "continuous_rotated_body",
+            "time_s": 0.0
+          },
+          "lateral_acceleration": {
+            "status": "pass",
+            "reason": "nominal_model_and_existing_phase_tracking_budget",
+            "time_s": 0.0
+          },
+          "normal_motion": {
+            "status": "pass",
+            "reason": "no_predicted_estop_for_new_crossing",
+            "time_s": 0.0
+          },
+          "profile_completion": {
+            "status": "pass",
+            "reason": "whole_selected_path_reached",
+            "time_s": 8.399999999999986
+          },
+          "target_lane_time": {
+            "status": "pass",
+            "reason": "unchanged_production_in_lane_ruler_and_bar",
+            "time_s": 5.4999999999999964
+          },
+          "deadline": {
+            "status": "pass",
+            "reason": "whole_body_before_decision",
+            "time_s": null
+          }
+        },
+        "metrics": {
+          "completion_time_s": 8.399999999999986,
+          "target_lane_time_s": 5.4999999999999964,
+          "minimum_body_gap_lower_m": 13.203654641326416,
+          "minimum_braking_margin_lower_mps2": 1.2466420743967261,
+          "lateral_acceleration_upper_mps2": 0.5006460758183666
+        },
+        "missing_qualification": [
+          "independent_future_error_holdout",
+          "source_bound_runtime_admission",
+          "fresh_physical_continuation_and_recovery"
+        ]
+      },
+      "recovery": {
+        "schema_version": "coupled_motion_assessment_v1",
+        "command_authority": false,
+        "qualified_for_admission": false,
+        "result": "conditional_pass",
+        "checks": {
+          "mapped_crossing": {
+            "status": "pass",
+            "reason": "existing_mapped_permission",
+            "time_s": null
+          },
+          "body_clearance": {
+            "status": "pass",
+            "reason": "whole_interval_footprints",
+            "time_s": null
+          },
+          "traffic_braking": {
+            "status": "not_applicable",
+            "reason": "cancel_adds_no_lowering_or_lane_exposure;existing_acc_stop_owner",
+            "time_s": null
+          },
+          "road_body_clearance": {
+            "status": "pass",
+            "reason": "continuous_rotated_body",
+            "time_s": 0.0
+          },
+          "recovery_lane_containment": {
+            "status": "pass",
+            "reason": "whole_return_or_hold_stays_in_origin_lane",
+            "time_s": 0.0
+          },
+          "lateral_acceleration": {
+            "status": "pass",
+            "reason": "nominal_model_and_existing_phase_tracking_budget",
+            "time_s": 0.0
+          },
+          "profile_completion": {
+            "status": "not_applicable",
+            "reason": "bounded_return_or_safe_hold;no_departure_required",
+            "time_s": 6.5999999999999925
+          }
+        },
+        "metrics": {
+          "completion_time_s": 6.5999999999999925,
+          "target_lane_time_s": 4.4,
+          "minimum_body_gap_lower_m": 13.203997650920783,
+          "minimum_braking_margin_lower_mps2": -0.620427050383026,
+          "lateral_acceleration_upper_mps2": 0.0
+        },
+        "missing_qualification": [
+          "independent_future_error_holdout",
+          "source_bound_runtime_admission",
+          "fresh_physical_continuation_and_recovery"
+        ]
+      }
+    },
+    {
+      "step_s": 0.2,
+      "p50_s": 0.01989452028647065,
+      "max_s": 0.029317541047930717,
+      "primary": {
+        "schema_version": "coupled_motion_assessment_v1",
+        "command_authority": false,
+        "qualified_for_admission": false,
+        "result": "blocked",
+        "checks": {
+          "mapped_crossing": {
+            "status": "pass",
+            "reason": "existing_mapped_permission",
+            "time_s": null
+          },
+          "body_clearance": {
+            "status": "pass",
+            "reason": "whole_interval_footprints",
+            "time_s": null
+          },
+          "traffic_braking": {
+            "status": "fail",
+            "reason": "actor:traffic/20",
+            "time_s": 2.8000000000000003
+          },
+          "road_body_clearance": {
+            "status": "pass",
+            "reason": "continuous_rotated_body",
+            "time_s": 0.0
+          },
+          "lateral_acceleration": {
+            "status": "pass",
+            "reason": "nominal_model_and_existing_phase_tracking_budget",
+            "time_s": 0.0
+          },
+          "normal_motion": {
+            "status": "pass",
+            "reason": "no_predicted_estop_for_new_crossing",
+            "time_s": 0.0
+          },
+          "profile_completion": {
+            "status": "pass",
+            "reason": "whole_selected_path_reached",
+            "time_s": 8.400000000000002
+          },
+          "target_lane_time": {
+            "status": "pass",
+            "reason": "unchanged_production_in_lane_ruler_and_bar",
+            "time_s": 5.200000000000002
+          },
+          "deadline": {
+            "status": "pass",
+            "reason": "whole_body_before_decision",
+            "time_s": null
+          }
+        },
+        "metrics": {
+          "completion_time_s": 8.400000000000002,
+          "target_lane_time_s": 5.200000000000002,
+          "minimum_body_gap_lower_m": 12.262670215463121,
+          "minimum_braking_margin_lower_mps2": -1.3646489819490117,
+          "lateral_acceleration_upper_mps2": 0.8462538359063267
+        },
+        "missing_qualification": [
+          "independent_future_error_holdout",
+          "source_bound_runtime_admission",
+          "fresh_physical_continuation_and_recovery"
+        ]
+      },
+      "recovery": {
+        "schema_version": "coupled_motion_assessment_v1",
+        "command_authority": false,
+        "qualified_for_admission": false,
+        "result": "conditional_pass",
+        "checks": {
+          "mapped_crossing": {
+            "status": "pass",
+            "reason": "existing_mapped_permission",
+            "time_s": null
+          },
+          "body_clearance": {
+            "status": "pass",
+            "reason": "whole_interval_footprints",
+            "time_s": null
+          },
+          "traffic_braking": {
+            "status": "not_applicable",
+            "reason": "cancel_adds_no_lowering_or_lane_exposure;existing_acc_stop_owner",
+            "time_s": null
+          },
+          "road_body_clearance": {
+            "status": "pass",
+            "reason": "continuous_rotated_body",
+            "time_s": 0.0
+          },
+          "recovery_lane_containment": {
+            "status": "pass",
+            "reason": "whole_return_or_hold_stays_in_origin_lane",
+            "time_s": 0.0
+          },
+          "lateral_acceleration": {
+            "status": "pass",
+            "reason": "nominal_model_and_existing_phase_tracking_budget",
+            "time_s": 0.0
+          },
+          "profile_completion": {
+            "status": "not_applicable",
+            "reason": "bounded_return_or_safe_hold;no_departure_required",
+            "time_s": 6.600000000000003
+          }
+        },
+        "metrics": {
+          "completion_time_s": 6.600000000000003,
+          "target_lane_time_s": 4.400000000000001,
+          "minimum_body_gap_lower_m": 13.158997650920783,
+          "minimum_braking_margin_lower_mps2": -0.7560775020702408,
+          "lateral_acceleration_upper_mps2": 0.0
+        },
+        "missing_qualification": [
+          "independent_future_error_holdout",
+          "source_bound_runtime_admission",
+          "fresh_physical_continuation_and_recovery"
+        ]
+      }
+    }
+  ]
+}

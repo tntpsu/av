@@ -1,0 +1,19 @@
+{
+  "status": "REGISTERED_BEFORE_REGRADING_OR_FURTHER_NATIVE",
+  "at": "2026-12-15T15:09:32.815009-05:00",
+  "capture_plan_sha256": "9f685f8c134cbdd6e3b8357f435ac33e892cffd06b9f744086cf0ac9b6bb05a4",
+  "original_grader_sha256": "d0449f8e9de1830c07ef107ff843f4462b2cc7d8267b49979b3a4b1916361e87",
+  "original_failure_log_sha256": "ec540389e29bcf95f021d37aa8ac94505178329287e4c84efd7feb136d7be2bd",
+  "only_causal_grader_function_changed": "verify_evaluation_sources",
+  "all_causal_numeric_and_physical_grading_functions_ast_equal": true,
+  "new_evaluator_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/causal_grader_v2.py": "431969ed5d75eaa0866f971e7ea9962454bc8f3a20a2b304587a5ab6bc8c4bfd",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/assess_baseline_v2.py": "870c1c0ce4d9f9babe16f403339811bffd471ce72d77675615962c96e2d0cfac",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/run_baseline_v2.py": "7aab65c3f65bc72db4b681daa4280ef739f18b5cdbeffcb75aedf684f9581646",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/test_compiled_evaluator_identity.py": "00a9ba29f64b7e163472baa8d1aca999d3a42b30ad0e16d8451084163fef59d9",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/grader-checks-v2.log": "23f8da5d2fc932e33cc24b8389c4bb838c8725e264de6137add54a2755c867fc"
+  },
+  "reason": "Original source audit omitted the already frozen native extension/build inputs from its imported-module set. Corrected audit hashes and binds those inputs; it does not skip or relax their verification.",
+  "existing_capture_reused": true,
+  "native_retry": false
+}

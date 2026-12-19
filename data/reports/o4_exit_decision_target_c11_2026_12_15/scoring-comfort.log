@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/exit-decision-target-c11-20261215/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 66 items
+
+tests/test_comfort_gate_replay.py ....................................   [ 54%]
+tests/test_scoring_regression.py ..............................          [100%]
+
+======================= 66 passed, 42 warnings in 15.43s =======================
