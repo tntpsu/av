@@ -1,0 +1,221 @@
+{
+  "status": "ALL_REGISTERED_SELECTIVE_DESIGN_CASES_PASS",
+  "runtime_head": "a7c3b16b818aa1fb5af789124409d9acf112a909",
+  "runtime_ci": 312,
+  "independent_frozen_files": 1545,
+  "purpose": "Selective actual-command keep/cancel/resignal development, not independent model or departure qualification",
+  "cells": [
+    {
+      "id": "awake_open_behind_c26_handoff",
+      "acquisition_id": "awake_open_behind_c26_handoff",
+      "regime": "awake",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/recordings/recording_20261217_134123.h5",
+        "sha256": "37e98eb57f35d57e36d74771708680e9e352a42326a46ca8a81e6cb06414f10b"
+      },
+      "model_points": 7440,
+      "model_violations": 0,
+      "signal_transitions": 4,
+      "camera_availability_pct": 99.96283909327389,
+      "three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "minimum_layer": 99.7841296546144,
+      "first_command_absolute_error": {
+        "count": 31,
+        "mean": 1.2670603356426573e-10,
+        "p50_abs": 1.8697352761648696e-13,
+        "p95_abs": 6.615382165675587e-10,
+        "maximum_abs": 1.6153307164090691e-09,
+        "minimum": 0.0,
+        "maximum": 1.6153307164090691e-09
+      }
+    },
+    {
+      "id": "awake_hold_behind_c26_handoff",
+      "acquisition_id": "awake_hold_behind_c26_handoff",
+      "regime": "awake",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_hold_behind_c26_handoff/recordings/recording_20261217_135047.h5",
+        "sha256": "369f7240849e3683170dd2e2223f0a0d97922f618db2caf5bc7edb902d69b549"
+      },
+      "model_points": 7440,
+      "model_violations": 0,
+      "signal_transitions": 4,
+      "camera_availability_pct": 99.92556754745068,
+      "three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "minimum_layer": 99.7886727094767,
+      "first_command_absolute_error": {
+        "count": 31,
+        "mean": 8.626954402650801e-11,
+        "p50_abs": 1.9421653768867753e-13,
+        "p95_abs": 5.095425314322055e-10,
+        "maximum_abs": 8.659874761729469e-10,
+        "minimum": 7.239934709026593e-34,
+        "maximum": 8.659874761729469e-10
+      }
+    },
+    {
+      "id": "awake_close_ahead_c26_handoff",
+      "acquisition_id": "awake_close_ahead_c26_handoff",
+      "regime": "awake",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_close_ahead_c26_handoff/recordings/recording_20261217_135409.h5",
+        "sha256": "b11bdb1da39483fa9a3835e53b73ba57a7b75de5ccfabf1c9b27646809a61b45"
+      },
+      "model_points": 7200,
+      "model_violations": 0,
+      "signal_transitions": 4,
+      "camera_availability_pct": 99.76275207591934,
+      "three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "minimum_layer": 99.79345011308132,
+      "first_command_absolute_error": {
+        "count": 30,
+        "mean": 1.3773362074940772e-10,
+        "p50_abs": 2.0689267644604563e-12,
+        "p95_abs": 5.546528208943964e-10,
+        "maximum_abs": 9.254010821524439e-10,
+        "minimum": 0.0,
+        "maximum": 9.254010821524439e-10
+      }
+    },
+    {
+      "id": "asleep_open_behind_c26_handoff",
+      "acquisition_id": "asleep_open_behind_c26_handoff",
+      "regime": "asleep",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_open_behind_c26_handoff/recordings/recording_20261217_204625.h5",
+        "sha256": "5b8ef72d333ef56abf3e013cc1372f033e8934e810b2ef73d615e6332ca8b544"
+      },
+      "model_points": 7440,
+      "model_violations": 0,
+      "signal_transitions": 4,
+      "camera_availability_pct": 99.96526571726294,
+      "three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "minimum_layer": 99.77744422513197,
+      "first_command_absolute_error": {
+        "count": 31,
+        "mean": 9.455200756242587e-11,
+        "p50_abs": 4.3062556490517386e-16,
+        "p95_abs": 5.879331821737055e-10,
+        "maximum_abs": 8.56657817599471e-10,
+        "minimum": 0.0,
+        "maximum": 8.56657817599471e-10
+      }
+    },
+    {
+      "id": "asleep_hold_behind_c26_handoff",
+      "acquisition_id": "asleep_hold_behind_c26_handoff",
+      "regime": "asleep",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.h5",
+        "sha256": "7f5d3acd13a57357eef73b63fd416dae7aeb203a978abe5acd5a71af5df909f6"
+      },
+      "model_points": 7440,
+      "model_violations": 0,
+      "signal_transitions": 4,
+      "camera_availability_pct": 99.93101069334254,
+      "three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "minimum_layer": 99.78698454033298,
+      "first_command_absolute_error": {
+        "count": 31,
+        "mean": 1.2690767314913958e-10,
+        "p50_abs": 3.3604542759579914e-13,
+        "p95_abs": 4.524733036165296e-10,
+        "maximum_abs": 1.6435707933526444e-09,
+        "minimum": 0.0,
+        "maximum": 1.6435707933526444e-09
+      }
+    },
+    {
+      "id": "asleep_close_ahead_c26_handoff",
+      "acquisition_id": "asleep_close_ahead_c26_handoff",
+      "regime": "asleep",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_close_ahead_c26_handoff/recordings/recording_20261217_205146.h5",
+        "sha256": "af52500d9201cf06532a269bb3806d486ef29e75f635f177320ff7442c0678eb"
+      },
+      "model_points": 7440,
+      "model_violations": 0,
+      "signal_transitions": 4,
+      "camera_availability_pct": 99.93019197207678,
+      "three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "minimum_layer": 99.79143731291542,
+      "first_command_absolute_error": {
+        "count": 31,
+        "mean": 9.855755192934505e-11,
+        "p50_abs": 2.202321799404293e-14,
+        "p95_abs": 4.539595825983622e-10,
+        "maximum_abs": 7.493618087162091e-10,
+        "minimum": 0.0,
+        "maximum": 7.493618087162091e-10
+      }
+    }
+  ],
+  "passed_cases": 6,
+  "awake_cases": 3,
+  "asleep_cases": 3,
+  "total_future_points": 44400,
+  "envelope_violations": 0,
+  "minimum_camera_availability_pct": 99.76275207591934,
+  "minimum_three_sigma_coverage_pct": 100.0,
+  "minimum_layer": 99.77744422513197,
+  "maximum_first_command_error": 1.6435707933526444e-09,
+  "raw_verification": {
+    "files": 376,
+    "bytes": 2379791065,
+    "all_sha256_verified": true,
+    "archived_controller_payloads_deserialized": false
+  },
+  "source_verification": {
+    "original_and_independent_frozen_files": 1545,
+    "all_sha256_verified": true,
+    "all_distinct_inodes": true
+  },
+  "new_exit_authority": false,
+  "independent_model_qualification": false,
+  "qualifying_full_milestone": false,
+  "driving_release_complete": false,
+  "current_actor_source": "declared simulator assistance; no new real object sensing",
+  "next": "Independently bounded controlled departure/continuation, reachable return, development-disjoint response holdouts, then response-aware exits and full B05 qualification before B06."
+}

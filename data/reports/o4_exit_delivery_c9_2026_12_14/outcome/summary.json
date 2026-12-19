@@ -1,0 +1,138 @@
+{
+  "status": "B05_NOT_MET",
+  "runtime_head": "dc407640ccfa8d3ce3e43661d3fe90cbb5e78830",
+  "runtime_ci": "PASS",
+  "runtime_ci_run": 49453479910,
+  "model_status": "PASS",
+  "independent_trajectories": 6,
+  "correlated_future_observations": 33703,
+  "envelope_violations": 0,
+  "enabled_status": "NOT_MET",
+  "failures": [
+    "native_moving_camera_availability"
+  ],
+  "physical": {
+    "schema_version": "physical_exit_grade_v1",
+    "case": "traffic_exit",
+    "status": "FAIL",
+    "failures": [
+      "native_moving_camera_availability"
+    ],
+    "frames": 2052,
+    "moving_frames": 2012,
+    "native_moving_camera_availability_pct": 98.558648111332,
+    "empirical_three_sigma_pct": {
+      "station": 100.0,
+      "lateral": 100.0,
+      "body": 100.0,
+      "lateral_velocity": 100.0,
+      "course": 100.0
+    },
+    "max_lateral_estimation_error_m": 0.01769029911832476,
+    "physical_exit_completed": true,
+    "body_prepared_before_boundary": true,
+    "end_root_station_m": 1032.6208008083686,
+    "end_branch_station_m": 242.10404054242585,
+    "gore_entry_frames": [],
+    "off_pavement_frames": [],
+    "prohibited_crossing_frames": [],
+    "assistance": [
+      "ideal simulator GNSS scalar map station",
+      "simulated own sensors",
+      "gt_lane_table front/side/rear"
+    ],
+    "body_dimensions_m": {
+      "width": 1.9,
+      "length": 4.43
+    },
+    "route_states": {
+      "unavailable": 5,
+      "approach": 726,
+      "prepare_exit": 102,
+      "exit_selected": 706,
+      "exit_following": 513
+    },
+    "scenario_evidence": {
+      "commit_frames": [
+        749
+      ],
+      "abort_frames": [],
+      "unsafe_gap_frames": [],
+      "moving_nearby_front_traffic": true,
+      "moving_nearby_rear_traffic": true
+    }
+  },
+  "yield_causality": {
+    "initial_frame": 376,
+    "commit_frame": 749,
+    "selected_actor": 20,
+    "initial_actor_delta_m": -2.1564125165021437,
+    "initial_gap_independently_unsafe": true,
+    "initial_speed_mps": 8.079319953918457,
+    "minimum_precommit_speed_mps": 5.850809097290039,
+    "selected_actor_ahead_at_commit_m": 24.582529793222648,
+    "route_owner_frames": 541,
+    "first_route_owner_frame": 380,
+    "same_selected_pair_through_commit": true,
+    "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+  },
+  "coordination_evidence": {
+    "mode": "enabled",
+    "scope": "targeted design; not full release",
+    "commit_frame": 749,
+    "commit_station_m": 523.4161960479058,
+    "commit_time_s": 36.63998701814059,
+    "navigation_distance_m": 176.58380395209417,
+    "old_preparation_distance_m": 157.76562657973864,
+    "independent_replayed_target_time_s": 5.399999999999989,
+    "continuous_ready_before_commit_s": 1.0199996386054409
+  },
+  "expired_feedback_commands": 63,
+  "raw_recordings": [
+    {
+      "cell": "awake_yield_behind",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-delivery-c9-20261214/model-holdout-20261214-c9/awake_yield_behind/recordings/recording_20261214_221818.h5",
+      "sha256": "25953451fb9463b991553576ef1d6d92930d80bb902664b7bcb4f6fb6c116bd3"
+    },
+    {
+      "cell": "awake_available_gap",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-delivery-c9-20261214/model-holdout-20261214-c9/awake_available_gap/recordings/recording_20261214_222028.h5",
+      "sha256": "8cfa6656149ff317e4e59ff39535442d6df920d38c7213b8443ac2622f9b19ce"
+    },
+    {
+      "cell": "awake_braking_follow",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-delivery-c9-20261214/model-holdout-20261214-c9/awake_braking_follow/recordings/recording_20261214_222228.h5",
+      "sha256": "bacf2bbb308903f27b7beb1e72382338324148963269b13ef70efe7509466692"
+    },
+    {
+      "cell": "asleep_yield_behind",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-delivery-c9-20261214/model-holdout-20261214-c9/asleep_yield_behind/recordings/recording_20261214_222413.h5",
+      "sha256": "9d6b9d28b4c337bb7d67650baaee6104a46a10d2bbd73570fd9da8a913642c8b"
+    },
+    {
+      "cell": "asleep_available_gap",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-delivery-c9-20261214/model-holdout-20261214-c9/asleep_available_gap/recordings/recording_20261214_222624.h5",
+      "sha256": "743c9eb2178616738bb4482df559c78b9632f84370483c428c2d8fb5e5a62fc7"
+    },
+    {
+      "cell": "asleep_braking_follow",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-delivery-c9-20261214/model-holdout-20261214-c9/asleep_braking_follow/recordings/recording_20261214_222827.h5",
+      "sha256": "060d75e1ef84dc9a40435d5c0b28032611c322e2d11a053754db82dfc97ac3ae"
+    },
+    {
+      "cell": "awake_enabled",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-delivery-c9-20261214/enabled-exit-20261214-c9/awake_enabled/recordings/recording_20261214_223400.h5",
+      "sha256": "4631f959619f5eba594eede9831b84c8a33de121d77cf19d1773705fdadd0a6c"
+    }
+  ],
+  "frozen_source_pins": 1445,
+  "source_drift": [],
+  "comparisons_unrun": [
+    "awake_off",
+    "asleep_enabled",
+    "asleep_off"
+  ],
+  "full_release_complete": false,
+  "promotion": false,
+  "next": "Staged publication of current-lane control before a same-input admission wait; prove frozen-owner/first-command/epoch invariants in an isolated candidate, without reentering interframe control during an unfinished assessment."
+}
