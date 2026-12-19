@@ -1,0 +1,28 @@
+{
+  "created_at": "2026-12-16T00:35:09.366134-05:00",
+  "original_plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23/plan.json",
+  "original_plan_sha256": "78ea225b411197e20f13c8fe83cb6f33ed7f37fc8ebbe1015d18fcc44dc1c944",
+  "original_exception": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/awake_lead_retention_control-model-check.log",
+  "failed_incremental": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23/incremental-checks-v2/awake_lead_retention_control.json",
+  "failed_incremental_sha256": "e934127caea0828f80415ff5cffe2dc894a0fecbce9b5cb250a1d75ec63f64fe",
+  "original_extra_verdict": "NOT_MET native_occupied_old_lane_lead_retained",
+  "base_physical_model_checks": "PASS6419qualifiedfuturepoints/zero violations",
+  "observed_reason": "Lane-index diagnostic is authored metadata (-1 for metre-offset actors), while measured target offset is source-bound geometry. In the exact dense scene only source898 is fresh and inside the unchanged12-degree cone; source920 is already outside. It cannot supply two qualifying fresh epochs over0.5s. Preserve that unmet extra requirement, no native repeat.",
+  "correction": "Keep failed two-car control unqualified. Add a new third own-lane rear actor at230m, same desired9/IDM, to exercise original front/rear and ego-leader coverage. Observe the short sensor transient on native epochs with>=2 qualified complete forecasts supporting each epoch, rather than requiring periodic observer starts inside it. Same0.5s/count/freshness/visibility and all original traffic/model/error/physical numeric gates. Original twelve controls remain mandatory.",
+  "supplemental_plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23-native/plan.json",
+  "supplemental_plan_sha256": "1553dcea12e8b40056e900adb8b61fbaa4c06dbd5c46b945eed15e3d3efe7620",
+  "required_positive_binding": "native_body_lead_control",
+  "retired_two_actor_control": {
+    "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23-visibility/awake_body_lead_visibility_control/assessment/report.json",
+    "report_sha256": "80e134268d787c33568bd7e6ad368f595ccafaee3cec83bf56e7ceb675acc10b",
+    "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23-visibility/awake_body_lead_visibility_control/receipt.json",
+    "receipt_sha256": "c97d8bc6a77278e32149b22cad36195104ecb9ec2476407a733ee34a60997ba7",
+    "status": "NOT_MET",
+    "failures": [
+      "flowing_front_and_rear_traffic_not_exercised",
+      "follower_response_to_ego_not_exercised"
+    ],
+    "asleep_arm": "UNRUN; prospectively retired because no rear actor exists; never repeated",
+    "qualification_credit": false
+  }
+}

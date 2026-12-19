@@ -1,0 +1,16 @@
+{
+  "status": "READ_ONLY_MOTION_DIAGNOSTIC_NOT_QUALIFICATION",
+  "source_frame": 3467,
+  "source_time_s": 156.99994437358276,
+  "source_offset_m": 0.1294564489185177,
+  "peak_offset_m": 0.5194593303622241,
+  "peak_time_s": 157.8399440759637,
+  "first_cooldown_time_s": 158.91994369331064,
+  "final_offset_m": 0.002825473918164789,
+  "max_origin_tail_error_after_cooldown3s_m": 0.0118422558336988,
+  "physical_credit": false,
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-return-c30-driving-20261218/return-design/awake_reachable_c30/recordings/recording_20261218_191310.h5",
+    "sha256": "393081dcf40dd96e649b4fcf78e03e595802de378ccb01a310e91e82f8c08a44"
+  }
+}

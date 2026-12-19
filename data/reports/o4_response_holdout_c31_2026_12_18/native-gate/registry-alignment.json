@@ -1,0 +1,47 @@
+{
+  "status": "PRE_FREEZE_ALIGNMENT_REQUIRED",
+  "exit_template_path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/tracks/exits/o4_yield_behind_exit.yml",
+  "exit_template_sha256": "21c1a7617fc06bfac0030d4fd512e6aaa53ccf8f3b5618f568226edb42ca8f87",
+  "exit_template_actor_count": 24,
+  "exit_template_actor_lanes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "exit_template_posted_limit_mps": 15,
+  "exit_template_profile_types": [
+    "accel_at_time"
+  ],
+  "candidate_supported_own_speed_mps": [
+    6,
+    13
+  ],
+  "response_runtime_test_sha256": "4b4798bc287e1b7d5e7d55ecaedfb2a42bd6caf653a4ad982927cbcbbb54b1e0",
+  "intended_responder": "traffic/20",
+  "prior_c30_lab_actor_count": 3,
+  "qualification_case_count_proposed": 48,
+  "required_coverage_keys": 36,
+  "decision": "Use the complete intended 24-actor constant-base IDM registry before freezing independent qualification; a three-actor receipt cannot authorize it.",
+  "remaining": "The reference template posted limit/profile schedule is not a qualified native world. Author matched constant-base response scenes at registered physical bounds, and prove all scene geometry, coupled behavior and complete-horizon all-actor clearance. Size the root from actual initial stations, physical speed ceilings and duration plus future horizon. Keep every actor continuously."
+}

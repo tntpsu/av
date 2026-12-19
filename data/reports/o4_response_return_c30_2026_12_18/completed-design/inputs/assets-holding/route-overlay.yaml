@@ -1,0 +1,27 @@
+behavior:
+  route_intent:
+    enabled: true
+    mode: exit
+    connection_id: exit_1
+    requested: false
+    request_station_m: 0.0
+    track_path: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/holding.yml
+    track_sha256: f577662c0a14ba0f46ea685a64d2f7f74c35aea16c3d5b01d9b15bc60dc52d2d
+    surface_path: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-holding/surface.json
+    surface_sha256: 45b73f3b4466f4668f103860631bd01230123ecb263b29b6c1a5cb9ac4874c37
+    specification_sha256: 0f105ca771d34874c6abde2c3f3d1bf20aa79037965b0dbd1a07f08f0bbff1e6
+    joint:
+      station_speed_noise_mps_per_sqrt_hz: 0.01
+      station_floor_sigma_m: 0.001
+      station_uncertainty_model: explicit_simulator_gnss_analytic_station_float_bound_v2
+    localization_sigma_m: 0.001
+    yield_behind: false
+    coordination_mode: 'off'
+    response_prediction:
+      mode: shadow
+      domain_path: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/response-domain.json
+      domain_sha256: fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8
+      departure_experiment_path: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/departure-holding.json
+      departure_experiment_sha256: af76ac3783b3ec57d693ce73b01356b0eb6a20d267205f896d4a2b2b93199e82
+      return_experiment_path: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/return-holding.json
+      return_experiment_sha256: f2ff0268869dca251dfd8decb677fd3af55c894eebaa91ba789011a9edf5c1a9
