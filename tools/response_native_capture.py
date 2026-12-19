@@ -111,6 +111,11 @@ def launch_environment(cell,execution,duration,command):
         OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',AV_REQUIRE_ACTOR_KERNEL='1',
         AV_DURATION_TARGET_S=str(duration),AV_RUN_COMMAND=json.dumps(command),AV_TRACK_ID=cell['id'],
         AV_CONNECTED_ROAD_MANIFEST=execution['native_manifest']['path'])
+    if cell.get('design_kind')=='off_no_request':
+        if cell['permissions']!={}:raise ValueError('No-request control cannot carry an experimental owner')
+        # Source-bound negative-control declaration. This installs a native
+        # command/car/reporting lock; it supplies no prediction or maneuver permission.
+        public['AV_RESPONSE_NO_REQUEST_CONTROL']='1'
     if 'departure' in cell['permissions']:
         value=cell['permissions']['departure']
         public.update(AV_RESPONSE_DEPARTURE_EXPERIMENT=value['path'],AV_RESPONSE_DEPARTURE_EXPERIMENT_SHA256=value['sha256'])

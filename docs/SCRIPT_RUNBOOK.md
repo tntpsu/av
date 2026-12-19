@@ -1461,3 +1461,25 @@ AVStack recording now carries native_body_motion_json from the original raw brid
 `tools.response_holdout_registration.recorded_producer_configuration(f)` requires exactly one original `meta/source_config_json` and dashboard `meta/runtime_config_json`. It returns the full recorded startup configuration after exact response-setting and shared typed model consistency checks; missing settings are never filled from a current overlay. `verify_recording` retains the full canonical configuration hash and matching case/registration schema and data partition.
 
 `tools.response_holdout_qualification.grade_case` and `tools.response_selective_design.grade_off_control` use that complete recorded producer. The development collector calls `tools.response_prediction_validation.analyze` without independent registration arguments only after its outer exact design binding; the independent path still requires the complete separate registration and all actual producer contexts. Off controls audit every row while recognizing only the exact unavailable native startup prefix before the original60s window; no globally permissive decoder or qualification credit is added. Current native/model/controller inputs are unchanged. Preserve the original rejection and treat corrected offline results as diagnostics. See [retained delivery failure and correction](../data/reports/o4_response_holdout_c31_2026_12_18/recorded-producer-reader/README.md).
+
+### C31 exact native road search and matched no-request control
+
+`TrackPath.FindNearestPointIndex` replaces full-road scans with a geometry-only
+index while retaining exact original sample ties and adjacent-segment station
+arithmetic. Public geometry-list mutation invalidates the index. It caches no
+current vehicle observation, road authority or control state. Final native
+tests and actual changed-player build/probe remain required before new drives.
+
+`tools.response_native_capture.launch_environment` sets
+`AV_RESPONSE_NO_REQUEST_CONTROL=1` only for an explicitly frozen
+`design_kind=off_no_request` cell with empty permissions. Inherited AV values
+are cleared; positive cases never inherit this declaration. Native startup
+binds the original root road and authored lane, disallows any other permission
+or signal probe, and installs command/car/reporting locks before traffic is
+spawned. The guard rejects lane changes, indications/holds, chart changes,
+qualification owners, teleports and GT driving before command/deadline
+mutation. No controller tuning, model bound, deadline or scoring threshold
+changes. The OFF world must still match its positive world exactly, every
+actor must remain present, and original absence audits and physical gates
+still apply. Startup guard failure quits instead of silently driving with
+zero actors. See [measured diagnosis and retained failures](../data/reports/o4_response_holdout_c31_2026_12_18/native-delivery-exact-search/README.md).

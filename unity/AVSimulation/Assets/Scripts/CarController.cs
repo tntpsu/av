@@ -1815,8 +1815,18 @@ public class CarController : MonoBehaviour
     public bool TryGetLastControlPhysicsSource(out string session,out long sequence,out double physicsTime)
         =>commandTrace.TryGetLastPhysicsSource(out session,out sequence,out physicsTime);
 
+    private ResponseNoRequestControl responseNoRequestControl;
+    public void BindResponseNoRequestControl(ResponseNoRequestControl control)
+    {
+        if (control == null || responseNoRequestControl != null || AppliedIndication.EverRequested)
+            throw new System.ArgumentException("Native no-request control can only be bound once before any indication");
+        responseNoRequestControl = control;
+    }
+
     public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1, bool indicationEnabled = false, int indicationTargetLane = -1, int indicationSide = 0, int indicationLaneCount = 0, bool indicationHoldApplied = false)
     {
+        if (responseNoRequestControl != null)
+            responseNoRequestControl.RequireIndication(indicationEnabled, indicationTargetLane, indicationSide, indicationHoldApplied);
         avSteering = Mathf.Clamp(steering, -1f, 1f);
         avThrottle = Mathf.Clamp(throttle, -1f, 1f);
         avBrake = Mathf.Clamp01(brake);

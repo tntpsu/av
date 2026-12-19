@@ -1,5 +1,9 @@
 # C31 — executable independent response qualification
 
+**C31 measured native delivery repair (2026-12-19):** Prior reader2b865475 passes CI345,9269 Mac Python,4 isolated timing plus existing XPASS and83goldens. Separately declared24-actor diagnostics isolate full-road searches; an exact legacy-parity geometry index raises diagnostic render cadence51.695→59.194Hz. Final263native and96affected Python checks pass. The matched OFF control now installs an explicit native no-request lock while retaining the byte-identical positive world and all permission/absence gates; the original zero-actor attempt and shutdown-wrapper failure remain preserved. Changed-native build/probe, full current Mac/CI checks and all eight fresh350s awake/asleep designs are pending. Diagnostics earn no model/exit qualification; full48independent remains separate overnight and B05 stays open. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/native-delivery-exact-search/README.md).
+
+Earlier checkpoints below are retained history; the paragraph above is current.
+
 The first frozen C31 awake drive is retained as failed. It exposed Mac metadata
 enumeration, missing recovery-case policy and an actual camera/interframe signal
 cancellation race. The new same-session hold only retains an already applied

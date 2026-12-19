@@ -385,8 +385,20 @@ public class GroundTruthReporter : MonoBehaviour
     /// <summary>Phase 3 (T-CAP-MULTILANE-HIGHWAY, 2026-11-12): the planner's TARGET lane becomes the selected lane, so every
     /// selected-lane ground-truth field (cross-track at the car, lane lines, lane centre at the lookahead) and the radar's lane
     /// association follow the behaviour layer's decision at the frame it is received.</summary>
+    private ResponseNoRequestControl responseNoRequestControl;
+    public void BindResponseNoRequestControl(ResponseNoRequestControl control)
+    {
+        if (control == null || responseNoRequestControl != null)
+            throw new System.ArgumentException("Native no-request reporting lock can only be bound once");
+        responseNoRequestControl = control;
+    }
+
     public void SetSelectedLane(int laneIndex)
     {
+        if (responseNoRequestControl != null) {
+            responseNoRequestControl.RequireTarget(laneIndex);
+            if (laneIndex < 0) throw new System.ArgumentException("Explicit original reporting lane required");
+        }
         currentLane = NormalizeLaneIndex(laneIndex);
     }
 
@@ -898,25 +910,13 @@ public class GroundTruthReporter : MonoBehaviour
     {
         if (roadGenerator == null) return 0f;
 
-        // Fast path: for YAML tracks, iterate directly over pre-sampled TrackPath.Points
-        // (already in memory) using sqrMagnitude comparisons. This is O(N) with a trivially
-        // small constant — no GetOvalCenterPoint calls, no secondary linear scans.
+        // YAML tracks use the exact sample lookup shared with continuous station.
+        // Every original sample and the historical first-index tie are retained.
         TrackPath tp = roadGenerator.TrackPath;
         if (tp != null && tp.Points != null && tp.Points.Count > 0 && tp.TotalLength > 0f)
         {
             if (continuous) return tp.ProjectToDistance(carPosition) / tp.TotalLength;
-            float bestSqDist = float.MaxValue;
-            int bestIdx = 0;
-            for (int i = 0; i < tp.Points.Count; i++)
-            {
-                float sqd = (carPosition - tp.Points[i]).sqrMagnitude;
-                if (sqd < bestSqDist)
-                {
-                    bestSqDist = sqd;
-                    bestIdx = i;
-                }
-            }
-            return tp.Distances[bestIdx] / tp.TotalLength;
+            return tp.Distances[tp.FindNearestPointIndex(carPosition)] / tp.TotalLength;
         }
 
         // Fallback: sample-based search for the built-in oval (no TrackPath).

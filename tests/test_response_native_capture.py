@@ -138,3 +138,21 @@ def test_coarse_power_log_cannot_hide_a_wake_in_first_partial_second():
     start=datetime.fromisoformat('2026-12-18T02:00:00.500000+00:00');finish=start+timedelta(seconds=350)
     line='2026-12-17 21:00:00 Display is turned on'
     assert capture.display_events(line,start,finish)==([line],[])
+
+
+def test_no_request_declaration_is_explicit_exclusive_and_never_inherited(acquisition,monkeypatch):
+    registration,plan,_,_,_=acquisition;cell=registration['cells'][0]
+    execution=capture.execution_contract(registration,cell)
+    command=capture.launch_command(registration,cell,plan['cells'][0],execution,350.)
+    monkeypatch.setenv('AV_RESPONSE_NO_REQUEST_CONTROL','1')
+    env,public=capture.launch_environment(cell,execution,350.,command)
+    assert 'AV_RESPONSE_NO_REQUEST_CONTROL' not in env
+    assert 'AV_RESPONSE_NO_REQUEST_CONTROL' not in public
+    cell['design_kind']='off_no_request'
+    cell['permissions']={'departure':dict(path='/forbidden',sha256='a'*64)}
+    with pytest.raises(ValueError,match='cannot carry'):capture.launch_environment(cell,execution,350.,command)
+    cell['permissions']={}
+    env,public=capture.launch_environment(cell,execution,350.,command)
+    assert env['AV_RESPONSE_NO_REQUEST_CONTROL']==public['AV_RESPONSE_NO_REQUEST_CONTROL']=='1'
+    assert 'AV_RESPONSE_DEPARTURE_EXPERIMENT' not in env
+    assert 'AV_RESPONSE_QUALIFICATION' not in env

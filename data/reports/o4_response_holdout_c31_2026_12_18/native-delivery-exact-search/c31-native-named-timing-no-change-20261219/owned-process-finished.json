@@ -1,0 +1,8 @@
+{
+  "started_at": "2026-12-19T13:33:36.908263-05:00",
+  "finished_at": "2026-12-19T13:34:43.793114-05:00",
+  "stack_exit_code": 0,
+  "native_exit_code": 0,
+  "native_cleanup": "owned explicit stop after stack completion",
+  "stop_reason": null
+}

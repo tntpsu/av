@@ -2191,6 +2191,9 @@ private float? lastCarT = null;
                     }
                     
                     ControlCommand command = JsonUtility.FromJson<ControlCommand>(jsonResponse);
+                    // The matched OFF world has no maneuver authority. Reject before
+                    // any route, pose, control, deadline or selected-lane mutation.
+                    if (responseNoRequestControl != null) responseNoRequestControl.RequireCommand(command);
                     
                     if (showDebugInfo && Time.frameCount % 30 == 0)
                     {
@@ -2790,10 +2793,25 @@ private float? lastCarT = null;
             if(connectedReportingRoad==null)connectedReportingRoad=FindFirstObjectByType<ConnectedRoadRuntime>();
             departureExperiment=ResponseDepartureExperiment.Load(trackCfg,connectedReportingRoad,carController);
             responseQualification=ResponseQualification.Load(trackCfg,carController);
+            string noRequestDeclaration = Environment.GetEnvironmentVariable(ResponseNoRequestControl.EnvironmentName);
+            // Default startup must not read an uninstalled reporting runtime.
+            responseNoRequestControl = String.IsNullOrEmpty(noRequestDeclaration) ? null :
+                ResponseNoRequestControl.Create(noRequestDeclaration, trackCfg,
+                    departureExperiment != null || responseQualification != null,
+                    connectedReportingRoad != null ? connectedReportingRoad.CurrentRoadId : null,
+                    connectedReportingRoad != null ? connectedReportingRoad.TrackSha256 : null,
+                    connectedReportingRoad != null && connectedReportingRoad.IsRootReportingChart);
+            if (responseNoRequestControl != null) {
+                if (carController == null || groundTruthReporter == null)
+                    throw new ArgumentException("Native no-request control requires actual car and reporter boundaries");
+                carController.BindResponseNoRequestControl(responseNoRequestControl);
+                groundTruthReporter.BindResponseNoRequestControl(responseNoRequestControl);
+            }
+            if (hasGapResponseActors && trackCfg.laneChangePermitted && departureExperiment == null &&
+                responseQualification == null && responseNoRequestControl == null)
+                throw new ArgumentException("Experimental driver responses require lane changes disabled until their prediction domain is qualified");
         }
         catch(Exception) { if(Application.isPlaying)Application.Quit(2);throw; }
-        if (hasGapResponseActors && trackCfg.laneChangePermitted && departureExperiment==null && responseQualification==null)
-            throw new ArgumentException("Experimental driver responses require lane changes disabled until their prediction domain is qualified");
         driverSignalProbeLane = trackCfg.driverSignalProbeLane;
         driverSignalProbeStationM = trackCfg.driverSignalProbeStationM;
         if (actorCfgs.Count == 0)
@@ -2854,6 +2872,7 @@ private float? lastCarT = null;
     private ConnectedRoadRuntime connectedReportingRoad;
     private ResponseDepartureExperiment departureExperiment;
     private ResponseQualification responseQualification;
+    private ResponseNoRequestControl responseNoRequestControl;
     private int responsePhysicalLane=-1;
 
     private void ObserveDepartureExperiment()
