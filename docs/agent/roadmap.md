@@ -1,6 +1,8 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-19 — C31 SSD capture engine candidate. Previous: 2026-12-19 — C31 collector candidate in progress.
+**Last updated:** 2026-12-19 — C31 selective design adapter candidate. Previous: 2026-12-19 — C31 SSD capture engine candidate.
+
+**C31 selective design adapter candidate (2026-12-19):** Prior capture candidatea201caa passes exact-headCI341 (8866full/37capture/42acquisition contracts); Mac checks remain pending. The separate fixed-eight development reader, source/grading runner, original off-control absence audit and24-actor prospective scene composer are implemented but untested. Independent admission still requires all36keys+extras and original exact configuration hashes. Actual case/permission/overlay assembly, selective freeze, eight fresh drives and independent qualification remain open; no model/B05completion. [Scope and original CI evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/selective-design-adapter/README.md).
 
 **C31 SSD capture engine candidate (2026-12-19):** Prior collector39db1be passes exact-headCI340, including144new contracts; Mac checks remain pending. The new untested capture engine binds original launch inputs, true duration provenance, SSD reservation/floors, protected jobs and display/source evidence. Prospective folders preserve original runtime filenames and sidecars. All202native inputs remain unchanged. Selective-design registration/controls, the24-actor scene compiler, eight fresh drives and frozen independent qualification remain open; no model/B05completion. [Scope and original CI evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/capture-engine-candidate/README.md).
 

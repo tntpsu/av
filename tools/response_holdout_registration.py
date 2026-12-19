@@ -85,7 +85,7 @@ def _json(raw):
     return json.loads(raw, object_pairs_hook=unique)
 
 
-def load_registration(path, expected_sha256, *, root=None):
+def _load_registration(path, expected_sha256, *, root=None, _selective_design=False):
     """Check the complete frozen registration before reading future motion."""
     root = Path(root) if root is not None else ROOT
     if not _sha(expected_sha256) or file_sha(path) != expected_sha256:
@@ -95,12 +95,14 @@ def load_registration(path, expected_sha256, *, root=None):
             'production_model_configuration', 'production_model_identity', 'domain',
             'native_tree', 'native_operating_probe', 'source_sha256',
             'development_recording_sha256', 'development_case_ids', 'cells'}
+    schema='driver_response_selective_design_v1' if _selective_design else 'driver_response_holdout_registration_v1'
+    partition='development' if _selective_design else 'independent_holdout'
     if (type(p) is not dict or set(p) != keys
-            or p['schema'] != 'driver_response_holdout_registration_v1'
-            or p['partition'] != 'independent_holdout'
+            or p['schema'] != schema
+            or p['partition'] != partition
             or p['policy'] != ORIGINAL_POLICY
             or p['prospective_policy_sha256'] != digest(ORIGINAL_POLICY)):
-        raise ValueError('Complete independent registration with the original error policy required')
+        raise ValueError('Complete prospective registration with its original purpose and error policy required')
     _time(p['created_at'])
     if (not _unique(p['development_recording_sha256'], hashes=True)
             or not _unique(p['development_case_ids']) or not (isinstance(p['native_tree'],str) and len(p['native_tree'])==40 and all(c in '0123456789abcdef' for c in p['native_tree']))):
@@ -147,10 +149,12 @@ def load_registration(path, expected_sha256, *, root=None):
     ids = [c.get('id') for c in cells]
     if not _unique(ids) or set(ids) & set(p['development_case_ids']):
         raise ValueError('Unique development-disjoint holdout case IDs required')
-    coverage = set()
+    coverage = set();design_coverage=set()
     case_hashes = set()
     for cell in cells:
         coverage.add(coverage_key(cell))
+        negative=_selective_design and cell.get('design_kind')=='off_no_request'
+        if _selective_design:design_coverage.add(selective_design_key(cell))
         case = _read_ref(cell['validation_case'], pins)
         case_hash = cell['validation_case']['sha256']
         if case_hash in case_hashes:
@@ -175,7 +179,7 @@ def load_registration(path, expected_sha256, *, root=None):
                        for a,(_,base) in zip(actors,parsed_domain.base_preferences))):
             raise ValueError('Prospective world must match the registered branch and static actor domain')
         if (case.get('schema') != 'driver_response_validation_case_v1'
-                or case.get('partition') != 'independent_holdout'
+                or case.get('partition') != partition
                 or case.get('id') != cell['id'] or case.get('truth_branch') != cell['truth_branch']
                 or case.get('signal_origin') != 'accepted_command'
                 or case.get('domain_sha256') != p['domain']['sha256']
@@ -185,10 +189,16 @@ def load_registration(path, expected_sha256, *, root=None):
             raise ValueError('Independent case identity/world/duration differs from its registration')
         cfg = cell['model_configuration']
         actual = dict(common, config_sha256=digest(model_config(cfg)))
-        if cell.get('producer_model_identity') != actual or digest(production_model_config(cfg)) != common['config_sha256']:
-            raise ValueError('Case producer differs from the frozen common production model')
+        expected_common=dict(p['production_model_configuration'])
+        if negative:expected_common.pop('response_domain_sha256',None)
+        if (cell.get('producer_model_identity') != actual
+                or digest(production_model_config(cfg))!=digest(expected_common)):
+            raise ValueError('Case producer differs from the frozen common production model or explicit off control')
         permissions = cell['permissions']
-        if (type(permissions) is not dict or not permissions or set(permissions) - set(PERMISSIONS)
+        if negative:
+            if permissions!={}:
+                raise ValueError('Matched off/no-request control cannot retain experimental permission')
+        elif (type(permissions) is not dict or not permissions or set(permissions) - set(PERMISSIONS)
                 or len(set(permissions) & {'signal', 'preparation', 'departure'}) != 1
                 or set(permissions) & {'return','activation'} and 'departure' not in permissions):
             raise ValueError('One independent experimental command owner required')
@@ -233,9 +243,51 @@ def load_registration(path, expected_sha256, *, root=None):
                     raise ValueError('Initial-role child differs from the prospectively registered coverage key')
             if kind == 'return' and permission.get('departure_manifest_sha256') != permissions['departure']['sha256']:
                 raise ValueError('Return permission parent differs')
-    if coverage != REQUIRED_COVERAGE:
+    if _selective_design:
+        if len(cells)!=8 or design_coverage!=SELECTIVE_DESIGN_COVERAGE:
+            raise ValueError('All eight original selective display/mechanism/control cases required')
+        for cell in cells:
+            if cell['design_kind']=='off_no_request':
+                match=next(c for c in cells if c['regime']==cell['regime'] and c['design_kind']=='behind_recovery')
+                if cell['world']!=match['world']:
+                    raise ValueError('Off/no-request control must use its exact positive matched world')
+    elif coverage != REQUIRED_COVERAGE:
         raise ValueError('All 36 mode/role/trajectory/display coverage keys are required')
     return p
+
+
+
+SELECTIVE_DESIGN_SPECS={
+    'behind_recovery':('open',-1,'recovery',False),
+    'ahead_departure':('close',1,'departure',False),
+    'coupled_keep':('close',1,'keep',True),
+    'off_no_request':('open',-1,'keep',False),
+}
+SELECTIVE_DESIGN_COVERAGE=frozenset(itertools.product(('awake','asleep'),SELECTIVE_DESIGN_SPECS))
+
+
+def selective_design_key(cell):
+    key=(cell.get('regime'),cell.get('design_kind'))
+    expected=SELECTIVE_DESIGN_SPECS.get(key[1])
+    actual=(cell.get('truth_branch'),cell.get('initial_relative_role'),cell.get('family'),cell.get('collection',{}).get('coupled'))
+    if (key not in SELECTIVE_DESIGN_COVERAGE or actual!=expected
+            or type(cell.get('collection',{}).get('coupled')) is not bool):
+        raise ValueError('Original selective design mechanism/display/control identity required')
+    return key
+
+
+def load_registration(path, expected_sha256, *, root=None):
+    """Only the complete independent schema/all36+extras enters qualification."""
+    return _load_registration(path,expected_sha256,root=root)
+
+
+def load_design_registration(path, expected_sha256, *, root=None):
+    """Parse the separate eight-case development registration, without credit.
+
+    Capture still needs the actual source/player/execution/physical preflight;
+    neither this parser nor design grading emits a qualification receipt.
+    """
+    return _load_registration(path,expected_sha256,root=root,_selective_design=True)
 
 
 def verify_recording(registration, registration_sha256, case, case_sha256, configuration,

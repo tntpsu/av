@@ -240,7 +240,7 @@ def _acquisition_manifest(path,sha256,registration,registration_sha256):
     if not _sha(sha256) or file_sha(path)!=sha256:raise ValueError('Exact prospective acquisition contract required')
     p=_json(Path(path).read_bytes())
     if (type(p) is not dict or set(p)!={'schema','partition','registration_sha256','created_at','capture_root','capture_helper','cells'}
-            or p['schema']!='driver_response_acquisition_contract_v1' or p['partition']!='independent_holdout'
+            or p['schema']!='driver_response_acquisition_contract_v1' or p['partition']!=registration['partition']
             or p['registration_sha256']!=registration_sha256 or _time(p['created_at'])<_time(registration['created_at'])
             or not Path(p['capture_root']).is_absolute() or type(p['cells']) is not list
             or len(p['cells'])!=len(registration['cells'])
@@ -372,6 +372,8 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
         case_sha256=cell['validation_case']['sha256'],registration_path=registration['_original_path'],
         registration_sha256=registration_sha256)
     report=_json((out/'prediction/report.json').read_bytes());errors=_json((out/'prediction/errors.json').read_bytes())
+    from tools.response_holdout_registration import verify_producer_contexts
+    verify_producer_contexts(report,cell)
     with h5py.File(path,'r') as f:
         mechanism=assess_mechanism(f,cell,parent,cell['permissions']['departure']['sha256'],domain,source,report['forecasts'],returns)
     _write(out/'mechanism-assessment.json',mechanism)

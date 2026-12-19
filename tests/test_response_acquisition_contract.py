@@ -48,7 +48,9 @@ def acquisition(tmp_path):
     actual_command=launch_command(registration,cells[0],p['cells'][0],json.loads(Path(execution['path']).read_text()),350.)
     command=save('command.json',actual_command)
     environment=save('environment.json',launch_environment(cells[0],json.loads(Path(execution['path']).read_text()),350.,actual_command)[1])
-    display=text_ref('display.txt','');power=text_ref('power.txt','Synthetic inactive display connection\n')
+    display=text_ref('display.txt','')
+    power_before=text_ref('power-before.txt','Synthetic inactive display connection\n')
+    power_after=text_ref('power-after.txt','Synthetic inactive display connection\n')
     storage=save('storage.json',dict(volume_uuid='15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E',capture_root=str(root),
         internal_available_bytes=20*1024**3,external_available_bytes=30*1024**3))
     entry=p['cells'][0];original=Path(entry['recording_directory'])/'recording_generated_at_runtime.h5'
@@ -58,7 +60,7 @@ def acquisition(tmp_path):
         process_exit_code=0,stop_reason='duration',started_at='2026-12-18T02:00:00+00:00',
         finished_at='2026-12-18T02:05:50+00:00',requested_duration_s=350.,observed_wall_duration_s=350.,
         launch_command=command,capture_environment=environment,capture_log=log,storage_admission=storage,storage_completion=storage,
-        display_events=display,power_before=power,power_after=power,acquisition_valid=True,failures=[],
+        display_events=display,power_before=power_before,power_after=power_after,acquisition_valid=True,failures=[],
         physical_display_wakes=[],external_display_interactions=[])
     Path(entry['receipt_path']).write_text(json.dumps(receipt))
     return registration,p,contract,receipt,save
