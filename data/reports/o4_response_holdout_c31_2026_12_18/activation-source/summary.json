@@ -106,5 +106,16 @@
     "First-source audit requires original same-body recording evidence and rejects missing source epochs.",
     "Complete simulator GT actor kinematics and assisted own map station; no real rear/side sensor qualification.",
     "No on-ramp work, model/default promotion, merge or B05 completion."
-  ]
+  ],
+  "publication_packaging_correction": {
+    "original_pushed_commit": "4bf3992f0738b3f5e5aa52c1892637a6dc6c330b",
+    "original_patch_path": "r1-original.diff.gz",
+    "original_patch_sha256": "d8eff4c9ff56bc52f6715c9fb2ed70999905b06d42119a2d4e84a8f2fd368842",
+    "compressed_sha256": "3d9942b7d677d28629811ae3cdff4382cdb6ac662dca63c054c638bd2b1b9930",
+    "original_check_log_path": "publication-check-original.log.gz",
+    "original_check_log_sha256": "1cded17c3ffef276b6dea044f3c5e7d0a77e768ccc760c5b67aa9c5f71e995ef",
+    "decoded_patch_bytes_verified_identical": true,
+    "executable_test_hashes_unchanged": true,
+    "reason": "The shell continued after a final whitespace assertion. Whitespace was confined to preserved original diff context. The original patch is now losslessly compressed, and publication checks are enforced before commit/push."
+  }
 }
