@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/venv/bin/python",
+    "-m",
+    "pytest",
+    "tests",
+    "-m",
+    "solve_timing",
+    "-p",
+    "no:xdist",
+    "-q",
+    "--color=no"
+  ],
+  "pid": 51854,
+  "started_at": "2026-12-19T19:33:52.468150+00:00",
+  "finished_at": "2026-12-19T19:33:58.316038+00:00",
+  "exit_code": 0,
+  "platform": "darwin",
+  "source_revision": "ca62e24dc8ecc70b7706e2a168bebc97fb76f4e6",
+  "log": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-mac-required-station-source-20261219-r1/isolated_timing.log",
+    "sha256": "a46e8795d1b085c800fbd191ee729b4ff03ef71c1c2f219c73fe848da2453322"
+  }
+}

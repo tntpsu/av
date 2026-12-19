@@ -1,0 +1,49 @@
+{
+  "status": "LOCAL_CODE_AND_CI_PASS_NATIVE_UNRUN",
+  "head_sha": "46d165f9f904f4636874f667d728dfa094fb3cdd",
+  "source_commit": "71c97b4741da1d2b4435e485a6cba6288b0960ac",
+  "checks": {
+    "full-python-r1.log": {
+      "summary": "8312 passed, 16 skipped, 8 xfailed",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/full-python-r1.log",
+      "sha256": "107186f4b11a697ce03b75abf31f08761de53cd5654a904e65ddeee4bf9d3452"
+    },
+    "isolated-timing-r1.log": {
+      "summary": "4 passed",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/isolated-timing-r1.log",
+      "sha256": "71b79c125d59c0364743faea36d22ba3c726033e7585a106f9e0bfd6b0fb6a82"
+    },
+    "golden-scoring-comfort-r1.log": {
+      "summary": "66 passed",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/golden-scoring-comfort-r1.log",
+      "sha256": "115879db47df94af837208e49c1b7f2380eba7f9d877c220ec8578eb0b5cd1dd"
+    },
+    "affected-r2.log": {
+      "summary": "424 passed",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/affected-r2.log",
+      "sha256": "8947028049ccacb49e669f2e3495d3b1f635d95fdf2c6a6d6584072a1ed72603"
+    },
+    "helper-guards-r1.log": {
+      "summary": "59 passed",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/helper-guards-r1.log",
+      "sha256": "2bfa755f8856547a49a13afa2022c1ae4951395cfe159be423bada3b0e76bdda"
+    },
+    "buffered-guards-r2.log": {
+      "summary": "17 passed",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/buffered-guards-r2.log",
+      "sha256": "547edae73f5a7d7f4e7eec63804abcc2ba09cbe969d838376f18c3a41feb2df4"
+    }
+  },
+  "native": {
+    "inputs_equal": 221,
+    "player_files_equal": 189,
+    "reused_tests": 143,
+    "fresh_tests": false
+  },
+  "original_history_gap_limit_s": 0.2,
+  "new_gap_tolerance": false,
+  "history_reset": false,
+  "independent_model_qualification": false,
+  "new_departure_authority": false,
+  "driving_release_complete": false
+}

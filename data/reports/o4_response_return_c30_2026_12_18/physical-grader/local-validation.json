@@ -1,0 +1,135 @@
+{
+  "status": "OFFLINE_PHYSICAL_RECOVERY_GRADER_LOCAL_CHECKS_PASS",
+  "verified_at": "2026-12-18T23:56:51.400986+00:00",
+  "source_sha256": {
+    "tools/physical_returns.py": "75693c2732a8bf3582d47bf98771de633833315895a7f6702e4f326f9c788d8b",
+    "tools/exit_execution.py": "919500d474b7d1730650d3feafa0579eef14b9daa0f82a6b828a38208737f159",
+    "tools/lane_compliance.py": "248a09f2823dadb2875685273ea2fcc51e8b40ab22f9018d9cab18f07b088cbf",
+    "tools/response_prediction_validation.py": "373ba7957de7436017e344845885d5f44bf768db824925bcfc8b4f6bfad511bc",
+    "tools/coordinated_prediction_validation.py": "d38d75c7596ff41c1f59d3a4c099e309e27a5f93205643bbc2e2fba896f666fa",
+    "tools/debug_visualizer/backend/invariant_lint.py": "85f7fe0d377b353dc7f83348d2329282c3ff39cfb2e3aee34279d8daf0d056b8",
+    "tests/test_physical_returns.py": "7ae99146bf5f42fb51cb18978e9a84710814d82d66aeab9182fad9a1bcdf3821",
+    "tests/test_response_return_validation.py": "915bce95269d8d311f78ec7545b65ebb0da51b603c84c290b7a7bdbf2fe2edbd",
+    "tests/test_response_return_case.py": "30ec24c20e1ca9c5fa17ec180dbcdddab564688d974df279e833d9dcbac14ae5"
+  },
+  "checks": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-grader-full-r1.log",
+      "sha256": "0823f6c9ce232b8aae24c134aecb742f38f3873148445287a7de6a4c9ca1ae0b",
+      "result": "8694 passed, 16 skipped, 8 xfailed",
+      "tail": "=== 8694 passed, 16 skipped, 8 xfailed, 152215 warnings in 336.47s (0:05:36) ==="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-grader-timing-r1.log",
+      "sha256": "eccc91f1f7774375ec4ed871a9411cdf93e16fe8529b6e06d36528d03d5536a8",
+      "result": "4 passed, 8718 deselected, 1 xpassed",
+      "tail": "========= 4 passed, 8718 deselected, 1 xpassed, 174 warnings in 8.02s =========="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-grader-golden-r1.log",
+      "sha256": "2253846f132700978b7febf31d544eb8ad0da452f50ce92766ef7bbd36591fb5",
+      "result": "83 passed",
+      "tail": "======================= 83 passed, 42 warnings in 17.86s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-grader-focused-final-r1.log",
+      "sha256": "dd20ed139fa649277820f340748f2018abc4308faf09f22295b72c6f3a9f8896",
+      "result": "131 passed",
+      "tail": "====================== 131 passed, 11 warnings in 59.19s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-case-outcomes-r1.log",
+      "sha256": "20e7b15ebc2e41f3b1c363ba64a2831b2ae0a8e00ccd303d9c5dac09c2661d76",
+      "result": "93 passed",
+      "tail": "======================= 93 passed, 5 warnings in 44.77s ========================"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-duplicate-epoch-r1.log",
+      "sha256": "9c65632c993c5b803962a7dc1e7a1272143ea4b1d1619951b153cad141388e60",
+      "result": "2 passed, 36 deselected",
+      "tail": "====================== 2 passed, 36 deselected in 16.61s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-domain-controls-r2.log",
+      "sha256": "820f399adfd2a8e052d94d42880bd4a0092df69b72e2831805363bbe654d4983",
+      "result": "21 passed",
+      "tail": "============================== 21 passed in 1.42s =============================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/helper-guards-r2.log",
+      "sha256": "8ae1a351f99d68a2b12d89af4ac29ec0b3e6b80a57312ff8cff2aa959a8a3465",
+      "result": "90 passed",
+      "tail": "90 passed in 1.09s"
+    }
+  ],
+  "retained_attempts": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-physical-reader-r1.log",
+      "sha256": "2ed6a1160bea429602e2a5de53bb0ee19d84c6f6a6a1d53f585cf2a2f1d6ce9a",
+      "tail": "======================== 23 failed, 2 passed in 24.21s ========================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-physical-positive-r2.log",
+      "sha256": "19fd714e11f4f93838f3a13270c891437290679ddb485c3a8c347cc92299e075",
+      "tail": "====================== 1 failed, 24 deselected in 17.65s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-physical-positive-r3.log",
+      "sha256": "5688f33b1cf34cc1775a8c2bd13a46ea06afbf4a0a840e4fe0a04d71d8f32c41",
+      "tail": "====================== 1 passed, 24 deselected in 18.36s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-physical-scoring-r2.log",
+      "sha256": "9a2ba370080e0e31e7fcd3c5ad924cedef334c58f41e2129e5406c2a70482329",
+      "tail": "================== 1 failed, 60 passed, 11 warnings in 32.85s =================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-resolution-fix-r3.log",
+      "sha256": "019ec3a4040eb2abfa1630390dc46011122ec070b3e8e47f1b947c895f7062ef",
+      "tail": "====================== 7 passed, 25 deselected in 18.95s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-physical-scoring-r4.log",
+      "sha256": "cc031703ca95639a96fb6440a3764f94c1bca371d47e9217d10c5a542fab6b75",
+      "tail": "======================= 69 passed, 11 warnings in 35.72s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-recovery-reader-r1.log",
+      "sha256": "083d6217b97b525664f40c011c7f8aa70ad543768bc7f0a3188020cf84992a86",
+      "tail": "======================= 149 passed, 5 warnings in 58.01s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-whole-reader-r1.log",
+      "sha256": "a6a22f541d9e8649167cb6763bacb2c3d89e00c91328534da91cd9f519e95089",
+      "tail": "============================= 30 passed in 21.82s =============================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-domain-controls-r1.log",
+      "sha256": "389ab47b9fe1ab906369546c2c9ce548d04e35445881b7d07038abcd1ecdb45c",
+      "tail": "========================= 1 failed, 20 passed in 1.62s ========================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/helper-guards-r1.log",
+      "sha256": "76da6f1e304c9c8271e62712507b3780f673f46972343c56d9b74baff7f9852b",
+      "tail": "2 errors in 0.13s"
+    }
+  ],
+  "full_python_passes": 8694,
+  "skips": 16,
+  "known_xfails": 8,
+  "new_grader_tests": 71,
+  "isolated_timing_passes": 4,
+  "existing_timing_xpass": 1,
+  "golden_scoring_comfort_witness_passes": 83,
+  "runtime_and_model_source_equal_to": "a2033956e05833cf09c4abf156b03ee2f817f729",
+  "runtime_ci": 331,
+  "scoring_registry_byte_identical": true,
+  "native_inputs_verified": 225,
+  "native_tests_reused": 169,
+  "fresh_native_execution": false,
+  "fresh_driving_captures": 0,
+  "first_recovery_source_policy": "Earliest current source by source time; full12s required; no later rescue or future-error selection",
+  "full_C30_complete": false,
+  "full_B05_complete": false,
+  "exact_final_head_ci": "Verify after commit/push"
+}
