@@ -25,6 +25,8 @@ def selective(tmp_path,holdout_registered):
     _,base,_,save=holdout_registered
     plan=dict(base,schema='driver_response_selective_design_v1',partition='development',cells=[])
     common=plan['production_model_identity'];common_cfg=plan['production_model_configuration']
+    auditor=Path(__file__).resolve().parents[1]/'tools/response_activation_validation.py'
+    plan['source_sha256'][str(auditor)]=file_sha(auditor)
     for regime in ('awake','asleep'):
         matched=None
         for kind,(branch,role,family,coupled) in SELECTIVE_DESIGN_SPECS.items():
@@ -78,6 +80,13 @@ def test_eight_development_cells_are_distinct_from_full_independent_qualificatio
     # This metadata fixture deliberately has the old small actor registry. A
     # successful metadata parse cannot authorize a capture or model receipt.
     with pytest.raises(ValueError,match='Intended 24-actor'):validate_design_sources(plan)
+
+
+def test_initial_role_source_pin_is_still_required_for_development(selective):
+    _,plan,_=selective
+    auditor=Path(__file__).resolve().parents[1]/'tools/response_activation_validation.py'
+    plan['source_sha256'].pop(str(auditor))
+    with pytest.raises(ValueError,match='initial-role auditor source pin required'):read_design(selective)
 
 
 def test_original_complete_independent_registration_still_requires_and_accepts_all36(holdout_registered):

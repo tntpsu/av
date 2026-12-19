@@ -1,0 +1,36 @@
+{
+  "schema": "c31_design_inputs_candidate_v1",
+  "status": "PARTIAL_TARGETED_CHECKS_PASS",
+  "parent_commit": "eadaa90c2096b4c9b955b0f28e4d9ebf8ed8e8e3",
+  "source_sha256": {
+    "tools/response_design_inputs.py": "14ecd75245b10ba61940333abc0a49c25e18429664ed5f60fe985ec8ebe2659c",
+    "tests/test_response_design_inputs.py": "e376957d51237097d440d89cdb3655387f37a66f2da2068f954f4bcf91d781fe",
+    "tests/test_response_selective_design.py": "64bf4e3c1cb05fc2508e853611e48b4b9350f7d87ba40f4e5882cef1e485753d"
+  },
+  "prior_ci": {
+    "run_id": 50464781862,
+    "job_id": 155712241290,
+    "conclusion": "failure",
+    "passed": 8903,
+    "failed": 2,
+    "skipped": 297,
+    "xfailed": 8,
+    "cause": "Synthetic development fixture omitted the required activation auditor source pin"
+  },
+  "local_targeted": {
+    "original_reproduction_failed": 2,
+    "corrected_metadata_absence_passed": 32,
+    "input_parser_passed": 13,
+    "actual_world_config_cases_pending": 9,
+    "required_full_mac_checks": "PENDING",
+    "exact_head_ci": "PENDING"
+  },
+  "runtime_or_model_numeric_changes": false,
+  "native_inputs_unchanged": true,
+  "native_input_files": 202,
+  "actual_design_inputs_generated": false,
+  "acquisition_frozen": false,
+  "fresh_drives": 0,
+  "model_qualification_issued": false,
+  "driving_release_complete": false
+}

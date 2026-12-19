@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-19 — C31 selective design adapter candidate. Previous: 2026-12-19 — C31 SSD capture engine candidate.
+**Last updated:** 2026-12-19 — C31 input assembly candidate. Previous: 2026-12-19 — C31 selective design adapter candidate.
+
+**C31 input assembly candidate (2026-12-19):** The input assembler and checked draft-to-freeze path are implemented. Prior CI342 failed two synthetic fixture checks because a required source pin was missing; the corrected fixture passes all32 metadata/absence checks, and13 lightweight parser/draft checks pass. Nine actual world/config cases and required full Mac/CI checks remain pending. Actual eight-case generation, freeze, fresh drives, independent qualification and B05 release are still open. Native/model/controller numerical inputs are unchanged. [Original failures, correction and scope](../../data/reports/o4_response_holdout_c31_2026_12_18/design-inputs-candidate/README.md).
 
 **C31 selective design adapter candidate (2026-12-19):** Prior capture candidatea201caa passes exact-headCI341 (8866full/37capture/42acquisition contracts); Mac checks remain pending. The separate fixed-eight development reader, source/grading runner, original off-control absence audit and24-actor prospective scene composer are implemented but untested. Independent admission still requires all36keys+extras and original exact configuration hashes. Actual case/permission/overlay assembly, selective freeze, eight fresh drives and independent qualification remain open; no model/B05completion. [Scope and original CI evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/selective-design-adapter/README.md).
 

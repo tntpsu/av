@@ -1,5 +1,12 @@
 # C31 — executable independent response qualification
 
+Input-assembly checkpoint: rejected eight-case draft generation and a separate
+readiness/source-checked freeze are implemented. No actual draft/freeze has been
+generated. Prior CI342's missing synthetic source pin is corrected, with32 local
+metadata checks and13 parser checks passing. The nine actual world/configuration
+checks, required full Mac/CI checks, eight fresh drives and independently frozen
+whole-drive qualification remain pending; no B05 completion is claimed.
+
 **Current selective-adapter checkpoint (2026-12-19):** Capture candidatea201caa has terminalGREEN CI341; Mac checks remain pending. Separate fixed-eight registration, original positive/off-control grading, source preflight and prospective24-actor world composition/export are implemented but current tests are pending. The actual source-bound case/permission/overlay/output assembly and selective freeze still precede all fresh drives. Independent36+12qualification and B05 remain open. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/selective-design-adapter/README.md).
 
 **Current acquisition checkpoint (2026-12-19):** Prior collector39db1be has verifiedGREENCI340 with144new contracts; Mac checks remain pending. The new capture engine and original-folder/launch/environment/display receipt verification are implemented but untested. The actual24-actor scene compiler and selective-design adapter/controls precede eight fresh designs; independent qualification remains unfrozen. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/capture-engine-candidate/README.md).
