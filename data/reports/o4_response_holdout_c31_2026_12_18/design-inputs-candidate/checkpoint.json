@@ -32,5 +32,22 @@
   "acquisition_frozen": false,
   "fresh_drives": 0,
   "model_qualification_issued": false,
-  "driving_release_complete": false
+  "driving_release_complete": false,
+  "original_local_logs": {
+    "selective-r1-two-metadata-tests.log.gz": {
+      "sha256": "86e646fa7f8a9c617600dfc0326485b15ea4ab6ffe6dbeac3f1d470994e655f1",
+      "original_sha256": "09f399a5ac9683407922d36e5d44b20c5eceedf467647f4c679ef445900ab171",
+      "lossless": true
+    },
+    "selective-r2-metadata-absence.log.gz": {
+      "sha256": "0b647d078decd3120f70ada546cd832fad7f48d10abbba055205d68392c94e5b",
+      "original_sha256": "7da8a072ac212b14eef8e01d002350ab6791fa1b40ef9c640d3438be9532ce97",
+      "lossless": true
+    },
+    "design-inputs-r1-light-parsers.log.gz": {
+      "sha256": "dbbad81ffb26fbb72c0dcabbfbde00bc3016df8ba7368a89ba89f703efdd29bc",
+      "original_sha256": "0d3b1205cee217475512c9640e28f30626bca0662de14730dc00032ccc19130f",
+      "lossless": true
+    }
+  }
 }
