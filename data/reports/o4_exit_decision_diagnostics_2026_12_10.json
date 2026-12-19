@@ -1,0 +1,286 @@
+{
+  "schema_version": "exit_decision_diagnostics_design_v1",
+  "status": "PASS",
+  "scope": "Read-only decision observability; no driving policy or earlier-maneuver qualification",
+  "driver_baseline": "13526cbf4b6ec33cfa912a6c6fe443529398a7b0",
+  "review_base": "fafa9d6178d2c31b58ecb6504b7f56b74db7e77f",
+  "command_authority": false,
+  "whole_maneuver_feasibility": "not_evaluated",
+  "future_profile_alignment": "not_evaluated",
+  "numeric_gates_changed": false,
+  "targeted_native_cells": 4,
+  "passed_cells": 4,
+  "cells": [
+    {
+      "id": "awake_yield_behind",
+      "status": "PASS",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/awake_yield_behind/recordings/recording_20261210_154755.h5",
+        "sha256": "b8cef93a505d14258e18321aada38e75a514529588e9eb96083a8839a3327caf"
+      },
+      "observer": {
+        "status": "PASS",
+        "failures": [],
+        "recorded_frames": 2119,
+        "evaluated_frames": 2114,
+        "commits": 1,
+        "current_gap_navigation_overlap_s": 11.459995939625852,
+        "whole_maneuver_feasibility": "not_evaluated",
+        "earlier_drive_qualified": false
+      },
+      "camera_availability_pct": 99.66313763233879,
+      "layers": {
+        "Perception": 99.92213308164229,
+        "Trajectory": 99.67765180612507,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.018351516004524004
+    },
+    {
+      "id": "awake_no_request",
+      "status": "PASS",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/awake_no_request/recordings/recording_20261210_154940.h5",
+        "sha256": "5fbad32801e1d893b8633eb09278434b609b33fbdc2bdffef815f099a12e48a3"
+      },
+      "observer": {
+        "status": "PASS",
+        "failures": [],
+        "recorded_frames": 2719,
+        "evaluated_frames": 2714,
+        "commits": 0,
+        "current_gap_navigation_overlap_s": 0.0,
+        "whole_maneuver_feasibility": "not_evaluated",
+        "earlier_drive_qualified": false
+      },
+      "camera_availability_pct": 99.85063480209111,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.75757600845303,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.008238759588395176
+    },
+    {
+      "id": "asleep_yield_behind",
+      "status": "PASS",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/asleep_yield_behind/recordings/recording_20261210_155151.h5",
+        "sha256": "c4c99b2a0906538cc46e0f73b94acf89e1a489c34ca14583141c1afe2c63037e"
+      },
+      "observer": {
+        "status": "PASS",
+        "failures": [],
+        "recorded_frames": 2323,
+        "evaluated_frames": 2318,
+        "commits": 1,
+        "current_gap_navigation_overlap_s": 11.499995925453515,
+        "whole_maneuver_feasibility": "not_evaluated",
+        "earlier_drive_qualified": false
+      },
+      "camera_availability_pct": 99.9124343257443,
+      "layers": {
+        "Perception": 99.92897115798536,
+        "Trajectory": 99.69133036421667,
+        "Control": 99.99999867428107,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.0169499586977766
+    },
+    {
+      "id": "asleep_no_gap",
+      "status": "PASS",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/asleep_no_gap/recordings/recording_20261210_155337.h5",
+        "sha256": "f69366c3c99b1fdf7a4cbd78a6d26c2a773a101d7e349d74bbe19e0aea692a46"
+      },
+      "observer": {
+        "status": "PASS",
+        "failures": [],
+        "recorded_frames": 3002,
+        "evaluated_frames": 2997,
+        "commits": 0,
+        "current_gap_navigation_overlap_s": 0.0,
+        "whole_maneuver_feasibility": "not_evaluated",
+        "earlier_drive_qualified": false
+      },
+      "camera_availability_pct": 99.93238674780257,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.77996128161135,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.008669952454866115
+    }
+  ],
+  "minimum_camera_availability_pct": 99.66313763233879,
+  "minimum_layer_score": 99.67765180612507,
+  "minimum_empirical_three_sigma_pct": 100.0,
+  "maximum_lateral_estimation_error_m": 0.018351516004524004,
+  "current_gap_navigation_overlap_s": [
+    11.459995939625852,
+    11.499995925453515
+  ],
+  "overlap_is_proven_excess_delay": false,
+  "excess_complete_maneuver_delay_s": null,
+  "historical_reconstructions": [
+    {
+      "id": "awake_yield_behind",
+      "overlap_s": 11.419995953798185,
+      "frames": 2039,
+      "source_sha256": "3d595fcea2cf26d75cf8b09a764682ccd612406ad5c2ed5fd19f99db93a37d17",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "awake_yield_disabled",
+      "overlap_s": 0.0,
+      "frames": 2735,
+      "source_sha256": "fb750c5035d55d2373fadc52ad67622a8bacc61900034ba13f73b3ab2920f6ce",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "awake_no_gap",
+      "overlap_s": 0.0,
+      "frames": 2576,
+      "source_sha256": "ee07bdb67598edcde513f3f677537e05c5295e9b35160693401daa95522d251f",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "awake_rear_risk",
+      "overlap_s": 0.0,
+      "frames": 2065,
+      "source_sha256": "7cd86b6f6d33c046c6e17552a81353fa56447af207d569dd13deeb62f09e4999",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "awake_available_gap",
+      "overlap_s": 0.0,
+      "frames": 1937,
+      "source_sha256": "62facae704275d43fe373e52aba580cd50620e06b47970b72eb883d17c13ae9a",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "awake_no_request",
+      "overlap_s": 0.0,
+      "frames": 2595,
+      "source_sha256": "638ca6c2dd1e4bcc6cb08525cbb6d2c63f3bbd0b29c72c307f1d72b179dae79f",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "asleep_yield_behind",
+      "overlap_s": 11.359995975056691,
+      "frames": 2324,
+      "source_sha256": "91af0403f6b5f90ca553341e6cd625c46b8e3bb4e70683b0fab9a950315e21c4",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "asleep_yield_disabled",
+      "overlap_s": 0.0,
+      "frames": 3007,
+      "source_sha256": "7d84dd179a106f71bd69fc3a90435528e601811386105a01688d3d45d98b2f34",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "asleep_no_gap",
+      "overlap_s": 0.0,
+      "frames": 3011,
+      "source_sha256": "6cd5475a3291f5667e8d438be5c6fc8df27ed86e476aca0dbb437b906c053f54",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "asleep_rear_risk",
+      "overlap_s": 0.0,
+      "frames": 2265,
+      "source_sha256": "f119b55e2af2418434bba0d73311e506bc57ac2e1b07f860005ca87f188c7fc1",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "asleep_available_gap",
+      "overlap_s": 0.0,
+      "frames": 2133,
+      "source_sha256": "286ff4a7c57b3a3035643742d1d9b7fa7c12211e495601aaf746c71c8c9db408",
+      "scope": "historical_reconstruction_only"
+    },
+    {
+      "id": "asleep_no_request",
+      "overlap_s": 0.0,
+      "frames": 2990,
+      "source_sha256": "5b0c9774dad4b9a67ab7a03fc52509f6d7ca5d85621d56b73f64f33fc42337ac",
+      "scope": "historical_reconstruction_only"
+    }
+  ],
+  "historical_reconstruction_earns_fresh_credit": false,
+  "tests": {
+    "new_observer_analysis_tests": 28,
+    "affected_passed": 122,
+    "full_passed": 7361,
+    "full_skipped": 16,
+    "full_xfailed": 8,
+    "isolated_passed": 4,
+    "existing_timing_xpass": 1
+  },
+  "parity_checks": [
+    "Twin production planners:220steps with identical decisions and no observer mutation.",
+    "Actual writer commands identical with a deliberately failing diagnostic observer.",
+    "Skipped owner checks stay unevaluated; legacy missing inputs stay unknown."
+  ],
+  "source_closure": {
+    "frozen_inputs": 1191,
+    "plan_sha256": "1b126b3efee7ca8b5df011d345624e0aeec14b2b27502c93bd27abb13d3dee9f",
+    "native_dependencies_unchanged": 129,
+    "native_source_tests_reused": 44,
+    "private_player_files": 189,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261"
+  },
+  "retained_test_attempt": "Initial test comparison failed on object representation addresses; fixed to compare planner serialization and retained original log.",
+  "report_timeline": "data/reports/o4_decision_diagnostics_evidence_20261210/decision-timeline.html",
+  "original_road_release_qualified": false,
+  "earlier_lane_change_qualified": false,
+  "next_step": "Assess the actual proposed speed profile and lateral path on one timeline before changing route admission.",
+  "exact_final_head_ci": "Recorded separately after commit/push"
+}

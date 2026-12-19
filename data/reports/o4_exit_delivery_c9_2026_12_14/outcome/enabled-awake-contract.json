@@ -1,0 +1,9 @@
+{
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/admission-traffic-exit-c9/plan.json",
+  "plan_sha256": "ed1a170bed56ebb4ffa754bbd8c79d9696061a606f9068a81587c51000cd00f1",
+  "runtime_head": "dc407640ccfa8d3ce3e43661d3fe90cbb5e78830",
+  "cell": "awake_enabled",
+  "acquisition_helper_sha256": "799502626ecef354d02ca795d657922e533d6dfcb0d65cb26b3db27271c64335",
+  "grading_helper_sha256": "6bc7fe1051f3153aab25e9c79c6734283b436f9eb57b4ff15ded05468beb3f5a",
+  "policy": "Original capture then original full enabled source-replay grader. Stop and retain any failure; no unchanged retry or other capture before actual positive PASS."
+}
