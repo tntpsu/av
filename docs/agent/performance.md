@@ -1,6 +1,8 @@
 # AV Stack — Performance Brief
 
-**Last updated:** 2026-12-19 — inactive native control history. Previous: 2026-12-19 — measured native delivery repair.
+**Last updated:** 2026-12-19 — sampled-station source contract. Previous: 2026-12-19 — inactive native control history.
+
+**C31 sampled-station source contract (2026-12-19):** The original7662ac8a Mac run passed9276checks but failed one unchanged source-pin test for the visible legacy sampled-station return. Restoring its named bestIdx form preserves the exact optimized nearest point and station.35affected and270fresh native checks pass; original native packet bytes and the test remain unchanged. Original full-suite failure/log/source are preserved. Fresh corrected full Mac/timing/goldens, changed-native build/probe, exact-head CI and eight350sawake/asleep designs remain pending. Full48independent stays separately frozen overnight; B05 remains open. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/station-source-contract/README.md).
 
 **C31 inactive native control history (2026-12-19):** Prospective source review confirms the no-request OFF path omitted all native indication history. The explicit native lock now records original receive/copy/physics identities and deadlines while keeping EverRequested false, no signal/transition and no maneuver authority. Default/positive behavior and strict absence/source gates are unchanged.270native and7strict Python/native interop checks pass. Superseded1c33370f full Mac work was intentionally stopped with original logs retained; its native build/CI are historical. Fresh current build/probe, full Mac/CI and all eight350s awake/asleep designs remain pending. No model/B05 qualification; full48independent remains separate overnight. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/off-control-native-history/README.md).
 

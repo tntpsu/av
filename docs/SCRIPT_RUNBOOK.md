@@ -1497,3 +1497,12 @@ or model authority is created. Existing positive/default behavior and the
 strict OFF source/absence decoder remain unchanged. Original native-emitted
 packet fixtures are tested by `tests/test_response_no_request_native_interop.py`.
 See [source diagnosis and preserved stopped checks](../data/reports/o4_response_holdout_c31_2026_12_18/off-control-native-history/README.md).
+
+### C31 explicit sampled-station legacy branch
+
+The optimized native nearest-point query still assigns `bestIdx` and returns
+`tp.Distances[bestIdx] / tp.TotalLength` in the sampled branch. The continuous
+branch remains the shared projection. Preserve the unchanged Python source-pin
+contract in `tests/test_gt_station_projection.py` alongside exact native value
+parity; a shared native geometry optimization affects both checks. The original
+7662ac8a Mac failure and corrected evidence are [preserved here](../data/reports/o4_response_holdout_c31_2026_12_18/station-source-contract/README.md).

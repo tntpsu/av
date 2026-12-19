@@ -916,7 +916,8 @@ public class GroundTruthReporter : MonoBehaviour
         if (tp != null && tp.Points != null && tp.Points.Count > 0 && tp.TotalLength > 0f)
         {
             if (continuous) return tp.ProjectToDistance(carPosition) / tp.TotalLength;
-            return tp.Distances[tp.FindNearestPointIndex(carPosition)] / tp.TotalLength;
+            int bestIdx = tp.FindNearestPointIndex(carPosition);
+            return tp.Distances[bestIdx] / tp.TotalLength;
         }
 
         // Fallback: sample-based search for the built-in oval (no TrackPath).
