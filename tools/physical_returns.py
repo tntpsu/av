@@ -222,21 +222,32 @@ def analyze_returns(f):
                     and outcome.get('reason')=='committed_past_abort_point'
                     and reasons[frame]=='committed_past_abort_point'
                     and logical[frame]==proof['request']['active_target_lane']):
-                current=_current_commands(commands,proof['request'],record['manifest_sha256'])
+                request=proof['request']
+                expected_side=1 if request['active_target_lane']>request['origin_lane'] else -1
+                current=_current_commands(commands,request,record['manifest_sha256'])
                 continued=[c for c in current if not (c['source_feedback'].get('executed_lane_change_path') or {}).get('two_phase')
                     and type(c['source_feedback'].get('executed_lane_change_path')) is dict
                     and LaneChangeCancellation.path_digest(LaneChangePath(**c['source_feedback']['executed_lane_change_path']))==proof['request']['path_sha256']
-                    and c['source_feedback'].get('input_physics_time_s',-1)>=proof['request']['time_s']
-                    and c['source_feedback'].get('target_lane_index')==proof['request']['active_target_lane']
-                    and (c['source_feedback'].get('indication_request') or {}).get('target_lane')==proof['request']['active_target_lane']]
+                    and request['time_s']<=c['source_feedback'].get('input_physics_time_s',-1)<=c['physics_time_s']
+                    and c['source_feedback'].get('feedback_deadline_physics_s')==request['feedback_deadline_s']
+                    and c['source_feedback'].get('target_lane_index')==request['active_target_lane']
+                    and (c['source_feedback'].get('indication_request') or {}).get('target_lane')==request['active_target_lane']
+                    and (c['source_feedback'].get('indication_request') or {}).get('side')==expected_side]
                 acknowledged=False
+                # First native application must meet the original source deadline.
+                # Its same-command receipt may be observed later, including a
+                # held accepted intention; that observation renews no authority.
                 for i in range(frame,len(times)):
-                    if times[i]>proof['request']['feedback_deadline_s']:break
                     native=decode_indication(f['vehicle/ego_applied_indication_json'][i],time_s=times[i],
-                        unity_frame=int(frames[i]),lane_count=proof['request']['lane_count'])
-                    if native.target_lane==proof['request']['active_target_lane'] and any(
-                            (native.trace_session,native.trace_seq)==(c['session'],c['command_seq'])
-                            and c['physics_time_s']<=times[i] for c in continued):acknowledged=True
+                        unity_frame=int(frames[i]),lane_count=request['lane_count'])
+                    if (native.origin=='accepted_command'
+                            and native.target_lane==request['active_target_lane'] and native.side==expected_side
+                            and any((native.trace_session,native.trace_seq)==(c['session'],c['command_seq'])
+                                and c['physics_time_s']<=times[i]
+                                and native.feedback_deadline_s==c['source_feedback']['feedback_deadline_physics_s']
+                                for c in continued)):
+                        acknowledged=True
+                        break
                 if not continued or not acknowledged:
                     raise ValueError('Refused late request lacks actual continued departure and indication ownership')
                 declined.append(dict(request_id=proof['request_id'],decision_frame=frame,reason='unreachable_return_continued'))

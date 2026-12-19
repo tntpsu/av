@@ -246,8 +246,9 @@ def test_native_position_resolution_never_turns_constant_lateral_position_into_r
     assert np.max(moved_lo)>moved_hi[-1]
 
 
-@pytest.mark.parametrize('fault',[None,'no_continuation','cancelled_indication','forced_return'])
-def test_real_late_request_keeps_verified_continuation_without_return_credit(registered,tmp_path,monkeypatch,fault):
+@pytest.mark.parametrize('after_deadline',[False,True])
+@pytest.mark.parametrize('fault',[None,'no_continuation','cancelled_indication','forced_return','late_physics','ack_deadline','ack_session','ack_sequence','ack_side','source_side','future_receipt'])
+def test_real_late_request_keeps_verified_continuation_without_return_credit(registered,tmp_path,monkeypatch,fault,after_deadline):
     import hashlib
     import tools.command_clock
     import tools.physical_returns
@@ -261,6 +262,7 @@ def test_real_late_request_keeps_verified_continuation_without_return_credit(reg
     late=ExitRouteRuntime(cfg,route.track_path)
     try:
         rt,owner,raw,obs,_=active(late,.35)
+        owner._camera_lane_snapshot['feedback_deadline_physics_s']=158.12
         original=asdict(owner._lane_change_path);camera=deepcopy(owner._camera_lane_snapshot)
         camera['reference_source']=owner._lane_reference_source_used
         owner._camera_lane_snapshot['reference_source']=camera['reference_source']
@@ -274,19 +276,29 @@ def test_real_late_request_keeps_verified_continuation_without_return_credit(reg
         current=dict(status='verified',session='session',command_seq=5,physics_time_s=158.04,source_feedback=feedback)
         if fault=='cancelled_indication':feedback['indication_request']['target_lane']=-1
         if fault=='forced_return':feedback['executed_lane_change_path']={'two_phase':True}
+        observed_time=158.14 if after_deadline else 158.04
+        observed_frame=int(round(observed_time*50))
+        if fault=='late_physics':current['physics_time_s']=158.14
+        if fault=='source_side':feedback['indication_request']['side']=-1
+        if fault=='future_receipt':current['physics_time_s']=observed_time+.02
         report=dict(pass_metadata_gate=True,applied=[prior]+([] if fault=='no_continuation' else [current]))
         monkeypatch.setattr(tools.command_clock,'analyze_command_clock',lambda f:report)
         monkeypatch.setattr(tools.physical_returns,'analyze_command_clock',lambda f:report)
         config=deepcopy(late.config);config['track']=dict(route_topology=late.snapshot(),connected_source_yaml=late.track_yaml_source)
-        next_signal=json.loads(raw['egoAppliedIndicationJson']);next_signal.update(physics_time_s=158.04,unity_frame_count=7902,trace_seq=5)
+        next_signal=json.loads(raw['egoAppliedIndicationJson']);next_signal.update(physics_time_s=observed_time,unity_frame_count=observed_frame,trace_seq=5,feedback_deadline_physics_s=158.12)
+        if after_deadline:next_signal.update(source_fresh=False,reason='held_accepted_intention')
+        if fault=='ack_deadline':next_signal['feedback_deadline_physics_s']=158.10
+        if fault=='ack_session':next_signal['trace_session']='foreign'
+        if fault=='ack_sequence':next_signal['trace_seq']=999
+        if fault=='ack_side':next_signal['side']=-1
         with h5py.File(tmp_path/'late.h5','w') as f:
             f['meta/runtime_config_json']=[json.dumps(config)];f['meta/source_config_json']=[json.dumps(late.config)]
             f['control/route_intent_json']=[json.dumps(dict(return_experiment=record)),json.dumps({})]
             f['control/lane_feedback_json']=[json.dumps(camera),json.dumps(camera)]
             f['control/lane_change_reason']=[b'committed_past_abort_point']*2
             f['control/lane_change_target_lane_index']=[2,2]
-            f['vehicle/unity_frame_count']=[7900,7902]
-            f['vehicle/physics_clock_json']=[raw['physicsClockJson'],snapshot('vehicle',-1,7902,158.04)]
+            f['vehicle/unity_frame_count']=[7900,observed_frame]
+            f['vehicle/physics_clock_json']=[raw['physicsClockJson'],snapshot('vehicle',-1,observed_frame,observed_time)]
             f['vehicle/ego_applied_indication_json']=[raw['egoAppliedIndicationJson'],json.dumps(next_signal)]
             f['vehicle/response_departure_experiment_json']=[raw['responseDepartureExperimentJson']]*2
             f['vehicle/speed']=[9.,9.];f['vehicle/traffic_actor_count']=[3,3]
