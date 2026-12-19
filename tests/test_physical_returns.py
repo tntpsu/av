@@ -136,7 +136,15 @@ def make_return(path,route,monkeypatch,*,fault=None):
         f['vehicle/unity_time']=t
         f['vehicle/position']=positions[:n]
         f['vehicle/rotation']=rotations[:n]
-        f['vehicle/velocity']=velocity[:n]
+        # Actual packet semantics are explicit; the old placeholder is never
+        # mistaken for world motion even though this fixture's root is rotated.
+        from data.native_body_motion import capture as capture_native_body
+        f['vehicle/velocity']=np.tile([0.,0.,9.],(n,1))
+        f['vehicle/native_body_motion_json']=[capture_native_body(dict(
+            unityFrameCount=int(frames[i]),physicsClockJson=clocks[i],
+            position=dict(zip('xyz',positions[i].tolist())),
+            rotation=dict(zip('xyzw',rotations[i].tolist())),
+            velocity=dict(zip('xyz',velocity[i].tolist())),speed=9.)) for i in range(n)]
         f['vehicle/ego_applied_indication_json']=[json.dumps(p) for p in indications[:n]]
         f['vehicle/response_departure_experiment_json']=[raw['responseDepartureExperimentJson']]*n
         f['vehicle/traffic_actor_count']=np.full(n,3)
@@ -211,6 +219,12 @@ def test_planned_purpose_return_keeps_original_ordinary_comfort_deduction(regist
         base=route.network.curves['main'].frame(0.)
         f['vehicle/position'][:]+=np.outer(wiggle,base.right)
         f['ground_truth/selected_lane_cross_track_road_frame_at_car'][:]+=wiggle
+        # This synthetic physical perturbation is the original raw pose too;
+        # do not accidentally test a contradictory source packet instead of
+        # the unchanged ordinary-comfort deduction.
+        packets=[json.loads(v) for v in f['vehicle/native_body_motion_json'][:]]
+        for i,packet in enumerate(packets):packet['position_m']=f['vehicle/position'][i].tolist()
+        f['vehicle/native_body_motion_json'][:]=[json.dumps(v) for v in packets]
     stats=compute_lane_compliance(path);score=score_lane_compliance(stats)
     assert stats['n_cancelled_verified']==1 and stats['n_aborted_justified']==0,stats
     assert stats['lateral_accel_p95_mps2']>reg.LANE_CHANGE_LATERAL_ACCEL_P95_MAX

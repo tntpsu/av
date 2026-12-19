@@ -3021,7 +3021,7 @@ def check_physical_purpose_return(f: h5py.File) -> Dict[str, Any]:
     from tools.physical_returns import analyze_returns
     fid,title='physical_purpose_return','Source-bound purpose return physically completes with ordinary comfort'
     fields=['control/route_intent_json','control/lane_feedback_json','vehicle/position','vehicle/rotation',
-            'vehicle/velocity','vehicle/physics_clock_json','vehicle/ego_applied_indication_json']
+            'vehicle/native_body_motion_json','vehicle/physics_clock_json','vehicle/ego_applied_indication_json']
     result=analyze_returns(f)
     return _finding(fid,title,result['status'],
         f"{len(result['accepted'])} physical purpose return(s), {len(result['declined'])} verified continuation(s); ordinary comfort required",

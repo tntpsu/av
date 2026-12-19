@@ -18,6 +18,7 @@ from tools.command_clock import analyze_command_clock
 from tools.exit_execution import body_corners, recorded_network
 from tools.return_experiment_validation import audit_return_sources
 from tools import scoring_registry as reg
+from data.native_body_motion import read_world_velocities
 
 
 def _strings(f, field):
@@ -118,7 +119,7 @@ def _accepted(f,cfg,network,proof,record,commands,times,frames,rows):
         raise ValueError('Registered straight root body chart required')
     origin=root.frame(0.);positions=np.asarray(f['vehicle/position'][:],float)
     rotations=np.asarray(f['vehicle/rotation'][:],float)
-    velocity=np.asarray(f['vehicle/velocity'][:],float)
+    velocity=read_world_velocities(f,times,frames,positions,rotations)
     width=cfg['safety']['car_width'];length=4.43
     if (type(width) not in (int,float) or not math.isfinite(width) or width<=0
             or positions.shape!=(len(times),3) or rotations.shape!=(len(times),4)

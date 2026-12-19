@@ -12333,6 +12333,7 @@ class AVStack:
                        f"raw dict value = {vehicle_state_dict.get('camera8mScreenY')}, "
                        f"snake_case value = {vehicle_state_dict.get('camera_8m_screen_y')}")
         
+        from data.native_body_motion import capture as capture_native_body_motion
         vehicle_state = VehicleState(
             timestamp=timestamp,
             position=np.array([position[0], vehicle_state_dict.get('position', {}).get('y', 0.0), position[1]]),
@@ -12375,6 +12376,7 @@ class AVStack:
             tyre_substeps=int(vehicle_state_dict.get('tyreSubsteps') or 0),
             unity_time=vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time', 0.0)),
             physics_clock_json=vehicle_state_dict.get('physicsClockJson') or '',
+            native_body_motion_json=capture_native_body_motion(vehicle_state_dict),
             command_trace_events_json=vehicle_state_dict.get('commandTraceEventsJson') or '',
             control_client_events_json=self._drain_control_trace_events(),
             unity_frame_count=vehicle_state_dict.get('unityFrameCount', vehicle_state_dict.get('unity_frame_count', 0)),

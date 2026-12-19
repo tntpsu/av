@@ -1391,3 +1391,8 @@ C30 `tools/physical_returns.py` independently binds original request/camera/nati
 ### C30 source-order correction (2026-12-18)
 
 The camera-only control-view owner finalizes privileged_lateral_feedback_used=false before planner source capture. Later trace publication records the same marker; no source-reader comparison or numeric gate is relaxed. The first frozen native failure stays retained and cannot qualify the changed source. Run the real camera-writer/source-replay regression witnesses, affected/full Python, isolated timing and golden scoring checks, then exact-head CI before a new selective awake/asleep capture registration. See docs/plans/response-return-c30-2026-12-18.md.
+
+
+### C30 native-body recording source (2026-12-18)
+
+AVStack recording now carries native_body_motion_json from the original raw bridge body pose/velocity/speed/clock/frame after command publication. The historical vehicle/velocity placeholder remains unchanged. Physical return grading requires the explicit native source and same-row metadata agreement; missing or legacy-only motion fails. Run native-body source/actual-recorder round trips, all affected recorder/camera/return checks, full Python, isolated timing, golden scoring and exact-headCI before newly frozen awake/asleep capture. Keep both original failed campaigns and every original numeric gate. See docs/plans/response-return-c30-2026-12-18.md.

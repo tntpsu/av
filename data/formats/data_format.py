@@ -393,6 +393,7 @@ class VehicleState:
     acc_no_detect_run_length: float = 0.0
 
     physics_clock_json: str = ""
+    native_body_motion_json: str = ""  # raw bridge body/velocity/clock; grading only
     command_trace_events_json: str = ""
     control_client_events_json: str = ""
 
