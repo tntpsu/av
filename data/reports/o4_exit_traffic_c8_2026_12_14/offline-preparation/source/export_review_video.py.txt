@@ -1,0 +1,13 @@
+from pathlib import Path
+import json,socket
+from causal_grader import sha,load,dump_new
+from tools.drive_video import Clip,export_video
+D=Path(__file__).resolve().parent
+with socket.socket() as s:assert s.connect_ex(('127.0.0.1',8000))!=0,'No encoding during acquisition'
+r=load(D.parent/'exit-traffic-coordination-c8-20261213/awake-prefix-summary.json')['cells'][0]['recordings'][0]
+assert sha(r['path'])==r['sha256']
+output=D/'review/model-check-existing-exit-planner.mp4'
+result=export_video([Clip(Path(r['path']),label='MODEL CHECK - existing exit planner')],output,view='split',labels=True,fps=30,playback_rate=1.0)
+result.update(recording_sha256=r['sha256'],scope='One continuous model-check drive. New early coordinated admission was in shadow mode; this is not the pending enabled traffic-exit trial.',cuts=0,qualification_credit=False)
+dump_new(output.with_suffix('.evidence.json'),result)
+print(json.dumps(result,indent=2))

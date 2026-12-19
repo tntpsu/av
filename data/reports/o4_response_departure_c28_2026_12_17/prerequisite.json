@@ -1,0 +1,89 @@
+{
+  "schema": "response_departure_geometric_prerequisite_v1",
+  "status": "MATHEMATICAL_PREREQUISITE_CODE_CHECKS_PASS_NATIVE_ADMISSION_PENDING",
+  "source_sha256": {
+    "behavior/characterization_clearance.py": "98f5fe20ebdb74a648c339802eb62ac6019f7a43642fe48e8b4d41ea5b717ab6",
+    "tests/test_characterization_clearance.py": "715603d115bb8210c3446448a79de2c95a7a939a118f3e0e6ee5d5cbc43270b4"
+  },
+  "checks": {
+    "clearance-r1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c28-20261217/clearance-r1.log",
+      "sha256": "670684a4067054d1ddfc1161677f7b3a23c1db1608a14aa5c8c24f0f82a43e89",
+      "expected_summary": "30 passed"
+    },
+    "full-python-r2.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c28-20261217/full-python-r2.log",
+      "sha256": "538eb48b037c0deb559302dd88701d407ecf23e33f41eba266ac2527ab05ac7a",
+      "expected_summary": "8342 passed"
+    },
+    "isolated-timing-r1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c28-20261217/isolated-timing-r1.log",
+      "sha256": "4a93cca781a249b9e21649711a0daaff4ce8a378a6d691bde84481d257abb46b",
+      "expected_summary": "4 passed"
+    },
+    "golden-scoring-comfort-r1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c28-20261217/golden-scoring-comfort-r1.log",
+      "sha256": "59517a9a3351f8faea8a9ace69f920a2f4641645e19e352fb622c6d7867b5889",
+      "expected_summary": "83 passed"
+    }
+  },
+  "focused_tests": 30,
+  "full_python_passed": 8342,
+  "full_python_skipped": 16,
+  "full_python_expected_failures": 8,
+  "isolated_timing_passed": 4,
+  "existing_timing_xpass": 1,
+  "golden_scoring_comfort_passed": 66,
+  "negative_witness_checks_passed": 17,
+  "synthetic_example_scope": "Assumed motion boxes only; not a registered native scene or verified plant bound",
+  "synthetic_geometry_example": {
+    "schema": "characterization_separation_prerequisite_v1",
+    "state": "kinematically_separated",
+    "actors": [
+      {
+        "id": "front",
+        "initial_relative_role": 1,
+        "initial_center_gap_lower_m": 199.99999999999997,
+        "maximum_closing_rate_mps": 13.000000000000002,
+        "required_center_gap_m": 5.020259329123281,
+        "required_initial_center_gap_upper_m": 161.02025932912338,
+        "minimum_center_gap_lower_m": 43.99999999999991,
+        "minimum_body_clearance_lower_m": 38.979740670876616,
+        "separated": true
+      },
+      {
+        "id": "rear",
+        "initial_relative_role": -1,
+        "initial_center_gap_lower_m": 199.99999999999997,
+        "maximum_closing_rate_mps": 15.100000000000001,
+        "required_center_gap_m": 5.020259329123281,
+        "required_initial_center_gap_upper_m": 186.22025932912337,
+        "minimum_center_gap_lower_m": 18.799999999999923,
+        "minimum_body_clearance_lower_m": 13.77974067087664,
+        "separated": true
+      }
+    ],
+    "horizon_s": 12.0,
+    "command_authority": false,
+    "native_speed_bounds_verified": false,
+    "source_and_geometry_admission_verified": false,
+    "independent_model_qualification": false,
+    "scope": "conditional straight-road geometric prerequisite; not maneuver admission"
+  },
+  "earlier_failed_setup": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c28-20261217/full-python-r1.log",
+    "sha256": "753205a381fe41ef71c134cd2bc48089a0f0d32cb64069740cd3b8ac66d917c4",
+    "failed": 104,
+    "errors": 116,
+    "passed": 7626,
+    "cause": "Missing ignored actor_motion_build.json in new checkout; exact matching manifest restored and source/loader/binary hashes verified. No algorithm/gate change."
+  },
+  "runtime_imports_added": false,
+  "native_code_changed": false,
+  "driving_authority": false,
+  "native_bounds_verified": false,
+  "source_and_geometry_admission_verified": false,
+  "independent_model_qualification": false,
+  "new_lane_change_or_exit_credit": false,
+  "next": "Prove native physical bounds and bind experiment/source/geometry permissions independently before controlled departure/continuation; then actual return and independent response holdouts."
+}

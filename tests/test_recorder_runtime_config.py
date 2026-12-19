@@ -25,6 +25,8 @@ def test_runtime_config_snapshot_written_once(tmp_path: Path) -> None:
         if isinstance(raw, bytes):
             raw = raw.decode("utf-8")
         snap = json.loads(raw)
+        source = json.loads(f["meta/source_config_json"][0])
+        assert source == {k:v for k,v in cfg.items() if not k.startswith("_")}
         assert "resolved_mpc_params" in snap
         assert snap["resolved_mpc_params"]["elat_ramp_rate_m_per_frame"] >= 0.0
         assert snap["config_overlay_path"] is not None

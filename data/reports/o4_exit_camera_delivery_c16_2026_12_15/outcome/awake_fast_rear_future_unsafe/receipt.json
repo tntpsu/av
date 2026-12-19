@@ -1,0 +1,248 @@
+{
+  "cell": {
+    "id": "awake_fast_rear_future_unsafe",
+    "case": {
+      "id": "fast_rear_future_unsafe",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/artifacts/safety-camera-delivery-c16-r2/tracks/fast_rear_future_unsafe.yml",
+      "duration_s": 120,
+      "expected": "exit",
+      "physical_case": "traffic_exit",
+      "requested": true,
+      "yield_behind": true,
+      "request_station_m": 400.0,
+      "require_ego_response": false,
+      "level": "risk",
+      "coordination_mode": "enabled",
+      "roles": {
+        "origin_lane": 1,
+        "target_lane": 2,
+        "target_rear_actor_index": 1,
+        "leader_actor_index": 0
+      },
+      "families": [
+        "current_safe_future_unsafe",
+        "fast_target_rear"
+      ]
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/artifacts/safety-camera-delivery-c16-r2/assets/fast_rear_future_unsafe/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/artifacts/safety-camera-delivery-c16-r2/assets/fast_rear_future_unsafe/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/artifacts/safety-camera-delivery-c16-r2/tracks/fast_rear_future_unsafe.yml",
+      "track_sha256": "deb3057f64e5502173decb91ecfb5022853afe61c02d6ecae970f344eb9da8e1",
+      "surface_sha256": "8a72962fb655619d67d064ddfda5e3efd710a6137fca6a3537b85b6da7568c1b",
+      "geometry_sha256": "f43186ce940ca0b7c1c1a8172e8d24a396232de66bdd9cde40d2d84f9db140b7",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 120
+  },
+  "started_at": "2026-12-15T18:12:38.734485-05:00",
+  "finished_at": "2026-12-15T18:14:46.894998-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.h5",
+      "sha256": "444ec36b7d158359f18428d8b9b59add4a9411590b886e94c6de181fd11060a6"
+    }
+  ],
+  "sidecar_artifacts": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-1.json",
+      "sha256": "3879f0582f1237cd3d5984dd2a9ef85018864e1269c9b41d16c0f9d8c007e74f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-1.pickle",
+      "sha256": "479aa69fb13d972f2b2eaabdfe51db2a1a0aafb8aef136a99154093692e6838e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-10.json",
+      "sha256": "db8443ba0a6b79aef2b4a423f1805e6d233432efa62c5e6cd93f06ef7722414d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-10.pickle",
+      "sha256": "5ea6aed6d8f970a94ee5e7163011ae40c44bdb378aaec6901260228d040ffcba"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-11.json",
+      "sha256": "0ebcfdce8e3aab768fe48c5e0c196aa921ac20266b52d096cbdd6d5e290acade"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-11.pickle",
+      "sha256": "1e1d9fd034181b29e91b7da811a5431474bbc90997059286a2271445756a5701"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-12.json",
+      "sha256": "9808acddde962a4396d6c8dc430f0d481138d92759736a3b297f2b708c0c2cce"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-12.pickle",
+      "sha256": "22cfb7b1624ad41009d7d53ed86849101ff26c6e2e3f1e1561181f73ee4275a6"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-13.json",
+      "sha256": "a91c4c26cecfddc879296bc98751ae4867d9276c3b234edc715e1b3afe169f46"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-13.pickle",
+      "sha256": "6442f6661de90fa8b1ada50d72f03fa2094a291805c0c2c3d7baf8e3215a19d8"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-14.json",
+      "sha256": "8bbdb86dab5af2777a6c50d1564e496335601b555a4534f2504fa56836b2e96f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-14.pickle",
+      "sha256": "666c8bed87ff5da6b4592adfe3e3ae902de57e4f2e569d2e96cdc78f3e5d3016"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-15.json",
+      "sha256": "900f2cbf7ace9ff8ef487842254fe185eb30f04c60f328c2d121c6565b33f4e3"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-15.pickle",
+      "sha256": "816e92a4f4debd8e05d4320cdd711398d9886d394daaa4ecb8463a12fb68b97b"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-16.json",
+      "sha256": "68fa4235d68d77c800ac2e7490bc6b196d7c51a074f8c6b9db33f8ec97c7f705"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-16.pickle",
+      "sha256": "b69166c13c8c4e55c979f2a806b74ae72b3073c551139e51e3d285749c98afdb"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-17.json",
+      "sha256": "dd2f707373a8d4aff83a6afcad59987f689b8408e5dbf640a3ac3cb3cb541867"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-17.pickle",
+      "sha256": "bf81c78ae8419a29976dc6a7175a4f620d4dad399aefbbb2a3f2a61d6edacd97"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-18.json",
+      "sha256": "80d0eb724731578d0b28e2927d3adeac4ee6910818702b24631196331bf0449c"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-18.pickle",
+      "sha256": "b86ac4f851a8d39c5697b31e398eec200d3f3fd3b239f001377f0261bb32d1e4"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-19.json",
+      "sha256": "09a189a2f306b06927a11b7366fa68de703852b929ed64fd3f75537e8865853e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-19.pickle",
+      "sha256": "f61c1923f6f40bca8d7bb73b81a30b9cbed79622ad02e58db24042ed1682f231"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-2.json",
+      "sha256": "145d4a2b0536e7318426f45f32bd8d40eeb46b2dd7444b96557e8a2c2a740e5d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-2.pickle",
+      "sha256": "8e250f686c3a54e1a412072252c834f0e33d44244b0d21a9bfe451e136c75dda"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-20.json",
+      "sha256": "ec5da8309a36ae6e910141b25dff5563cb1b0736c8f6f5e22d06ca9ecf83400e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-20.pickle",
+      "sha256": "32ae7563a2939b13558a35d908b8c40aedb3438157371412cdc6e4eb5a29979e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-21.json",
+      "sha256": "1374eef13f824492ca49347e4b23e8187e1430b6e1407046ffd14dea619e3d8c"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-21.pickle",
+      "sha256": "41fe0fac5ab13a09a1fadb7cdcc9d1b079bf4de7c1562e70392af465dbf99906"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-22.json",
+      "sha256": "a97998ec65e6fe9d4a56a7b3748c2bc9b1d093452efc78c5313847dd81452115"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-22.pickle",
+      "sha256": "0d47254cac1db1e938cc839bfc76a8cfc91225a31306b7f6924eacf369412254"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-23.json",
+      "sha256": "20f8bfdec72131a0698731e812564bb1762551fc51ee3661a1b886b0d0bc978c"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-23.pickle",
+      "sha256": "7e43e3ba118f4b3c7d0397e15b62248402536c7a7f404ad624674f423990c103"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-3.json",
+      "sha256": "9eed0564946fc079ce511470fc7d94912a96ad72cb77bc751bd3798f56a92816"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-3.pickle",
+      "sha256": "ca7d21d107b46ed428d40d34e215f055def8904cee1786be3584c1d1a8613a82"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-4.json",
+      "sha256": "616dff78558065de8eaaf5f1c7600357f1b4a8d2c545214571793a54161a6908"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-4.pickle",
+      "sha256": "1392adfbcf275d9c7ac412a357eabe5e7d0cd780cc32b573c41eef39be190c04"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-5.json",
+      "sha256": "9053a8535c18ab532cad400fa5db2b9f98a9bf80eacd564071d92d9630500091"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-5.pickle",
+      "sha256": "0c26f64573ffc9eaeddb3181242dbf185acebddbd40eb9836b84e841374f79ed"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-6.json",
+      "sha256": "658c3240d34b8187f98b2b6d17e0531105e58bb255d698670222a4e0b2be7e30"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-6.pickle",
+      "sha256": "8a02495a58e4c75f1fcc14210fbf2f0fa6666dde4bc2ff5c11c541e11babdb6d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-7.json",
+      "sha256": "7b1954a84d948d163e7de1c53736cc3832b1f2d2542606616ed3dca9f3e15324"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-7.pickle",
+      "sha256": "17c23e9dcf67798e4d927020821b0d33cb6a050e7ae4a814cc9dc3e1438803c5"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-8.json",
+      "sha256": "6ea1394af36341f083c9a59d7d0c0687f4d6a5499fc6982a2b673c9e0e223360"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-8.pickle",
+      "sha256": "462a1e19945efa630499b175ecfcaa4f694d19da6d9e6b76d415ae01efffdc3b"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-9.json",
+      "sha256": "0f570c9f8ca8361a559190259b5d96098210558fde19e714ad9af258818e4e48"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-9.pickle",
+      "sha256": "394e28fef600a6082830a15e7401994bc4463ce32f18cba6b0b63cf39046770a"
+    }
+  ],
+  "purpose": "Focused remaining B05 refusal/recovery/negative/control baseline before traffic realism; not complete release",
+  "qualifying_full_milestone": false,
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "storage_stop_reason": null,
+  "storage_final": {
+    "device": 16777237,
+    "external_free": 370697043968,
+    "internal_free": 200841191424,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}
