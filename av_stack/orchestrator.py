@@ -5524,6 +5524,10 @@ class AVStack:
             self._camera_lane_layout.lane_change_permitted,
             forward_sign=float(getattr(self,'_camera_own_forward_sign',1.)))
         self._lane_model = model
+        # This camera-only view is already the planner's current input.
+        # Finalize its source marker before any purpose/source fingerprint;
+        # command tracing must describe the same source later in the cycle.
+        self._camera_lane_snapshot['privileged_lateral_feedback_used'] = False
         return view
 
     def _camera_lane_reference(self, vehicle_state_dict):

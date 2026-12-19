@@ -126,3 +126,34 @@ def test_actual_async_recorder_preserves_complete_source_without_truncation(regi
         assert result['status']=='PASS' and result['checked']==1,result
         assert check_return_experiment_source(f)['severity']=='PASS'
         assert not result['score_authority'] and not result['physical_return_verified']
+
+
+def test_real_control_view_finalizes_missing_flag_before_withdrawal_and_later_trace_replay(registered):
+    from types import SimpleNamespace
+    from av_stack.orchestrator import AVStack
+    from av_stack.track_geometry import LaneLayout
+    route, _, _ = registered
+    rt, source, raw, obs, _ = active(route)
+    owner = AVStack.__new__(AVStack)
+    owner.__dict__.update(source.__dict__)
+    owner.config = route.config
+    owner._lane_target_index = obs.current_target
+    owner._camera_lane_layout = LaneLayout(3, 3.6, 1, True)
+    owner._camera_lane_estimator = lambda: route.estimator
+    owner._camera_latest_sensor = SimpleNamespace(gravity_up_body=(0., 1., 0.))
+    owner._track_odometer_m = obs.station_m
+    state = owner._camera_lane_snapshot['state']
+    state['course_heading_world_right_rad'] = state['body_heading_world_right_rad'] + state['course_heading_reference_right_rad'] - state['body_heading_reference_right_rad']
+    owner.bridge = SimpleNamespace(require_new_camera_prefetch_frames=False)
+    owner._camera_lane_snapshot.pop('privileged_lateral_feedback_used', None)
+    owner._camera_lane_control_view(raw)
+    path = asdict(owner._lane_change_path)
+    admitted, decision = step(rt, owner, raw, obs)
+    assert admitted.cancellation is not None
+    record = json.loads(json.dumps(route.last_intent['return_experiment']))
+    # This is the actual later command-trace producer, whose explicit flag
+    # exposed the native mismatch. It must describe the same current source.
+    camera = owner._camera_lane_trace_context('camera', raw)['feedback']
+    result = replay_current_request(route.config, raw, camera, path, record)
+    assert result['source_verified'] is True
+    assert result['physical_return_verified'] is False
