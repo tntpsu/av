@@ -338,6 +338,10 @@ LANE_CHANGE_SCORING_WINDOW_PAD_S: float = 1.0
 # (ref_x saturation 0.0 % on their approach frames). "trajectory_ref_x" = kill-switch. tools/drive_summary_core.resolve_rate_limit_saturation_flag;
 # routed through scoring_frames. The seventh scorer-frame defect (feedback_verify_metric_frame_before_tuning, instance 21).
 SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: str = "active_writer"   # "active_writer" | "trajectory_ref_x"
+# Heading-gate provenance: only a fully selected, nonfallback LMPC with explicit
+# finite direct heading feedback proves the PP heading gate was bypassed.
+# Missing/partial/transition evidence keeps the original PP gate. Thresholds stay.
+SIGNAL_INTEGRITY_HEADING_SOURCE: str = "active_writer"  # rollback: "trajectory_heading_gate"
 # Reference for the Perception "instability" variance (2026-11-17, T-METRIC-PERCEPTION-STABILITY-FRAME). The legacy term took the
 # whole-run variance of the perceived lane centre in the VEHICLE frame at the lookahead, which moves ~½·Ld²·κ on a curve
 # whether or not the detector is right: the GT lines themselves scored the same −6.0 on hairpin_15 (0.545 m² vs perception

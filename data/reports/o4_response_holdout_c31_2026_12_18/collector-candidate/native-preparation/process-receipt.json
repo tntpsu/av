@@ -1,0 +1,30 @@
+{
+  "schema": "c31_non_driving_native_preparation_v1",
+  "head_sha": "92f1336fce42721944e81f87b2480d21fefe99c7",
+  "native_tree": "8c5058ef8789009b7bf3a6b5957cef1dd42710b9",
+  "started_at": "2026-12-19T01:21:12.932512-05:00",
+  "deadline": "2026-12-19T01:28:00-05:00",
+  "drive_started": false,
+  "helper_sha256": "0205bc8cd66c6dfcb03dc6b84644d159d27d45f3f4f2792e46f7e8d4357d6cce",
+  "stages": [
+    {
+      "stage": "operating-probe",
+      "pid": 73444,
+      "started_at": "2026-12-19T01:21:13.076356-05:00",
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/operating-probe.log",
+      "exit_code": 0,
+      "finished_at": "2026-12-19T01:21:27.218393-05:00"
+    },
+    {
+      "stage": "private-build",
+      "pid": 73472,
+      "started_at": "2026-12-19T01:21:27.224034-05:00",
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/private-build.log",
+      "exit_code": 0,
+      "finished_at": "2026-12-19T01:22:49.674868-05:00"
+    }
+  ],
+  "status": "PRIVATE_BUILD_AND_EDITOR_OPERATING_PROBE_PASS",
+  "finished_at": "2026-12-19T01:22:49.955454-05:00",
+  "player_files": 189
+}

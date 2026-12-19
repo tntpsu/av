@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "only_changed_model_source": [
+    "av_stack/orchestrator.py"
+  ],
+  "model_source_files": 57,
+  "byte_identical_readers_numeric_registry_defaults": [
+    "tools/scoring_registry.py",
+    "tools/return_experiment_validation.py",
+    "tools/physical_returns.py",
+    "tools/response_prediction_validation.py",
+    "config/av_stack_config.yaml",
+    "requirements.txt"
+  ],
+  "changed_source_requires_new_prospective_capture": true,
+  "old_failed_capture_qualification": false
+}
