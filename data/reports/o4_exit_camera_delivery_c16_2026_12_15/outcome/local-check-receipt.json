@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "requested_commit": "d7cfd59445e448feb67c2f1b477275f4850cb977",
+  "purpose": "Required code checks before fresh native qualification; not B05 release",
+  "full_python": {
+    "passed": 7799,
+    "skipped": 16,
+    "xfailed": 8,
+    "seconds": 328.96,
+    "workers": 4,
+    "distribution": "loadfile",
+    "solve_timing_excluded": true
+  },
+  "affected_passed": 135,
+  "isolated_timing": {
+    "passed": 4,
+    "existing_xpass": 1
+  },
+  "scoring_comfort_passed": 66,
+  "preparation_guards_passed": 8,
+  "native_editmode_fresh_passed": 51,
+  "native_player_rebuilt": true,
+  "bit_exact_projection_cases": 3600,
+  "synthetic_component_only": true,
+  "model_status": "UNRUN",
+  "enabled_status": "UNRUN",
+  "logs": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/full-python-r1.log",
+      "sha256": "c9e9f092582ad1e3bb90a6d3d6a0e99b509e1e895a7a0c2fe8a8f4f1600e4e05"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/isolated-timing-r1.log",
+      "sha256": "ab70e2cb27f5fb717ed9bbbe00e395c89a184fd48909644f0f914e2d8cee40c7"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/scoring-comfort-r1.log",
+      "sha256": "e45b15be07ff9cdbae83350091e3c7b0091b014ce3081a5f09dd1a28bdfda356"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/all-affected-final.log",
+      "sha256": "46e01a91d47fd97790750fe6f3c02cf2e78aad87e6c7a8da32abaef98aef87a0"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/native-editmode-r1.xml",
+      "sha256": "1f0a5cfcf8c00bb8164164b6c64357c9aae8f4cbb210f71693e632bfe14217b5"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/preparation-guards.log",
+      "sha256": "4389b56885d24ad3c0212124adcac5049cd8550cd047de2185842dbf63b1bd56"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/verify-ssd-setup.log",
+      "sha256": "102b3eecd35de0e2418d526d0ab0df0c3326c6d78580591e669bd114b25f1c9d"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+FF.FFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+___ test_recorded_fast_rear_uses_its_declared_speed_not_egos_cruising_speed ____
+tests/test_lane_neighbor_desired_speed.py:27: in test_recorded_fast_rear_uses_its_declared_speed_not_egos_cruising_speed
+    assert r.safe
+E   AssertionError: assert False
+E    +  where False = MobilTerms(lane=2, incentive_mps2=-0.058134795064252454, delta_a_ego=0.0, delta_a_new_follower=-1.8604493168808416, de..., a_ego_after=1.5838219459714298, a_new_follower_after=-4.592546164689369, safe=False, unsafe_reason='unsafe_follower').safe
+________ test_lower_desired_speed_can_make_the_same_measured_gap_unsafe ________
+tests/test_lane_neighbor_desired_speed.py:38: in test_lower_desired_speed_can_make_the_same_measured_gap_unsafe
+    assert not evaluate(raw,ego=7.).safe
+E   AssertionError: assert not True
+E    +  where True = MobilTerms(lane=2, incentive_mps2=-0.6254630805887618, delta_a_ego=0.0, delta_a_new_follower=-3.751543601962539, delta...ld_follower=0.0, a_ego_after=1.7684220675887345, a_new_follower_after=-2.3843561024430393, safe=True, unsafe_reason='').safe
+E    +    where MobilTerms(lane=2, incentive_mps2=-0.6254630805887618, delta_a_ego=0.0, delta_a_new_follower=-3.751543601962539, delta...ld_follower=0.0, a_ego_after=1.7684220675887345, a_new_follower_after=-2.3843561024430393, safe=True, unsafe_reason='') = evaluate({'gtLaneDesiredSpeedSchema': 1, 'gtLaneFollowerDesiredSpeedMps': [-1.0, -1.0, 9.0], 'gtLaneFollowerGapM': [-1.0, -1.0, 18.43], 'gtLaneFollowerSpeedMps': [-1.0, -1.0, 9.0], ...}, ego=7.0)
+__ test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[missing] __
+tests/test_lane_neighbor_desired_speed.py:60: in test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata
+    with pytest.raises(ValueError):evaluate(raw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[length] ___
+tests/test_lane_neighbor_desired_speed.py:60: in test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata
+    with pytest.raises(ValueError):evaluate(raw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[nan] ____
+tests/test_lane_neighbor_desired_speed.py:60: in test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata
+    with pytest.raises(ValueError):evaluate(raw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[unknown_selected] _
+tests/test_lane_neighbor_desired_speed.py:60: in test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata
+    with pytest.raises(ValueError):evaluate(raw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[empty_mismatch] _
+tests/test_lane_neighbor_desired_speed.py:60: in test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata
+    with pytest.raises(ValueError):evaluate(raw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[schema] ___
+tests/test_lane_neighbor_desired_speed.py:60: in test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata
+    with pytest.raises(ValueError):evaluate(raw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_______________ test_observed_zero_desired_speed_is_not_missing ________________
+tests/test_lane_neighbor_desired_speed.py:66: in test_observed_zero_desired_speed_is_not_missing
+    assert tr.follower(2).desired_speed_mps==0.
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'Neighbour' object has no attribute 'desired_speed_mps'
+___________ test_bridge_keeps_version_and_same_actor_desired_fields ____________
+tests/test_lane_neighbor_desired_speed.py:75: in test_bridge_keeps_version_and_same_actor_desired_fields
+    assert result[key]==raw[key]
+           ^^^^^^^^^^^
+E   KeyError: 'gtLaneDesiredSpeedSchema'
+________ test_recorder_preserves_new_metadata_and_distinguishes_legacy _________
+tests/test_lane_neighbor_desired_speed.py:88: in test_recorder_preserves_new_metadata_and_distinguishes_legacy
+    rec.record_frame(RecordingFrame(timestamp=float(i),frame_id=i,vehicle_state=_vs(i,**kwargs)))
+                                                                                ^^^^^^^^^^^^^^^
+tests/test_recorder_lane_change_fields.py:22: in _vs
+    return VehicleState(timestamp=float(i), position=np.zeros(3), rotation=np.array([0.0, 0.0, 0.0, 1.0]), velocity=np.zeros(3),
+E   TypeError: VehicleState.__init__() got an unexpected keyword argument 'gt_lane_desired_speed_schema'
+=============================== warnings summary ===============================
+tests/test_lane_neighbor_desired_speed.py::test_recorder_preserves_new_metadata_and_distinguishes_legacy
+  /Users/philtullai/.codex/worktrees/exit-neighbor-desired-c19-20261215/av/data/recorder.py:124: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "recorded_at_utc": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_lane_neighbor_desired_speed.py::test_recorded_fast_rear_uses_its_declared_speed_not_egos_cruising_speed
+FAILED tests/test_lane_neighbor_desired_speed.py::test_lower_desired_speed_can_make_the_same_measured_gap_unsafe
+FAILED tests/test_lane_neighbor_desired_speed.py::test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[missing]
+FAILED tests/test_lane_neighbor_desired_speed.py::test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[length]
+FAILED tests/test_lane_neighbor_desired_speed.py::test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[nan]
+FAILED tests/test_lane_neighbor_desired_speed.py::test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[unknown_selected]
+FAILED tests/test_lane_neighbor_desired_speed.py::test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[empty_mismatch]
+FAILED tests/test_lane_neighbor_desired_speed.py::test_claimed_new_source_cannot_silently_fall_back_on_bad_metadata[schema]
+FAILED tests/test_lane_neighbor_desired_speed.py::test_observed_zero_desired_speed_is_not_missing
+FAILED tests/test_lane_neighbor_desired_speed.py::test_bridge_keeps_version_and_same_actor_desired_fields
+FAILED tests/test_lane_neighbor_desired_speed.py::test_recorder_preserves_new_metadata_and_distinguishes_legacy
+11 failed, 1 passed, 1 warning in 2.06s

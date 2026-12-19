@@ -198,6 +198,7 @@ public class CarController : MonoBehaviour
 
     // AV control inputs (set by AVBridge)
     private readonly ControlCommandTrace commandTrace = new ControlCommandTrace();
+    public readonly AppliedLaneIndication AppliedIndication = new AppliedLaneIndication();
     private readonly CameraFeedbackDeadline cameraFeedbackDeadline = new CameraFeedbackDeadline();
     private double pendingCameraFeedbackDeadline = -1, copiedCameraFeedbackDeadline = -1;
     private float avSteering = 0f;
@@ -1018,8 +1019,11 @@ public class CarController : MonoBehaviour
         commandTrace.CopyInput(commandTraceOwnsControls, Time.timeAsDouble, Time.fixedTimeAsDouble,
                                Time.frameCount, Time.inFixedTimeStep, steerInput, throttleInput, brakeInput);
 
+        if (AppliedIndication.EverRequested) AppliedIndication.CopyInput(commandTraceOwnsControls);
         UpdateGroundTruthCache();
     }
+
+    public bool WheelPhysicsReady => useWheelColliders && wheelCollidersReady && !forceFallbackActive;
 
     private void FixedUpdate()
     {
@@ -1488,6 +1492,7 @@ public class CarController : MonoBehaviour
         }
         commandTrace.UsePhysics(Time.timeAsDouble, Time.fixedTimeAsDouble, Time.frameCount,
                                 Time.inFixedTimeStep, steerInput, throttleInput, brakeInput);
+        if (AppliedIndication.EverRequested) AppliedIndication.UsePhysics(commandTrace.PhysicsSourceAvailable,Time.fixedTimeAsDouble,Time.frameCount);
         float adjustedSteerInput = steerInput;
         if (currentSpeed < 0.1f && Mathf.Abs(steerInput) > 0.3f)
         {
@@ -1807,14 +1812,17 @@ public class CarController : MonoBehaviour
     /// Set AV control inputs (called by AVBridge)
     /// </summary>
     public void SetReportingRoadContext(string roadId,string trackSha) { commandTrace.SetReportingRoad(roadId,trackSha); }
+    public bool TryGetLastControlPhysicsSource(out string session,out long sequence,out double physicsTime)
+        =>commandTrace.TryGetLastPhysicsSource(out session,out sequence,out physicsTime);
 
-    public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1)
+    public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1, bool indicationEnabled = false, int indicationTargetLane = -1, int indicationSide = 0, int indicationLaneCount = 0)
     {
         avSteering = Mathf.Clamp(steering, -1f, 1f);
         avThrottle = Mathf.Clamp(throttle, -1f, 1f);
         avBrake = Mathf.Clamp01(brake);
         lastAvCommandTime = Time.time;
         pendingCameraFeedbackDeadline = feedbackDeadlinePhysicsS;
+        AppliedIndication.Receive(indicationEnabled,indicationTargetLane,indicationSide,traceSession,traceSeq,feedbackDeadlinePhysicsS,indicationLaneCount);
         commandTrace.Receive(traceSession, traceSeq, Time.timeAsDouble, Time.fixedTimeAsDouble,
                              Time.frameCount, Time.inFixedTimeStep, avSteering, avThrottle, avBrake, feedbackDeadlinePhysicsS);
     }
@@ -2231,12 +2239,21 @@ public class VehicleState
     public float radar_fwd_target_speed_mps = 0f;  // the candidate actor's road speed, accepted or not (Phase 3, 2026-11-12) — MOBIL's Δv
     // T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14): the ground-truth per-lane traffic table — nearest same-direction actor ahead / behind the ego per lane
     // (centre-to-centre arc gap m, road speed m/s; −1 = none); length = lane count. The behaviour layer's MOBIL view; the forward radar stays the ACC's sensor.
+    // Current simulator IDM desired speed, paired with the exact nearest actor.
+    public int gtLaneDesiredSpeedSchema = 0;
+    public float[] gtLaneLeaderDesiredSpeedMps = new float[0];
+    public float[] gtLaneFollowerDesiredSpeedMps = new float[0];
     public float[] gtLaneLeaderGapM = new float[0];
     public float[] gtLaneLeaderSpeedMps = new float[0];
     public float[] gtLaneFollowerGapM = new float[0];
     public float[] gtLaneFollowerSpeedMps = new float[0];
     // T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor (index = traffic_actors order): reaction (0 scripted / 1 idm), speed, desired speed v0,
     // IDM accel, bumper gap to its leader (−1 none), leader kind (0 none / 1 actor / 2 ego)
+    public string egoAppliedIndicationJson = "";
+    public string responseDepartureExperimentJson = "";
+    public string responseQualificationJson = "";
+    public string trafficDriverResponseObservationJson = "";
+    public string trafficDriverResponseAuditJson = "";
     public float[] trafficActorReaction = new float[0];
     public float[] trafficActorSpeedMps = new float[0];
     public float[] trafficActorDesiredSpeedMps = new float[0];
