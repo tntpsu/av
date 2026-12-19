@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "Unloaded sequential same-input CPU/IPC benchmark only; no native delivery or qualification credit",
+  "source_snapshots": 20,
+  "passing_snapshots": 4,
+  "all_primary_and_recovery_results_equal_original": true,
+  "all_full_primary_and_recovery_traces_equal_original": true,
+  "all_source_inputs_unmodified": true,
+  "baseline_parallel_median_ms": 47.52866690978408,
+  "optimized_parallel_median_ms": 40.06281262263656,
+  "reduction_fraction": 0.15708107911628866,
+  "baseline": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c7-20261213/worker-pair-replay-c6-baseline.json",
+  "optimized": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c7-20261213/worker-pair-replay-c7-scalar-float.json"
+}

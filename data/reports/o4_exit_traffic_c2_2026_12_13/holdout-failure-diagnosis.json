@@ -1,0 +1,294 @@
+{
+  "awake_yield_behind": {
+    "recording": {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-20261213/model-holdout-20261213-c1/awake_yield_behind/recordings/recording_20261213_180157.h5",
+      "sha256": "6925895c010b1f28d93389c3611ef40f292869e70fbe5b4fea73c4d8b0496a02"
+    },
+    "actor_reaction_seconds": [
+      0.2799999007936478,
+      0.5399998086734712,
+      3.0199989299886383,
+      6.219997796201831,
+      5.419998079648529,
+      4.779998306405897,
+      5.459998065476203,
+      0.0,
+      7.9599971797052405,
+      9.559996612811766,
+      10.699996208900227,
+      0.0,
+      5.419998079648529,
+      4.779998306405897,
+      5.459998065476203,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "heading_hold_route_counts": {
+      "exit_following": 11
+    },
+    "heading_hold_examples": [
+      {
+        "frame": 1687,
+        "time": 77.91997239229025,
+        "gt_station": 48.07755661010742,
+        "station_step": 0.1595458984375,
+        "heading_step": 0.0,
+        "heading": 39.053138732910156,
+        "curvature": -0.0021623296197503805,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 848.0736264012546,
+        "speed": 7.976573467254639
+      },
+      {
+        "frame": 1722,
+        "time": 79.51997182539682,
+        "gt_station": 61.031166076660156,
+        "station_step": 0.36425018310546875,
+        "heading_step": 0.0,
+        "heading": 40.5178108215332,
+        "curvature": -0.0020132383797317743,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 861.011071924506,
+        "speed": 9.124961853027344
+      },
+      {
+        "frame": 1727,
+        "time": 79.75997174036281,
+        "gt_station": 63.294254302978516,
+        "station_step": 0.3876609802246094,
+        "heading_step": 0.0,
+        "heading": 40.791015625,
+        "curvature": -0.0021623296197503805,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 863.2695241638244,
+        "speed": 9.717714309692383
+      },
+      {
+        "frame": 1733,
+        "time": 80.03997164115646,
+        "gt_station": 66.11894989013672,
+        "station_step": 0.41480255126953125,
+        "heading_step": 0.0,
+        "heading": 41.113525390625,
+        "curvature": -0.0021623296197503805,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 866.0874672663965,
+        "speed": 10.395501136779785
+      },
+      {
+        "frame": 1815,
+        "time": 83.79997030895692,
+        "gt_station": 110.70694732666016,
+        "station_step": 0.2382354736328125,
+        "heading_step": 0.0,
+        "heading": 46.23676300048828,
+        "curvature": -0.0017224963521584868,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 910.3578359490846,
+        "speed": 11.913615226745605
+      },
+      {
+        "frame": 1822,
+        "time": 84.11997019557823,
+        "gt_station": 114.52061462402344,
+        "station_step": 0.23846435546875,
+        "heading_step": 0.0,
+        "heading": 46.65777587890625,
+        "curvature": -0.0021623296197503805,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 914.1195368705764,
+        "speed": 11.924286842346191
+      },
+      {
+        "frame": 1855,
+        "time": 85.79996960034013,
+        "gt_station": 134.5352020263672,
+        "station_step": 0.477294921875,
+        "heading_step": 0.0,
+        "heading": 48.93582534790039,
+        "curvature": -0.0021623296197503805,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 933.7737013023675,
+        "speed": 11.930343627929688
+      },
+      {
+        "frame": 1870,
+        "time": 86.53996933815192,
+        "gt_station": 143.3630828857422,
+        "station_step": 0.4774322509765625,
+        "heading_step": 0.0,
+        "heading": 49.93008804321289,
+        "curvature": -0.0018735156627371907,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 942.3932841447331,
+        "speed": 11.937101364135742
+      }
+    ],
+    "station_hold_fraction": 0.0,
+    "heading_staircase": {
+      "frames": 268,
+      "step_zero_frac": 0.041044776119402986
+    }
+  },
+  "asleep_yield_behind": {
+    "recording": {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-20261213/model-holdout-20261213-c1/asleep_yield_behind/recordings/recording_20261213_181151.h5",
+      "sha256": "6d3230bb1600e677e292d45e62226e4b757f050a776d0afad16bf278b9f8b414"
+    },
+    "actor_reaction_seconds": [
+      0.25999990787981275,
+      0.4599998370181666,
+      2.8399989937641763,
+      5.939997895408148,
+      5.899997909580534,
+      5.119998185941064,
+      5.879997916666669,
+      0.0,
+      8.139997115929706,
+      10.519996272675758,
+      10.999996102607694,
+      0.0,
+      5.899997909580534,
+      5.119998185941064,
+      5.879997916666669,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "heading_hold_route_counts": {
+      "exit_following": 30
+    },
+    "heading_hold_examples": [
+      {
+        "frame": 1862,
+        "time": 75.39997328514738,
+        "gt_station": 35.18377685546875,
+        "station_step": 0.31459808349609375,
+        "heading_step": 0.0,
+        "heading": 37.58352279663086,
+        "curvature": -0.0020328802056610584,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 835.1837416460539,
+        "speed": 7.86293888092041
+      },
+      {
+        "frame": 1863,
+        "time": 75.41997327806122,
+        "gt_station": 35.3409538269043,
+        "station_step": 0.15717697143554688,
+        "heading_step": 0.0,
+        "heading": 37.58352279663086,
+        "curvature": -0.0018735156627371907,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 835.3409109260126,
+        "speed": 7.859036922454834
+      },
+      {
+        "frame": 1869,
+        "time": 75.67997318594104,
+        "gt_station": 37.378028869628906,
+        "station_step": 0.15651702880859375,
+        "heading_step": 0.0,
+        "heading": 37.835113525390625,
+        "curvature": -0.0018735156627371907,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 837.3778602125835,
+        "speed": 7.825277328491211
+      },
+      {
+        "frame": 1873,
+        "time": 75.81997313633786,
+        "gt_station": 38.47406768798828,
+        "station_step": 0.156768798828125,
+        "heading_step": 0.0,
+        "heading": 37.95478439331055,
+        "curvature": -0.0020328802056610584,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 838.4737879676331,
+        "speed": 7.839224338531494
+      },
+      {
+        "frame": 1880,
+        "time": 76.05997305130386,
+        "gt_station": 40.365142822265625,
+        "station_step": 0.31610870361328125,
+        "heading_step": 0.0,
+        "heading": 38.1788444519043,
+        "curvature": -0.002192743821069598,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 840.3645367126942,
+        "speed": 7.904962539672852
+      },
+      {
+        "frame": 1883,
+        "time": 76.21997299461451,
+        "gt_station": 41.62882614135742,
+        "station_step": 0.3156585693359375,
+        "heading_step": 0.0,
+        "heading": 38.332061767578125,
+        "curvature": -0.0020328802056610584,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 841.6279110497835,
+        "speed": 7.889899730682373
+      },
+      {
+        "frame": 1884,
+        "time": 76.23997298752835,
+        "gt_station": 41.78662109375,
+        "station_step": 0.15779495239257812,
+        "heading_step": 0.0,
+        "heading": 38.332061767578125,
+        "curvature": -0.002159264637157321,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 841.7856594915888,
+        "speed": 7.889080047607422
+      },
+      {
+        "frame": 1888,
+        "time": 76.37997293792516,
+        "gt_station": 42.89059066772461,
+        "station_step": 0.15767288208007812,
+        "heading_step": 0.0,
+        "heading": 38.45773696899414,
+        "curvature": -0.002159264637157321,
+        "state": "exit_following",
+        "road_id": "exit",
+        "root_station": 842.8892669801644,
+        "speed": 7.883153438568115
+      }
+    ],
+    "station_hold_fraction": 0.0,
+    "heading_staircase": {
+      "frames": 195,
+      "step_zero_frac": 0.15384615384615385
+    }
+  }
+}

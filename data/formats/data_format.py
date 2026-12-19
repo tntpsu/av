@@ -328,17 +328,24 @@ class VehicleState:
     wheel_forward_slip: Optional[np.ndarray] = None   # shape (4,)
     wheel_contact_force: Optional[np.ndarray] = None   # shape (4,)
     # Phase 4 (2026-11-14): the GT per-lane traffic table, padded to 4 lanes (-1 = none / no lane). vehicle/lane_traffic_*
+    gt_lane_desired_speed_schema: int = 0
+    gt_lane_leader_desired_speed_mps: Optional[np.ndarray] = None
+    gt_lane_follower_desired_speed_mps: Optional[np.ndarray] = None
     gt_lane_leader_gap_m: Optional[np.ndarray] = None       # shape (4,)
     gt_lane_leader_speed_mps: Optional[np.ndarray] = None   # shape (4,)
     gt_lane_follower_gap_m: Optional[np.ndarray] = None     # shape (4,)
     gt_lane_follower_speed_mps: Optional[np.ndarray] = None # shape (4,)
-    traffic_actor_reaction: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
-    traffic_actor_speed_mps: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
-    traffic_actor_desired_speed_mps: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
-    traffic_actor_idm_accel_mps2: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
-    traffic_actor_leader_gap_m: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
-    traffic_actor_station_m: Optional[np.ndarray] = None   # shape (4,), per traffic actor, ground-truth station under the traffic arm (−1 = none)
-    traffic_actor_leader_kind: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
+    ego_applied_indication_json: str = ""
+    response_departure_experiment_json: str = ""
+    traffic_driver_response_observation_json: str = ""
+    traffic_driver_response_audit_json: str = ""
+    traffic_actor_reaction: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
+    traffic_actor_speed_mps: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
+    traffic_actor_desired_speed_mps: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
+    traffic_actor_idm_accel_mps2: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
+    traffic_actor_leader_gap_m: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
+    traffic_actor_station_m: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor, ground-truth station under the traffic arm (−1 = none)
+    traffic_actor_leader_kind: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
     wheel_rpm: Optional[np.ndarray] = None             # shape (4,)
     wheel_sprung_mass: Optional[np.ndarray] = None     # shape (4,)
     wheel_contact_normal_y: Optional[np.ndarray] = None # shape (4,)
@@ -386,6 +393,7 @@ class VehicleState:
     acc_no_detect_run_length: float = 0.0
 
     physics_clock_json: str = ""
+    native_body_motion_json: str = ""  # raw bridge body/velocity/clock; grading only
     command_trace_events_json: str = ""
     control_client_events_json: str = ""
 
@@ -935,6 +943,8 @@ class ControlCommand:
     mpc_command_scale: float = 0.0           # interface factor applied: 1.0 speed_map, 0.7 (= control.lateral.max_steering) legacy; 0 = not LMPC
     # T-CAP-MULTILANE-HIGHWAY Phase 2 (2026-11-11): the LaneModel's reference lane. target_lane_index -1 = no lane model this frame.
     target_lane_index: int = -1
+    # Planner decision destination can change after the camera command is sent.
+    lane_change_target_lane_index: Optional[int] = None
     lane_reference_source: str = ''          # 'lane_model' | 'unity_selected' (kill-switch) | '' (no lane reference formed)
     lane_reference_cross_track_m: float = float('nan')   # the at-car cross-track handed to the controller (+right), the quantity the identity lint checks
     # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer's decision and its reference path (behavior/lane_change.py, av_stack/lane_change_reference.py).

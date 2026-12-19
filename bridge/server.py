@@ -2593,11 +2593,19 @@ class VehicleState(BaseModel):
     radar_fwd_target_speed_mps: float = float('nan')   # the candidate actor's road speed, accepted or not (Phase 3); NaN = pre-rebuild player
     # T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14): the ground-truth per-lane traffic table (nearest same-direction actor ahead / behind the ego per lane;
     # centre-to-centre arc gap m, road speed m/s; -1 = none; length = lane count; [] = pre-rebuild player). The behaviour layer's MOBIL view.
+    # 1 = complete current same-direction IDM table; 0 = legacy/unmodeled source.
+    gtLaneDesiredSpeedSchema: int = 0
+    gtLaneLeaderDesiredSpeedMps: list[float] = []
+    gtLaneFollowerDesiredSpeedMps: list[float] = []
     gtLaneLeaderGapM: list[float] = []
     gtLaneLeaderSpeedMps: list[float] = []
     gtLaneFollowerGapM: list[float] = []
     gtLaneFollowerSpeedMps: list[float] = []
     # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor — reaction (0 scripted / 1 idm), speed, desired speed, IDM accel, leader bumper gap (-1 none), leader kind (0/1 actor/2 ego)
+    egoAppliedIndicationJson: str = ""
+    responseDepartureExperimentJson: str = ""
+    trafficDriverResponseObservationJson: str = ""
+    trafficDriverResponseAuditJson: str = ""
     trafficActorReaction: list[float] = []
     trafficActorSpeedMps: list[float] = []
     trafficActorDesiredSpeedMps: list[float] = []
@@ -2619,6 +2627,9 @@ class VehicleState(BaseModel):
 
 class ControlCommand(BaseModel):
     """Control command to Unity."""
+    indication_enabled: bool = False
+    indication_target_lane: int = -1
+    indication_side: int = 0
     steering: float  # -1.0 to 1.0
     throttle: float  # -1.0 to 1.0
     brake: float     # 0.0 to 1.0
@@ -3575,7 +3586,7 @@ async def get_next_camera_frame_raw(camera_id: str = "front_center"):
 
 
 @app.get("/api/vehicle/state/latest")
-async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] = None):
+async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] = None, include_response_history: bool = False):
     """
     Get latest vehicle state (for AV stack processing).
     
@@ -3587,6 +3598,8 @@ async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] 
     if latest_vehicle_state is None:
         raise HTTPException(status_code=404, detail="No vehicle state available")
 
+    if include_response_history and own_history_after_physics_s is None:
+        raise HTTPException(status_code=400,detail='Response history requires an own-history cursor')
     sanitized_state, replacements = _sanitize_json_compatible(latest_vehicle_state)
     _record_vehicle_state_sanitization(replacements, context="get_latest_vehicle_state")
     if own_history_after_physics_s is not None:
@@ -3602,6 +3615,8 @@ async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] 
         if end.clock is not None and end.clock.pose_clock_supported:
             fields = ('unityFrameCount','unityTime','physicsClockJson','position','rotation',
                       'angularVelocity','speed','wheelSteerAngleActual')
+            if include_response_history:
+                fields += ('trafficActorStationM','trafficActorSpeedMps','trafficActorReaction','egoAppliedIndicationJson')
             seen = set()
             for state in tuple(vehicle_state_queue) + (sanitized_state,):
                 # Render time is >= its physics epoch. This cheap lower filter
@@ -3614,11 +3629,19 @@ async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] 
                 if clock.clock is None or not clock.clock.pose_clock_supported:
                     continue
                 epoch = clock.clock.physics_time_s
-                if not own_history_after_physics_s < epoch <= end.clock.physics_time_s or epoch in seen:
+                if not own_history_after_physics_s < epoch <= end.clock.physics_time_s:
                     continue
+                if include_response_history:
+                    # Keep actual duplicate-body receipts for the observer's
+                    # existing contradiction checks. Never include a newer
+                    # render frame from an otherwise equal physics epoch.
+                    if state.get('unityFrameCount')>sanitized_state['unityFrameCount']:continue
+                elif epoch in seen:continue
                 seen.add(epoch)
-                history.append((epoch, {key:state[key] for key in fields if key in state}))
-            history.sort(key=lambda row:row[0])
+                row={key:state[key] for key in fields if key in state}
+                if include_response_history:row,_=_sanitize_json_compatible(row)
+                history.append((epoch,row))
+            history.sort(key=lambda row:(row[0],row[1]['unityFrameCount']) if include_response_history else (row[0],))
         sanitized_state = dict(sanitized_state, _camera_own_sensor_history=[row[1] for row in history])
     return sanitized_state
 
