@@ -387,8 +387,9 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
     domain,lanes=load_domain(dict(domain_path=registration['domain']['path'],domain_sha256=registration['domain']['sha256']))
     parent=_read_ref(cell['permissions']['departure'],pins);child=_read_ref(cell['permissions']['activation'],pins)
     with h5py.File(path,'r') as f:
-        meta=_json(f.attrs.get('metadata','{}'));cfg=_json(f['meta/runtime_config_json'][0])
-        from tools.response_holdout_registration import verify_recording
+        meta=_json(f.attrs.get('metadata','{}'))
+        from tools.response_holdout_registration import verify_recording,recorded_producer_configuration
+        cfg=recorded_producer_configuration(f)
         verify_recording(registration,registration_sha256,case,cell['validation_case']['sha256'],cfg,raw_sha,meta)
         clocks=[_json(x) for x in f['vehicle/physics_clock_json'][:]]
         span=clocks[-1]['physics_time_s']-clocks[0]['physics_time_s']
@@ -402,9 +403,12 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
     physical=physical_grade(path,case_id=cell['collection']['physical_case_id'],
         surface_path=cell['collection']['surface']['path'],regime=cell['regime'],output=out/'physical',
         registry_path=cell['collection']['physical_registry']['path'])
+    # Development is already bound above; it must never consume the separate
+    # independent-holdout API or acquire independent qualification credit.
+    binding=(dict(registration_path=registration['_original_path'],registration_sha256=registration_sha256)
+        if case['partition']=='independent_holdout' else {})
     prediction=prediction_grade(path,out/'prediction',cell['validation_case']['path'],
-        case_sha256=cell['validation_case']['sha256'],registration_path=registration['_original_path'],
-        registration_sha256=registration_sha256)
+        case_sha256=cell['validation_case']['sha256'],**binding)
     report=_json((out/'prediction/report.json').read_bytes());errors=_json((out/'prediction/errors.json').read_bytes())
     from tools.response_holdout_registration import verify_producer_contexts
     verify_producer_contexts(report,cell)

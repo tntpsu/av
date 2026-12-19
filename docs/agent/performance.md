@@ -1,6 +1,8 @@
 # AV Stack — Performance Brief
 
-**Last updated:** 2026-12-16 — C23 targeted traffic exits and controls pass; full B05 pending. Previous: C23 local checkpoint.
+**Last updated:** 2026-12-19 — C31 recorded producer reader and delivery diagnosis. Previous: 2026-12-16 — C23 targeted traffic exits and controls pass; full B05 pending.
+
+**C31 recorded producer reader and delivery diagnosis (2026-12-19):** Source2e91605 passes CI344,9243 Mac Python,4 isolated timing plus existing XPASS,83goldens and226 native checks; its new private build/loaded13mps probe is verified. The first valid350s awake acquisition remains NOT_MET because the collector used a filtered dashboard snapshot. The reader/routing correction passes232affected checks. Read-only analysis yields45,775correlated future comparisons/zero original-envelope violations, but physical grading exposes81.5330%moving camera-command availability and failed awake render cadence (36.85Hz). All failures/raw and seven unrun cases remain preserved. No model/B05 qualification; measured delivery diagnosis precedes further captures. [Evidence and limits](../../data/reports/o4_response_holdout_c31_2026_12_18/recorded-producer-reader/README.md).
 
 **Traffic exit C23 targeted PASS:** Both dense exits, all14 safety/control drives and all4 matched blocked-lane comparisons pass awake/asleep. Fourteen fresh models pass (68,544 future observations/zero envelope violations); exact runtimeCI300 and required local7880Python/80native/timing/scoring checks PASS. Minimum driving camera availability99.565007%, all5sigma at least100.000000%. All33raw retained, including the unqualified two-car fixture; original extra visibility-coverage failures remain explicit. Full B05 remains open for genuine follower hazard, multi-lane/curved preparation and separate full qualification before B06. [Evidence](../../data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/README.md).
 

@@ -233,3 +233,43 @@ def test_design_grading_cannot_touch_an_existing_assessment_directory(tmp_path):
     with pytest.raises(ValueError,match='output must be new'):
         grade_design_cell('/absent/plan.json','a'*64,'/absent/acquisition.json','b'*64,'unrun',out)
     assert list(out.iterdir())==[sentinel] and sentinel.read_text()=='original failed evidence'
+
+
+@pytest.mark.parametrize('fault',[None,'moving','late','post_command','target','foreign_field','hidden_response','missing_after_command'])
+def test_off_control_exact_unavailable_startup_never_hides_activity(off_recording,fault):
+    path,_,_,_=off_recording
+    with h5py.File(path,'r+') as f:
+        for i in range(4):
+            t=i*.02;c=json.loads(f['vehicle/physics_clock_json'][i]);c['physics_time_s']=t
+            f['vehicle/physics_clock_json'][i]=json.dumps(c)
+            p=json.loads(f['vehicle/ego_applied_indication_json'][i]);p['physics_time_s']=t
+            f['vehicle/ego_applied_indication_json'][i]=json.dumps(p)
+        i=1 if fault=='post_command' else 0
+        c=json.loads(f['vehicle/physics_clock_json'][i]);t=c['physics_time_s']
+        if fault=='late':
+            for j in range(4):
+                c=json.loads(f['vehicle/physics_clock_json'][j]);c['physics_time_s']+=60.
+                f['vehicle/physics_clock_json'][j]=json.dumps(c)
+                p=json.loads(f['vehicle/ego_applied_indication_json'][j]);p['physics_time_s']+=60.
+                f['vehicle/ego_applied_indication_json'][j]=json.dumps(p)
+            t=60.
+        default=dict(schema='native_applied_indication_v1',origin='accepted_command',trace_session='',reason='',
+            physics_time_s=t,unity_frame_count=c['unity_frame_count'] if fault!='late' else 3000,
+            state_change_physics_s=0.,episode_start_physics_s=-1.,feedback_deadline_physics_s=-1.,
+            target_lane=-1,side=0,accepted=False,source_fresh=False,trace_seq=0,last_event_seq=0,dropped_before_seq=0,events=[])
+        if fault=='target':default.update(target_lane=2,side=1)
+        elif fault=='foreign_field':default['foreign_authority']=False
+        f['vehicle/ego_applied_indication_json'][i]=json.dumps(default)
+        f['vehicle/speed'][i]=6. if fault=='moving' else 0.
+        if fault=='hidden_response':
+            p=json.loads(f['vehicle/traffic_driver_response_observation_json'][i]);p['actors'][20]['phase']=1
+            f['vehicle/traffic_driver_response_observation_json'][i]=json.dumps(p)
+        elif fault=='missing_after_command':f['vehicle/ego_applied_indication_json'][2]=''
+    if fault is None:
+        result=assess(off_recording)
+        assert result['status']=='PASS' and result['inactive_startup_rows']==[0]
+        assert result['model_predictions_scored']==0 and result['independent_qualification_credit'] is False
+    elif fault in ('hidden_response','missing_after_command'):
+        assert assess(off_recording)['status']=='NOT_MET'
+    else:
+        with pytest.raises(ValueError):assess(off_recording)

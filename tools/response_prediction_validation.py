@@ -130,9 +130,9 @@ def analyze(recording,output,case_path,*,case_sha256,registration_path=None,regi
     with h5py.File(recording,'r') as f:
         config=json.loads(f['meta/runtime_config_json'][0])
         if registration is not None:
-            from tools.response_holdout_registration import verify_recording
+            from tools.response_holdout_registration import verify_recording,recorded_producer_configuration
             from behavior.coordination_evidence import file_sha
-            binding=verify_recording(registration,registration_sha256,case,case_sha256,config,
+            binding=verify_recording(registration,registration_sha256,case,case_sha256,recorded_producer_configuration(f),
                 file_sha(recording),json.loads(f.attrs.get('metadata','{}')))
         track_source=config.get('track',{}).get('connected_source_yaml')
         if not isinstance(track_source,str) or hashlib.sha256(track_source.encode()).hexdigest()!=case['track_sha256']:

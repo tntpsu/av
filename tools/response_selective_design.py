@@ -7,9 +7,9 @@ it supplies no future-error or independent-model credit.
 import json
 from pathlib import Path
 
-from behavior.coordination_evidence import file_sha,model_config
+from behavior.coordination_evidence import file_sha,model_config,digest
 from tools.response_holdout_registration import (
-    ROOT,_read_ref,_time,load_design_registration,selective_design_key,
+    ROOT,_read_ref,_time,load_design_registration,selective_design_key,recorded_producer_configuration,
 )
 from tools.response_holdout_qualification import (
     COLLECTION_KEYS,COLLECTION_SCHEMA,EARLY_POLICY,_source_closure,_player_context,
@@ -90,7 +90,7 @@ def assess_off_control(f,domain,lanes,scope):
     import numpy as np
     from behavior.response_observation import decode_indication
     from driver_response_contract import parse_observation
-    from tools.response_activation_validation import _object,_journal
+    from tools.response_activation_validation import _object,_journal,inactive_startup_indication
     failures=[];n=len(lanes);clocks=[_object(v) for v in f['vehicle/physics_clock_json'][:]]
     frames=[c['unity_frame_count'] for c in clocks];times=np.asarray([c['physics_time_s'] for c in clocks],float)
     count=np.asarray(f['vehicle/traffic_actor_count'][:],int);speed=np.asarray(f['vehicle/speed'][:],float)
@@ -107,12 +107,18 @@ def assess_off_control(f,domain,lanes,scope):
         raise ValueError('Complete off-control source/signal/decision histories required')
     subject=[k for k,_ in domain.base_preferences].index(domain.responder_id)
     modes=[0]*n;modes[subject]=1
+    saw_command=False;startup=[]
     for i,(line,raw,audit,row) in enumerate(zip(applied,observed,audits,rows)):
         if line.strip():
-            p=decode_indication(line,time_s=float(times[i]),unity_frame=frames[i],lane_count=3)
-            if p.target_lane!=-1 or p.side!=0 or p.last_event_seq!=0 or p.dropped_before_seq!=0 or p.events:
-                failures.append('off_control_has_actual_signal_episode')
-        elif times[i]>=60:failures.append('off_control_missing_actual_signal_history')
+            initial=(not saw_command and times[i]<60
+                and inactive_startup_indication(_object(line),clocks[i],float(speed[i])))
+            if initial:startup.append(i)
+            else:
+                p=decode_indication(line,time_s=float(times[i]),unity_frame=frames[i],lane_count=3)
+                saw_command=True
+                if p.target_lane!=-1 or p.side!=0 or p.last_event_seq!=0 or p.dropped_before_seq!=0 or p.events:
+                    failures.append('off_control_has_actual_signal_episode')
+        elif saw_command or times[i]>=60:failures.append('off_control_missing_actual_signal_history')
         o=parse_observation(raw,expected_frame=frames[i],actor_count=n)
         if (o['targetLane']!=-1 or o['side']!=0 or o['lit'] is not False or o['signalProbe'] is not False
                 or any(any(a[k]!=0 for k in ('phase','role','ageS','offsetMps','offsetRateMps2')) for a in o['actors'])):
@@ -141,6 +147,7 @@ def assess_off_control(f,domain,lanes,scope):
     return dict(schema='response_off_control_source_v1',status='PASS' if not failures else 'NOT_MET',
         failures=sorted(set(failures)),checked_rows=len(times),published_commands=len(commands),
         actual_signal_episodes=0 if not failures else None,actual_response_phases=0 if not failures else None,
+        **({'inactive_startup_rows':startup} if startup else {}),
         initial_actual_episode_role=None,model_predictions_scored=0,independent_qualification_credit=False)
 
 
@@ -155,9 +162,9 @@ def grade_off_control(plan,plan_sha,cell,entry,acquisition,acquisition_sha,outpu
     record=original_recording(entry,receipt);before=file_sha(record);case=_read_ref(cell['validation_case'],pins)
     domain,lanes,scope=laboratory_context(plan)
     with h5py.File(record,'r') as f:
-        cfg=_json(f['meta/runtime_config_json'][0]);meta=_json(f.attrs.get('metadata','{}'));p=meta.get('recording_provenance',{})
+        cfg=recorded_producer_configuration(f);meta=_json(f.attrs.get('metadata','{}'));p=meta.get('recording_provenance',{})
         settings=cfg.get('behavior',{}).get('route_intent',{}).get('response_prediction') or {}
-        if (settings.get('mode')!='off' or model_config(cfg)!=cell['model_configuration']
+        if (settings.get('mode')!='off' or digest(model_config(cfg))!=digest(cell['model_configuration'])
                 or any(k.endswith(('_experiment_path','_experiment_sha256')) for k in settings)
                 or cfg['behavior']['route_intent'].get('requested') is not False
                 or _time(p.get('recorded_at_utc'))<=_time(plan['created_at'])

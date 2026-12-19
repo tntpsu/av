@@ -339,6 +339,7 @@ def test_public_hdf_analysis_uses_registration_and_preserves_actual_permission_s
         rows[0]['coordination_prediction'] = p
         f['control/route_intent_json'][:] = [json.dumps(x) for x in rows]
         f['meta/runtime_config_json'] = [json.dumps(cfg)]
+        f['meta/source_config_json'] = [json.dumps(cfg)]
         for name, values in [('traffic_actor_station_m',[[150.+7.*t,300.+9.*t] for t in (0.,.1,.2)]),
                              ('traffic_actor_speed_mps',[[7.,9.]]*3)]:
             del f['vehicle/'+name]; f['vehicle/'+name] = values

@@ -290,9 +290,42 @@ def load_design_registration(path, expected_sha256, *, root=None):
     return _load_registration(path,expected_sha256,root=root,_selective_design=True)
 
 
+def recorded_producer_configuration(f):
+    """Read original complete startup inputs; the dashboard is only a subset."""
+    values={}
+    for name in ('source_config_json','runtime_config_json'):
+        key='meta/'+name
+        if key not in f or f[key].shape!=(1,):
+            raise ValueError('One original complete startup and runtime configuration required')
+        values[name]=_json(f[key][0])
+        if type(values[name]) is not dict:
+            raise ValueError('Original configuration objects required')
+    source=values['source_config_json'];runtime=values['runtime_config_json']
+    settings=lambda c:c.get('behavior',{}).get('route_intent',{}).get('response_prediction') or {}
+    if digest(settings(source))!=digest(settings(runtime)):
+        raise ValueError('Original startup/runtime response settings differ')
+    # Dashboard-only derived fields remain diagnostic. Every shared numerical
+    # model field must agree with the independently recorded complete source.
+    def shared(a,b):
+        if type(a) is dict and type(b) is dict:
+            return all(shared(a[k],b[k]) for k in a.keys()&b.keys())
+        return digest(a)==digest(b)
+    try:
+        if not shared(model_config(source),model_config(runtime)):
+            raise ValueError('Original startup/runtime model settings differ')
+    except (KeyError,TypeError,AttributeError) as error:
+        raise ValueError('Complete original producer configuration required') from error
+    return source
+
+
 def verify_recording(registration, registration_sha256, case, case_sha256, configuration,
                      recording_sha256, metadata):
     """No future outcome is consulted when selecting this data contract."""
+    schemas={'development':'driver_response_selective_design_v1',
+        'independent_holdout':'driver_response_holdout_registration_v1'}
+    partition=registration.get('partition')
+    if partition not in schemas or registration.get('schema')!=schemas[partition] or case.get('partition')!=partition:
+        raise ValueError('Original case and registration data partitions must agree')
     matches = [c for c in registration['cells'] if c['id'] == case['id']]
     if len(matches) != 1 or matches[0]['validation_case']['sha256'] != case_sha256:
         raise ValueError('Recording case is not in the frozen independent registration')
@@ -305,7 +338,7 @@ def verify_recording(registration, registration_sha256, case, case_sha256, confi
     if provenance.get('duration_target_s') != case['duration_s']:
         raise ValueError('Original recording duration target differs from the prospective case')
     settings = configuration.get('behavior', {}).get('route_intent', {}).get('response_prediction', {})
-    if settings.get('mode') != 'shadow' or model_config(configuration) != cell['model_configuration']:
+    if settings.get('mode') != 'shadow' or digest(model_config(configuration)) != digest(cell['model_configuration']):
         raise ValueError('Actual producer differs from the registered shadow experiment')
     for kind, ref in cell['permissions'].items():
         if settings.get(kind + '_experiment_path') != ref['path'] or settings.get(kind + '_experiment_sha256') != ref['sha256']:
