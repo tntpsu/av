@@ -2891,11 +2891,7 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                         failure_frame_emergency = int(fail_idx[0])
 
             if failure_frame_emergency is not None and failure_frame_emergency >= 30:
-                heading_zero_gate = (
-                    np.array(f["trajectory/diag_heading_zero_gate_active"][:num_frames])
-                    if "trajectory/diag_heading_zero_gate_active" in f
-                    else None
-                )
+                heading_zero_gate = scored.get("heading_gate_flag")
                 curvature = (
                     np.array(f["trajectory/reference_point_curvature"][:num_frames])
                     if "trajectory/reference_point_curvature" in f

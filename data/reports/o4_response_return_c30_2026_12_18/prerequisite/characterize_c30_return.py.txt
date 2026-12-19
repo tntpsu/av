@@ -1,0 +1,107 @@
+"""Read-only recovery diagnostic on two completed C29 departures.
+
+Only public HDF5/JSON inputs and production geometry functions are read. No
+archived controller snapshot is loaded. No diagnostic value grants authority.
+"""
+from pathlib import Path
+import hashlib,json,math,sys
+import h5py
+import numpy as np
+W=Path(__file__).resolve().parent
+G=Path('/Users/philtullai/.codex/worktrees/response-return-c30-20261218/av')
+sys.path[:0]=[str(G),str(G/'tools')]
+from av_stack.lane_change_reference import LaneChangePath
+from behavior.lane_change import LaneChangeConfig,abort_reachable,change_duration_s
+D=W/'response-return-c30-20261218'
+D.mkdir(exist_ok=True)
+def sha(p):
+    with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+prior=W/'response-heading-qualification-c29-20261218/completed-design'
+summary=json.loads((prior/'summary.json').read_text())
+manifest=json.loads((prior/'artifact-hashes.json').read_text())
+known={str(Path(x['path']).resolve()):x['sha256'] for x in manifest['files']}
+def checked(p):
+    p=Path(p);value=sha(p)
+    assert known[str(p.resolve())]==value,str(p)
+    return value
+results=[]
+for case in summary['cases']:
+    if case['lane_changes']!=1:continue
+    raw=Path(case['raw']) if isinstance(case['raw'],str) else Path(case['raw']['path'])
+    rawsha=checked(raw)
+    public=[]
+    for p in raw.with_suffix('.coordination').glob('*.json'):
+        if p.name.startswith('._'):continue
+        v=json.loads(p.read_text())
+        if v.get('response_departure_selected') is True and v.get('role') in ['executed_commit','executed_continuation']:
+            path=v.get('path',{})
+            if path.get('from_lane')!=1 or path.get('to_lane')!=2:continue
+            checked(p);public.append((v,p))
+    public.sort(key=lambda x:x[0]['source_time_s'])
+    assert public
+    exact=public[0][0]['path'];assert all(v['path']==exact for v,p in public)
+    path=LaneChangePath(**exact)
+    with h5py.File(raw,'r') as f:
+        cfg=LaneChangeConfig.from_config(json.loads(f['meta/source_config_json'][0]))
+        width=float(f['ground_truth/lane_width_m'][public[0][0]['source_recording_frame']])
+        states=[x.decode() for x in f['control/lane_change_state'][:]]
+        frames=[i for i,s in enumerate(states) if s=='changing']
+        assert len(frames)>20 and path.from_lane==1 and path.to_lane==2 and path.y0==0.
+        rows=[]
+        for i in frames:
+            camera=json.loads(f['control/lane_feedback_json'][i]);state=camera['state']
+            u=float(camera['mean'][0]);speed=float(camera['own_horizontal_speed_mps'])
+            assert camera['local_candidate_eligible'] and camera['effective_source']=='camera_lane_map_context'
+            assert camera['input_physics_time_s']<=camera['feedback_deadline_physics_s']
+            _,remaining=change_duration_s(cfg,width,speed,None)
+            reachable,clearance,turn,ret=abort_reachable(cfg,path,u,path.y0,path.from_lane,width,
+                max(speed,path.design_speed_mps),remaining,t=camera['input_physics_time_s'])
+            ref=path.offset(u);measured=state['road_offset_right_m']
+            error=abs(measured-ref)
+            # Sensitivity only: debit existing delivery-inclusive camera
+            # position/heading bound and observed tracking offset in addition
+            # to the unchanged tracking reserve. This is NOT a dynamic measured
+            # reachable-set proof: velocity uncertainty, future tracking and
+            # actuator state are not integrated by abort_reachable.
+            uncertainty=float(camera['clearance_with_delivery_3sigma_m'])
+            effective=clearance-cfg.abort_tracking_margin_m
+            rows.append(dict(frame=i,time_s=camera['input_physics_time_s'],
+                elapsed_since_commit_s=camera['input_physics_time_s']-path.t0,progress=path.progress(u),
+                station_m=u,speed_mps=speed,planned_offset_m=ref,measured_offset_m=measured,
+                measured_course_right_rad=state['course_heading_reference_right_rad'],
+                measured_lateral_speed_right_mps=speed*math.sin(state['course_heading_reference_right_rad']),
+                course_sigma_rad=state['course_heading_sigma_rad'],
+                existing_clearance_uncertainty_with_delivery_3sigma_m=uncertainty,
+                tracking_error_m=error,reference_return_reachable=bool(reachable),
+                reference_clearance_after_tracking_margin_m=effective,
+                diagnostic_clearance_after_extra_camera_and_tracking_debit_m=effective-uncertainty-error,
+                turnaround_offset_m=turn,return_duration_at_design_speed_s=ret.duration_s,
+                reference_ceiling_allows=path.progress(u)<cfg.abort_progress_max,
+                command_authority=False))
+    reachable=[r for r in rows if r['reference_return_reachable'] and r['reference_ceiling_allows']]
+    debited=[r for r in reachable if r['diagnostic_clearance_after_extra_camera_and_tracking_debit_m']>=0]
+    unreachable=[r for r in rows if not r['reference_return_reachable']]
+    assert reachable and debited and unreachable
+    results.append(dict(case_id=case['id'],raw=str(raw),raw_sha256=rawsha,
+        exact_path=exact,public_source_paths=[dict(path=str(p),sha256=sha(p)) for _,p in public],
+        changing_frames=len(rows),reference_reachable_frames=len(reachable),
+        additional_debit_nonnegative_frames=len(debited),
+        last_reference_reachable=reachable[-1],last_extra_debit_nonnegative=debited[-1],
+        first_reference_unreachable=unreachable[0],
+        maximum_measured_reference_offset_difference_m=max(r['tracking_error_m'] for r in rows),
+        rows=rows))
+out=dict(schema='c30_existing_return_diagnostic_v1',status='DIAGNOSTIC_ONLY',
+    command_authority=False,executed_return=False,model_qualification=False,
+    tested_runtime_head=summary['runtime_head_sha'],geometry_source_head=summary['grader_head_sha'],
+    method='Production abort_reachable on exact public recorded path and current camera station/speed; additional uncertainty/tracking sensitivity debit.',
+    limitations=['No archived controller payload loaded','Two design departures, not independent holdouts',
+        'Production abort_reachable builds from reference derivatives, not measured lateral state',
+        'Additional camera/tracking debit is not a measured dynamic reachability proof',
+        'No cancellation intent, native accepted return or physical return exercised',
+        'Origin-lane future traffic safety and model error gates require actual registered return qualification'],
+    cases=results,source_hashes={str(p.relative_to(G)):sha(p) for p in [G/'behavior/lane_change.py',G/'av_stack/lane_change_reference.py',G/'perception/lane_state.py',G/'av_stack/response_prediction.py']})
+(D/'existing-return-diagnostic.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n')
+print(json.dumps({'status':out['status'],'cases':[dict(id=c['case_id'],frames=c['changing_frames'],
+    last_nominal_s=c['last_reference_reachable']['elapsed_since_commit_s'],
+    last_additional_debit_s=c['last_extra_debit_nonnegative']['elapsed_since_commit_s'],
+    first_unreachable_s=c['first_reference_unreachable']['elapsed_since_commit_s']) for c in results]},indent=2))

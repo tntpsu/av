@@ -1,0 +1,55 @@
+"""Read-only integration: original JSON source/actor/epoch bindings, no new driving."""
+from copy import deepcopy
+from pathlib import Path
+import json
+import h5py
+import pytest
+import causal_grader as g
+
+@pytest.fixture(scope='module')
+def source():
+    root=g.ROOT/'exit-traffic-coordination-c6-20261213/artifacts/admission-traffic-exit-c6/awake_enabled'
+    receipt=g.load(root/'receipt.json');record=receipt['recordings'][0]
+    if not Path(record['path']).is_file():pytest.skip('Explicit retained SSD integration input unavailable')
+    assert g.sha(record['path'])==record['sha256']
+    with h5py.File(record['path']) as f:
+        rows=[json.loads(v) for v in f['control/route_intent_json']]
+        refs=[r['coordination_prediction'] for r in rows if (r.get('coordination_prediction') or {}).get('state')=='shadow'
+              and (r.get('coordination_prediction') or {}).get('source_recording_frame')==615]
+        ref=next(r for r in refs if r['role']=='counterfactual_commit_now')
+    return record,rows,ref
+
+
+def replay(source, change=None):
+    record,rows,ref=source;ref=deepcopy(ref)
+    if change:change(ref)
+    with h5py.File(record['path']) as f:
+        cfg=json.loads(f['meta/runtime_config_json'][0]);network=g.recorded_network(f)
+        feedback=[json.loads(v) for v in f['control/lane_feedback_json']]
+        import yaml
+        lanes=tuple(a['lane'] for a in yaml.safe_load(cfg['track']['connected_source_yaml'])['traffic_actors'])
+        return g.replay_future_witness(f,rows,feedback,ref,network,cfg,lanes)
+
+
+def test_original_current_safe_future_braking_failure_replays_with_24_actors_and_3_lanes(source):
+    frame,witness=replay(source)
+    assert frame==615 and witness is True
+
+
+@pytest.mark.parametrize('mutation', ['artifact_hash','source_frame','authority'])
+def test_corrupted_original_source_cannot_create_a_causal_witness(source,mutation):
+    def alter(ref):
+        if mutation=='artifact_hash':ref['artifact_sha256']='0'*64
+        elif mutation=='source_frame':ref['source_recording_frame']=614
+        else:ref['command_authority']=True
+    with pytest.raises(ValueError):replay(source,alter)
+
+
+def test_ordinary_heavy_traffic_does_not_count_as_the_required_fast_rear_challenge(source):
+    record,_,_=source
+    roles=dict(origin_lane=1,target_lane=2,target_rear_actor_index=20)
+    facts,policy=g.read_facts(record['path'],'fast_rear_future_unsafe',roles)
+    report=g.grade_facts(facts,'fast_rear_future_unsafe',roles,policy,'NOT_MET',diagnostic_only=True)
+    assert report['status']=='NOT_MET' and report['qualification_credit'] is False
+    assert report['metrics']['same_source_current_safe_future_unsafe_frames']==[615,674,688]
+    assert 'fast_rear_stimulus_not_exercised' in report['failures']

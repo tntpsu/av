@@ -1,0 +1,40 @@
+{
+  "status": "READ_ONLY_NEXT_STAGE_REQUIREMENTS_AUDIT",
+  "verified_at": "2026-12-19T02:14:03.556276+00:00",
+  "source_sha256": {
+    "behavior/response_evidence.py": "7559cf03d0a55a90723f80c80c1b9a66634ba89a545a7a1309bf0d55fe8495fb",
+    "tools/response_prediction_validation.py": "373ba7957de7436017e344845885d5f44bf768db824925bcfc8b4f6bfad511bc",
+    "response_prediction_contract.py": "0dd124a52ff7baf9cea2aa7b1a35e5fd937b157129c36a62ac5e23fffc0fcf8e",
+    "docs/plans/driver-response-prediction-c25-2026-12-16.md": "c5dc2deb0e83c2b1441bd16b25fd8a0b0d29a795cc01d64f096b6155bc2f061a",
+    "docs/plans/response-return-c30-2026-12-18.md": "fccd5b66617a1e2551c914dbb316f1a0717f80bf2db39cd9846b8744b014b938"
+  },
+  "current_native_own_speed_upper_mps": 10.0,
+  "current_C30_complete": false,
+  "findings": [
+    {
+      "issue": "Independent departure/recovery evaluation is not executable yet",
+      "evidence": "Validation allows independent_holdout generally, but departure and return child branches explicitly require development partition.",
+      "next_action": "Separate prospective evaluation partition from the independent monitored experiment permission source. Acquire new unique whole drives; never relabel or count existing development recordings."
+    },
+    {
+      "issue": "The current receipt reader accepts exactly 36 unique mode/role/family/display keys",
+      "evidence": "Required Cartesian product has 36 elements; duplicate keys fail, so further cases cannot be appended to that receipt without an explicit aggregation contract.",
+      "next_action": "Preserve all 36 required cells. Make additional domain/traffic coverage explicit and independently audited; do not treat the floor as proof of dense exits."
+    },
+    {
+      "issue": "Declared qualification operating bounds need source-bound support",
+      "evidence": "Current qualification constructor returns own speed 6..13m/s and actor upper15m/s. The actual serialized/native operating probe for the present C30 player has own upper10m/s.",
+      "next_action": "Before qualification, derive or verify prospective speed/body/domain bounds against the actual frozen native input and case coverage. Do not claim13m/s support from this10m/s player or adjust an error envelope to make a result pass."
+    }
+  ],
+  "next_order": [
+    "Complete C30 corrected grading and six remaining cases; publish source-bound results",
+    "Design and freeze executable independent accepted-command whole-drive qualification with source/domain bounds",
+    "Run independent qualification separately under overnight preference",
+    "Integrate the matching qualified boundary and validate response-aware traffic exits and remaining B05 cases",
+    "Run the applicable full frozen overnight release matrix before on-ramps"
+  ],
+  "no_runtime_or_policy_changes": true,
+  "no_qualification_credit": true,
+  "no_new_sensors": true
+}

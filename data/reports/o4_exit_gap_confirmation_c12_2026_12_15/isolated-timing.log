@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/exit-gap-confirmation-c12-20261215/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 7817 items / 7812 deselected / 5 selected
+
+tests/test_dynamic_bicycle_mpc.py .                                      [ 20%]
+tests/test_mpc_actuator_model.py .                                       [ 40%]
+tests/test_mpc_controller.py .X                                          [ 80%]
+tests/test_nmpc_controller.py .                                          [100%]
+
+========= 4 passed, 7812 deselected, 1 xpassed, 174 warnings in 8.01s ==========

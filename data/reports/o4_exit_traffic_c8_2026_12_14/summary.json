@@ -1,0 +1,113 @@
+{
+  "status": "B05_NOT_MET",
+  "runtime_head": "d8c73cad6af2af12fdee13a79df8a74c4d725b5f",
+  "checked_at": "2026-12-14T18:25:40.948422-05:00",
+  "model_status": "PASS",
+  "independent_model_trajectories": 6,
+  "correlated_future_observations": 33411,
+  "envelope_violations": 0,
+  "enabled_status": "NOT_MET",
+  "enabled_failures": [
+    "native_moving_camera_availability"
+  ],
+  "native_moving_camera_availability_pct": 98.24473420260782,
+  "required_availability_pct": 99,
+  "physical_exit_completed": true,
+  "empirical_three_sigma_pct": {
+    "station": 100.0,
+    "lateral": 100.0,
+    "body": 100.0,
+    "lateral_velocity": 100.0,
+    "course": 100.0
+  },
+  "yield_causality": {
+    "initial_frame": 378,
+    "commit_frame": 761,
+    "selected_actor": 20,
+    "initial_actor_delta_m": -2.0115007135822225,
+    "initial_gap_independently_unsafe": true,
+    "initial_speed_mps": 8.082754135131836,
+    "minimum_precommit_speed_mps": 5.8665971755981445,
+    "selected_actor_ahead_at_commit_m": 24.617431867931373,
+    "route_owner_frames": 556,
+    "first_route_owner_frame": 380,
+    "same_selected_pair_through_commit": true,
+    "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+  },
+  "coordination_evidence": {
+    "mode": "enabled",
+    "scope": "targeted design; not full release",
+    "commit_frame": 761,
+    "commit_station_m": 527.3816067751155,
+    "commit_time_s": 37.15998683390023,
+    "navigation_distance_m": 172.61839322488447,
+    "old_preparation_distance_m": 157.76562657973864,
+    "independent_replayed_target_time_s": 5.399999999999989,
+    "continuous_ready_before_commit_s": 1.059999624433111
+  },
+  "layers": {
+    "Perception": 99.91891891891892,
+    "Trajectory": 99.66312909088916,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+  },
+  "expired_feedback_commands": 77,
+  "raw_recordings": [
+    {
+      "cell": "awake_yield_behind",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/awake_yield_behind/recordings/recording_20261213_232431.h5",
+      "sha256": "e8ad9d8bfd621a5869570fc0c2782cc5cf77529e855b63ccc994545018b132af"
+    },
+    {
+      "cell": "awake_available_gap",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/awake_available_gap/recordings/recording_20261213_232642.h5",
+      "sha256": "aef4081d06dabd4ba2d48878089d8f5af743589700b755f65754581b3ad80ecc"
+    },
+    {
+      "cell": "awake_braking_follow",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/awake_braking_follow/recordings/recording_20261213_232842.h5",
+      "sha256": "62cb5d336a0830c59fc43a6e8fdfe6c56f4652821803062fb6b9cd7801321441"
+    },
+    {
+      "cell": "asleep_yield_behind",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/asleep_yield_behind/recordings/recording_20261214_180705.h5",
+      "sha256": "7a16f31e5cc92bf4dfe9f750cf8cbf35f4039abcc2b80a9674f1a843f57afec6"
+    },
+    {
+      "cell": "asleep_available_gap",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/asleep_available_gap/recordings/recording_20261214_180916.h5",
+      "sha256": "bed2e4f69f44b9b5a58a55b5ff37c782b6786aa2ce3b3fd3a3fdcd386969788a"
+    },
+    {
+      "cell": "asleep_braking_follow",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/asleep_braking_follow/recordings/recording_20261214_181119.h5",
+      "sha256": "7fda58bd5e5a3219b3fbd27a8f565ad8dff6788ba987b5153ef658f3ed53cb72"
+    },
+    {
+      "cell": "awake_enabled",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/enabled-exit-20261213-c8/awake_enabled/recordings/recording_20261214_181503.h5",
+      "sha256": "9afe5f4d6ed0346dcc6ac7fefa4b9478dc1f495f97e0b76cd864e98c1392efd8"
+    }
+  ],
+  "source_audit": {
+    "model_pins": 1429,
+    "enabled_pins": 1439,
+    "unique_pins": 1439,
+    "drift": []
+  },
+  "remaining_comparisons": [
+    "awake_off",
+    "asleep_enabled",
+    "asleep_off"
+  ],
+  "offline_preparation_tests_passed": 82,
+  "full_release_complete": false,
+  "full_campaign_scheduled": false,
+  "promotion": false,
+  "onramp_execution_started": false,
+  "next": "Profile and reduce the source-bound admission delivery cost in an isolated candidate; preserve all gates and complete prediction/recovery/source checks. Then fresh relevant qualification and positive before comparisons, causal/control families and frozen overnight release."
+}
