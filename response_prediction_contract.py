@@ -9,7 +9,7 @@ from behavior.response_hypotheses import ResponseDomain
 
 def config(raw):
     if raw is None:return dict(mode='off')
-    allowed={'mode','domain_path','domain_sha256','qualification_path','signal_experiment_path','signal_experiment_sha256','preparation_experiment_path','preparation_experiment_sha256','departure_experiment_path','departure_experiment_sha256','return_experiment_path','return_experiment_sha256'}
+    allowed={'mode','domain_path','domain_sha256','qualification_path','qualification_sha256','signal_experiment_path','signal_experiment_sha256','preparation_experiment_path','preparation_experiment_sha256','departure_experiment_path','departure_experiment_sha256','return_experiment_path','return_experiment_sha256'}
     if not isinstance(raw,dict) or set(raw)-allowed or raw.get('mode') not in ('off','shadow','enabled'):
         raise ValueError('Explicit response prediction mode required')
     experiments=[]
@@ -37,7 +37,9 @@ def config(raw):
     digest=raw.get('domain_sha256')
     if not isinstance(digest,str) or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
         raise ValueError('Response domain hash required')
-    if raw['mode']=='enabled' and (not isinstance(raw.get('qualification_path'),str) or not raw['qualification_path']):
+    if raw['mode']=='enabled' and (not isinstance(raw.get('qualification_path'),str) or not raw['qualification_path']
+        or not isinstance(raw.get('qualification_sha256'),str) or len(raw['qualification_sha256'])!=64
+        or any(c not in '0123456789abcdef' for c in raw['qualification_sha256'])):
         raise ValueError('Independent response model qualification required')
     return dict(raw)
 

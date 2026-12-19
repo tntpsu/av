@@ -712,7 +712,7 @@ class DataRecorder:
             dtype=np.float32
         )
         self.h5_file.create_dataset("vehicle/physics_clock_json", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
-        for field in ("native_body_motion_json", "ego_applied_indication_json", "response_departure_experiment_json", "traffic_driver_response_observation_json", "traffic_driver_response_audit_json", "command_trace_events_json", "control_client_events_json"):
+        for field in ("native_body_motion_json", "ego_applied_indication_json", "response_departure_experiment_json", "response_qualification_json", "traffic_driver_response_observation_json", "traffic_driver_response_audit_json", "command_trace_events_json", "control_client_events_json"):
             self.h5_file.create_dataset("vehicle/" + field, shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
         for field in ("tail_client_json", "tail_unity_json"):
             self.h5_file.create_dataset("control_trace/" + field, shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
@@ -5613,6 +5613,7 @@ class DataRecorder:
         native_body_motions = []
         applied_indications = []
         departure_experiments = []
+        response_qualifications = []
         driver_response_observations = []
         driver_response_audits = []
         command_trace_batches = []
@@ -6038,6 +6039,7 @@ class DataRecorder:
             native_body_motions.append(str(getattr(vs, "native_body_motion_json", "") or ""))
             applied_indications.append(str(getattr(vs, "ego_applied_indication_json", "") or ""))
             departure_experiments.append(str(getattr(vs, "response_departure_experiment_json", "") or ""))
+            response_qualifications.append(str(getattr(vs, "response_qualification_json", "") or ""))
             driver_response_observations.append(str(getattr(vs, "traffic_driver_response_observation_json", "") or ""))
             driver_response_audits.append(str(getattr(vs, "traffic_driver_response_audit_json", "") or ""))
             command_trace_batches.append(str(getattr(vs, "command_trace_events_json", "") or ""))
@@ -6814,7 +6816,7 @@ class DataRecorder:
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
-                       "ego_applied_indication_json", "response_departure_experiment_json", "traffic_driver_response_observation_json", "traffic_driver_response_audit_json",
+                       "ego_applied_indication_json", "response_departure_experiment_json", "response_qualification_json", "traffic_driver_response_observation_json", "traffic_driver_response_audit_json",
                        "native_body_motion_json", "physics_clock_json", "command_trace_events_json", "control_client_events_json", "unity_time", "unity_frame_count", "unity_delta_time",
                        "unity_smooth_delta_time", "unity_unscaled_delta_time",
                        "unity_time_scale"]:
@@ -7037,6 +7039,7 @@ class DataRecorder:
             self.h5_file["vehicle/native_body_motion_json"][current_size:] = native_body_motions
             self.h5_file["vehicle/ego_applied_indication_json"][current_size:] = applied_indications
             self.h5_file["vehicle/response_departure_experiment_json"][current_size:] = departure_experiments
+            self.h5_file["vehicle/response_qualification_json"][current_size:] = response_qualifications
             self.h5_file["vehicle/traffic_driver_response_observation_json"][current_size:] = driver_response_observations
             self.h5_file["vehicle/traffic_driver_response_audit_json"][current_size:] = driver_response_audits
             self.h5_file["vehicle/command_trace_events_json"][current_size:] = command_trace_batches

@@ -1,6 +1,13 @@
 # Script Runbook
 
 
+## C31 qualified native response boundary
+
+For opt-in enabled response prediction, set both `qualification_path` and `qualification_sha256` under `behavior.route_intent.response_prediction`. Pass the same file/hash to the private native player using `AV_RESPONSE_QUALIFICATION` and `AV_RESPONSE_QUALIFICATION_SHA256`. Missing/mismatched/legacy receipts or an unsupported loaded world fail closed. This is mutually exclusive with native development-departure permission. No receipt is produced by the runtime; a genuine independent collector must establish it first.
+
+`behavior.response_evidence.verify_qualification` reads the v2 frozen registration and every registered required/extra case under the original error policy. The existing v1 analysis reader stays distinct from driving permission. The v2 native scope binds loaded source stamp, clock, body/speed enclosures and complete actor/IDM registry. `behavior.response_native_qualification.NativeQualification` checks the current native receipt before the original response-union admission. Both command writers and the async recorder carry the same exact qualification/path provenance. Native retention begins only on actual same-command physics application before its original deadline; reception alone supplies no owner. Complete physical/source grading, private build/probe, actual-role activation, source-frozen independent acquisition and full B05 qualification remain pending. [Implementation evidence](../data/reports/o4_response_holdout_c31_2026_12_18/native-gate/README.md).
+
+
 ## C31 registered independent response analysis
 
 `tools.response_holdout_registration.load_registration(path, expected_sha256)` validates a complete prospectively pinned `driver_response_holdout_registration_v1` before any future motion is read. Supply the frozen original policy, all36 required mode/initial-episode-role/trajectory/display keys, every registered extra cell, development case/recording exclusions, exact per-case model/permission/world/domain sources, native operating-probe inputs and source pins. Experimental permission manifests remain in their development-only scope; dataset partition does not grant model authority. The operating probe is source-bound input evidence, not native build or whole-drive qualification.

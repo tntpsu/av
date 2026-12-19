@@ -101,7 +101,7 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         self.history_capture=dict(receipts=0,accepted=0,unique_body_epochs=0,last_source_time_s=None,last_source_unity_frame=None,last_error=None)
         self.history=[];self.last_sample=-math.inf;self.last_state=None;self.last_signal_sequence=-1
         self.last=self.unavailable('initial_absence');self.worker=self.recovery_worker=self.ready=self.waiting=None
-        self.qualification=self.qualification_packet=self.assessment=None
+        self.qualification=self.qualification_packet=self.assessment=self.native_qualification=None
         self.has_unqualified_gap_responses=True
         self.model_configuration=deepcopy(model_config(route.config));self.model_identity=model_identity(self.model_configuration)
         from av_stack.signal_experiment import load_experiment
@@ -123,6 +123,14 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             import hashlib
             if hashlib.sha256(self.qualification_packet.encode()).hexdigest()!=self.qualification.receipt_sha256:
                 raise ValueError('Response qualification changed during initialization')
+            import os
+            native_path=os.getenv('AV_RESPONSE_QUALIFICATION')
+            if (not native_path or Path(native_path).resolve()!=Path(self.settings['qualification_path']).resolve()
+                or os.getenv('AV_RESPONSE_QUALIFICATION_SHA256')!=self.settings['qualification_sha256']):
+                raise ValueError('Matching native/Python response qualification environment required')
+            from behavior.response_native_qualification import NativeQualification
+            self.native_qualification=NativeQualification.from_verified_receipt(
+                self.qualification_packet.encode(),self.qualification,self.domain,route.yield_runtime.lanes)
             from av_stack.coordination_recovery_worker import InitialRecoveryWorker
             self.recovery_worker=InitialRecoveryWorker()
 
@@ -224,6 +232,9 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             self.assessment['reason']='cold_rolling_camera_initialization_not_qualified';return blocked
         try:
             started=time.monotonic()
+            native=getattr(self,'native_qualification',None)
+            if native is None:raise ValueError('Current matching native response qualification required')
+            native.check_current(raw,frame=raw.get('unityFrameCount'),time_s=o.t)
             if first_control is None or actual_command is None or current_source is None or deadline_wall_s is None:
                 raise ValueError('Published current command and original staged deadline required')
             job=self.snapshot(owner,o,SimpleNamespace(state='keep',reason='candidate'),gov,raw,first_control)

@@ -1812,6 +1812,8 @@ public class CarController : MonoBehaviour
     /// Set AV control inputs (called by AVBridge)
     /// </summary>
     public void SetReportingRoadContext(string roadId,string trackSha) { commandTrace.SetReportingRoad(roadId,trackSha); }
+    public bool TryGetLastControlPhysicsSource(out string session,out long sequence,out double physicsTime)
+        =>commandTrace.TryGetLastPhysicsSource(out session,out sequence,out physicsTime);
 
     public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1, bool indicationEnabled = false, int indicationTargetLane = -1, int indicationSide = 0, int indicationLaneCount = 0)
     {
@@ -2249,6 +2251,7 @@ public class VehicleState
     // IDM accel, bumper gap to its leader (−1 none), leader kind (0 none / 1 actor / 2 ego)
     public string egoAppliedIndicationJson = "";
     public string responseDepartureExperimentJson = "";
+    public string responseQualificationJson = "";
     public string trafficDriverResponseObservationJson = "";
     public string trafficDriverResponseAuditJson = "";
     public float[] trafficActorReaction = new float[0];

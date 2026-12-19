@@ -88,12 +88,19 @@ def test_real_route_factory_uses_kinematics_adapter_and_emits_applied_intent(sce
     assert before==pickle.dumps((o.controller,o.acc_controller,o.acc_sensor,r.yield_runtime.planner))
 
 
-@pytest.mark.parametrize('fault',[None,'private_poison','source_changed','wrong_command','camera_bound','expired','no_request'])
+@pytest.mark.parametrize('fault',[None,'private_poison','source_changed','wrong_command','camera_bound','expired','no_request','native_missing','native_stale','native_bounds'])
 def test_qualified_unit_candidate_uses_staging_and_fails_closed(scene,legacy_scene,fault):
     r,o,raw,gov,obs=setup(scene,legacy_scene);runtime=r.coordination_runtime
     # Synthetic receipt is unit-test-only. The constructor still requires the
     # complete independent receipt and native guard is not bypassed here.
     runtime.qualification=QualifiedEnvelope(ErrorEnvelope(**ORIGINAL_POLICY),'a'*64,{},6.,13.,15.)
+    from behavior.response_native_qualification import NativeQualification
+    from tests.test_response_native_qualification import native_packet
+    from behavior.coordination_evidence import digest
+    runtime.native_qualification=NativeQualification('a'*64,dict(native_tree='b'*40,
+        domain_sha256=runtime.settings['domain_sha256'],model_config_sha256=runtime.model_identity['config_sha256'],
+        model_sources_sha256=digest(runtime.model_identity['source_sha256']),actor_speed_upper_mps=[15.1]*24))
+    raw['responseQualificationJson']=json.dumps(native_packet(runtime.native_qualification))
     first=FirstControl(12.,0.,'FREE_FLOW',0.,False)
     keep=runtime.snapshot(o,obs,SimpleNamespace(state='keep',reason='keep'),gov,raw,first)
     command=actual_first(keep);source=lambda:True;deadline=time.monotonic()+10
@@ -103,6 +110,11 @@ def test_qualified_unit_candidate_uses_staging_and_fails_closed(scene,legacy_sce
     elif fault=='camera_bound':o._camera_lane_snapshot['covariance'][0][0]=1.
     elif fault=='expired':deadline=0
     elif fault=='no_request':r.last_intent['requested']=False
+    elif fault=='native_missing':raw.pop('responseQualificationJson')
+    elif fault=='native_stale':
+        p=json.loads(raw['responseQualificationJson']);p['physics_time_s']=9.98;raw['responseQualificationJson']=json.dumps(p)
+    elif fault=='native_bounds':
+        p=json.loads(raw['responseQualificationJson']);p['bounds_valid']=False;raw['responseQualificationJson']=json.dumps(p)
     result=runtime.admission(o,obs,gov,raw,None,None,True,first_control=first,actual_command=command,current_source=source,deadline_wall_s=deadline)
     if fault in (None,'private_poison'):
         assert runtime.assessment['result']=='pass',json.dumps(runtime.assessment,indent=2)

@@ -1452,6 +1452,9 @@ class UnityBridgeClient:
             command['feedback_deadline_physics_s'] = deadline
             command['feedback_deadline_enabled'] = True
         feedback = ((trace_context or {}).get('feedback') or {})
+        if 'response_qualification_sha256' in feedback or 'response_path_epoch' in feedback:
+            from behavior.response_native_qualification import command_fields as response_command_fields
+            command.update(response_command_fields(feedback))
         if feedback.get('indication_request') is not None:
             from indication_contract import command_fields
             command.update(command_fields(feedback['indication_request'],feedback,feedback_deadline_physics_s))

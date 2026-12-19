@@ -62,6 +62,11 @@ public class ControlCommandTrace
     }
 
     public bool PhysicsSourceAvailable => batch.physics_source_available;
+    public bool TryGetLastPhysicsSource(out string session,out long sequence,out double physicsTime) {
+        session=batch.active_physics_session;sequence=batch.active_physics_command_seq;physicsTime=batch.latest_physics_time_s;
+        return batch.physics_av_owned&&batch.physics_source_available&&batch.physics_mode=="av"&&
+            !String.IsNullOrEmpty(session)&&sequence>0&&!Double.IsNaN(physicsTime)&&!Double.IsInfinity(physicsTime)&&physicsTime>=0;
+    }
 
     public string EventsJson {
         get {

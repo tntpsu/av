@@ -5585,6 +5585,8 @@ class AVStack:
                 snapshot['indication_request']=route.coordination_runtime.indication_request(self)
         path = getattr(self, '_lane_change_path', None)
         response=getattr(route,'coordination_runtime',None) if route is not None else None
+        native=getattr(response,'native_qualification',None)
+        if native is not None:snapshot.update(native.command_context(path))
         return_experiment=getattr(response,'return_experiment',None)
         if return_experiment is not None:
             # Public source evidence only. Preserve the exact distance path
@@ -13037,6 +13039,7 @@ class AVStack:
             gt_lane_follower_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerSpeedMps')),
             ego_applied_indication_json=str(vehicle_state_dict.get('egoAppliedIndicationJson', '') or ''),
             response_departure_experiment_json=str(vehicle_state_dict.get('responseDepartureExperimentJson', '') or ''),
+            response_qualification_json=str(vehicle_state_dict.get('responseQualificationJson', '') or ''),
             traffic_driver_response_observation_json=str(vehicle_state_dict.get('trafficDriverResponseObservationJson', '') or ''),
             traffic_driver_response_audit_json=str(vehicle_state_dict.get('trafficDriverResponseAuditJson', '') or ''),
             traffic_actor_reaction=actor_array(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor

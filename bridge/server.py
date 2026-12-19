@@ -2604,6 +2604,7 @@ class VehicleState(BaseModel):
     # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor — reaction (0 scripted / 1 idm), speed, desired speed, IDM accel, leader bumper gap (-1 none), leader kind (0/1 actor/2 ego)
     egoAppliedIndicationJson: str = ""
     responseDepartureExperimentJson: str = ""
+    responseQualificationJson: str = ""
     trafficDriverResponseObservationJson: str = ""
     trafficDriverResponseAuditJson: str = ""
     trafficActorReaction: list[float] = []
@@ -2643,6 +2644,8 @@ class ControlCommand(BaseModel):
     sun_azimuth_deg: float = -1.0   # Sun azimuth (0=north, 90=east, -1=no change)
     target_lane_index: int = -1     # T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Unity reads it; the radar follows it from Phase 3
     route_road_id: str = ""
+    response_qualification_sha256: str = ""
+    response_path_epoch: str = ""
     route_connection_id: str = ""
     route_track_sha256: str = ""
     trace_session: str = ""

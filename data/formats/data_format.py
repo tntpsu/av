@@ -337,6 +337,7 @@ class VehicleState:
     gt_lane_follower_speed_mps: Optional[np.ndarray] = None # shape (4,)
     ego_applied_indication_json: str = ""
     response_departure_experiment_json: str = ""
+    response_qualification_json: str = ""
     traffic_driver_response_observation_json: str = ""
     traffic_driver_response_audit_json: str = ""
     traffic_actor_reaction: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)

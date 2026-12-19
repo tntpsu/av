@@ -1021,6 +1021,7 @@ private float? lastCarT = null;
         UpdateDriverGapResponses();
         UpdateReactiveTrafficLeaders();
         ObserveDepartureExperiment();
+        ObserveResponseQualification();
         if (!useFixedUpdateBridgeLoop)
         {
             return;
@@ -2347,6 +2348,16 @@ private float? lastCarT = null;
                             command.feedback_deadline_physics_s,receipt))
                             throw new ArgumentException("Native development departure permission rejected; previous command deadline remains authoritative");
                     }
+                    if(responseQualification!=null&&command.target_lane_index>=0) {
+                        bool root=connectedReportingRoad!=null&&connectedReportingRoad.IsRootReportingChart;
+                        // A connected one-lane branch changes reporting charts,
+                        // not the vehicle's physical lane or maneuver authority.
+                        int physical=!root&&groundTruthReporter!=null&&groundTruthReporter.GetLaneCount()==1 ? 0 : responsePhysicalLane;
+                        if(!responseQualification.AcceptTarget(command.target_lane_index,physical,Time.fixedTimeAsDouble,
+                            command.response_qualification_sha256,command.response_path_epoch,command.trace_session,command.trace_seq,
+                            command.feedback_deadline_enabled,command.feedback_deadline_physics_s,root))
+                            throw new ArgumentException("Current native response qualification rejected new target; original execution/deadline owner retained");
+                    }
                     if(command.indication_enabled) EnsureIndicationRenderer();
                     cameraFeedbackPollingActive = command.feedback_deadline_enabled;
                     carController.SetAVControls(
@@ -2778,9 +2789,10 @@ private float? lastCarT = null;
         try {
             if(connectedReportingRoad==null)connectedReportingRoad=FindFirstObjectByType<ConnectedRoadRuntime>();
             departureExperiment=ResponseDepartureExperiment.Load(trackCfg,connectedReportingRoad,carController);
+            responseQualification=ResponseQualification.Load(trackCfg,carController);
         }
         catch(Exception) { if(Application.isPlaying)Application.Quit(2);throw; }
-        if (hasGapResponseActors && trackCfg.laneChangePermitted && departureExperiment==null)
+        if (hasGapResponseActors && trackCfg.laneChangePermitted && departureExperiment==null && responseQualification==null)
             throw new ArgumentException("Experimental driver responses require lane changes disabled until their prediction domain is qualified");
         driverSignalProbeLane = trackCfg.driverSignalProbeLane;
         driverSignalProbeStationM = trackCfg.driverSignalProbeStationM;
@@ -2841,6 +2853,8 @@ private float? lastCarT = null;
 
     private ConnectedRoadRuntime connectedReportingRoad;
     private ResponseDepartureExperiment departureExperiment;
+    private ResponseQualification responseQualification;
+    private int responsePhysicalLane=-1;
 
     private void ObserveDepartureExperiment()
     {
@@ -2862,6 +2876,33 @@ private float? lastCarT = null;
                i>=departureExperiment.Pin.actor_lanes.Length||follower.laneIndex!=departureExperiment.Pin.actor_lanes[i]||follower.travelDirectionSign!=1)supported=false;
         }
         departureExperiment.Observe(Time.fixedTimeAsDouble,body!=null ? body.linearVelocity.magnitude : Double.NaN,
+            body!=null ? Vector3.Dot(body.linearVelocity,forward) : Double.NaN,speeds,supported);
+    }
+
+    private void ObserveResponseQualification()
+    {
+        if(responseQualification==null||carController==null||groundTruthReporter==null)return;
+        var body=carController.GetComponent<Rigidbody>();var pin=responseQualification.Pin;
+        string session;long sequence;double usedTime;
+        if(carController.TryGetLastControlPhysicsSource(out session,out sequence,out usedTime))
+            responseQualification.NotePhysicsUse(session,sequence,usedTime);
+        double[] speeds=new double[trafficActors.Count];
+        bool supported=body!=null&&!body.isKinematic&&body.interpolation==RigidbodyInterpolation.None&&
+            carController.WheelPhysicsReady&&!carController.groundTruthMode&&trafficActors.Count==pin.actor_lanes.Length;
+        float heading,curve,relative,offset,station;
+        bool roadFrame=groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carController.transform.position,
+            carController.transform.forward,out heading,out curve,out relative,out offset,out station);
+        supported &= roadFrame;
+        int lanes=groundTruthReporter.GetLaneCount();float width=groundTruthReporter.GetLaneWidthMeters();
+        responsePhysicalLane=roadFrame&&lanes>1&&width>0 ? Mathf.Clamp(Mathf.RoundToInt(offset/width+(lanes-1)*.5f),0,lanes-1) : -1;
+        Vector3 forward=new Vector3(Mathf.Sin(heading*Mathf.Deg2Rad),0,Mathf.Cos(heading*Mathf.Deg2Rad));
+        for(int i=0;i<trafficActors.Count;i++) {
+            var actor=trafficActors[i];var follower=actor!=null ? actor.GetComponent<TrackWaypointFollower>() : null;
+            speeds[i]=follower!=null ? follower.CurrentSpeed : Double.NaN;
+            if(actor==null||actor.vehicleBoxSize.x>pin.body_width_m||actor.vehicleBoxSize.z>pin.actor_body_length_m||
+               follower==null||i>=pin.actor_lanes.Length||follower.laneIndex!=pin.actor_lanes[i]||follower.travelDirectionSign!=1)supported=false;
+        }
+        responseQualification.Observe(Time.fixedTimeAsDouble,body!=null ? body.linearVelocity.magnitude : Double.NaN,
             body!=null ? Vector3.Dot(body.linearVelocity,forward) : Double.NaN,speeds,supported);
     }
 
@@ -3054,6 +3095,8 @@ private float? lastCarT = null;
     private void PopulateDriverResponseState(VehicleState state)
     {
         if(departureExperiment!=null)state.responseDepartureExperimentJson=JsonUtility.ToJson(DepartureReceipt());
+        if(responseQualification!=null)state.responseQualificationJson=JsonUtility.ToJson(responseQualification.Current(
+            Time.fixedTimeAsDouble,Time.frameCount,connectedReportingRoad!=null&&connectedReportingRoad.IsRootReportingChart));
         if(carController!=null && carController.AppliedIndication.EverRequested)
             state.egoAppliedIndicationJson=carController.AppliedIndication.Snapshot(Time.fixedTimeAsDouble,state.unityFrameCount);
         if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null) return;
@@ -3727,6 +3770,8 @@ public class ControlCommand
     public int indication_target_lane = -1;
     public int indication_side = 0;
     public string route_road_id = "";
+    public string response_qualification_sha256 = "";
+    public string response_path_epoch = "";
     public string route_connection_id = "";
     public string route_track_sha256 = "";
     public string trace_session = "";
