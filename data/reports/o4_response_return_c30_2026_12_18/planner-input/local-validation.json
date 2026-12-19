@@ -1,0 +1,39 @@
+{
+  "status": "PLANNER_ONLY_LOCAL_CHECKS_PASS",
+  "verified_at": "2026-12-18T22:39:42.118383+00:00",
+  "source_sha256": {
+    "behavior/lane_change.py": "c2e4a7e181022cfbfb8b621d2b40dda17aad1825d5abf12b68d840f6bffdc8f5",
+    "tests/test_lane_change_cancellation.py": "8ec15371542eb8ebcd3839da411404927a430940d3669cbbbbd4df605d34c714"
+  },
+  "checks": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-integration-full-r2.log",
+      "sha256": "4e877e3f248f65ee5ed7b16f28310175ab768511a8f2392bcec86e3102d212f1",
+      "result": "8544 passed, 16 skipped, 8 xfailed",
+      "tail": "=== 8544 passed, 16 skipped, 8 xfailed, 152214 warnings in 328.33s (0:05:28) ==="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-integration-timing-r1.log",
+      "sha256": "6a177bc5718416ea38fedbbd1e5f501f56963ee850371c74c3df4124c5f5d726",
+      "result": "4 passed, 8568 deselected, 1 xpassed",
+      "tail": "========= 4 passed, 8568 deselected, 1 xpassed, 174 warnings in 8.19s =========="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-integration-golden-r1.log",
+      "sha256": "a1951a9e25688355eb060ca7ed32c30d589c0243d8d0f209a132a9a09860dfce",
+      "result": "83 passed",
+      "tail": "======================= 83 passed, 42 warnings in 18.16s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-cancellation-prototype-r4.log",
+      "sha256": "69e2a61a7e6d41abfab2cf3d4f74d75da5e9f7ee8aaba65173837da2d0845602",
+      "result": "120 passed",
+      "tail": "\u001b[33m===================== \u001b[32m120 passed\u001b[0m, \u001b[33m\u001b[1m39394 warnings\u001b[0m\u001b[33m in 27.26s\u001b[0m\u001b[33m =====================\u001b[0m"
+    }
+  ],
+  "runtime_verifier_connected": false,
+  "cancellation_scoring_implemented": false,
+  "fresh_native_execution": false,
+  "physical_return_executed": false,
+  "full_B05_complete": false
+}

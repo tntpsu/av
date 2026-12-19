@@ -1,0 +1,778 @@
+{
+  "schema": "c29_completed_selective_design_v1",
+  "status": "PASS",
+  "purpose": "Controlled departure and continuation development goal",
+  "cases": [
+    {
+      "id": "awake_open_on_c29_metric_limit",
+      "regime": "awake",
+      "response": "open",
+      "departure_permission": true,
+      "status": "PASS",
+      "duration_s": 210,
+      "raw": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.h5",
+        "sha256": "7b719de9b261bad95dd1900c32d581150907c7e420e9f29b838f597e52ca85ae"
+      },
+      "lane_changes": 1,
+      "completion_frame": 3553,
+      "native_commit_identities": [
+        [
+          "70c9d44caf1d44aa804621e2bf533384",
+          4361,
+          156.0999446924603
+        ]
+      ],
+      "native_samples": 10303,
+      "scored_future_points": 2069,
+      "envelope_violations": 0,
+      "scored_response_phases": [
+        3,
+        4
+      ],
+      "camera_availability_pct": 99.80417754569191,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.03024608327777356,
+      "layer_scores": {
+        "Perception": 100.0,
+        "Trajectory": 99.59981654732022,
+        "Control": 99.99999246942662,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "signal_transitions": [
+        {
+          "seq": 1,
+          "target_lane": 2,
+          "planned_time_s": 60.0,
+          "applied_time_s": 60.099978706065755,
+          "latency_s": 0.09997870606575532,
+          "session": "70c9d44caf1d44aa804621e2bf533384",
+          "command_seq": 1676
+        },
+        {
+          "seq": 2,
+          "target_lane": -1,
+          "planned_time_s": 161.29994285005668,
+          "applied_time_s": 161.35994282879818,
+          "latency_s": 0.059999978741501536,
+          "session": "70c9d44caf1d44aa804621e2bf533384",
+          "command_seq": 4481
+        }
+      ],
+      "original_physical_pass": true,
+      "model_pass": true,
+      "signal_pass": true,
+      "mechanism_pass": true,
+      "assistance": [
+        "ideal simulator GNSS scalar map station",
+        "simulated own sensors",
+        "gt_lane_table front/side/rear"
+      ],
+      "assessment": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_on_c29_metric_limit/design-report.json",
+      "retained_valid_acquisition": true
+    },
+    {
+      "id": "awake_hold_on_c29_metric_limit",
+      "regime": "awake",
+      "response": "hold",
+      "departure_permission": true,
+      "status": "PASS",
+      "duration_s": 210,
+      "raw": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_hold_on_c29_metric_limit/recordings/recording_20261218_131130.h5",
+        "sha256": "a5f796a14d16db7229c93f26b3cc84b462aaf9b05c349b232eaf457070ce12ef"
+      },
+      "lane_changes": 0,
+      "completion_frame": null,
+      "native_commit_identities": [],
+      "native_samples": 10304,
+      "scored_future_points": 31920,
+      "envelope_violations": 0,
+      "scored_response_phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "camera_availability_pct": 99.8031926525257,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.010237907499642082,
+      "layer_scores": {
+        "Perception": 100.0,
+        "Trajectory": 99.74980025120972,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "signal_transitions": [
+        {
+          "seq": 1,
+          "target_lane": 2,
+          "planned_time_s": 60.0,
+          "applied_time_s": 60.15997868480726,
+          "latency_s": 0.15997868480725685,
+          "session": "52fc3b40ca274dc7905633012a5f2f55",
+          "command_seq": 1692
+        },
+        {
+          "seq": 2,
+          "target_lane": -1,
+          "planned_time_s": 195.0,
+          "applied_time_s": 195.05993088860544,
+          "latency_s": 0.05993088860543594,
+          "session": "52fc3b40ca274dc7905633012a5f2f55",
+          "command_seq": 5601
+        }
+      ],
+      "original_physical_pass": true,
+      "model_pass": true,
+      "signal_pass": true,
+      "mechanism_pass": true,
+      "assistance": [
+        "ideal simulator GNSS scalar map station",
+        "simulated own sensors",
+        "gt_lane_table front/side/rear"
+      ],
+      "assessment": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_hold_on_c29_metric_limit/design-report.json",
+      "retained_valid_acquisition": false
+    },
+    {
+      "id": "awake_open_off_c29_metric_limit",
+      "regime": "awake",
+      "response": "open",
+      "departure_permission": false,
+      "status": "PASS",
+      "duration_s": 210,
+      "raw": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_off_c29_metric_limit/recordings/recording_20261218_131726.h5",
+        "sha256": "c50e14d81aa66adef6ac8cbec152cf282746dafacaea497644cc592892145fb1"
+      },
+      "lane_changes": 0,
+      "completion_frame": null,
+      "native_commit_identities": [],
+      "native_samples": 0,
+      "scored_future_points": 30480,
+      "envelope_violations": 0,
+      "scored_response_phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "camera_availability_pct": 99.85090521831735,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.008375126495737812,
+      "layer_scores": {
+        "Perception": 100.0,
+        "Trajectory": 99.74785299940011,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "signal_transitions": [
+        {
+          "seq": 1,
+          "target_lane": 2,
+          "planned_time_s": 60.0,
+          "applied_time_s": 60.099978706065755,
+          "latency_s": 0.09997870606575532,
+          "session": "0134843ba0c1497d9f3b72e23a0009ef",
+          "command_seq": 1646
+        },
+        {
+          "seq": 2,
+          "target_lane": -1,
+          "planned_time_s": 70.0,
+          "applied_time_s": 70.11997515589569,
+          "latency_s": 0.11997515589568764,
+          "session": "0134843ba0c1497d9f3b72e23a0009ef",
+          "command_seq": 1932
+        },
+        {
+          "seq": 3,
+          "target_lane": 2,
+          "planned_time_s": 80.0,
+          "applied_time_s": 80.09997161989796,
+          "latency_s": 0.099971619897957,
+          "session": "0134843ba0c1497d9f3b72e23a0009ef",
+          "command_seq": 2219
+        },
+        {
+          "seq": 4,
+          "target_lane": -1,
+          "planned_time_s": 195.0,
+          "applied_time_s": 195.05993088860544,
+          "latency_s": 0.05993088860543594,
+          "session": "0134843ba0c1497d9f3b72e23a0009ef",
+          "command_seq": 5427
+        }
+      ],
+      "original_physical_pass": true,
+      "model_pass": true,
+      "signal_pass": true,
+      "mechanism_pass": true,
+      "assistance": [
+        "ideal simulator GNSS scalar map station",
+        "simulated own sensors",
+        "gt_lane_table front/side/rear"
+      ],
+      "assessment": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_off_c29_metric_limit/design-report.json",
+      "retained_valid_acquisition": false
+    },
+    {
+      "id": "asleep_open_on_c29_metric_limit",
+      "regime": "asleep",
+      "response": "open",
+      "departure_permission": true,
+      "status": "PASS",
+      "duration_s": 210,
+      "raw": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/asleep_open_on_c29_metric_limit/recordings/recording_20261218_132300.h5",
+        "sha256": "bd6ec6c622aa12f3e8bb305547f406b0eac1d5799d47828516247c6e9dae9d1d"
+      },
+      "lane_changes": 1,
+      "completion_frame": 3878,
+      "native_commit_identities": [
+        [
+          "ee120e414c3848abb706bda74fb7b9e8",
+          3765,
+          156.07994469954647
+        ]
+      ],
+      "native_samples": 10317,
+      "scored_future_points": 2068,
+      "envelope_violations": 0,
+      "scored_response_phases": [
+        3,
+        4
+      ],
+      "camera_availability_pct": 99.91956565453448,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.028480605026009798,
+      "layer_scores": {
+        "Perception": 100.0,
+        "Trajectory": 99.62732200393191,
+        "Control": 99.99999230195328,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "signal_transitions": [
+        {
+          "seq": 1,
+          "target_lane": 2,
+          "planned_time_s": 60.0,
+          "applied_time_s": 60.13997869189342,
+          "latency_s": 0.13997869189341827,
+          "session": "ee120e414c3848abb706bda74fb7b9e8",
+          "command_seq": 1430
+        },
+        {
+          "seq": 2,
+          "target_lane": -1,
+          "planned_time_s": 161.27994285714286,
+          "applied_time_s": 161.35994282879818,
+          "latency_s": 0.07999997165532591,
+          "session": "ee120e414c3848abb706bda74fb7b9e8",
+          "command_seq": 3880
+        }
+      ],
+      "original_physical_pass": true,
+      "model_pass": true,
+      "signal_pass": true,
+      "mechanism_pass": true,
+      "assistance": [
+        "ideal simulator GNSS scalar map station",
+        "simulated own sensors",
+        "gt_lane_table front/side/rear"
+      ],
+      "assessment": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_on_c29_metric_limit/design-report.json",
+      "retained_valid_acquisition": false
+    },
+    {
+      "id": "asleep_hold_on_c29_metric_limit",
+      "regime": "asleep",
+      "response": "hold",
+      "departure_permission": true,
+      "status": "PASS",
+      "duration_s": 210,
+      "raw": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/asleep_hold_on_c29_metric_limit/recordings/recording_20261218_132805.h5",
+        "sha256": "c9fe51342ba6cb0bea43c19611f84d49df572ff0af499f1eee6953f525fefca9"
+      },
+      "lane_changes": 0,
+      "completion_frame": null,
+      "native_commit_identities": [],
+      "native_samples": 10322,
+      "scored_future_points": 31873,
+      "envelope_violations": 0,
+      "scored_response_phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "camera_availability_pct": 99.88073941562313,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.008462555566786913,
+      "layer_scores": {
+        "Perception": 100.0,
+        "Trajectory": 99.74871094298089,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "signal_transitions": [
+        {
+          "seq": 1,
+          "target_lane": 2,
+          "planned_time_s": 60.0,
+          "applied_time_s": 60.079978713151924,
+          "latency_s": 0.07997871315192384,
+          "session": "8f34d665aa2e4c5db0aae97f0ebe0920",
+          "command_seq": 1500
+        },
+        {
+          "seq": 2,
+          "target_lane": -1,
+          "planned_time_s": 195.0,
+          "applied_time_s": 195.07993088151926,
+          "latency_s": 0.07993088151926031,
+          "session": "8f34d665aa2e4c5db0aae97f0ebe0920",
+          "command_seq": 4911
+        }
+      ],
+      "original_physical_pass": true,
+      "model_pass": true,
+      "signal_pass": true,
+      "mechanism_pass": true,
+      "assistance": [
+        "ideal simulator GNSS scalar map station",
+        "simulated own sensors",
+        "gt_lane_table front/side/rear"
+      ],
+      "assessment": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_hold_on_c29_metric_limit/design-report.json",
+      "retained_valid_acquisition": false
+    },
+    {
+      "id": "asleep_open_off_c29_metric_limit",
+      "regime": "asleep",
+      "response": "open",
+      "departure_permission": false,
+      "status": "PASS",
+      "duration_s": 210,
+      "raw": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/asleep_open_off_c29_metric_limit/recordings/recording_20261218_133301.h5",
+        "sha256": "1b2ac058993e523ba9fe20c4b6893304d732047e455f4fde0ece602d157a85e2"
+      },
+      "lane_changes": 0,
+      "completion_frame": null,
+      "native_commit_identities": [],
+      "native_samples": 0,
+      "scored_future_points": 30480,
+      "envelope_violations": 0,
+      "scored_response_phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "camera_availability_pct": 99.7248427672956,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.00973729982238554,
+      "layer_scores": {
+        "Perception": 100.0,
+        "Trajectory": 99.73833010980172,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "signal_transitions": [
+        {
+          "seq": 1,
+          "target_lane": 2,
+          "planned_time_s": 60.0,
+          "applied_time_s": 60.099978706065755,
+          "latency_s": 0.09997870606575532,
+          "session": "2e55f44b9e494c11ab8c7d94e2a5b3ac",
+          "command_seq": 1501
+        },
+        {
+          "seq": 2,
+          "target_lane": -1,
+          "planned_time_s": 70.0,
+          "applied_time_s": 70.09997516298186,
+          "latency_s": 0.09997516298186326,
+          "session": "2e55f44b9e494c11ab8c7d94e2a5b3ac",
+          "command_seq": 1752
+        },
+        {
+          "seq": 3,
+          "target_lane": 2,
+          "planned_time_s": 80.0,
+          "applied_time_s": 80.11997161281178,
+          "latency_s": 0.11997161281178137,
+          "session": "2e55f44b9e494c11ab8c7d94e2a5b3ac",
+          "command_seq": 2006
+        },
+        {
+          "seq": 4,
+          "target_lane": -1,
+          "planned_time_s": 195.0,
+          "applied_time_s": 195.09993087443308,
+          "latency_s": 0.09993087443308468,
+          "session": "2e55f44b9e494c11ab8c7d94e2a5b3ac",
+          "command_seq": 4922
+        }
+      ],
+      "original_physical_pass": true,
+      "model_pass": true,
+      "signal_pass": true,
+      "mechanism_pass": true,
+      "assistance": [
+        "ideal simulator GNSS scalar map station",
+        "simulated own sensors",
+        "gt_lane_table front/side/rear"
+      ],
+      "assessment": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_off_c29_metric_limit/design-report.json",
+      "retained_valid_acquisition": false
+    }
+  ],
+  "case_count": 6,
+  "awake_cases": 3,
+  "asleep_cases": 3,
+  "physical_lane_changes": 2,
+  "negative_controls": 4,
+  "scored_future_points": 128890,
+  "envelope_violations": 0,
+  "comparisons_are_correlated_not_independent_trials": true,
+  "minimum_camera_availability_pct": 99.7248427672956,
+  "minimum_empirical_three_sigma_pct": 100.0,
+  "minimum_layer_score": 99.59981654732022,
+  "maximum_lateral_estimation_error_m": 0.03024608327777356,
+  "runtime_head_sha": "70019757ac137c27b7d546ec8771d993be9bff7d",
+  "grader_head_sha": "7d13113e84304443301ea5311eeef03b5b0b26bb",
+  "runtime_ci": {
+    "head_sha": "70019757ac137c27b7d546ec8771d993be9bff7d",
+    "verification_query": {
+      "repo_full_name": "tntpsu/av",
+      "commit_sha": "70019757ac137c27b7d546ec8771d993be9bff7d",
+      "event": "pull_request"
+    },
+    "run_id": 50344908578,
+    "run_number": 326,
+    "status": "completed",
+    "conclusion": "success",
+    "job": {
+      "id": 155306834242,
+      "name": "test",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 50344908578,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install shell test dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Build exact actor motion kernel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Enforce script runbook updates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify platform guards before the full suite",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run tests and coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Run solve-timing tests in isolation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Scoring regression check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Config change report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Upload coverage to Codecov",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Post Run actions/checkout@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        }
+      ]
+    },
+    "source": "GitHub filtered exact-commit workflow run and final job step summaries",
+    "verified_at": "2026-12-18T17:21:07.801Z"
+  },
+  "grader_ci": {
+    "head_sha": "7d13113e84304443301ea5311eeef03b5b0b26bb",
+    "verification_query": {
+      "repo_full_name": "tntpsu/av",
+      "commit_sha": "7d13113e84304443301ea5311eeef03b5b0b26bb",
+      "event": "pull_request"
+    },
+    "run_id": 50354067335,
+    "run_number": 328,
+    "status": "completed",
+    "conclusion": "success",
+    "job": {
+      "id": 155338622596,
+      "name": "test",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 50354067335,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install shell test dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Build exact actor motion kernel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Enforce script runbook updates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify platform guards before the full suite",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run tests and coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Run solve-timing tests in isolation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Scoring regression check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Config change report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Upload coverage to Codecov",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Post Run actions/checkout@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        }
+      ]
+    },
+    "verified_at": "2026-12-18T18:07:09.156Z"
+  },
+  "artifact_count": 3131,
+  "artifact_bytes": 4961115238,
+  "original_runtime_source_files": 1597,
+  "grader_source_files": 1183,
+  "all_original_and_independent_source_hashes_verified": true,
+  "native_inputs_verified": 225,
+  "player_files_verified": 189,
+  "native_editmode_passes_reused": 169,
+  "fresh_native_execution": false,
+  "local_full_python_passes": 8464,
+  "local_python_skips": 16,
+  "local_known_xfails": 8,
+  "isolated_timing_passes": 4,
+  "existing_timing_xpass": 1,
+  "scoring_comfort_witness_passes": 83,
+  "source_and_compatibility_checks": 54,
+  "campaign_safeguards": 108,
+  "original_failed_assessment_preserved": true,
+  "retained_valid_acquisitions": 1,
+  "additional_fresh_acquisitions": 5,
+  "reuse_reason": "Only offline active-heading scoring changed; original runtime/configuration/model/native/case sources and valid acquisition unchanged.",
+  "scope": "Three-actor, straight, wide-gap,9m/s simulator laboratory. Independent monitored clearance supplies development permission; response forecasts remain observational.",
+  "monitored_ego_bound_is_operating_assumption_not_general_physx_proof": true,
+  "independent_model_qualification": false,
+  "traffic_exit_qualified": false,
+  "B05_complete": false,
+  "new_default_or_model_authority": false,
+  "full_highway_qualification": false,
+  "publication_ci_gate": "Verify exact final publication head separately before final milestone completion",
+  "next_goal": "C30: one actual source-bound reachable return through the existing planner/control owners, followed by independent model holdouts and response-aware traffic-exit qualification."
+}

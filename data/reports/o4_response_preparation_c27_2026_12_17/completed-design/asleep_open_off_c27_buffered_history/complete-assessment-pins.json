@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/design-report.json",
+    "sha256": "06d650ae86fe2f85b6435997baa2fa98d0c873d4145121a23b7c6b1c8dec8b1f",
+    "bytes": 5657
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/physical-assessment/cadence.json",
+    "sha256": "4e4a3430083d6aafe5cde7737981261339f82679a8eb9b1141f29c93a499c9c9",
+    "bytes": 481
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/physical-assessment/command-clock.json",
+    "sha256": "a55af76371b34b2515cbb70674d7869768e6f4dccb29e3ce29976b4cb8acc86a",
+    "bytes": 26440023
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/physical-assessment/lint.json",
+    "sha256": "2a5b8b78a16013ffd440060753606ed3bfb5add1e449ff6c5c552cd2417488db",
+    "bytes": 58682
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/physical-assessment/physical.json",
+    "sha256": "4c574fbe18c58a053995adf73be81909faddbaea0e76f89f7c021cf7fd579bab",
+    "bytes": 950290
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/physical-assessment/report.json",
+    "sha256": "55a60d18b260a2006489f0ac8f4d3b0195ead2a83f36a585f3394b3d4a396cfc",
+    "bytes": 7709
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/physical-assessment/summary.json",
+    "sha256": "93e48776b4bc69b6f5b2141c8f090f69f02782437fce036d529a033801d5122f",
+    "bytes": 328586
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/prediction-assessment/errors.json",
+    "sha256": "dab9e9e9480f01df5f7b45032a4faf11e783a7018c7d97017542c0ce575adcf3",
+    "bytes": 1667220
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/prediction-assessment/report.json",
+    "sha256": "4fb11de1bf530be5d2e45c902db5f7e0264fd852db8d894088d5eda07b6c0664",
+    "bytes": 72752
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/asleep_open_off_c27_buffered_history/assessment/prediction-assessment/response-assessment.json",
+    "sha256": "9d86b95099a18a243659a8cf6d3ff5e730d7e02b1a35c004ce68b673a70895f6",
+    "bytes": 1834
+  }
+]

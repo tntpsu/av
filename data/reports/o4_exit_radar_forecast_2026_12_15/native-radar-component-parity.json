@@ -1,0 +1,23 @@
+{
+  "scope": "Current-source radar component diagnostic; native poses used as inputs, no future motion or native qualification credit",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-safety-baseline-20261215/safety-baseline-v1/awake_fast_rear_future_unsafe/recordings/recording_20261215_150456.h5",
+    "sha256": "cefafbf0c6daa0f22e4a5cd9b91798726cca96c5aecdb07fb280f179104c3f1a"
+  },
+  "counts": {
+    "eligible": 1370,
+    "matches": 1369
+  },
+  "match_fraction": 0.9992700729927008,
+  "mismatches": [
+    {
+      "frame": 877,
+      "time": 38.91998621031746,
+      "predicted": true,
+      "actual": false,
+      "heading": 0.0016960025676625299,
+      "offset": 0.006392878431427107,
+      "reject": "b'out_of_cone_same_lane'"
+    }
+  ]
+}
