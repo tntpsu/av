@@ -68,9 +68,13 @@ public sealed class AppliedLaneIndication
         copied=pending;
     }
 
-    public void UsePhysics(bool sourceAvailable,double physicsTime,int frame)
+    public void UsePhysics(bool sourceAvailable,double physicsTime,int frame,bool observeInactiveControlSource=false)
     {
-        if(!EverRequested||Probe)return;
+        if((!EverRequested&&!observeInactiveControlSource)||Probe)return;
+        // Explicit no-request controls still expose the original receive/copy/
+        // physics owner. Before that first identity, retain the exact startup
+        // default. This never creates a request, signal, event or new deadline.
+        if(!EverRequested&&(String.IsNullOrEmpty(copied.session)||copied.seq<=0))return;
         bool fresh=sourceAvailable&&copiedOwns&&!String.IsNullOrEmpty(copied.session)&&copied.seq>0&&
             !Double.IsNaN(copied.deadline)&&!Double.IsInfinity(copied.deadline)&&copied.deadline>=0&&physicsTime<=copied.deadline+1e-9;
         packet.source_fresh=fresh;

@@ -122,4 +122,74 @@ public class ResponseNoRequestControlTests
         }
     }
 
+
+    private static AppliedIndicationPacket Packet(AppliedLaneIndication source, double time = 10, int frame = 500)
+        => JsonUtility.FromJson<AppliedIndicationPacket>(source.Snapshot(time, frame));
+
+    [TestCase(true, true, 10.0, true)]
+    [TestCase(false, true, 10.0, false)]
+    [TestCase(true, false, 10.0, false)]
+    [TestCase(true, true, 12.1, false)]
+    public void InactiveHistoryUsesOriginalCopyPhysicsOwnerAndNeverRequestsASignal(bool available, bool owns, double time, bool accepted)
+    {
+        var source = new AppliedLaneIndication();
+        source.Receive(false, -1, 0, "actual-control-session", 7, 12, 3);
+        source.CopyInput(owns);
+        source.UsePhysics(available, time, 500, observeInactiveControlSource:true);
+        var p = Packet(source, time);
+        Assert.IsFalse(source.EverRequested); Assert.IsFalse(source.Probe);
+        Assert.AreEqual("actual-control-session", p.trace_session); Assert.AreEqual(7, p.trace_seq);
+        Assert.AreEqual(12, p.feedback_deadline_physics_s); Assert.AreEqual(accepted, p.accepted);
+        Assert.AreEqual(accepted, p.source_fresh); Assert.AreEqual(time, p.physics_time_s);
+        Assert.AreEqual(-1, p.target_lane); Assert.AreEqual(0, p.side);
+        Assert.AreEqual(-1, p.episode_start_physics_s); Assert.AreEqual(0, p.state_change_physics_s);
+        Assert.AreEqual(0, p.last_event_seq); Assert.AreEqual(0, p.events.Count);
+    }
+
+    [Test]
+    public void InactiveSourceDoesNotInventACommandOrChangeTheDefaultPath()
+    {
+        var startup = new AppliedLaneIndication();
+        startup.CopyInput(true); startup.UsePhysics(true, 1, 50, observeInactiveControlSource:true);
+        var p = Packet(startup, 1, 50);
+        Assert.AreEqual("", p.trace_session); Assert.AreEqual(0, p.trace_seq);
+        Assert.AreEqual(-1, p.feedback_deadline_physics_s); Assert.IsFalse(p.accepted); Assert.AreEqual("", p.reason);
+        var ordinary = new AppliedLaneIndication();
+        ordinary.Receive(false, -1, 0, "ordinary", 4, 12, 3); ordinary.CopyInput(true);
+        ordinary.UsePhysics(true, 10, 500); // opt-in is absent
+        Assert.AreEqual("", Packet(ordinary).trace_session); Assert.IsFalse(ordinary.EverRequested);
+    }
+
+    [Test]
+    public void InactiveSourceCannotRenewAnExistingIdentityDeadline()
+    {
+        var source = new AppliedLaneIndication();
+        source.Receive(false, -1, 0, "actual", 7, 12, 3);
+        source.Receive(false, -1, 0, "actual", 7, 100, 3);
+        source.CopyInput(true); source.UsePhysics(true, 12.1, 501, observeInactiveControlSource:true);
+        var p = Packet(source, 12.1, 501);
+        Assert.AreEqual(12, p.feedback_deadline_physics_s); Assert.IsFalse(p.accepted);
+        Assert.AreEqual("physics_source_unavailable", p.reason); Assert.AreEqual(0, p.events.Count);
+        Assert.IsFalse(source.EverRequested);
+    }
+
+    [Test]
+    public void ExportOriginalNativeInactivePacketsForStrictPythonInterop()
+    {
+        string output = Environment.GetEnvironmentVariable("AV_NO_REQUEST_TEST_OUTPUT");
+        var source = new AppliedLaneIndication();
+        string startup = source.Snapshot(1, 50);
+        source.Receive(false, -1, 0, "actual-native-control", 7, 12, 3);
+        source.CopyInput(true); source.UsePhysics(true, 10, 500, observeInactiveControlSource:true);
+        string fresh = source.Snapshot(10, 500);
+        source.UsePhysics(false, 12.1, 605, observeInactiveControlSource:true);
+        string expired = source.Snapshot(12.1, 605);
+        Assert.IsFalse(source.EverRequested); Assert.AreEqual(0, Packet(source, 12.1, 605).events.Count);
+        if (!String.IsNullOrEmpty(output)) {
+            Assert.IsFalse(System.IO.File.Exists(output), "Retain prior native interop output");
+            System.IO.File.WriteAllText(output, "{\"schema\":\"native_no_request_original_controls_v1\",\"startup\":" + startup +
+                ",\"fresh\":" + fresh + ",\"expired\":" + expired + "}\n");
+        }
+    }
+
 }

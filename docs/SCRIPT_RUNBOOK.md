@@ -1483,3 +1483,17 @@ changes. The OFF world must still match its positive world exactly, every
 actor must remain present, and original absence audits and physical gates
 still apply. Startup guard failure quits instead of silently driving with
 zero actors. See [measured diagnosis and retained failures](../data/reports/o4_response_holdout_c31_2026_12_18/native-delivery-exact-search/README.md).
+
+### C31 original inactive history under the native no-request lock
+
+The explicit response-off control records `egoAppliedIndicationJson` even
+without a signal request. Only that native lock enables inactive-source
+observation in `AppliedLaneIndication.UsePhysics`; CarController still supplies
+the original receive/copy/physics owner and deadline. `EverRequested` remains
+false, target=-1, side=0, events empty. Before the first command, preserve the
+exact unavailable startup default; after it, retain the actual source identity
+through ordinary expiry or manual ownership loss. No signal, deadline renewal
+or model authority is created. Existing positive/default behavior and the
+strict OFF source/absence decoder remain unchanged. Original native-emitted
+packet fixtures are tested by `tests/test_response_no_request_native_interop.py`.
+See [source diagnosis and preserved stopped checks](../data/reports/o4_response_holdout_c31_2026_12_18/off-control-native-history/README.md).

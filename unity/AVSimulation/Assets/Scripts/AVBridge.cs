@@ -3116,7 +3116,7 @@ private float? lastCarT = null;
         if(departureExperiment!=null)state.responseDepartureExperimentJson=JsonUtility.ToJson(DepartureReceipt());
         if(responseQualification!=null)state.responseQualificationJson=JsonUtility.ToJson(responseQualification.Current(
             Time.fixedTimeAsDouble,Time.frameCount,connectedReportingRoad!=null&&connectedReportingRoad.IsRootReportingChart));
-        if(carController!=null && carController.AppliedIndication.EverRequested)
+        if(carController!=null && (carController.AppliedIndication.EverRequested || responseNoRequestControl != null))
             state.egoAppliedIndicationJson=carController.AppliedIndication.Snapshot(Time.fixedTimeAsDouble,state.unityFrameCount);
         if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null) return;
         int m=trafficActors.Count;

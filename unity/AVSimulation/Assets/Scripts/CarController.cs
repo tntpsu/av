@@ -1019,7 +1019,7 @@ public class CarController : MonoBehaviour
         commandTrace.CopyInput(commandTraceOwnsControls, Time.timeAsDouble, Time.fixedTimeAsDouble,
                                Time.frameCount, Time.inFixedTimeStep, steerInput, throttleInput, brakeInput);
 
-        if (AppliedIndication.EverRequested) AppliedIndication.CopyInput(commandTraceOwnsControls);
+        if (AppliedIndication.EverRequested || responseNoRequestControl != null) AppliedIndication.CopyInput(commandTraceOwnsControls);
         UpdateGroundTruthCache();
     }
 
@@ -1492,7 +1492,9 @@ public class CarController : MonoBehaviour
         }
         commandTrace.UsePhysics(Time.timeAsDouble, Time.fixedTimeAsDouble, Time.frameCount,
                                 Time.inFixedTimeStep, steerInput, throttleInput, brakeInput);
-        if (AppliedIndication.EverRequested) AppliedIndication.UsePhysics(commandTrace.PhysicsSourceAvailable,Time.fixedTimeAsDouble,Time.frameCount);
+        if (AppliedIndication.EverRequested || responseNoRequestControl != null)
+            AppliedIndication.UsePhysics(commandTrace.PhysicsSourceAvailable,Time.fixedTimeAsDouble,Time.frameCount,
+                observeInactiveControlSource:responseNoRequestControl != null);
         float adjustedSteerInput = steerInput;
         if (currentSpeed < 0.1f && Mathf.Abs(steerInput) > 0.3f)
         {
