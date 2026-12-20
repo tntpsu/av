@@ -67,6 +67,9 @@ class UnityBridgeClient:
         self.session = self._new_bridge_session()
         # Second session for parallel vehicle GET (Session is not thread-safe across threads).
         self._vehicle_parallel_session = self._new_bridge_session()
+        self._native_observation_sink = None
+        self._native_observation_lock = threading.RLock()
+        self._native_observation_cursor_s = None
         # Persistent executor for parallel vehicle fetch — reused every frame to avoid
         # per-call thread creation/join overhead (~20-80 ms on macOS per call).
         self._parallel_executor = concurrent.futures.ThreadPoolExecutor(
@@ -471,15 +474,44 @@ class UnityBridgeClient:
         except requests.RequestException:
             return None
     
-    def _sync_get_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None) -> Optional[Dict]:
-        """GET /api/vehicle/state/latest using the given Session (thread-local for parallel fetch)."""
+    def set_native_observation_sink(self, sink):
+        """Attach an opt-in recorder at actual decoded vehicle GET receipts."""
+        if sink is not None and not callable(sink):
+            raise TypeError("Native observation sink must be callable or None")
+        lock=getattr(self,"_native_observation_lock",None)
+        if lock is None:
+            lock=self._native_observation_lock=threading.RLock()
+        with lock:
+            self._native_observation_sink = sink
+            self._native_observation_cursor_s = None
+
+    def _sync_get_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:
+        """GET a current state; opt-in capture serializes its history cursor."""
+        if getattr(self,"_native_observation_sink",None) is None:
+            return self._request_latest_vehicle_state(session,own_history_after_physics_s=own_history_after_physics_s,
+                include_response_history=include_response_history)
+        with self._native_observation_lock:
+            return self._request_latest_vehicle_state(session,own_history_after_physics_s=own_history_after_physics_s,
+                include_response_history=include_response_history)
+
+    def _request_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None, include_response_history=False):
+        if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
+            raise ValueError('Response history requires an explicit own-history cursor')
+        # A request belongs to the capture epoch active when it was sent.
+        sink = getattr(self, "_native_observation_sink", None)
         try:
             kwargs = {'timeout': 0.5}
             if own_history_after_physics_s is not None:
                 kwargs['params'] = {'own_history_after_physics_s': float(own_history_after_physics_s)}
+                if include_response_history:kwargs['params']['include_response_history']=True
+            if sink is not None:
+                if self._native_observation_cursor_s is None:
+                    kwargs.setdefault('params',{})['native_observation_history']=True
+                else:
+                    kwargs.setdefault('params',{})['native_observation_after_physics_s']=self._native_observation_cursor_s
             response = session.get(f"{self.base_url}/api/vehicle/state/latest", **kwargs)
             response.raise_for_status()
-            return response.json()
+            data = response.json()
         except requests.exceptions.Timeout:
             return None
         except requests.exceptions.HTTPError as e:
@@ -488,17 +520,35 @@ class UnityBridgeClient:
             return None
         except requests.RequestException:
             return None
+        if sink is not None:
+            from data.native_observations import HISTORY_KEY
+            sink(data)
+            if type(data) is dict:
+                if HISTORY_KEY not in data:
+                    raise ValueError('Opt-in native capture requires original bridge receive history')
+                # Diagnostic history is never passed to the controller/planner.
+                data.pop(HISTORY_KEY)
+                try:
+                    epoch=json.loads(data['physicsClockJson'])['physics_time_s']
+                    if type(epoch) in (int,float) and np.isfinite(epoch) and (self._native_observation_cursor_s is None or epoch>=self._native_observation_cursor_s):
+                        self._native_observation_cursor_s=float(epoch)
+                except (ValueError,KeyError,TypeError):pass
+        return data
 
-    def get_latest_vehicle_state(self, *, own_history_after_physics_s=None) -> Optional[Dict]:
+    def get_latest_vehicle_state(self, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:
         """
         Get latest vehicle state from Unity.
 
         Returns:
             Vehicle state dictionary or None if not available
         """
+        if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
+            raise ValueError('Response history requires an explicit own-history cursor')
         if own_history_after_physics_s is None:
             return self._sync_get_latest_vehicle_state(self.session)
-        return self._sync_get_latest_vehicle_state(self.session, own_history_after_physics_s=own_history_after_physics_s)
+        options=dict(own_history_after_physics_s=own_history_after_physics_s)
+        if include_response_history:options['include_response_history']=True
+        return self._sync_get_latest_vehicle_state(self.session,**options)
 
     def _sync_get_latest_sync_packet(self, session: requests.Session) -> Optional[Dict]:
         """GET /api/sim/packet/latest using the given Session."""
@@ -525,6 +575,9 @@ class UnityBridgeClient:
     def get_latest_camera_and_vehicle_parallel(
         self,
         camera_id: str = "front_center",
+        *,
+        own_history_after_physics_s=None,
+        include_response_history=False,
     ) -> Tuple[
         Optional[Tuple[np.ndarray, float, Optional[int], Dict]],
         Optional[Dict],
@@ -541,8 +594,16 @@ class UnityBridgeClient:
         Returns:
             (frame_data, vehicle_state_dict, front_ready_mono_s, vehicle_ready_mono_s)
         """
+        if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
+            raise ValueError('Response history requires an explicit own-history cursor')
+        options = {}
+        if own_history_after_physics_s is not None:
+            options['own_history_after_physics_s'] = own_history_after_physics_s
+            if include_response_history:
+                options['include_response_history'] = True
+
         def _vehicle_worker() -> Tuple[Optional[Dict], float]:
-            d = self._sync_get_latest_vehicle_state(self._vehicle_parallel_session)
+            d = self._sync_get_latest_vehicle_state(self._vehicle_parallel_session, **options)
             return d, time.monotonic()
 
         fut = self._parallel_executor.submit(_vehicle_worker)
@@ -1444,12 +1505,24 @@ class UnityBridgeClient:
                 raise ValueError('Feedback deadline must be an explicit finite physics epoch')
             command['feedback_deadline_physics_s'] = deadline
             command['feedback_deadline_enabled'] = True
+        feedback = ((trace_context or {}).get('feedback') or {})
+        if 'response_qualification_sha256' in feedback or 'response_path_epoch' in feedback:
+            from behavior.response_native_qualification import command_fields as response_command_fields
+            command.update(response_command_fields(feedback))
+        if feedback.get('indication_request') is not None:
+            from indication_contract import command_fields
+            command.update(command_fields(feedback['indication_request'],feedback,feedback_deadline_physics_s))
         route = ((trace_context or {}).get('feedback') or {}).get('route')
         if route is not None:
             names={'route_road_id':'command_road_id','route_connection_id':'connection_id','route_track_sha256':'track_sha256'}
             if any(not isinstance(route.get(key),str) or not route[key] for key in names.values()):
                 raise ValueError('Incomplete connected-road command metadata')
             command.update({name:route[key] for name,key in names.items()})
+            if 'command_connection_id' in route:
+                if (route['command_connection_id']!='' or route.get('handoff') is not None
+                        or route.get('command_road_id')!=route.get('road_id')):
+                    raise ValueError('Explicit no-connection command requires unchanged road provenance and no handoff')
+                command['route_connection_id']=''
         journal = getattr(self, "_control_trace", None)
         if journal is None:
             self._control_trace = journal = ControlJournal()

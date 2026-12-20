@@ -3465,5 +3465,993 @@
     "prevention": "Freeze sources/model/player/helpers and case IDs; capture sequentially in the authorized window, preserve invalid attempts and audit valid-prefix assembly. Keep comparator failures separate from qualifying passes. Verify every published byte hash and retain independent APFS archive copies to share storage without deleting evidence.",
     "detection_method": "Frozen60-cell continuation plus four probes; complete78-cell independent assessment and108-cell publication checks; source/native/foreign-file and archive hash audits",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-09",
+    "commit": "307841dc351d4546a8acd09b0b5f77b27667e266",
+    "commit_summary": "Preserve accepted lane-change origin across station corrections",
+    "issue": "An eligible camera station revision just behind a committed origin made active-span testing fall through to the target center and jump3.6m, triggering an emergency stop.",
+    "deduction_eliminated": "The unchanged light control and all12targeted traffic cases pass with the path-origin fix; no safety or scoring limit changed.",
+    "tracks_affected": [
+      "o4_traffic_exit",
+      "moderate_heavy_exit_controls",
+      "shared_lane_change_reference"
+    ],
+    "root_cause": "Path activity was treated as reference ownership. An accepted path remains the reference before its origin under a corrected station, including matched abort derivatives.",
+    "process_stage": "control",
+    "process_sub": "reference-continuity",
+    "prevention": "Keep the committed origin and matched derivatives until the estimated station reaches the profile; retain normal completed-path semantics. Test backward corrections and aborts before native controls.",
+    "detection_method": "Retained native control failure at recording frame371;4failing regression witnesses before fix,124affected tests and12fresh targeted drives after fix",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-09",
+    "commit": "307841dc351d4546a8acd09b0b5f77b27667e266",
+    "commit_summary": "Record complete reactive traffic arrays independently of lane-table width",
+    "issue": "Actor diagnostics reused the four-lane padding helper and fixed-width recorder, silently dropping vehicles beyond the fourth actor.",
+    "deduction_eliminated": "All12/24native actors survive recording; measured nearby density and real actor/follower responses are checked independently of configured counts.",
+    "tracks_affected": [
+      "moderate12",
+      "heavy24",
+      "traffic_recording_schema"
+    ],
+    "root_cause": "Per-actor arrays and per-lane nearest-traffic tables shared a width despite representing different populations.",
+    "process_stage": "recording",
+    "process_sub": "data-contract",
+    "prevention": "Grow all actor datasets together, retain an explicit aligned count, and distinguish empty0from unknown-1. Keep wheel/lane widths unchanged; test growth across flushes, shrinkage, padding and partial payloads.",
+    "detection_method": "Recorder roundtrip/adversarial tests plus12native density/source/physical checks and7302test full suite",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-09",
+    "commit": "307841dc351d4546a8acd09b0b5f77b27667e266",
+    "commit_summary": "Protect frozen simulator producers from implicit launcher builds",
+    "issue": "A development launcher run implied build and overwrote seven files in the archived qualified app before interruption; only two could be recovered exactly.",
+    "deduction_eliminated": "No original-app recovery claim: five files remain unavailable. All108historical raw recordings were rehashed intact. The new private producer passes12fresh targeted checks and has a separately verified189file backup.",
+    "tracks_affected": [
+      "frozen_native_producer",
+      "traffic_acquisition"
+    ],
+    "root_cause": "The run flag was assumed to launch only; start_av_stack.sh auto-enables build. A shared archived app path was therefore an unsafe development target.",
+    "process_stage": "testing",
+    "process_sub": "artifact-preservation",
+    "prevention": "Inspect launch semantics, target only a private app, require clean native-tree/stamp and explicit skip-if-clean, hash before/after and retain a distinct exact backup outside allowed launch paths. Preserve original pins and rejected attempts; document unrecovered archive bytes.",
+    "detection_method": "Post-launch source drift rejected the interrupted run; recovery hashes found two exact files and five missing originals; private-path guard,12fresh source-valid captures and189file backup verification",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "b81d00a8909283c97d3474234856904015d25d09",
+    "commit_summary": "Create a measured behind-gap with an opt-in route speed constraint",
+    "issue": "The exit planner could select an already available lane gap or refuse a blocked lane, but it had no active longitudinal policy to move behind the adjacent target-lane car.",
+    "deduction_eliminated": "Twelve fresh final awake/asleep cells pass. In the matched24-actor world, feature-off stays blocked; feature-on slows from8.0to6.0m/s, commits behind the same original blocker now23.2-23.5m ahead, and physically exits. Minimum native availability99.7361%, minimum layer98.9588; default/model/gains/gates unchanged.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "o4_heavy_blocked_exit",
+      "route_longitudinal_owner"
+    ],
+    "root_cause": "Lane selection and gap admission did not own speed-gap creation; the derived lane preparation window alone was too late to establish a trailing gap.",
+    "process_stage": "behavior",
+    "process_sub": "route-speed-planning",
+    "prevention": "Plan a lowering-only speed proposal during approach using current complete source-bound traffic and own covariance. Keep free-flow design speed independent, bound the whole reference ramp including settling, preserve stronger ACC/stop constraints and existing crossing/abort ownership. Grade initial blockage, same-actor passage and continuous footage; general density or a large initial slot cannot prove yielding.",
+    "detection_method": "User video review; deterministic and production-owner closed-loop comparison,31new tests,12fresh final native cells,7333full Python passes plus isolated timing and verified uncut video",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "b81d00a8909283c97d3474234856904015d25d09",
+    "commit_summary": "Keep scripted-follower abort controls meaningful when adding yielding",
+    "issue": "Candidate1 early yielding let the scripted follower pass before commitment, so both registered accelerating-follower abort controls safely exited without exercising abort.",
+    "deduction_eliminated": "Both candidate1 controls remain NOT_MET with all recordings/source bytes preserved. Candidate2 returns no speed proposal for scripted/reverse/custom unmodeled traffic, preserves route timers on rejection, and freshly passes all12unchanged cells including both actual post-commit aborts.",
+    "tracks_affected": [
+      "o4_follower_abort",
+      "exit_yield_model_boundary",
+      "validation_contract"
+    ],
+    "root_cause": "A new longitudinal policy changed the negative scenario stimulus; safe physical completion was a different outcome from its registered abort requirement. The proposal model was broader than the modeled IDM population.",
+    "process_stage": "testing",
+    "process_sub": "negative-stimulus-and-model-scope",
+    "prevention": "Bind current/target actor dynamics to the supported forecast model and reject unmodeled populations before advancing route advice. Check that the named negative trigger really occurs. Preserve failed verdicts and source, change the candidate prospectively, and repeat the original cases/gates rather than relabeling safe avoidance as an abort pass.",
+    "detection_method": "Two retained native control failures, four scripted-actor and one custom-dynamics regression tests, byte-exact13file failed-source replay, two fresh abort passes followed by all12final cells",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "67b21f470db4efaa221c5ef2e6876b4ccd260ae1",
+    "commit_summary": "Explain exit decision blockers without granting observer command authority",
+    "issue": "One recorded lane-change reason did not distinguish the late navigation window, current traffic-gap observation, speed matching and unevaluated future speed/path feasibility.",
+    "deduction_eliminated": "No driving-score or delay improvement claimed. Four fresh awake/asleep observer controls pass, with 11.46\u201311.50 seconds of current-gap/navigation overlap that includes matching and is not proven excess delay. Whole-maneuver feasibility remains unknown.",
+    "tracks_affected": [
+      "o4_exit_decision_diagnostics",
+      "o4_yield_behind_exit",
+      "route_intent_recording"
+    ],
+    "root_cause": "Existing owners evaluate checks in sequence and use different speed assumptions; a passing current-gap proposal cannot establish complete maneuver readiness or explain skipped checks.",
+    "process_stage": "tooling",
+    "process_sub": "missing-trace",
+    "prevention": "Record already-computed owner decisions, timer snapshots and source epochs after the real decision. Keep skipped checks unknown, optional proposal rejection separate from lane-change vetoes, and whole-profile feasibility unassessed until one actual speed/path profile is tested. Prove observer nonmutation and command parity under failure. Mark legacy reconstruction explicitly and leave missing inputs unknown.",
+    "detection_method": "User video review and policy audit; 28 new tests, 122 affected checks, twin production-planner state/decision parity, injected-failure writer parity, four fresh source-valid captures and 12 explicitly historical reconstructions",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "a79f0a5e7ab5ba9d3fd82555a14fbd0cec910fd5",
+    "commit_summary": "Use one explicit speed ramp for conditional exit path assessment",
+    "issue": "A passing current gap and an IDM time prediction can describe a different future from the yielding owner's proposed speed ramp. The first offline assessor also raised ego/follower desired speeds, understating overspeed braking.",
+    "deduction_eliminated": "No driving improvement or avoidable-delay claim. Final 38 new tests, 163 targeted checks and 7399 full Python tests pass. In both historical yield drives the first gap-pass reference needs about5.65s against the unchanged5.5s bar; later selected references pass conditionally at about5.40s while actual speed remains0.26-0.29m/s below the reference.",
+    "tracks_affected": [
+      "coupled_exit_reference",
+      "yield_matching_reference",
+      "offline_reference_prediction"
+    ],
+    "root_cause": "Timing, path occupancy and braking had different implicit speed assumptions. A reference-profile pass also cannot certify actual tracking, future uncertainty, stronger constraints or recovery.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Integrate the production reference slew and shared lateral path on one timeline. Enclose whole intervals, include rotated footprints and the y_prime*longitudinal_acceleration term, and preserve the original timing ruler separately from full-body containment. Keep ego free-flow and actor desired speeds distinct. Prove causal single-frame analysis and immutable inputs; leave unqualified future/tracking/recovery checks unknown. Keep offline results outside runtime admission until the complete candidate is validated.",
+    "detection_method": "User-requested rule audit; analytical current-safe/future-unsafe and between-sample witnesses, two review regressions, production-slew parity, future-row mutation test and82historical counterfactual frames. Candidate1 source, reports and passing-but-incomplete suite retained before candidate2 revalidation.",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "78d2b3d23866024f60b6014867ccbb5e34de5af8",
+    "commit_summary": "Keep coupled exit observations outside the control loop",
+    "issue": "The second model observer passed code checks but its synchronous computation delayed camera delivery, triggered native expiry safe stops and changed the intended traffic interaction.",
+    "deduction_eliminated": "Both c2 physical/source failures remain NOT_MET. The c3 bounded background observer passes both120s awake/asleep cells: minimum moving camera availability99.8057%, station three-sigma coverage100%, minimum scored layer99.6634. This is model-development evidence; coordinated admission and full release remain pending.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "model_observation_transport",
+      "native_delivery_cadence"
+    ],
+    "root_cause": "Private state copies and absence of command authority did not make the observer operationally passive: replaying future policy and serializing large traces still consumed the command thread budget.",
+    "process_stage": "design",
+    "process_sub": "realtime-observer-isolation",
+    "prevention": "Freeze input bytes before live control steps. Use one bounded background process and a bounded prioritized pending snapshot; write full immutable hashed artifacts outside the command thread and record small original-source/delivery references. Judge the total source-to-command timeline with fresh awake/asleep driving gates, not an isolated model benchmark. Preserve failed attempts and prospectively frozen source bytes.",
+    "detection_method": "Native c2 source/physical/traffic/scoring failures and expiry traces; nonblocking worker/fault/clock/immutability checks; c3 two fresh source-bound passes,7445full Python passes and isolated timing",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "78d2b3d23866024f60b6014867ccbb5e34de5af8",
+    "commit_summary": "Bind a coupled forecast to the exact current controller input and original source row",
+    "issue": "The initial private predictor used a fixed50ms current control interval and an earlier input boundary; its first command could differ from the real recorded command even before predicting a future.",
+    "deduction_eliminated": "The final c3 forecasts reproduce original-row first throttle/brake within3.71e-9 across both display regimes. Counterfactuals remain unscored as actual execution; delayed results retain their original recording/native frame. No future-error or early-driving qualification is implied.",
+    "tracks_affected": [
+      "coupled_motion_prediction",
+      "longitudinal_owner_snapshot",
+      "model_validation_source_identity"
+    ],
+    "root_cause": "A copied speed owner and requested target omitted the exact interval, resolved feedforward routing, curvature, floor, grade and control-boundary state that determined the actual command.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Snapshot immediately before actual longitudinal control, after final target/feedforward resolution. Preserve source epochs and original recording/native identity through background delivery, verify immutable input/output hashes and reject misbound artifacts. Compare first commands at their original row before interpreting future error; retain the original identified plant sequence as a numerical compatibility witness.",
+    "detection_method": "Same-frame c1 audit; exact-input cadence tests, original-plant witnesses, late-delivery/hash/source-frame negatives and c3 original-row native forecast grading",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-11",
+    "commit": "d6c9dc4f161ef42e845730c0b14b0c456a591e82",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "o4_heavy_exit",
+      "coordination_braking_follow"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Bind motion predictions to native range and complete constructor configuration",
+    "issue": "The private predictor treated a60m ACC setting as the250m native radar range, and a sparse recording config as the complete predictor constructor input. Two-actor recorder padding also needed its explicit actual-count contract.",
+    "deduction_eliminated": "Candidate2 passes all six physical/source/uncertainty/comfort/scoring cells; original-command parity and producer configuration are source-bound. Its independent future envelope still fails eight samples in one cell; no admission or release qualification is claimed.",
+    "root_cause": "Controller configuration, producer sensor range, derived mutable configuration and sparse recorded projection have different owners/epochs and cannot substitute for one another.",
+    "process_stage": "design",
+    "process_sub": "source-contract-binding",
+    "prevention": "Bind the native producer default and source hashes, capture the complete initial constructor configuration before existing derived thresholds mutate it, preserve physical body truth on its physics clock, and verify actual actor counts. Qualify independently; retain failures and disjoint partitions.",
+    "detection_method": "Failed C1 holdout, native-source/configuration/clock diagnosis, count/padding/range/provenance regressions, six fresh C2 whole drives and independent error grading"
+  },
+  {
+    "date": "2026-12-11",
+    "commit": "d6c9dc4f161ef42e845730c0b14b0c456a591e82",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "o4_heavy_exit",
+      "coordination_braking_follow"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Keep baseline cancel ownership separate from new-maneuver braking demand",
+    "issue": "Applying the crossing imposed-braking veto to a canceled constant-lane fallback rejected ordinary existing ACC following even when a complete crossing candidate passed.",
+    "deduction_eliminated": "49focused assessment/admission/replay checks and7533full Python checks pass; development replay finds pre-window complete candidates in both regimes. Enabled driving remains unqualified.",
+    "root_cause": "The common assessor charged a baseline stay/cancel option for a new lane exposure or lowering request that it did not introduce.",
+    "process_stage": "design",
+    "process_sub": "duplicate-safety-owner",
+    "prevention": "Limit the distinction to a constant origin-lane path with a proven canceled production policy. Preserve whole-horizon body/road/lane containment. Keep the unchanged crossing/return braking limit and all current safety/confirmation/time owners; replay the same distinction independently.",
+    "detection_method": "Conditional readiness blocker diagnosis, canceled-policy and unknown-owner negatives, continuous body-collision negatives, native/JSON replay and full suite"
+  },
+  {
+    "date": "2026-12-13",
+    "commit_summary": "4bfe190: correct physical lead-speed profile constraints",
+    "issue": "Live and predicted profiles added closing-positive range rate to ego speed, fabricating slow pulling-away leads",
+    "deduction_eliminated": "Not yet established by fresh driving; code/source validation is separate",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "ACC following and lane-change production chain"
+    ],
+    "root_cause": "Velocity-profile consumers recomputed a sign convention instead of reusing the ACC physical lead-speed output",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Closing/receding/stopped/same-speed regressions plus live/predictor/current-harness parity; dated reproductions explicitly pin their historical producer",
+    "detection_method": "Saved-source exit replay and radar/ACC/profile signal trace",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "f7476a5a6ba2d464480212108d86f842eb31113b",
+    "commit_summary": "Preserve local displacement precision in native centered tangent",
+    "issue": "Asleep exit heading repeated despite continuously advancing native station, failing the existing quantisation lint.",
+    "deduction_eliminated": "No scoring claim from replay; exact old float replay reproduces 71/71 held headings; stable local displacement reduces existing staircase count from 30/195 to 2/195.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "connected exit branch"
+    ],
+    "root_cause": "Subtraction after rounding interpolated large world coordinates to float loses the small tangent-window displacement.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Test translation invariance and submillimeter displacement at representative large world coordinates; retain the original window and lint bars.",
+    "detection_method": "Retained whole-drive failure and exact native-float heading replay",
+    "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "f7476a5a6ba2d464480212108d86f842eb31113b",
+    "commit_summary": "Sustain left-lane traffic interaction stimulus without altering target lane",
+    "issue": "One of twelve required responding actors had 0.46s exposure, below the unchanged 0.5s gate.",
+    "deduction_eliminated": "Pending fresh evidence; no credit transferred.",
+    "tracks_affected": [
+      "o4_yield_behind_exit"
+    ],
+    "root_cause": "A 50m interruption among otherwise 25m spaced left-lane actors made the registered coverage stimulus marginal across regimes.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "Audit per-actor interaction exposure before freezing fixtures. Keep target-lane geometry, all actors and acceptance thresholds unchanged.",
+    "detection_method": "Exact per-actor timing from retained awake/asleep drives",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "db7d0539cc62bfbfd0071dd5cf29718f41c23505",
+    "commit_summary": "Stop live rejected departure evaluation after an original interval failure",
+    "issue": "Synchronous full rollouts continued beyond an already-proven candidate rejection, consuming the camera-control deadline.",
+    "deduction_eliminated": "Offline parity only:27original source snapshots preserved all decisions/full passing outputs. New rejected-path median13.54ms; physical cadence/exit validation pending.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "coordinated straight-root exit admission"
+    ],
+    "root_cause": "Live admission computed the entire private motion horizon before inspecting any interval failure.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Consume exact timeline intervals while producing them; preserve complete passing horizon/recovery and source-bound offline diagnostics. Test future ACC/estop endpoints after their own control resolution.",
+    "detection_method": "Retained enabled failure plus SHA-verified full JSON/snapshot replay and profiling",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "cf8128de34c6140c61443024e66a915abb181eb9",
+    "commit_summary": "Run independent origin-hold assessment concurrently for one exact current admission job",
+    "issue": "Full passing departure and recovery rollouts ran serially before command delivery; C3 still missed camera availability and the traffic exit.",
+    "deduction_eliminated": "Offline30original-source snapshots preserve full assessment/motion and all decisions; production passing latency median88.13ms to46.86ms. Fresh native outcome pending.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "coordinated straight-root admission"
+    ],
+    "root_cause": "Independent recovery shared the synchronous critical path despite depending only on the same immutable initial snapshot.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Prewarm bounded isolated calculation workers; bind exact full input/token/native frame/epoch/horizon, retain existing feedback deadline and original-source replay. Exercise stale/error/timeout/real shutdown before native capture.",
+    "detection_method": "Retained C3whole drive, original-source paired scheduling probes and real process cleanup test",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "716cd1b668c9d76e68a5aab15e529a9267eb123a",
+    "commit_summary": "Align producer continuation dispatch with the existing path domain and join idle workers",
+    "issue": "Producer dispatched a just-before-start continuation that the existing strict consumer rejected; idle process cleanup raced manager termination.",
+    "deduction_eliminated": "None claimed; fresh qualification pending",
+    "tracks_affected": [
+      "exits/yield_behind",
+      "braking_follow",
+      "available_gap"
+    ],
+    "root_cause": "Producer omitted the consumer lower path bound. Idle cleanup used asynchronous worker kill rather than joining already completed futures and manager.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/missing-boundary-guard",
+    "prevention": "Assert complete producer-consumer domain parity at exact start, just before start, continuation and end; verify actual spawned process lifecycle.",
+    "detection_method": "Retained C4 whole-drive model failure, SHA-verified original source replay and focused process lifecycle regression",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "f4fc34556e6032b392318b7fe14099e04acdde4c",
+    "commit_summary": "Move exact departure calculation to current-job workers and reproduce native width arithmetic",
+    "issue": "Strict replay compared differently rounded lane widths; primary forecast still ran on the control caller during enabled driving.",
+    "deduction_eliminated": "No new driving credit claimed; camera availability and complete release remain unqualified",
+    "tracks_affected": [
+      "yield_behind",
+      "available_gap",
+      "braking_follow"
+    ],
+    "root_cause": "Reader rounded source lane width directly instead of reproducing native float road width divided by lane count. Only independent recovery computation had left the control caller.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/source-arithmetic-and-work-dispatch",
+    "prevention": "Native producer arithmetic parity and exact-ULP negatives; real spawned both-branch tests, current-token/input/epoch/horizon/deadline corruption checks and saved-source parity before fresh native validation.",
+    "detection_method": "Retained C5 physical traffic exit, strict commit replay and per-frame calculation/expiry diagnostics",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "913353281de1bbc8cb1d11decc8b6efd4efc4e91",
+    "commit_summary": "Reduce exact coupled forecast numeric and validation overhead",
+    "issue": "Passing same-source forecasts still took about50.72ms and camera availability remained98.0143pct after worker isolation.",
+    "deduction_eliminated": "No native credit claimed; unloaded exact-result benchmark improves15.7081pct and fresh native qualification remains required",
+    "tracks_affected": [
+      "yield_behind",
+      "available_gap",
+      "braking_follow",
+      "shared longitudinal and path numeric primitives"
+    ],
+    "root_cause": "Repeated generic scalar dispatch, NumPy scalar arithmetic, invariant path/lane calculations, unused ceiling lookup and duplicate full-timeline validation consumed the delivery budget.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/duplicate-computation",
+    "prevention": "Profile complete candidate critical path against actual camera delivery; preserve original full traces/assessments and invalid-tail validation during optimization, then validate fresh native availability.",
+    "detection_method": "Retained C6 native failure, source-bound per-frame timing, profiling and sequential unloaded20snapshot/4passing-case comparison",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "d8c73cad6af2af12fdee13a79df8a74c4d725b5f",
+    "commit_summary": "Preserve actor validation while reducing repeated dispatch and lane geometry work",
+    "issue": "Traffic-exit camera delivery remains below qualification; C7 also retains an unrelated unobserved native sensor gap.",
+    "deduction_eliminated": "No native credit; exact full saved-source trajectory/assessment parity established",
+    "tracks_affected": [
+      "yield_behind",
+      "available_gap",
+      "braking_follow",
+      "route yield actor validation"
+    ],
+    "root_cause": "Repeated strict actor checks discarded converted scalars; immutable lane geometry was repeatedly revalidated in each forecast interval.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/duplicate-computation",
+    "prevention": "Require real source-packet parity and native gates; abandon optimizations refuted by measurement and retain every failed drive.",
+    "detection_method": "Retained native failures, original full-input profiling, invalid actor regression and native coroutine probe",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-14",
+    "commit": "dc407640ccfa8d3ce3e43661d3fe90cbb5e78830",
+    "commit_summary": "Compile the exact private actor update and strict endpoint checks",
+    "issue": "C8 physically exits but camera-command availability98.2447% remains below99%",
+    "deduction_eliminated": "Offline parity and unit-fixture timing only; native delivery improvement unproven",
+    "tracks_affected": [
+      "yield_behind",
+      "available_gap",
+      "braking_follow",
+      "compiled prediction source identity"
+    ],
+    "root_cause": "Profile identifies repeated Python actor update and validation work; this does not establish the sole cause of native expiration",
+    "process_stage": "implementation",
+    "process_sub": "implementation/repeated-dispatch",
+    "prevention": "Verify exact scalar/fallback behavior and source/binary identity before fresh qualification; preserve all existing gates and failed native attempts",
+    "detection_method": "Original command-clock expiry fixture, production-chain profiling and bitwise parity checks",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-14",
+    "commit_summary": "Publish camera control before same-input exit assessment (C10,325475b)",
+    "issue": "Qualified admission waited before current camera control publication; C9 retained98.5586%native availability below99%.",
+    "deduction_eliminated": "Native improvement unproven;35staging checks and required local runtime checks pass. Fresh six models/enabled/CI pending.",
+    "tracks_affected": [
+      "o4_yield_behind_exit"
+    ],
+    "root_cause": "Control publication scheduled after synchronous current-input assessment; scalar optimization did not close delivery gate. No sole-cause claim.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Publish current-source control before private pre-control assessment; exact source/first-command/deadline ownership and single-step ordering harness.",
+    "detection_method": "C9native command trace/admission overlap plus deterministic real-dispatcher wait-before-send witness",
+    "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-12-15",
+    "commit_summary": "Separate logical lane decisions from sent command targets (C11,54dd337)",
+    "issue": "C10 recorded post-send commit state with the already-sent lane1 target, yielding false1\u21921decision/path replay.",
+    "deduction_eliminated": "46focused and7773fullPython checks pass; native improvement unproven until fresh model/CI/enabled checks.",
+    "tracks_affected": [
+      "o4_yield_behind_exit"
+    ],
+    "root_cause": "One telemetry field conflated a published command target and later planner decision destination.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Stamp actual target at send; independently record decision target; exercise real camera\u2192productionwriter\u2192HDF plus original path corruption gates.",
+    "detection_method": "Original C10 native report and source-hashed actual-decision/admitted-path comparison; event-only diagnostic replay",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "dd5b6cc0e8232998978beab93664d742156459f9",
+    "commit_summary": "Separate current-gap preparation confirmation from fresh full-trajectory exit departure authority",
+    "issue": "Blocked future candidates clear the shared permission flag despite continuous safe current measured gaps; native C11 never commits",
+    "deduction_eliminated": "C11 zero-commit/no-exit failure resolved prospectively: four C12 matched traffic-exit arms PASS with all original gates; full B05 release remains pending",
+    "tracks_affected": [
+      "yield_behind",
+      "B05 supported exit coordination"
+    ],
+    "root_cause": "Current-gap confirmation and fresh future-trajectory departure authority shared a permission/reset signal",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Explicit departure-required gate, measured-gap confirmation telemetry/history audit and preconfirmed real-dispatcher veto regressions",
+    "detection_method": "Original C11 native source-bound timeline and old-source causal unit failures",
+    "detection_delay_iterations": 0,
+    "validation": "Six fresh model checks/33620 correlated observations/zero envelope violations; awake/asleep enabled/off physical exit, source replay, confirmation audit, camera >=99%, all five uncertainty metrics 100%; runtime CI291 PASS"
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "94d2835ac3531ebf5793f8c0c0f3c41a43f8b9de",
+    "commit_summary": "Apply native radar selection and visibility in private exit forecast",
+    "issue": "Future ACC always saw the nearest candidate even when native radar had no return; faster rear-actor coverage exposed unqualified ego forecast errors",
+    "deduction_eliminated": "Unknown; fresh model and driving qualification pending",
+    "tracks_affected": [
+      "fast_rear_future_unsafe",
+      "braking_follow",
+      "yield_behind",
+      "available_gap"
+    ],
+    "root_cause": "Private radar proxy omitted native visibility and geometry, preserving an ACC lead across real detection losses",
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "prevention": "Native-law component and causal ACC regressions plus fresh independent model error-envelope checks",
+    "detection_method": "Retained native drive domain audit, future-error analysis, radar component parity and failing no-return regression",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "d7cfd59445e448feb67c2f1b477275f4850cb977",
+    "deduction_eliminated": "Focused checks pass; native/model/CI outcome pending",
+    "process_stage": "design",
+    "detection_delay_iterations": 0,
+    "commit_summary": "Drain live HDF writer before recorder close",
+    "issue": "CI293 saved zero final throttle after writer join timed out and file closed during write",
+    "tracks_affected": [
+      "recording lifecycle"
+    ],
+    "root_cause": "Finite writer join was treated as completion",
+    "process_sub": "signal-routing",
+    "prevention": "Real blocked-writer regression, explicit drain and error propagation",
+    "detection_method": "Actual CI293 failure and two old-source failing regressions",
+    "validation": "C16 full 7799 PASS, isolated timing/scoring/comfort/fresh Unity51 PASS, six fresh models33096 correlated qualified points zero violations, actual CI294 PASS; enabled fast-rear refusal exercised but exit NOT_MET, retained"
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "d7cfd59445e448feb67c2f1b477275f4850cb977",
+    "deduction_eliminated": "Focused checks pass; native/model/CI outcome pending",
+    "process_stage": "design",
+    "detection_delay_iterations": 0,
+    "commit_summary": "Prepare exact per-image projection constants and poses",
+    "issue": "Camera geometry contributes measured per-frame CPU time during strict delivery budgets",
+    "tracks_affected": [
+      "camera lane feedback",
+      "B05 exit coordination"
+    ],
+    "root_cause": "Repeated fixed camera/gravity and identical pose transformations within one image fit",
+    "process_sub": "implementation",
+    "prevention": "Fit-local context, unchanged numeric association and 3600 bit-exact projection cases",
+    "detection_method": "1893-cycle native diagnostic followed by paired output-equivalent component benchmark",
+    "validation": "C16 full 7799 PASS, isolated timing/scoring/comfort/fresh Unity51 PASS, six fresh models33096 correlated qualified points zero violations, actual CI294 PASS; enabled fast-rear refusal exercised but exit NOT_MET, retained"
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "d7cfd59445e448feb67c2f1b477275f4850cb977",
+    "deduction_eliminated": "Focused checks pass; native/model/CI outcome pending",
+    "process_stage": "design",
+    "detection_delay_iterations": 0,
+    "commit_summary": "Retain suppressed command cause identity without fresh authority",
+    "issue": "C15 asleep braking trace loses causal command identity before camera expiry",
+    "tracks_affected": [
+      "native command provenance"
+    ],
+    "root_cause": "Generic stale suppression cleared identity needed by later deadline event",
+    "process_sub": "signal-routing",
+    "prevention": "Fresh native cases for stale-then-expiry and subsequent fresh-command restoration",
+    "detection_method": "Actual row1077 failure and original native trace source audit",
+    "validation": "C16 full 7799 PASS, isolated timing/scoring/comfort/fresh Unity51 PASS, six fresh models33096 correlated qualified points zero violations, actual CI294 PASS; enabled fast-rear refusal exercised but exit NOT_MET, retained"
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "cea9a4680094f05e948d72c03c8f31bdcba3f47b",
+    "commit_summary": "Use a finite transient behind-slot for a lead at or above free-flow speed",
+    "issue": "The equilibrium denominator clamp places a faster-car gap hundreds of metres behind it, preventing a reachable yield proposal",
+    "deduction_eliminated": "Four old-source regression failures resolved; 164 focused checks pass, fresh native qualification pending",
+    "tracks_affected": [
+      "fast_rear_future_unsafe",
+      "B05 exit gap search"
+    ],
+    "root_cause": "A steady equal-speed following objective was applied to an opening lead when ego is already at its free-flow ceiling",
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "prevention": "Equal/faster-lead reachable-slot and IDM-demand regressions plus current-follower and clear-gap controls; independent fresh model and enabled exit checks",
+    "detection_method": "Retained C16 enabled drive, exact original JSON/HDF source timeline and old-source failing regressions",
+    "detection_delay_iterations": 0,
+    "validation": "C17 full7805/isolated/scoring pass, six fresh models31296 correlated points zero errors, actualCI295PASS. Original fast-rear whole-drive physicallyPASS, additional named-rear attributionNOT_MET; closerD18NOT_MET. All artifacts retained."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "71241df5bcbe991e3d1ad90d8efeb9eb0a84f14f",
+    "commit_summary": "Consistent current/future driver physics and synchronized yielding reference",
+    "issue": "Current-gap follower IDM used ego desired12 for a native rear driver whose current desired15 was already used by the future model.",
+    "deduction_eliminated": "No native driving credit yet; existing scoring/comfort gates preserved",
+    "tracks_affected": [
+      "fast_rear_close_approach",
+      "o4_yield_behind_exit",
+      "braking_follow"
+    ],
+    "root_cause": "Missing same-actor driver preference through native current-lane table and replay.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Pair gap/speed/current desired from the same native actor; explicit versioned complete source and source-bound qualification.",
+    "detection_method": "Original D18 frame369 native/HDF replay; old-source failing regressions",
+    "detection_delay_iterations": 1,
+    "validation": "C19 full7837/isolated/scoring/freshUnity55PASS and actualCI296PASS. First shadow physicalPASS/camera99.6638/all5sigma100; modelNOT_MET515component violations from one source372 among5003points; five other models/allenabledUNRUN.63artifacts retained; C20 isolates negative-reference-reset flaw."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "71241df5bcbe991e3d1ad90d8efeb9eb0a84f14f",
+    "commit_summary": "Consistent current/future driver physics and synchronized yielding reference",
+    "issue": "Yield matching reference accumulated behind a stronger speed ceiling and jumped on release.",
+    "deduction_eliminated": "No native driving credit yet; existing scoring/comfort gates preserved",
+    "tracks_affected": [
+      "fast_rear_close_approach",
+      "o4_yield_behind_exit",
+      "braking_follow"
+    ],
+    "root_cause": "Private reference state was not synchronized with the actually applied stronger cap.",
+    "process_stage": "design",
+    "process_sub": "state-discretization",
+    "prevention": "Keep private matching target/state synchronized to applied normal cap and verify release under existing acceleration/jerk limits.",
+    "detection_method": "Deterministic held/drop/release test; old-source7.4-to12 jump",
+    "detection_delay_iterations": 1,
+    "validation": "C19 full7837/isolated/scoring/freshUnity55PASS and actualCI296PASS. First shadow physicalPASS/camera99.6638/all5sigma100; modelNOT_MET515component violations from one source372 among5003points; five other models/allenabledUNRUN.63artifacts retained; C20 isolates negative-reference-reset flaw."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "2dd4af7972ec2194dfba46d889e1a986bb8ae903",
+    "commit_summary": "Preserve valid negative yielding-reference acceleration during stronger-limit synchronization",
+    "issue": "C19 repeatedly reset braking progress when a normal ACC cap fell slightly; one keep forecast stayed near8 while actual ego slowed to6.",
+    "deduction_eliminated": "No native qualification credit yet; unchanged physical/model/scoring gates",
+    "tracks_affected": [
+      "awake_yield_behind",
+      "fast_rear_close_approach",
+      "braking_follow"
+    ],
+    "root_cause": "Ceiling synchronization zeroed negative acceleration as well as unserved positive acceleration, stalling the private braking ramp at one jerk increment.",
+    "process_stage": "implementation",
+    "process_sub": "wrong-formula",
+    "prevention": "Directional state synchronization with dynamic falling-limit regressions and unchanged ceiling-release/jerk checks",
+    "detection_method": "Fresh C19 model qualification failure; HDF/JSON source372 timeline, then four failing old-source regressions",
+    "detection_delay_iterations": 0,
+    "validation": "C20 full7837/isolated/scoringPASS plus4restored rendering smokes, six fresh models31577correlated points zero violations, actualCI297PASS. Enabled fast-rear named367/latercommit548/physicalexitPASS, camera99.9407/all5sigma100; second control physicalPASS butSpeed88.8114/hazardUNEXERCISED, twelvearmsUNRUN.8raw/518artifacts verified."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "8f034c208d320e036f11ab23d443446c31c58c3e",
+    "commit_summary": "Keep ordinary progress when already passing target-lane traffic",
+    "issue": "Behind-only gap creation slowed ego from12 toward6 although all target-lane cars were already behind and moving9; ordinary speed opens a safe gap sooner.",
+    "deduction_eliminated": "Original SpeedCompliance88.8114 failure retained; native improvement pending, scoring limits unchanged",
+    "tracks_affected": [
+      "ordinary_gap_control",
+      "follower_limited_yield"
+    ],
+    "root_cause": "Optional route slowdown was selected without considering an already progressing ordinary-speed opportunity.",
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "prevention": "Current-source bounded ordinary-progress choice with unknown/fast/front/selected-pair negatives and explicit fresh branch coverage in both display regimes",
+    "detection_method": "C20 native control failure; HDF source285 current geometry and source-bound projection, three failing old-source regressions",
+    "detection_delay_iterations": 0,
+    "validation": "All8freshmodelsPASS37416correlatedfuturepoints/0violations; exactCI298PASS. EnabledfastrearNOT_MET0commit/noexit, camera99.8468%,all5sigma100%,actual named rear witness371. Speed preparation begins1.26s after that risk. All9raw/713artifacts retained;13other safety armsUNRUN; no unchanged retry. Original missing risk3 grading setup restored through explicit offline addendum without source/raw/gate changes."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "7c979b7c5e7b3d666f4f16904b15155a5d2238e5",
+    "commit_summary": "Prepare an exit gap before a currently closing rear makes the measured gap unsafe",
+    "issue": "Full departure sees named future rear risk while the current-gap-only speed owner waits1.26s longer; the later supported opportunity is missed.",
+    "deduction_eliminated": "No native qualification credit yet; every existing physical/model/scoring gate remains",
+    "tracks_affected": [
+      "fast_rear_close_approach",
+      "braking_follow",
+      "ordinary_gap_control"
+    ],
+    "root_cause": "A safe current MOBIL gap short-circuited speed preparation despite a closing follower becoming unsafe inside the existing maneuver horizon.",
+    "process_stage": "design",
+    "process_sub": "state-discretization",
+    "prevention": "Source371 regressions, current-speed closing-rear projection within existing bounds, explicit prospective branch coverage and unchanged full admission/recovery checks",
+    "detection_method": "Fresh enabled C21 failure and HDF/JSON source371 versus396 timeline; reject two origin-lead-only diagnostic variants before qualification",
+    "detection_delay_iterations": 2,
+    "validation": "Ten fresh models PASS46407future observations/zero violations; exact CI299PASS. Fastrear,ordinary,recovery(road-plane grading correction),blocked,late safetyPASS. Default heavy available-gapNOT_MET0commit/noexit with434originlead12 braking vetoes, camera99.1875%,all5sigma100%. All16raw/1102artifacts verified;8unrun. Original grades/coverage-binding failures retained."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "cdbb8250227733b5e3a6bbc90432b13a48553586",
+    "commit_summary": "Retain origin-lane forward lead while the angled body still overlaps that lane",
+    "issue": "Rounded centre-lane association discards the origin-lane lead midway through a lane change, changing longitudinal prediction while the body still occupies the old lane.",
+    "deduction_eliminated": "No new native driving credit yet; all original timing/model/physical/scoring gates unchanged",
+    "tracks_affected": [
+      "default_heavy_available_gap",
+      "forward_radar_lane_change"
+    ],
+    "root_cause": "A discrete centre-lane proxy replaced continuous body occupancy in native selection/confidence and the mirrored predictor.",
+    "process_stage": "design",
+    "process_sub": "state-discretization",
+    "prevention": "Rotated rectangular-footprint association in both producer and predictor; signed/yawed/cleared-body/visibility regressions and prospectively bound native coverage",
+    "detection_method": "Fresh C22 failed heavy exit HDF and JSON causal timeline; original source136 forecast loses lead12 at offset1.8365m",
+    "detection_delay_iterations": 0,
+    "validation": "14freshmodelsPASS68544future observations/0violations; exact runtimeCI300PASS;14safety and4matched120s blocked-lane drivesPASS awake/asleep. Both dense exits physically complete; minimumcamera99.565007%,all5sigma at least100.000000%. All33raw/ sealed artifacts byte-verified. Original failed QA controls retained/uncredited. FullB05 remains pending; no merge/default promotion."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "1dc97672aff02aa566a660828f09e523547ee493",
+    "commit_summary": "Qualify native lead retention with native-time evidence and a complete traffic fixture",
+    "issue": "Additional sensor control assumed an exact-zero lane centre, treated authored lane labels as measured lanes, relied on periodic forecast starts during a short transient, and initially omitted a rear actor required by the traffic contract.",
+    "deduction_eliminated": "No driving/visibility/physical gate changes; complete additional native/traffic coverage now passes",
+    "tracks_affected": [
+      "native_body_lead_control",
+      "default_heavy_available_gap"
+    ],
+    "process_stage": "testing",
+    "process_sub": "missing-coverage",
+    "root_cause": "Coverage was bound before checking its full physical contract and measurement cadence.",
+    "prevention": "Read the complete grader before freezing fixtures; use measured geometry and native epochs, require scored support from two qualified full forecasts, and preflight front/rear/ego-following coverage.",
+    "detection_method": "Retained original helper exception, unmet source-start coverage and failed two-car traffic control; corrected19/28/18helper checks and fresh three-car controls",
+    "detection_delay_iterations": 3,
+    "validation": "14model/18drivingchecksPASS; all original failures and unrun arms retained; no unchanged native retry or error-bound calibration"
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "6b1b5d35b51fa4cd66840cb56cb975b5b164ce53",
+    "commit_summary": "Bound nearby-driver responses and exclude their changing preferences from fixed-speed admission",
+    "issue": "Signal-driven preferred-speed changes invalidate the fixed-desired-speed domain and the old nondecreasing-preference free-road invariant.",
+    "deduction_eliminated": "No ego safety/scoring or forecast error thresholds changed; responsive traffic remains experimental with no new exit authority.",
+    "tracks_affected": [
+      "response_off",
+      "response_open",
+      "response_hold",
+      "response_close"
+    ],
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "root_cause": "The former surrounding-driver model had no bounded response to an observable ego indication; model identity also omitted the actual actor follower/configuration sources.",
+    "prevention": "Keep latent driver traits audit-only, record same-epoch public observations, derive braking-lag bounds from IDM and declared preference-rate limits, source-bind native actor dynamics and reject unqualified new departures.",
+    "detection_method": "Source review,105/112fresh native checks, retained count/historical-source/EditMode fixture failures,104affected and7904full Python regressions",
+    "detection_delay_iterations": 0,
+    "validation": "112native,7904Python,4isolated timing+existingXPASS,66golden,10grader and5SSD guards PASS. Fresh native world-mechanism drives and uncertainty/integration remain pending."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "9174da4ce65d66d136524f651e69da0fbd8da4c4",
+    "commit_summary": "Correct real-prefab indicator meter frame and retain a probe-only world experiment",
+    "issue": "A unit-scale stand-in missed the actual1.85x1x4parent scale; the reserved signal-command API was premature without accepted/expiry receipt coupling.",
+    "deduction_eliminated": "No driving/scoring/error-policy changes. All predecessor builds remain unlaunched; native driving commands/payload match C23.",
+    "tracks_affected": [
+      "response_off",
+      "response_open",
+      "response_hold",
+      "response_close"
+    ],
+    "process_stage": "implementation",
+    "process_sub": "wrong-frame",
+    "root_cause": "Meter-valued visual geometry was authored in a scaled local frame, and the first slice exceeded its needed command-integration boundary.",
+    "prevention": "Instantiate the actual prefab at multiple headings; check world dimensions, visible exterior faces and footprint; integrate future signals only through accepted command receipts.",
+    "detection_method": "Pre-acquisition source/prefab review and115fresh native tests including real visual-mesh bounds",
+    "detection_delay_iterations": 0,
+    "validation": "Final7904Python/115native/4isolated timing+existingXPASS/66golden pass. No native drive acquired/retried. New-head CI and full120s matched mechanism drives remain pending."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "2506f13bdc45c0243dd99af6954da27e339649c2",
+    "commit_summary": "Validate native probe against authored geometry before traffic spawn",
+    "issue": "A valid3-lane probe was rejected against the reporter's temporary2-lane startup default, aborting actor spawn; the recorded control had0cars on2716frames.",
+    "deduction_eliminated": "No gate changes; zero-actor capture remains failed/unqualified and7arms remain unrun.",
+    "tracks_affected": [
+      "response_off",
+      "response_open",
+      "response_hold",
+      "response_close"
+    ],
+    "process_stage": "implementation",
+    "process_sub": "wrong-frame",
+    "root_cause": "Configuration validation used a not-yet-initialized runtime reporter instead of authored track geometry.",
+    "prevention": "Validate authoring inputs before state mutation; test the complete3-actor spawn path while reporter layout is still default. Validate complete Python route constructors before native acquisition.",
+    "detection_method": "Original actor-count grade raised; native player log and complete HDF arrays showed0actors; real-spawn121native regression checks",
+    "detection_delay_iterations": 0,
+    "validation": "7904Python/121native/4timing+existingXPASS/66golden PASS. Independent player/backup:189files,215build inputs+1native test fixture. New-head CI/fresh driving pending; raw failed attempts retained."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "e39cdf9e07147d138d0ed443f82367e8d05334c5",
+    "commit_summary": "Render vehicle signal lenses only toward exterior traffic",
+    "issue": "The new all-sided amber cube appeared among right-lane paint fit points when blinking; the real3-actor control failed camera availability and score gates.",
+    "deduction_eliminated": "Native geometry regression fixed; original failed drive retained and fresh driving impact still pending.",
+    "tracks_affected": [
+      "driver_gap_response_c24_off",
+      "driver_gap_response_c24_open",
+      "driver_gap_response_c24_hold",
+      "driver_gap_response_c24_close"
+    ],
+    "root_cause": "A primitive emissive box included inward/top faces visible from the camera inside the actual scaled car prefab; nearby-driver visibility alone did not catch own-camera interference.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Verify outward lens surfaces from both external observers and actual own camera at both signal sides and rotated actual-prefab poses, then require original full driving gates.",
+    "detection_method": "Original native images with stored lane fit points, causal reason timeline, canonical cadence report and actual-prefab triangle-facing regressions",
+    "detection_delay_iterations": 0,
+    "native_validation_outcome": "All8fresh targeted world-mechanism cases PASS awake/asleep on runtime1a400ed/CI305; no response-aware exit authority.",
+    "native_evidence": "data/reports/o4_driver_gap_response_c24_2026_12_16/outcome/summary.json"
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "9947b6a7dc9497d5f682b9956898f18f5ae5a7ed",
+    "commit_summary": "Model uncertain driver responses and gate coordinated departures",
+    "issue": "The bounded response world had no planner-safe uncertain motion model or accepted-indication history; the old current-gap adapter also exposed native driver preference.",
+    "deduction_eliminated": "No native score or exit improvement claimed; implementation and targeted regressions only.",
+    "tracks_affected": [
+      "C25 response prediction design",
+      "future response-aware traffic exits"
+    ],
+    "root_cause": "Fixed-preference prediction and gap confirmation did not represent delayed conditional driver response and actual own indication ownership.",
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "prevention": "Keep all conditional modes with private owners; test hidden-field poisoning through actual confirmation/staging, full departure/cancellation and one original source/deadline; qualify independently before authority.",
+    "detection_method": "Native law corpus, real production-route fixtures, complete conditional safety tests, common command/HDF round trips",
+    "detection_delay_iterations": 0,
+    "validation": "143 native PASS; 68 affected runtime/writer checks PASS; full regression/isolated timing/golden/CI/native design in progress; native departure prohibition retained."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "46a2ffb46fe6a4e365de9e73980cf0c1eb1f5a6d",
+    "commit_summary": "Guard response indication metadata before lane initialization",
+    "issue": "The new shared indication request assumed a lane model already existed during startup and could reuse an older response epoch after source loss.",
+    "deduction_eliminated": "Preflight correction only; no native driving credit claimed.",
+    "tracks_affected": [
+      "C25 response-prediction startup and source loss"
+    ],
+    "root_cause": "Shared command metadata is also emitted before camera lane initialization and during unavailable observation transitions.",
+    "process_stage": "implementation",
+    "process_sub": "wrong-config",
+    "prevention": "Test absent/None lane state and require the current response/camera epoch before a fresh signal request.",
+    "detection_method": "Common writer preflight and explicit startup/source-loss regressions",
+    "detection_delay_iterations": 0,
+    "validation": "Earlier full implementation8144Python/143native/isolated timing/66golden PASS; final guarded-source full regression and CI pending. Native source unchanged; no native captures attempted."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "1e394de6de2398ad9b2ae97a050772c7755ca326",
+    "commit_summary": "Bind response forecasts to current indication and cancellation",
+    "issue": "An idle conditional forecast cannot predict a future unannounced own signal; executed recovery must cancel the old intention at its source.",
+    "deduction_eliminated": "Prospective contract correction before any native acquisition; no data or original errors filtered.",
+    "tracks_affected": [
+      "C25 current-episode model design",
+      "future recovery qualification"
+    ],
+    "root_cause": "Current-source conditional intent and actual recovery cancellation were not explicit in the new observation sampler.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Register current-episode source eligibility before acquisition, keep every eligible future error, and test actual recovery cancellation independently of path completion.",
+    "detection_method": "Pre-acquisition conditional-execution review and 74 real model/route/source/validation regressions",
+    "detection_delay_iterations": 0,
+    "validation": "74 affected checks PASS. Required final-source full local/CI checks pending; native source/player unchanged; no native captures attempted."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "df23bbd8a5effdeb49eade8d2bb7bf2b2816d453",
+    "commit_summary": "Preserve response history across bounded same-body position refinements",
+    "issue": "The first native design drive passed physical and mechanism gates but emitted zero model forecasts because a tiny same-epoch camera station refinement latched prediction unavailable.",
+    "deduction_eliminated": "No native model or exit success claimed. Original failure and raw recording retained.",
+    "tracks_affected": [
+      "C25 opening-response native design",
+      "same-body camera refinements"
+    ],
+    "root_cause": "The new history equated an assisted estimate revision with a change to immutable native body state.",
+    "process_stage": "design",
+    "process_sub": "state-discretization",
+    "prevention": "Separate estimate revisions from elapsed physics, intersect the original same-body source intervals, preserve every native kinematic/indication check, and regress with the actual failed native rows.",
+    "detection_method": "Original HDF reason timeline and causal history replay:181same-body refinements, max5.47e-9m; native fields unchanged.",
+    "detection_delay_iterations": 0,
+    "validation": "187 affected checks PASS; full regression/CI and corrected fresh model captures pending. Native source/player unchanged; no threshold relaxed. Follow-up: corrected runtime f527385/CI309 PASS; full8166 plus4restored report checks,isolated timing,66golden/comfort and28capture guards PASS. Six fresh read-only native-probe checks PASS awake/asleep:61,002correlated future comparisons,zero original-envelope violations. No independent model or new exit authority; original failed capture retained."
+  },
+  {
+    "date": "2026-12-17",
+    "commit": "4fa2804b9cc9d8e445e85eea56f85400ae49d1aa",
+    "commit_summary": "Keep fresh own signal intention independent of prediction observation ordering",
+    "issue": "First actual-command development drive repeatedly cancelled/restarted the signal despite valid own camera support;model envelope failed.",
+    "deduction_eliminated": "Awake targeted signal correction confirmed;no screen-off,independent model,new speed/departure or B05 qualification credit.",
+    "tracks_affected": [
+      "C26 accepted-command signal-only opening behind",
+      "future actual-command signal development"
+    ],
+    "root_cause": "Signal-only intention was gated on prediction-observation and route-row readiness,so publication ordering could emit fresh explicit cancellations.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Keep own intention owned by fresh own camera/control state;independently validate prediction history and departure authority. Regress actual fresh-source data under lagged/unavailable prediction ordering.",
+    "detection_method": "Native actual-transition/journal analysis:160actual transitions vs4planned,79fresh camera-eligible cancellation requests during signal-on;four pre-fix ordering regressions fail.",
+    "detection_delay_iterations": 0,
+    "validation": "296affectedPASS;full/CI and corrected fresh native checks pending. Native/controller/CNN/thresholds unchanged. Follow-up runtime a7c3b16/CI312:full8239,timing,66golden PASS;three awake native command cases PASS22080correlatedpoints/zero violations andexactly4transitions each underregistered v3;42evaluator guards. Three screen-off cases pending active Jump Desktop. Original failed drive and v2 false echo mismatch preserved."
+  },
+  {
+    "date": "2026-12-17",
+    "commit": "d049c57c020cac2bc1d481b94e61aeafa70ee53f",
+    "commit_summary": "Add bounded keep-lane speed preparation with complete future speed-policy parity",
+    "issue": "Signal-only development does not exercise the evolving ego slowdown, finite request expiry or dynamic road budget needed before traffic-exit integration.",
+    "deduction_eliminated": "None claimed;389focused/8290full checks pass;fresh native and independent qualification pending.",
+    "tracks_affected": [
+      "C27 response speed-preparation laboratory",
+      "B05 traffic-exit coordination"
+    ],
+    "root_cause": "A new speed-preparation experiment needs an explicit source-bound owner and the same current-kinematics policy/budget in each conditional forecast.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Bind development authority, window, speed policy, source/world identity and complete conditional physical forecasts prospectively;verify live resolver,ACC,rear safety and expiry.",
+    "detection_method": "Code-path audit and actual runtime-to-speed-resolver/private forecast integration checks;original budget AST equality.",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-17",
+    "commit": "84dacbd7f6bb2a99eff0a41b47f165fb71ba34f1",
+    "commit_summary": "Keep bounded speed preparation on fresh data after response-history loss",
+    "issue": "C27 held-response native case physically passes but402future speed comparisons fail after a240ms source gap latches history unavailable and permanently clears experimental speed preparation.",
+    "deduction_eliminated": "None yet;fresh corrective model/driving evidence pending. Original failed drive retained.",
+    "tracks_affected": [
+      "C27 held-response controlled slowdown",
+      "future bounded speed preparation"
+    ],
+    "root_cause": "The latent-response observer owned admission to a speed proposal that only needs complete current kinematics. Fresh own state could not restore the proposal.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Separate current source and causal-history owners;reproduce actual gap,retain exact speed/cadence/source negatives and keep forecast unavailable after history loss.",
+    "detection_method": "Frozen native future-error/source journal correlation;before-fix gap regression fails;new recovery and exact domain guards pass.",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-17",
+    "commit": "71c97b4741da1d2b4435e485a6cba6288b0960ac",
+    "commit_summary": "Feed buffered native observations into passive response history",
+    "issue": "Corrected C27 opening case drives safely withzeroerrors/2121points butloseslaterphase/expirycoverage whencontroller220ms gap skipsfiveactualsamples alreadyadmittedforown camera.",
+    "deduction_eliminated": "No fresh qualification claimed;17new guards and92existing checks pass;full/CI/native pending.",
+    "tracks_affected": [
+      "C27 bounded speed preparation",
+      "response-observer source ingestion"
+    ],
+    "root_cause": "Response history was owned by controller cadence rather than actual admitted native observations.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/missing-wiring",
+    "prevention": "Observe every eligible real buffered receipt atits owncamera/bodyepoch;keep originalgap/domain/uncertainty/actual-event checks and test missing/future/conflicting data.",
+    "detection_method": "Retained native frame1560:five measured samples admittedforcamera,zero response continuation after69.399975to69.619975;old-wiringcontrol reproducesgap withsamefiveinputs.",
+    "detection_delay_iterations": 0,
+    "validation_checkpoint": "Runtime46d165f/CI317 PASS;full8312/affected424/timing/66goldens/59helpers PASS. Two fresh awake120s opening/holding drives PASS12000correlatedpoints/zero violations,complete phase/expiry coverage;minimumcamera99.7263%,all5sigma100. Next comparison acquisition invalid after new remoteconnections and real native own-sensor gap;diagnostic physical/model/coverage fail,raw retained. FiveC27cells andthreeC26screenoff unrun. No retry/replacement,independent qualification,departure/B05 completion or promotion. All1558source and103raw/sidecar hashes verified.",
+    "completed_design_validation": {
+      "runtime_head": "46d165f9f904f4636874f667d728dfa094fb3cdd",
+      "runtime_ci": 317,
+      "passed_cases": 8,
+      "future_comparisons": 48960,
+      "violations": 0,
+      "display_regimes": [
+        "awake",
+        "asleep"
+      ],
+      "minimum_camera_pct": 99.12120102526546,
+      "all_original_gates_pass": true,
+      "interrupted_original_retained": true,
+      "exclusive_remote_causality_proven": false,
+      "physical_departure_or_independent_qualification": false
+    }
+  },
+  {
+    "date": "2026-12-18",
+    "commit_summary": "Preserve straight-road prediction context and committed continuation",
+    "issue": "The first C29 moving case physically changed lanes but failed qualification: absent straight-road production profiles/odometer, lossy recorded source configuration and experiment horizon rejecting normal target-lane continuation.",
+    "deduction_eliminated": "No driving or qualification credit claimed; first moving case remains NOT_MET and all five other cases stopped.236 affected Python and169 fresh native checks pass; fresh driving still required.",
+    "tracks_affected": [
+      "response_departure_c29_runtime_pins_open_on",
+      "positive-length straight roads"
+    ],
+    "root_cause": "Production profile loader incorrectly required curves, a filtered dashboard snapshot was used as a full source configuration, and native completion compared selected lane with spawn lane while an experimental horizon expired committed-path commands.",
+    "process_stage": "implementation",
+    "process_sub": "missing straight-geometry context and wrong execution/source ownership",
+    "prevention": "Exercise actual production straight-road loading and direct-clock odometry; round-trip real recorder metadata through independent replay with missing/mutated source negatives; continue native commands beyond experiment horizon with current deadline checks.",
+    "detection_method": "Fresh native210s capture, original graders, raw JSON/source analysis and affected regression tests",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-18",
+    "commit_summary": "Respect native metric posted limits in production speed profiles",
+    "issue": "Preflight showed a12m/s profile on a native9m/s C29 road: the production reader ignored canonical metric speed_limit.",
+    "deduction_eliminated": "No fresh drive launched; unlaunched continuation draft retired.47 affected profile checks pass; new full and fresh driving remain required.",
+    "tracks_affected": [
+      "response_departure_c29_continuation_open_on",
+      "native metric posted-limit roads"
+    ],
+    "root_cause": "Python recognized mph aliases only although TrackLoader accepts metric and imperial canonical fields.",
+    "process_stage": "implementation",
+    "process_sub": "cross-language unit/field contract mismatch",
+    "prevention": "Use native metric authoring in the real straight-road loader regression; cover mixed-unit segment overrides, authoring order and inheritance.",
+    "detection_method": "Prospective configuration and production profile preflight before native acquisition; one pre-fix real-loader test fails",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-18",
+    "commit_summary": "Score heading suppression from the proven active control writer",
+    "issue": "C29 body/model/source/signal checks passed but SignalIntegrity92.056 counted a pursuit heading gate that does not act on direct MPC heading state.",
+    "deduction_eliminated": "Diagnostic-only7.943925-point false heading penalty; all other seven layers/raw hash identical.39 focused checks pass; final scorer CI/regrading/remaining cases required before credit.",
+    "tracks_affected": [
+      "response_departure_c29_metric_limit_open_on",
+      "proven direct-heading linear-MPC rows"
+    ],
+    "root_cause": "Approach curvature included the lane-change path while heading suppression still read a bypassed perception-reference PP gate.",
+    "process_stage": "tooling",
+    "process_sub": "active-writer provenance mismatch",
+    "prevention": "Require complete aligned bypass/regime/full-blend/direct-feedback/finite-heading/nonfallback metadata; leave all unknown/PP/transition sources legacy, report raw gate, add actual107-row witness, rollback, viewer/lint parity.",
+    "detection_method": "Original grade plus actual camera/MPC input and active-writer source trace, separate offline revalidation",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-18",
+    "commit_summary": "Keep historical heading-source lint explicitly unsupported",
+    "issue": "The new heading-source lint omitted the required skip motivation when historical files lack the PP heading diagnostic, causing14 collateral synthetic contract failures.",
+    "deduction_eliminated": "No threshold or driving change;54 focused checks pass including all14 caught compatibility failures and40 source/rollback/witness checks. Full regression and exact-head CI still required.",
+    "tracks_affected": [
+      "historical recordings without heading-gate diagnostics"
+    ],
+    "root_cause": "New lint called the existing _skip helper with one missing required argument.",
+    "process_stage": "implementation",
+    "process_sub": "helper API contract",
+    "prevention": "Exercise absent diagnostic fields directly and preserve the established historical synthetic lint regressions.",
+    "detection_method": "Required full Python regression",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-19",
+    "commit_summary": "Add draft whole-drive response collector and independent source audits",
+    "commit": "373dd2e90646a3cf671ce683a5edfd1e7e853577",
+    "issue": "The successful initial-role analyzer wrote its audit directory before the base forecast analyzer, which requires a new output directory.",
+    "deduction_eliminated": "Public grading API failure corrected; no physical score or model qualification is claimed.",
+    "tracks_affected": [
+      "C31 synthetic analyzer/source contracts"
+    ],
+    "root_cause": "Integration test callback did not assert the real base-analyzer output-directory contract.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "Keep the real output-ownership assertion in the public analyzer regression and original failed evidence.",
+    "detection_method": "Collector integration review plus preserved failing reproducer and initial focused corrected pass.",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-19",
+    "commit_summary": "Preserve independent capture through the complete activation window",
+    "commit": "39db1be596e860c5a4ba4399ede1fb8754b15286",
+    "issue": "A second publisher can observe an already-applied first signal at the same native epoch, after activation was marked complete.",
+    "deduction_eliminated": "No physical/model score claim; independent source audit remains available for the complete registered window.",
+    "tracks_affected": [
+      "C31 first-signal source contracts"
+    ],
+    "root_cause": "Raw capture stopped at the activation flag rather than the original source window.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/source-lifetime",
+    "prevention": "Exercise actual activated camera/interframe writer contexts and same-epoch identity negatives; retain original whole source window.",
+    "detection_method": "Source audit integration review, then exact-headCI340 positive and negative regressions.",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-20",
+    "commit_summary": "4bcb010a: keep no-request root commands free of exit requests",
+    "issue": "Matched OFF control never released its parking brake or started traffic because diagnostic connection provenance was marshalled as an exit connection command.",
+    "deduction_eliminated": "Candidate correction only; original NOT_MET retained and fresh corrected driving still pending.",
+    "tracks_affected": [
+      "response_c31_design_behind_recovery / permission-off control"
+    ],
+    "root_cause": "A static diagnostic connection id crossed into native command authority; the native no-request lock correctly rejected it.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Real route-context and command-publisher interoperability checks for startup, both writers, ordinary root driving and active/handoff negatives.",
+    "detection_method": "Fresh fixed-eight control gate, retained native player rejection log and numeric/JSON whole-drive diagnostics.",
+    "detection_delay_iterations": 0
   }
 ]

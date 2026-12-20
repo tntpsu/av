@@ -1,0 +1,71 @@
+{
+  "status": "DATA_CONTRACT_AND_PYTHON_CHECKPOINT_PASS",
+  "purpose": "selective design and required code regression",
+  "new_contract_checks": 56,
+  "earlier_affected_checks": 333,
+  "full_python_passed": 8795,
+  "isolated_timing_passed": 4,
+  "existing_timing_xpass": 1,
+  "golden_passed": 83,
+  "source_sha256": {
+    "av_stack/signal_experiment.py": "49cb3d5ebf028492b2cf0190a0beb1721ee468f56a6258ee4c486d7757a57848",
+    "behavior/coordination_evidence.py": "0a6b51b8fa18f79dc45b947b1fe9e6d9c461a8500754d0d868bdf77cc46f6230",
+    "tools/response_prediction_validation.py": "c4f0d449399aa35daff23fac3e3c19588b5a062dff04eab1469c65f6758cf4fb",
+    "tools/response_holdout_registration.py": "ce0c9c8fc111ec76369fb6f30a2222f5237fa64158aaf69f9143a1e2693b2549",
+    "tests/test_response_holdout_registration.py": "07adfeee3df7423181c17c39ae41c3e1bfcc01ca1854f19607ae6e7d027ad12b",
+    "unity/AVSimulation/Assets/Prefabs/CarPrefab.prefab": "a9328a01d9ff17ecac72d98fde7531d1f8d8a94f060c0414812ecf00235793f1"
+  },
+  "logs": [
+    {
+      "path": "registration-tests-r1.log.gz",
+      "original_sha256": "1c59832525d2ff4ea954396363da279b063a0fb2ac6b0d62eec6758faed45509",
+      "original_bytes": 1062,
+      "result": "============================== 50 passed in 6.45s =============================="
+    },
+    {
+      "path": "affected-tests-r1.log.gz",
+      "original_sha256": "ea8334ac9efd8c42140a601a0b6c7828334a91b716020ca6f84693be34efdb5d",
+      "original_bytes": 4598,
+      "result": "================== 333 passed, 6 warnings in 72.98s (0:01:12) =================="
+    },
+    {
+      "path": "registration-tests-r2.log.gz",
+      "original_sha256": "e6f5fa13b2877621e69021e738794fde908944b9c9d803a68717072d51e4ce60",
+      "original_bytes": 1116,
+      "result": "============================== 56 passed in 6.57s =============================="
+    },
+    {
+      "path": "full-tests-r1.log.gz",
+      "original_sha256": "d06da54481b675c42c5204f578bf3b17ce9d25bfb604ffb25d72b88ec3687fe5",
+      "original_bytes": 90811,
+      "result": "=== 8795 passed, 16 skipped, 8 xfailed, 152228 warnings in 611.09s (0:10:11) ==="
+    },
+    {
+      "path": "timing-tests-r1.log.gz",
+      "original_sha256": "36ea3a444c4686d65c4a2412f4f9b91430e6003cf70bf9b4daaa1813987e5134",
+      "original_bytes": 903,
+      "result": "========= 4 passed, 8819 deselected, 1 xpassed, 174 warnings in 4.43s =========="
+    },
+    {
+      "path": "golden-tests-r1.log.gz",
+      "original_sha256": "e57f674782e10afd32ae2d27fdecea3e27ec8de6533eed3af582f192f2a5f468",
+      "original_bytes": 1457,
+      "result": "======================= 83 passed, 42 warnings in 17.89s ======================="
+    }
+  ],
+  "qualification_issued": false,
+  "native_build_verified": false,
+  "native_probe_verified": false,
+  "new_native_tests_run": false,
+  "fresh_drives": 0,
+  "model_qualified": false,
+  "traffic_exit_complete": false,
+  "b05_complete": false,
+  "exact_head_ci": "PENDING",
+  "limitations": [
+    "registration admits only offline analysis; every physical/source/error gate still applies",
+    "operating-probe pins are not proof of a native build, body/clock monitoring or acquisition provenance",
+    "full frozen collector, actual episode-role activation, matching native/runtime receipt gate and acquisition helper remain pending",
+    "original pre-implementation readiness reports are historical source analysis, not current candidate qualification"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "output": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-offline-20261214/review/model-check-existing-exit-planner.mp4",
+  "fps": 30,
+  "frames": 2809,
+  "duration": 93.63333333333334,
+  "view": "split",
+  "labels": true,
+  "playback_rate": 1.0,
+  "width": 1280,
+  "height": 480,
+  "clips": [
+    {
+      "recording": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/awake_yield_behind/recordings/recording_20261213_232431.h5",
+      "duration": 93.62598184000001,
+      "track": "o4_yield_behind_exit",
+      "time_base": "recorded_verified",
+      "cameras": {
+        "front": {
+          "real_frames": 2098,
+          "capture_fps": 28.45338766033296
+        },
+        "topdown": {
+          "real_frames": 699,
+          "capture_fps": 7.466581448083606
+        }
+      },
+      "maneuvers": [
+        {
+          "start": 35.74,
+          "end": 46.88,
+          "label": "Lane change 1 to 2"
+        }
+      ],
+      "start": 0.0,
+      "end": 93.62598184000001,
+      "output_frames": 2809,
+      "label": "MODEL CHECK - existing exit planner"
+    }
+  ],
+  "recording_sha256": "e8ad9d8bfd621a5869570fc0c2782cc5cf77529e855b63ccc994545018b132af",
+  "scope": "One continuous model-check drive. New early coordinated admission was in shadow mode; this is not the pending enabled traffic-exit trial.",
+  "cuts": 0,
+  "qualification_credit": false
+}

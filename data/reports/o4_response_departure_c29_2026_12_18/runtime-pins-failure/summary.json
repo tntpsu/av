@@ -1,0 +1,419 @@
+{
+  "schema": "c29_failed_design_checkpoint_v1",
+  "status": "NOT_MET",
+  "tested_head": "0a400620dfe5fe81155f37c3cf50a6cf7153c1bd",
+  "native_tree": "c884d4b211d9d06fca910524678236ab21c0a6d7",
+  "valid_acquisition": true,
+  "case": "awake_open_on_c29_runtime_pins",
+  "duration_s": 210,
+  "registered_cases": 6,
+  "attempted_cases": 1,
+  "remaining_cases": [
+    {
+      "id": "awake_hold_on_c29_runtime_pins",
+      "status": "UNRUN_STOPPED_AFTER_FUNCTIONAL_FAILURE"
+    },
+    {
+      "id": "awake_open_off_c29_runtime_pins",
+      "status": "UNRUN_STOPPED_AFTER_FUNCTIONAL_FAILURE"
+    },
+    {
+      "id": "asleep_open_on_c29_runtime_pins",
+      "status": "UNRUN_STOPPED_AFTER_FUNCTIONAL_FAILURE"
+    },
+    {
+      "id": "asleep_hold_on_c29_runtime_pins",
+      "status": "UNRUN_STOPPED_AFTER_FUNCTIONAL_FAILURE"
+    },
+    {
+      "id": "asleep_open_off_c29_runtime_pins",
+      "status": "UNRUN_STOPPED_AFTER_FUNCTIONAL_FAILURE"
+    }
+  ],
+  "actual_lane_changes": 1,
+  "origin_lane": 1,
+  "target_lane": 2,
+  "commit_physics_s": 156.159944671,
+  "completion_physics_s": 161.339942836,
+  "scored_future_points": 0,
+  "result": {
+    "status": "NOT_MET",
+    "original_physical_status": "NOT_MET",
+    "original_physical_failures": [
+      "lane_change_decision_contract",
+      "native_moving_camera_availability",
+      "recording_lint:['map_odometer_vs_gt']"
+    ],
+    "model": {
+      "schema": "driver_response_prediction_assessment_v1",
+      "status": "NOT_MET",
+      "case": {
+        "schema": "driver_response_validation_case_v1",
+        "partition": "development",
+        "id": "c29_runtime_pins_open_on",
+        "truth_branch": "open",
+        "signal_origin": "accepted_command",
+        "track_sha256": "20e6a78c971ea64a7c635d7b97d865a1a4def5e8b451d6196d07ba592ee74dc4",
+        "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+        "duration_s": 210,
+        "source_selection": "current_source_selected_departure_or_continuation",
+        "departure_experiment_sha256": "cfddd721a0c19e7495741231a6efd2ceb53b2ef21e2959c00b8360efa85f2298"
+      },
+      "prospective_case_sha256": "5eea8f516759cdbb3c03a7e3ba9a25d65b895353cc90aa193e0bbf7fefc977c9",
+      "recording_sha256": "fa66074e20837e0e4af8b1c8130a7b88bb80a1c9758160e54b742c26d2fe426b",
+      "policy": {
+        "horizon_s": 12,
+        "own_station_m": 0.1,
+        "own_station_rate_mps": 0.4,
+        "own_station_accel_mps2": 0,
+        "own_speed_mps": 1.2,
+        "own_speed_rate_mps2": 0,
+        "actor_station_m": 1,
+        "actor_station_rate_mps": 0.05,
+        "actor_station_accel_mps2": 0,
+        "actor_speed_mps": 0.15,
+        "actor_speed_rate_mps2": 0.01
+      },
+      "scored_future_points": 0,
+      "envelope_violations": 0,
+      "violations": [],
+      "truth_branch_policy": "One prebound branch for every future point; other branches retained in original hashed artifacts",
+      "command_authority": false,
+      "qualified_for_admission": false
+    },
+    "signal": {
+      "status": "PASS",
+      "failures": [],
+      "actual_transitions": [
+        {
+          "seq": 1,
+          "target_lane": 2,
+          "planned_time_s": 60.0,
+          "applied_time_s": 60.11997869897959,
+          "latency_s": 0.1199786989795868,
+          "session": "7b9a7b7bc3724b8194aaa3ba0594f8af",
+          "command_seq": 1661
+        },
+        {
+          "seq": 2,
+          "target_lane": -1,
+          "planned_time_s": 161.33994283588436,
+          "applied_time_s": 161.4399428004535,
+          "latency_s": 0.09999996456915028,
+          "session": "7b9a7b7bc3724b8194aaa3ba0594f8af",
+          "command_seq": 4531
+        }
+      ],
+      "deadline_binding": "Original command-clock validation plus exact native receive/copy/physics/application deadline equality;actual application must also be within published deadline",
+      "native_probe": false,
+      "startup_unavailable_receipt_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "common_command_identities_verified": true
+    },
+    "mechanism": {
+      "status": "NOT_MET",
+      "failures": [
+        "complete_current_native_operating_contract",
+        "registered_response_phases_not_scored",
+        "selected_commit_continuation_settling_not_scored"
+      ],
+      "commits": [
+        3480
+      ],
+      "completion_frame": 3597,
+      "native_commit_identities": [
+        [
+          "7b9a7b7bc3724b8194aaa3ba0594f8af",
+          4392,
+          156.19994465702948
+        ]
+      ],
+      "native_max_samples": 8383,
+      "startup_unavailable_receipt_rows": [],
+      "scored_response_phases": [],
+      "monitored_operating_assumption_not_general_plant_proof": true,
+      "independent_qualification_credit": false,
+      "native_private_truth_used_for_audit_only": true,
+      "new_exit_authority": false
+    },
+    "recording_sha256": "fa66074e20837e0e4af8b1c8130a7b88bb80a1c9758160e54b742c26d2fe426b",
+    "purpose": "selective_controlled_departure_response_prediction_design",
+    "new_exit_authority": false,
+    "independent_qualification_credit": false,
+    "qualifying_full_milestone": false
+  },
+  "artifacts": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._assessment",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/._design-report.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/._physical-assessment",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/._prediction-assessment",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/design-report.json",
+      "sha256": "a888f191b6e85c2ae93d4e978aa253fd14ae52265f3c53dee935d71d807d4ee7",
+      "bytes": 3807
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/._cadence.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/._command-clock.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/._lint.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/._physical.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/._report.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/._summary.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/cadence.json",
+      "sha256": "3fddd95679f120138756f16c5cfef5150c7adeba9d8c3d0f4d4f6f818229bb20",
+      "bytes": 484
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/command-clock.json",
+      "sha256": "c2dd6635684419d7c08a17f301798edb43ad55284a6f57d3e3abafe87e0734d3",
+      "bytes": 43153708
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/lint.json",
+      "sha256": "2ff339390deee8798d83dd7fdda8d22a32ec0327699605881cdba3f2ecf4b26e",
+      "bytes": 61467
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/physical.json",
+      "sha256": "bb3b2810534101cf4c5033caca732a1000fe4d649640672628b715e9a5885ea7",
+      "bytes": 1315912
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/report.json",
+      "sha256": "77481c5957a672f1db1cea5e8b25637e4362482ada7d84cf5d7e4e1cbc6bf5c2",
+      "bytes": 9598
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/physical-assessment/summary.json",
+      "sha256": "b9091e2523ed55650e22c22ad15d02e3f56830f7533671675f8ae7f6ab13396a",
+      "bytes": 494543
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/prediction-assessment/._errors.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/prediction-assessment/._report.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/prediction-assessment/._response-assessment.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/prediction-assessment/errors.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/prediction-assessment/report.json",
+      "sha256": "8d298772be7db38e4642938640e1798d9bb23af4d147747dc36b2e6778da777c",
+      "bytes": 2135
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/assessment/prediction-assessment/response-assessment.json",
+      "sha256": "ac718a45f94902c36c0b5a63312a4b274c4001faf158cc7357f4327d97221eb4",
+      "bytes": 1472
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/command.json",
+      "sha256": "b9422b360858f24581b480cde69da33ba511e2b16b3593a4d99435eabd55fbd5",
+      "bytes": 1171
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "bytes": 821
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "bytes": 821
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/display-events.txt",
+      "sha256": "7853bd6a0797a3550eaa4c9fe0e29e745d97363d11fedfa5daadd40568aa7c9b",
+      "bytes": 27336
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/launch.log",
+      "sha256": "fe2841d41275d117ce1568fdb8a97757df010af6232e4f0254b661a9a4a22245",
+      "bytes": 4768
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/player.log",
+      "sha256": "6a2e7710bd42fc3b32236ff73816c299fc0c36b64f378c0c72cfdc895db06037",
+      "bytes": 2730681
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/power-after.txt",
+      "sha256": "d11a2a0fb498001f8f3d649c7adaa91836a9a17ed5fa91493f75c2754e0b5219",
+      "bytes": 15144
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/power-before.txt",
+      "sha256": "1eb0c0fc86408641cb98a4a42754fb07bfeca8d9fbec37542884a58bb9521124",
+      "bytes": 14787
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/receipt.json",
+      "sha256": "d103b145763bf01a8f5353649344ddacde2b7d3f5789ab12304b9195760e966d",
+      "bytes": 3343
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/recordings/._recording_20261218_112649.h5",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/recordings/recording_20261218_112649.h5",
+      "sha256": "fa66074e20837e0e4af8b1c8130a7b88bb80a1c9758160e54b742c26d2fe426b",
+      "bytes": 612594666
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/storage-admission.json",
+      "sha256": "031140227004abda5b8b7fa4162f39a99c9d18b436d80748289c283334dd5b53",
+      "bytes": 364
+    }
+  ],
+  "diagnoses": [
+    {
+      "issue": "missing_forecasts_and_station",
+      "evidence": "All4714 velocity_profile_active rows and odometer rows zero; production loader admitted only nonempty curve lists.",
+      "repair": "Initialize production map/profile context for straight tracks; count valid zero-curvature map lookups."
+    },
+    {
+      "issue": "source_identity_replay",
+      "evidence": "Filtered runtime_config_json omits nested/lists and most trajectory/safety settings; replay model configuration hash differs.",
+      "repair": "Record complete startup source_config_json, require it and preserve exact manifest/source/world checks; no current-overlay reconstruction."
+    },
+    {
+      "issue": "native_completion_and_continuation",
+      "evidence": "SelectedLaneMatchesEgoLane compares selected lane with configured spawn lane. Completed remains false; committed target commands expire at commit+12s.",
+      "repair": "Use current selected/physical lane and preserve current trace/deadline/common native checks for continuing the existing committed path."
+    },
+    {
+      "issue": "camera_native_availability",
+      "evidence": "69 moving recorded rows lack native camera source:65 consecutive rows168.30\u2013171.08s after continuation rejection, plus4 isolated expiry rows; original availability98.17605075337033%<99%.",
+      "repair": "Remove unintended experiment expiry from committed continuation, retain99%whole-drive gate; fresh motion evidence required."
+    },
+    {
+      "issue": "later_native_motion_violation",
+      "evidence": "Native monitor latches native_own_motion_outside_contract after forced stop; no exact subcomponent inferred from local velocity recording.",
+      "repair": "No tolerance/sign/bound changes. Original failure retained; monitor remains strict in new candidate."
+    }
+  ],
+  "qualification_credit": false,
+  "goal_complete": false,
+  "B05_complete": false,
+  "assistance": "Ideal scalar simulator-GNSS/map station, simulated own sensors and complete native traffic actors remain explicit.",
+  "controller_payloads_deserialized": false,
+  "prior_startup_failures_preserved": [
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-20261218/failure-summary/summary.json",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-asset-limit-20261218/failure-summary/summary.json"
+  ]
+}

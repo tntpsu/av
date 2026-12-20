@@ -1,0 +1,56 @@
+{
+  "schema": "driver_response_whole_drive_acquisition_v1",
+  "partition": "development",
+  "case_id": "c31d20261219_awake_behind_recovery",
+  "registration_sha256": "6673fa95b8a8dd1fefe38bc1ee90789d95323fda83604771918fe7b024c85360",
+  "acquisition_contract_sha256": "3da6ca4dd28e36b7fd032120c794d643b7ace7e76ded44046a1b71326be3abf1",
+  "prospective_case_sha256": "72439b8a16b825301cfff0091b7949fc6a839e919e1ba9e859db70d5ca5cae7b",
+  "recording": null,
+  "process_exit_code": 0,
+  "stop_reason": null,
+  "started_at": "2026-12-19T06:00:49.069962-05:00",
+  "finished_at": "2026-12-19T06:06:48.519732-05:00",
+  "requested_duration_s": 350.0,
+  "observed_wall_duration_s": 359.44711487554014,
+  "launch_command": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/command.json",
+    "sha256": "36b4dfa19e1dc2f4cd957decbe661a370453878e5c4af71b1a8bd62c0d9123cd"
+  },
+  "capture_environment": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/environment.json",
+    "sha256": "70f1c5c980fc27ddbcb4e5499ba8ccf6c1101b8a3af699bd868400902dde3453"
+  },
+  "capture_log": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/launch.log",
+    "sha256": "125765eb64973bd25d2c7292eb2c8e837201f6b0b34dd1baff0c80c7979c605d"
+  },
+  "display_events": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/display-events.txt",
+    "sha256": "d7710f83fb9f00f1de5dae01e1e6de6c45ea502b25d45351b66059682d8af9b1"
+  },
+  "power_before": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/power-before.txt",
+    "sha256": "5f7cf07d7bf4a823b69cf9a4205afe3d345865d88bb249ca2372e82de59d48a6"
+  },
+  "power_after": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/power-after.txt",
+    "sha256": "302820ed8f595425474ebc97c74507149ee0eb3b2fc071391d905c440610d500"
+  },
+  "storage_admission": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/storage-admission.json",
+    "sha256": "effeb865a115a08b32b9d5083ce14249e17f337033c2f332a0358920caba59e3"
+  },
+  "storage_completion": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/storage-completion.json",
+    "sha256": "b930f010f2a7fbd67e396f896c33a1f9fbcc5504a4164c7f848e816515992c1a"
+  },
+  "acquisition_valid": false,
+  "failures": [
+    "exactly_one_original_whole_recording"
+  ],
+  "physical_display_wakes": [
+    "2026-12-19 06:00:49 -0500 Notification        \tDisplay is turned on                                                       \t          "
+  ],
+  "external_display_interactions": [],
+  "qualifying_full_milestone": false
+}

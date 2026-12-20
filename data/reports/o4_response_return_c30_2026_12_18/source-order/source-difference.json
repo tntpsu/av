@@ -1,0 +1,25 @@
+{
+  "frame": 3467,
+  "differences": [
+    {
+      "path": "/request/source_sha256",
+      "recorded": "3b589557b6fa293e4f16bd9d8058da74c8b2b11741bfcf275e72d4e1b8184df6",
+      "replayed": "dd07f4b28ac27b13c7cf745f9f8078e16ad75d419df8a6c68f2df7bef9f47362"
+    },
+    {
+      "path": "/source/source_input/camera/privileged_lateral_feedback_used",
+      "recorded": null,
+      "replayed": false
+    },
+    {
+      "path": "/source_sha256",
+      "recorded": "3b589557b6fa293e4f16bd9d8058da74c8b2b11741bfcf275e72d4e1b8184df6",
+      "replayed": "dd07f4b28ac27b13c7cf745f9f8078e16ad75d419df8a6c68f2df7bef9f47362"
+    }
+  ],
+  "independent_qualification_credit": false,
+  "original_recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-return-c30-driving-20261218/return-design/awake_reachable_c30/recordings/recording_20261218_191310.h5",
+    "sha256": "393081dcf40dd96e649b4fcf78e03e595802de378ccb01a310e91e82f8c08a44"
+  }
+}
