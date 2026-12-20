@@ -1,0 +1,20 @@
+{
+  "pattern": "asleep",
+  "n_intervals": 1689,
+  "dt_median_ms": 34.65269999999521,
+  "dt_mean_ms": 39.9743665482534,
+  "regular_fraction": 0.04854943753700414,
+  "regular_window_ms": [
+    47.0,
+    53.0
+  ],
+  "render_hz": 57.539812585943146,
+  "render_state": "free-running",
+  "render_frames_per_control": {
+    "2": 0.7566607460035524,
+    "3": 0.04144464179988159,
+    "4": 0.15393724097098876,
+    "other": 0.047957371225577305
+  },
+  "clock_field": "vehicle/timestamps"
+}

@@ -1,0 +1,43 @@
+{
+  "native_command_payload_equal_to_c23": true,
+  "signal_source": "explicit_station_probe",
+  "planner_signal_commands": false,
+  "expired_driving_command_handling_changed": false,
+  "geometry": "Meter anchor cancels actual1.85x1x4prefab scale; three headings/exterior visual-face/footprint/no-added-collider checks pass",
+  "superseded_players": "All unlaunched predecessor apps/backups retained in workspace artifacts",
+  "native_drives": 0,
+  "current_native_tests": 115,
+  "full_python": 7904,
+  "new_exit_authority": false,
+  "lens_correction": {
+    "unchanged_from": "f2bfd968f237aa439a6f2957c2cf6fb803784f8e",
+    "files": [
+      {
+        "path": "av_stack/orchestrator.py",
+        "sha256": "dffdd1378f8a0db157379a276071411bff9babb49ca8c22438eafe7b67b69eb8"
+      },
+      {
+        "path": "perception/inference.py",
+        "sha256": "12f89e1fbb0ab15359523c0f502e597dafada40c717632f501b76224063dd10d"
+      },
+      {
+        "path": "perception/junction_estimator.py",
+        "sha256": "c75dc1c24f257307631e4b19d055c068c67d44734e2ef318c68704ce1b0d6a57"
+      },
+      {
+        "path": "perception/junction_state.py",
+        "sha256": "dfa9359077135bcb718f409d4533df7a490986f30aa1a0f3a5867ec8b4163e9e"
+      },
+      {
+        "path": "control/pid_controller.py",
+        "sha256": "fb1d76d478ca4082a344e5ea83a75a15c49ede08d8e32cb5605190fa3089f2c9"
+      },
+      {
+        "path": "config/av_stack_config.yaml",
+        "sha256": "dfda3ac05dd6828add3a77a6a389a21484c8dab292c779c498cd8ae5db98a75c"
+      }
+    ],
+    "native_tests_passed": 127,
+    "source_threshold_or_forecast_changes": false
+  }
+}

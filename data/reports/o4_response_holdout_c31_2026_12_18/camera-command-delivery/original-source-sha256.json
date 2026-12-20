@@ -1,0 +1,247 @@
+{
+  "source_revision": "df4a290f7355dfde128f41ef0913e0b149eee0e4",
+  "cases": [
+    {
+      "id": "c31p20261219_awake_behind_recovery",
+      "original_verdict": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-native-post-history-design-20261219/c31p20261219_awake_behind_recovery/recordings/recording_20261219_215722.h5",
+        "sha256": "d1a51d0535cedb875759cb8eae9d3c2b2a4a0017d15631d848cd4476c3e449c4",
+        "bytes": 1457418435
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-native-post-history-20261219/c31p20261219_awake_behind_recovery/design-report.json",
+        "sha256": "1937b24091fd337dbc7a46d438c9e208d9f1803abb0bc1d6f87faaf9a072978a"
+      },
+      "receipt_sha256": "3d9f6dbc7d9265515bd26016ccb4542d752f92a329dfd3caec0e0219a31d85e0"
+    },
+    {
+      "id": "c31p20261219_awake_ahead_departure",
+      "original_verdict": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-native-post-history-design-20261219/c31p20261219_awake_ahead_departure/recordings/recording_20261219_220613.h5",
+        "sha256": "9de558ad0320ba66a3de26b19ea00255c315896c67d0d63a509e992aab60098d",
+        "bytes": 1436737471
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-native-post-history-20261219/c31p20261219_awake_ahead_departure/design-report.json",
+        "sha256": "37a5b952f0640225299117df04d9b2d90582af9a53533736e7241a2ef325881b"
+      },
+      "receipt_sha256": "3694f655a1d1e5ea529e8c473d52983bd37d78db6c52fd6035c4eceb271a9585"
+    },
+    {
+      "id": "c31p20261219_awake_coupled_keep",
+      "original_verdict": "NOT_MET",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-native-post-history-design-20261219/c31p20261219_awake_coupled_keep/recordings/recording_20261219_221431.h5",
+        "sha256": "fc5d6511cb14e9be6896f75fc3eaec66131f53fbfb3938f45f344505b9ebba0b",
+        "bytes": 1340030197
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-native-post-history-20261219/c31p20261219_awake_coupled_keep/design-report.json",
+        "sha256": "f824ccb67b1ebf6df0c93799cfca98b6936107736fbcdf3b7123db0e37e42ed5"
+      },
+      "receipt_sha256": "08fac1b5272d707e3aca6d7280870859cb57c535966edc7ca68ba750861470ec"
+    }
+  ],
+  "diagnostics": [
+    {
+      "schema": "av_bounded_delivery_profile_receipt_v1",
+      "purpose": "causal_timing_diagnosis_only",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/recordings/recording_20261219_223447.h5",
+        "sha256": "d200ccc9fadba89b92cac40fce5e1feb2b7c0d8d3507a77abfd6f1a03fa82865"
+      },
+      "duration_s": 90.0,
+      "source_revision": "df4a290f7355dfde128f41ef0913e0b149eee0e4",
+      "sampling_complete": true,
+      "samples": [
+        {
+          "label": "native",
+          "target_pid": 35696,
+          "launcher_wall_offset_s": 20.806974625214934,
+          "command": [
+            "/usr/bin/sample",
+            "35696",
+            "5",
+            "5",
+            "-mayDie",
+            "-file",
+            "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/native-at-20s.sample.txt"
+          ],
+          "output": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/native-at-20s.sample.txt",
+          "log": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/native-at-20s.sample.log",
+          "exit_code": 0
+        },
+        {
+          "label": "python",
+          "target_pid": 35697,
+          "launcher_wall_offset_s": 20.806974625214934,
+          "command": [
+            "/usr/bin/sample",
+            "35697",
+            "5",
+            "5",
+            "-mayDie",
+            "-file",
+            "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/python-at-20s.sample.txt"
+          ],
+          "output": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/python-at-20s.sample.txt",
+          "log": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/python-at-20s.sample.log",
+          "exit_code": 0
+        },
+        {
+          "label": "native",
+          "target_pid": 35696,
+          "launcher_wall_offset_s": 60.198808833025396,
+          "command": [
+            "/usr/bin/sample",
+            "35696",
+            "5",
+            "5",
+            "-mayDie",
+            "-file",
+            "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/native-at-60s.sample.txt"
+          ],
+          "output": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/native-at-60s.sample.txt",
+          "log": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/native-at-60s.sample.log",
+          "exit_code": 0
+        },
+        {
+          "label": "python",
+          "target_pid": 35697,
+          "launcher_wall_offset_s": 60.198808833025396,
+          "command": [
+            "/usr/bin/sample",
+            "35697",
+            "5",
+            "5",
+            "-mayDie",
+            "-file",
+            "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/python-at-60s.sample.txt"
+          ],
+          "output": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/python-at-60s.sample.txt",
+          "log": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-delivery-profile-20261219/python-at-60s.sample.log",
+          "exit_code": 0
+        }
+      ],
+      "original_qualification_cases_unmodified": true,
+      "qualification_credit": false,
+      "independent_qualification_issued": false,
+      "recording_bytes": 354614616
+    },
+    {
+      "status": "INTERRUPTED_DIAGNOSTIC",
+      "source_revision": "df4a290f7355dfde128f41ef0913e0b149eee0e4",
+      "reason": "macOS denied sys.remote_exec task port; original exception and cleanup retained",
+      "qualification_credit": false,
+      "recordings": [
+        {
+          "path": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-cprofile-20261219/recordings/recording_20261219_223734.h5",
+          "sha256": "f7f0038a3bd779af2fd4af70a6bf6a3030ea6c3b2d367d6e85e44e9f1ca21c7f",
+          "bytes": 66823869
+        }
+      ]
+    },
+    {
+      "schema": "av_bounded_delivery_profile_receipt_v1",
+      "purpose": "causal_timing_diagnosis_only",
+      "instrumented_runtime": "built-in --profile-cprofile diagnostic overhead; no driving or timing qualification",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/recordings/recording_20261219_223842.h5",
+        "sha256": "c648c7ba058a514dd7ce712fecca9d61abfc80c3a06cab79c134528ceca016c7"
+      },
+      "duration_s": 90.0,
+      "source_revision": "df4a290f7355dfde128f41ef0913e0b149eee0e4",
+      "sampling_complete": true,
+      "samples": [
+        {
+          "label": "native",
+          "target_pid": 38090,
+          "launcher_wall_offset_s": 20.760153750889003,
+          "command": [
+            "/usr/bin/sample",
+            "38090",
+            "5",
+            "5",
+            "-mayDie",
+            "-file",
+            "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/native-at-20s.sample.txt"
+          ],
+          "output": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/native-at-20s.sample.txt",
+          "log": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/native-at-20s.sample.log",
+          "exit_code": 0
+        },
+        {
+          "label": "python",
+          "target_pid": 38091,
+          "launcher_wall_offset_s": 20.760153750889003,
+          "command": [
+            "/usr/bin/sample",
+            "38091",
+            "5",
+            "5",
+            "-mayDie",
+            "-file",
+            "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/python-at-20s.sample.txt"
+          ],
+          "output": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/python-at-20s.sample.txt",
+          "log": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/python-at-20s.sample.log",
+          "exit_code": 0
+        },
+        {
+          "label": "native",
+          "target_pid": 38090,
+          "launcher_wall_offset_s": 60.0257207499817,
+          "command": [
+            "/usr/bin/sample",
+            "38090",
+            "5",
+            "5",
+            "-mayDie",
+            "-file",
+            "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/native-at-60s.sample.txt"
+          ],
+          "output": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/native-at-60s.sample.txt",
+          "log": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/native-at-60s.sample.log",
+          "exit_code": 0
+        },
+        {
+          "label": "python",
+          "target_pid": 38091,
+          "launcher_wall_offset_s": 60.0257207499817,
+          "command": [
+            "/usr/bin/sample",
+            "38091",
+            "5",
+            "5",
+            "-mayDie",
+            "-file",
+            "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/python-at-60s.sample.txt"
+          ],
+          "output": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/python-at-60s.sample.txt",
+          "log": "/Volumes/KINGSTON/AV/captures/c31-coupled-camera-builtin-profile-20261219/python-at-60s.sample.log",
+          "exit_code": 0
+        }
+      ],
+      "original_qualification_cases_unmodified": true,
+      "qualification_credit": false,
+      "independent_qualification_issued": false,
+      "recording_bytes": 239033821
+    }
+  ],
+  "remaining_cases": "FIVE_UNRUN",
+  "source_sha256": {
+    "bridge/server.py": "580acf4ec05c301ff6d700976f176f3cf47b13e7a3b15c9507ad95596eae68ca",
+    "bridge/client.py": "7a2962543163e205a411e420cb8b47bd8f36216d297f6943e1260bd46d16dad5",
+    "data/native_observations.py": "6e33b93cd2763c65c7a2f3aa07fb2780c994e192dd3732e0930a99d4c5a69675",
+    "data/recorder.py": "848e083f1095b274fe04f8540c1f8c7a0993534372467f1db89759536627c739",
+    "tools/response_native_observation_truth.py": "d134cd4696755d341169f319e12b331eceba47706f7703fb86353f15aa6e0ea3",
+    "response_prediction_contract.py": "9672a0cfeeed0970960301fab2c3463cd3b86b8528728d6d89ba414ec60cf4df",
+    "tests/test_native_observation_capture.py": "b472d1e98aa55f63702012a871f46a9c59daca1435d38cd0d795f4fd4938c89e",
+    "tests/test_native_observation_truth.py": "21ac8c11f1f8a7617e6b27858e07373ae93bbf34ef8fbe632f41b68e806419ec"
+  },
+  "original_results_preserved": true,
+  "archived_controller_pickles_loaded": false,
+  "driving_release_complete": false
+}

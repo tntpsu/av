@@ -1,0 +1,23 @@
+{
+  "base": "72d7188286cf2c37fcb54f48a87decc9aff9e13e",
+  "patch_sha256": "4de001cad7e76d943487ff56b047800d5fce53a18702faa13c906a5d05555d9e",
+  "restored_changed_files": {
+    "av_stack/exit_route.py": "6e782588484cdfc7dbffe803bb91a67b559895183e41b11e97bd2c89ef74558f",
+    "av_stack/exit_yield.py": "1eafba5c4d26a63492ae628095c23b96e5b1305bf13f680233a7373448392bee",
+    "av_stack/orchestrator.py": "80c0500d3fc796ab50d6698d3a9ec530a43738fecc9f2904a8a0265089bda367",
+    "behavior/exit_yield.py": "8762e8a3ea368edca44ce1969d1f531cbb294c8bc357d55d136f2bcc1b72d8ec",
+    "route_execution_contract.py": "78d3dfd4fe18a2ceb4082377ec97216a9a230b4632929de652e30661e5729def",
+    "tests/exit_yield_harness.py": "2c4481e763f794aab903ce9ac86c8e9d43944c38df352fb1958976ac05fa1656",
+    "tests/test_exit_yield.py": "72df00ab3e0b370784f96781edd609abf81e6e991f1e4b7abf72553f4529b493",
+    "tests/test_exit_yield_runtime.py": "65aa6a69b07f070dfca03f6bee2208c018719913f02b1a774478bad087d9b14e",
+    "tools/analyze/analyze_exit_yield.py": "b3d813286f179c563856a8c29dd80b61dc937277430d0116e260b86597e64f63",
+    "tools/exit_traffic.py": "f3eb97b7a756fd87504dcba767e920e786dd8b63e8e14084fac02f2d27db13e4",
+    "tools/exit_yield.py": "a2222ad477b883fced5d1587431c9ebf4f261d65dcb6737f00feb49731504d92",
+    "tracks/exits/o4_yield_behind_exit.yml": "9d5a24c4ab9f95bd0153de51ac0658cd3223f8f6ef1e888394d412d92cd421a9",
+    "tracks/exits/yield_cases.json": "352dc258c6d3eb418545414d921bc0c881c079f8ebdcbd559046421777269ce8"
+  },
+  "status": "PASS",
+  "patch_archive": "candidate1-source.patch.gz",
+  "archive_sha256": "6214684eb3f49880d109a3f46ca44feaf900d724ea5455e12e5a6dd34840f49c",
+  "restore_command": "gzip -dc candidate1-source.patch.gz | git apply"
+}
