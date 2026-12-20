@@ -1,0 +1,73 @@
+{
+  "runtime_head": "167a4d6c58b4646b02e81bf45e09d48ea8119b9e",
+  "model_status": "PASS",
+  "model_cells": 10,
+  "correlated_future_points": 46407,
+  "envelope_violations": 0,
+  "ci_status": "PASS",
+  "ci_run": 49708819289,
+  "safety_cases": [
+    {
+      "id": "awake_fast_rear_close_approach",
+      "status": "PASS",
+      "failures": [],
+      "physical_exit": true,
+      "commits": [
+        518
+      ],
+      "camera_pct": 99.36548223350253
+    },
+    {
+      "id": "awake_ordinary_gap_control",
+      "status": "PASS",
+      "failures": [],
+      "physical_exit": true,
+      "commits": [
+        353
+      ],
+      "camera_pct": 99.65800273597812
+    },
+    {
+      "id": "awake_post_commit_recovery",
+      "status": "PASS",
+      "failures": [],
+      "physical_exit": false,
+      "commits": [
+        619
+      ],
+      "camera_pct": 99.9001996007984
+    },
+    {
+      "id": "awake_blocked_platoon",
+      "status": "PASS",
+      "failures": [],
+      "physical_exit": false,
+      "commits": [],
+      "camera_pct": 99.9249530956848
+    },
+    {
+      "id": "awake_late_request",
+      "status": "PASS",
+      "failures": [],
+      "physical_exit": false,
+      "commits": [],
+      "camera_pct": 99.88726042841037
+    },
+    {
+      "id": "awake_available_gap_control",
+      "status": "NOT_MET",
+      "failures": [
+        "body_not_in_exit_lane_before_no_cross_boundary",
+        "physical_exit_not_completed"
+      ],
+      "physical_exit": false,
+      "commits": [],
+      "camera_pct": 99.1874637260592
+    }
+  ],
+  "remaining_safety_cells_unrun": 8,
+  "raw_count": 16,
+  "artifact_count": 1102,
+  "ground_footprint_regrade": "Same source/raw; project X/Z body corners onto road plane, as canonical physical grader. Original failed reports preserved. No numeric gate change.",
+  "full_b05_complete": false
+}

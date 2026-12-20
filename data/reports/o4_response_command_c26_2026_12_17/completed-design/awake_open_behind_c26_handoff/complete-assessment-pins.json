@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/design-report.json",
+    "sha256": "27c548ee13b33aa3cd5da9beda4f908e96a178c5e85200b7b8ff283ad65d4b4f",
+    "bytes": 4937
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/physical-assessment/cadence.json",
+    "sha256": "205a07efae7351f0dc8cb6285eb72056aabe67b30a33c5efc3b3786ca4767df4",
+    "bytes": 485
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/physical-assessment/command-clock.json",
+    "sha256": "78edd1803182f76f8244eadd8e599163f2b5bc7c0f4fb5e399d89985efcbea20",
+    "bytes": 29670793
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/physical-assessment/lint.json",
+    "sha256": "052a0a410d1ebe072af603bb4561b49fb303f79618754d3155c5580d5f7d49bb",
+    "bytes": 58550
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/physical-assessment/physical.json",
+    "sha256": "d78171f269672c27ce5e386703060eb1c19dfa9fcb03bb14d00f3f4b42f035a1",
+    "bytes": 935557
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/physical-assessment/report.json",
+    "sha256": "c1aef5170173874e8fa927fbf8c2c64c267ca10040e69191bed79e6fd4cfcbd9",
+    "bytes": 7620
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/physical-assessment/summary.json",
+    "sha256": "38eb47b3c32deb60a8ecaff266e16ee478532d3754b14bc47fb11db963f5ea08",
+    "bytes": 322852
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/prediction-assessment/errors.json",
+    "sha256": "078f3f8f5dfe9252190de61c2368f22d2fac4a94a0511b25fc3b422bc9a1fcc3",
+    "bytes": 1989112
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/prediction-assessment/report.json",
+    "sha256": "6975bd3cbca3ca1c54f674690bc7524efae63c4b545c5fbb6a0b514bf65062a6",
+    "bytes": 74365
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/prediction-assessment/response-assessment.json",
+    "sha256": "fb3763b0d08e41052ec2974d6c693c001583816b81e6f8bcd54338b78e8ebca5",
+    "bytes": 1836
+  }
+]

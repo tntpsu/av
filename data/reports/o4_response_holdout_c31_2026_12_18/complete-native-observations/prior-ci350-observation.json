@@ -1,0 +1,20 @@
+{
+  "schema": "nonterminal_ci_observation_v1",
+  "observed_at": "2026-12-19T20:53:06.523524+00:00",
+  "run_id": 50535842085,
+  "job_id": 155932478878,
+  "head_sha": "541bdf940b788b47d5b25a7a3d2d1f59334f3d44",
+  "status": "in_progress",
+  "last_published_line": "2026-12-19T20:36:40.1828137Z tests/test_closedloop_stability.py::TestConvergence::test_converges_at_multiple_speeds[8.0] ",
+  "log_sha256": "c2cb75f12673b2d71024cac81a1af9ced0a879d5c3f445f9c252c33ab428d6a5",
+  "log_bytes": 2111140,
+  "last_worker_progress": {
+    "gw0": "2026-12-19T20:36:39.1506380Z [gw0] [ 67%] PASSED tests/test_activation_source_capture.py::test_both_actual_trace_writers_capture_independent_whitelisted_native_input[interframe] ",
+    "gw1": "2026-12-19T20:36:40.1539418Z [gw1] [ 67%] PASSED tests/test_closedloop_stability.py::TestConvergence::test_converges_at_multiple_speeds[4.0] ",
+    "gw2": "2026-12-19T20:36:31.9956462Z [gw2] [ 66%] PASSED tests/test_response_integration.py::test_response_cancellation_is_distinct_from_keeping_current_intention ",
+    "gw3": "2026-12-19T20:36:38.9966161Z [gw3] [ 67%] PASSED tests/test_camera_feedback_writers.py::test_active_maneuver_path_identity_is_shared_by_both_writers[return] "
+  },
+  "conclusion": null,
+  "pass_issued": false,
+  "observation": "Direct uncached REST and connected API return the same last published time; no CI test failure has been observed. Do not treat this snapshot as a terminal result."
+}
