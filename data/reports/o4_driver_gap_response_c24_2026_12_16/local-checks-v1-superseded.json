@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "checks": {
+    "full_python": {
+      "passed": 7904,
+      "skipped": 16,
+      "xfailed": 8,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/full-python-r1.log",
+      "sha256": "d98c2feb6338c5284e14d8f5c07e31a838093940038298c2686f2a651b0ce098"
+    },
+    "isolated_timing": {
+      "passed": 4,
+      "xpassed": 1,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/isolated-timing-r1.log",
+      "sha256": "f3694896879ba359a00643c7c16aa11ce28ea6f1f20caa4234dec4d709636451"
+    },
+    "golden_scoring_comfort": {
+      "passed": 66,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/golden-scoring-comfort-r1.log",
+      "sha256": "6957414121bd164db711434111745b17a098ab55b6a64b58ea71224389c2392c"
+    },
+    "native_editmode": {
+      "passed": 112,
+      "xml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/native-editmode-r4.xml",
+      "sha256": "4349962deac22c566ad5bdb919f723ed2205cb55a8e2156db66283ed42246807"
+    },
+    "affected_python": {
+      "passed": 104,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/affected-r2.log",
+      "sha256": "60f790aea594b2ba61f96117bb086128936386246a8f9298b32c339ce0a9f5a9"
+    },
+    "mechanism_grader": {
+      "passed": 10,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/mechanism-grader-r1.log",
+      "sha256": "50520cb20af53f698a73aade5fceb857211dcb6b21ce3d6b57484271a324ed59"
+    },
+    "ssd_guards": {
+      "passed": 5,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/ssd-guard-tests.log",
+      "sha256": "26dfca29e4c047069436026b27e0cb1b1fc0bbbbdc54cfb6ad4d25b014ec011a"
+    }
+  },
+  "native_drives": 0,
+  "fresh_prediction_qualification": false,
+  "new_exit_authority": false
+}

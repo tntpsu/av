@@ -1,0 +1,72 @@
+{
+  "schema_version": "coordinated_prediction_validation_v1",
+  "status": "OBSERVED",
+  "evidence_scope": "model_development_on_executed_paths_only",
+  "source_recording": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/recordings/recording_20261217_183125.h5",
+  "source_sha256": "26a80f13baf0d0ecbd42f416bd9c28390b389d99745659be6fe4a0780c8835a3",
+  "command_authority": false,
+  "qualified_for_admission": false,
+  "state_counts": {
+    "not_sampled": 1368,
+    "unavailable": 1198
+  },
+  "unavailable_and_unsampled_reasons": {
+    "no_completed_snapshot_at_this_recording_epoch": 1368,
+    "current_kinematics_and_first_command_required": 7,
+    "no_current_indication_or_response_episode": 1191
+  },
+  "forecasts": [],
+  "scored_future_points": 0,
+  "first_command_absolute_error": {
+    "count": 0
+  },
+  "producer_model_contexts": [],
+  "missing_model_context_forecasts": 0,
+  "truth_basis": "native_body_position_in_source_bound_straight_root_chart",
+  "horizon_bands": {
+    "to_1s": {
+      "station_error_m": {
+        "count": 0
+      },
+      "speed_error_mps": {
+        "count": 0
+      },
+      "max_actor_station_error_m": {
+        "count": 0
+      },
+      "max_actor_speed_error_mps": {
+        "count": 0
+      }
+    },
+    "1_to_3s": {
+      "station_error_m": {
+        "count": 0
+      },
+      "speed_error_mps": {
+        "count": 0
+      },
+      "max_actor_station_error_m": {
+        "count": 0
+      },
+      "max_actor_speed_error_mps": {
+        "count": 0
+      }
+    },
+    "3_to_end": {
+      "station_error_m": {
+        "count": 0
+      },
+      "speed_error_mps": {
+        "count": 0
+      },
+      "max_actor_station_error_m": {
+        "count": 0
+      },
+      "max_actor_speed_error_mps": {
+        "count": 0
+      }
+    }
+  },
+  "dependence": "Forecasts and horizon samples within each drive are correlated; counts are not independent trials.",
+  "truth": "Direct native body position/speed and complete simulator actor states; no lateral truth is fed to prediction."
+}

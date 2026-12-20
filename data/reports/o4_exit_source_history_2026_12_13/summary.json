@@ -1,0 +1,229 @@
+{
+  "schema_version": "exit_source_history_fresh_validation_v1",
+  "at": "2026-12-13T21:59:58.057610+00:00",
+  "status": "MODEL_PASS_ENABLED_EXIT_NOT_MET",
+  "native_producer_head": "0db732a62b1b1c87c7200bbad4a778e220564fc3",
+  "branch": "codex/exit-source-history-20261212",
+  "pr": "https://github.com/tntpsu/av/pull/15",
+  "runtime_source_changed_in_this_checkpoint": false,
+  "production_promoted": false,
+  "B05_complete": false,
+  "B06_started": false,
+  "native_captures": 7,
+  "active_native_capture": null,
+  "model": {
+    "status": "PASS",
+    "cells": [
+      {
+        "id": "awake_yield_behind",
+        "regime": "awake",
+        "status": "PASS",
+        "recording_sha256": "7542012ef7e723a0f11da139af6c21d3ca8944811103f50bae3811f08f3fa015",
+        "scored_future_points": 5056,
+        "envelope_violations": 0,
+        "maximum_scored_horizon_s": 10.794271096623115
+      },
+      {
+        "id": "awake_available_gap",
+        "regime": "awake",
+        "status": "PASS",
+        "recording_sha256": "fdff137d550e6431328649f8a966678f161858fa18ebda8162ed1b9cd7b61c5e",
+        "scored_future_points": 6426,
+        "envelope_violations": 0,
+        "maximum_scored_horizon_s": 10.794271096623106
+      },
+      {
+        "id": "awake_braking_follow",
+        "regime": "awake",
+        "status": "PASS",
+        "recording_sha256": "48b9731f20d007147f9ec5731d0b94e5ddd3872de3d9cc0a2927b85b8ebc9561",
+        "scored_future_points": 5509,
+        "envelope_violations": 0,
+        "maximum_scored_horizon_s": 10.794271096623106
+      },
+      {
+        "id": "asleep_yield_behind",
+        "regime": "asleep",
+        "status": "PASS",
+        "recording_sha256": "ab1cd97ddf11909aae9b2e44346a20a440c8305056f72ccc5d1fb2fcdda20989",
+        "scored_future_points": 5062,
+        "envelope_violations": 0,
+        "maximum_scored_horizon_s": 10.794271096623115
+      },
+      {
+        "id": "asleep_available_gap",
+        "regime": "asleep",
+        "status": "PASS",
+        "recording_sha256": "8879fac66049febc20601b3ef6e17fbf76bf86ab2868685faf6f2076534da79e",
+        "scored_future_points": 6440,
+        "envelope_violations": 0,
+        "maximum_scored_horizon_s": 10.794271096623106
+      },
+      {
+        "id": "asleep_braking_follow",
+        "regime": "asleep",
+        "status": "PASS",
+        "recording_sha256": "94715bc07e7674cd89024acdd092933d171450174cc0f38c7b525cc393714206",
+        "scored_future_points": 5366,
+        "envelope_violations": 0,
+        "maximum_scored_horizon_s": 10.794271096623106
+      }
+    ],
+    "correlated_future_observations": 33859,
+    "independent_units": "six whole trajectories, not 33859 independent trials",
+    "earlier_unique_recording_hashes_excluded": 1141,
+    "driving_release_complete": false,
+    "policy": {
+      "horizon_s": 12,
+      "own_station_m": 0.1,
+      "own_station_rate_mps": 0.4,
+      "own_station_accel_mps2": 0,
+      "own_speed_mps": 1.2,
+      "own_speed_rate_mps2": 0,
+      "actor_station_m": 1,
+      "actor_station_rate_mps": 0.05,
+      "actor_station_accel_mps2": 0,
+      "actor_speed_mps": 0.15,
+      "actor_speed_rate_mps2": 0.01
+    },
+    "qualification_sha256": "c90d1ba0beb7c6ca5439bb6f1d96cd0fdddf89273316d44a8c87b11838c028ae"
+  },
+  "enabled_exit": {
+    "status": "NOT_MET",
+    "failures": [
+      "body_not_in_exit_lane_before_no_cross_boundary",
+      "missing_blockage_yield_or_commit",
+      "native_moving_camera_availability",
+      "physical_exit_not_completed",
+      "exactly_one_commit_required"
+    ],
+    "recording_sha256": "c563270fd0b7f9663f58b54cbd9c3fa7b02b4c501a0201a805f509f7ae3d4cbd",
+    "commits": 0,
+    "aborts": 0,
+    "physical_exit_completed": false,
+    "native_moving_camera_availability_pct": 96.16006467259498,
+    "unchanged_required_availability_pct": 99.0,
+    "empirical_three_sigma_pct": {
+      "station": 100.0,
+      "lateral": 100.0,
+      "body": 100.0,
+      "lateral_velocity": 100.0,
+      "course": 100.0
+    },
+    "max_lateral_estimation_error_m": 0.010528906210337481,
+    "expired_feedback_commands": 103,
+    "layers": {
+      "Perception": 100.0,
+      "Trajectory": 99.73106707545938,
+      "Control": 100.0,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "traffic": {
+      "status": "PASS",
+      "failures": [],
+      "actor_count": 24,
+      "moving_preparation_s": 53.73998095946712,
+      "moving_preparation_frames": 1016,
+      "nearby_radius_m": 75,
+      "minimum_required_nearby": 10,
+      "nearby_frame_fraction": 1.0,
+      "nearby_time_fraction": 1.0,
+      "nearby_all_lanes_fraction": 1.0,
+      "nearby_count_percentiles": [
+        11.0,
+        13.0,
+        15.0,
+        15.0
+      ],
+      "responding_actors": 12,
+      "follower_ego_response_s": 53.73998095946712,
+      "minimum_ego_led_accel_mps2": -0.4858187735080719,
+      "minimum_actor_pair_gap_bound_m": 10.499908447265625,
+      "actor_station_bound_m": 1.0,
+      "evidence_scope": "native_root_preparation_only",
+      "minimum_ego_actor_gap_bound_m": 11.601934009562925
+    },
+    "assistance": [
+      "ideal simulator GNSS scalar map station",
+      "simulated own sensors",
+      "gt_lane_table front/side/rear"
+    ],
+    "coordination_candidates": {
+      "complete": 77,
+      "passed": 0,
+      "fail_counts_overlap": {
+        "traffic_braking_actor_20": 60,
+        "traffic_braking_actor_11": 7,
+        "traffic_braking_actor_19": 1,
+        "target_lane_time": 31
+      }
+    },
+    "buffered_history": {
+      "samples_admitted": 165,
+      "frames_with_admitted_samples": 87
+    },
+    "offline_exact_replay": {
+      "frame": 668,
+      "same_primary": true,
+      "same_recovery": true,
+      "target_lane_time_s": 5.2,
+      "unchanged_target_lane_time_limit_s": 5.5,
+      "minimum_braking_margin_lower_mps2": -0.9103159535104388,
+      "unprofiled_wall_ms": [
+        80.76808415353298,
+        79.97870817780495,
+        78.58854159712791
+      ],
+      "timing_scope": "offline same-source microbenchmark, no live cadence qualification"
+    },
+    "unrun_comparison_cells": [
+      "awake_off",
+      "asleep_enabled",
+      "asleep_off"
+    ]
+  },
+  "storage": {
+    "status": "PASS",
+    "volume": "/Volumes/KINGSTON",
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+    "live_floor_each_GiB": 15,
+    "complete_output_reserved_bytes_per_s": 5600000,
+    "free_GiB": {
+      "internal": 175.70161056518555,
+      "external": 378.7392578125
+    },
+    "nightly_schedule_or_destination_changed": false
+  },
+  "pin_verification": [
+    {
+      "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/plan.json",
+      "sha256": "c34b06972b849c621ad0dbe0483122b1991ad8baf249f2352b9ecc10f9d7cce5",
+      "checked": 1422,
+      "drift": []
+    },
+    {
+      "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/admission-source-history-c1/plan.json",
+      "sha256": "669d36a2d7e1cec384463fc382f515cc4e7f53f164492e2c05f5ede113c4787e",
+      "checked": 1432,
+      "drift": []
+    }
+  ],
+  "unchanged": [
+    "CNN weights",
+    "controller laws/gains",
+    "50 ms prediction integration",
+    "model bounds/domain",
+    "source/uncertainty/freshness/comfort/scoring gates",
+    "normal mainline default"
+  ],
+  "next": [
+    "Find a genuinely feasible coupled speed/path/gap candidate under existing braking/timing limits",
+    "Reduce source-bound synchronous assessment cost while retaining exact counterfactual authority",
+    "Fresh qualification for relevant executable changes; first enabled positive before comparison/control captures",
+    "Separate frozen full release campaign after targeted success; B06 follows B05"
+  ],
+  "evidence_manifest": "evidence-manifest.json"
+}

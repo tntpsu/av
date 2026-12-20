@@ -1,0 +1,19 @@
+{
+  "schema": "native_exact_query_diagnostic_observations_v1",
+  "qualification_credit": false,
+  "original_runner_result": "FAILED_ASSERTION_STOP_REASON_NATIVE_ENDED_EARLY",
+  "original_finish_unmodified": true,
+  "failure_diagnosis": "Wrapper observed native normal shutdown while launcher teardown was still in flight. Original stack/native exit 0, duration provenance and explicit native shutdown message preserved. No retry or qualifying receipt issued.",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-native-point-index-no-change-20261219/recordings/recording_20261219_135235.h5",
+    "sha256": "16790d9e335045da07a3f7cb85e5e334d4f720d300e0f8848f2bdbadcbeb935d"
+  },
+  "actor_rows": 1357,
+  "every_recorded_row_actor_count": 24,
+  "run_end_reason": "duration",
+  "duration_target_s": 60,
+  "native_exception": false,
+  "source_and_binary_pins_unchanged": true,
+  "summary_sha256": "646cfe982474d8aaad0ce3acb2b9df8755af018b175a117f6af0725189c824ae",
+  "original_profile_script_sha256": "cbe4e2fedf3e710b8d9e4ce85269da4562864653dfd84e213568a4267c5e9d2c"
+}

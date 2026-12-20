@@ -1,0 +1,58 @@
+from pathlib import Path
+import sys,json,pickle,hashlib,time,statistics,threading
+from dataclasses import asdict,is_dataclass
+import h5py
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'))
+from behavior.coordinated_options import evaluate,assessment_arguments
+from behavior.coordinated_assessment import ErrorEnvelope
+from av_stack.coordination_recovery_worker import InitialRecoveryWorker
+
+def main():
+ old=D.parent/'exit-traffic-coordination-c5-20261213';B=old/'artifacts/admission-traffic-exit-c5';r=json.loads((B/'awake_enabled/receipt.json').read_text())['recordings'][0];q=json.loads((old/'artifacts/holdout-traffic-exit-c5/independent-qualification/qualification.json').read_text());refs={}
+ with Path(r['path']).open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==r['sha256']
+ with h5py.File(r['path'],'r') as f:
+  for raw in f['control/route_intent_json']:
+   ref=json.loads(raw).get('coordination_prediction') or {}
+   if ref.get('state')=='shadow' and ref.get('role') in ('counterfactual_commit_now','executed_commit'):refs[ref['input_sha256']]=ref
+ worker=InitialRecoveryWorker();rows=[];passing=[]
+ try:
+  assert all(f.result(timeout=20) for f in worker.warmup)
+  for ref in refs.values():
+   p=Path(r['path']).parent/ref['input_relative_path'];ap=Path(r['path']).parent/ref['artifact_relative_path'];blob=p.read_bytes();assert hashlib.sha256(blob).hexdigest()==ref['input_sha256'];assert hashlib.sha256(ap.read_bytes()).hexdigest()==ref['artifact_sha256'];saved=json.loads(ap.read_text());j=pickle.loads(blob);before=pickle.dumps(j);kw=dict(envelope=ErrorEnvelope(**q['policy']),**j['assessment_context']);args=assessment_arguments(j,**kw)
+   original=evaluate(j,**kw)
+   assert original['primary']==saved['common_assessment']['primary']
+   assert original['recovery']==saved['common_assessment']['recovery']
+   expected=evaluate(j,**kw,skip_blocked_recovery=True)
+   request=worker.prepare(j,args,deadline_wall_s=time.monotonic()+10,include_primary=True);assert request.primary_future is not None
+   try:actual=worker.finish_departure(request,j,args)
+   finally:worker.discard(request)
+   assert actual['primary']==expected['primary'] and actual['recovery']==expected['recovery']
+   assert before==pickle.dumps(j)
+   if actual['primary']['result']=='conditional_pass':
+    assert actual['primary']==saved['common_assessment']['primary'] and actual['recovery']==saved['common_assessment']['recovery']
+    passing.append((j,kw,args))
+   # Allow an abandoned hold to finish before the next diagnostic request;
+   # this is offline-only protocol evidence with no native cadence credit.
+   for future in list(worker.pending.values()):future.result(timeout=10)
+   rows.append(dict(frame=j['source_recording_frame'],result=actual['primary']['result'],exact_original_results_equal=True,live_owner_unchanged=True))
+  timings=[]
+  for j,kw,args in passing:
+   for mode in ['primary_on_caller','both_on_workers']:
+    for _ in range(3):
+     pulses=[];stop=threading.Event()
+     def pulse():
+      while not stop.wait(.001):pulses.append(time.perf_counter())
+     thread=threading.Thread(target=pulse);thread.start();t=time.perf_counter()
+     request=worker.prepare(j,args,deadline_wall_s=time.monotonic()+10,include_primary=mode=='both_on_workers')
+     try:
+      actual=(worker.finish_departure(request,j,args) if mode=='both_on_workers' else evaluate(j,**kw,skip_blocked_recovery=True,recovery_provider=lambda current,arguments,horizon:worker.finish(request,current,arguments,horizon)))
+     finally:worker.discard(request)
+     end=time.perf_counter();stop.set();thread.join();gaps=[b-a for a,b in zip([t,*pulses],[*pulses,end])]
+     timings.append(dict(frame=j['source_recording_frame'],mode=mode,wall_ms=1000*(end-t),helper_thread_largest_gap_ms=1000*max(gaps),helper_thread_pulses=len(pulses)))
+ finally:worker.close()
+ out=dict(status='PASS',scope='Trusted saved-input exact parity and caller scheduling only; no native or qualification credit',recording=r,source_snapshots=len(rows),passing_snapshots=len(passing),all_original_primary_recovery_results_equal=True,all_source_inputs_unmodified=True,cases=rows,timings=timings)
+ for mode in ['primary_on_caller','both_on_workers']:
+  values=[x for x in timings if x['mode']==mode]
+  if values:out[mode]=dict(median_wall_ms=statistics.median(x['wall_ms'] for x in values),median_helper_largest_gap_ms=statistics.median(x['helper_thread_largest_gap_ms'] for x in values))
+ (D/'worker-pair-replay.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k not in ('cases','timings')},indent=2))
+if __name__=='__main__':main()

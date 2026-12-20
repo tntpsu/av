@@ -1,0 +1,75 @@
+{
+  "status": "LOCAL_SOURCE_ORDER_CORRECTION_CHECKS_PASS",
+  "verified_at": "2026-12-19T00:34:52.295240+00:00",
+  "source_sha256": {
+    "av_stack/orchestrator.py": "35da7a27cf937bd2f64a49e9da00c385669b52ea635b2b4d112014e3dabba460",
+    "tests/test_camera_feedback_writers.py": "56dc9be5d016f8138a1c691bea1bd398d9099f8af6c2c0d50f0583a1e24734c4",
+    "tests/test_return_experiment_validation.py": "8e372b51f98ec2fb54c3268653b443e430bb50d2a3c86ecb6c22f5f0bd53395e"
+  },
+  "checks": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-source-order-affected-r1.log",
+      "sha256": "b96200d1dc654ad6bfea7b63d7e504ba48df48991bd7e41b5a3477ad1cc74f8b",
+      "result": "252 passed",
+      "tail": "================ 252 passed, 139 warnings in 123.49s (0:02:03) ================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-source-order-full-r1.log",
+      "sha256": "7f17cb27eeee742ee4b7ada7770036963a469b60e938eeddbe38531a8690d911",
+      "result": "8697 passed, 16 skipped, 8 xfailed",
+      "tail": "=== 8697 passed, 16 skipped, 8 xfailed, 152223 warnings in 332.87s (0:05:32) ==="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-source-order-timing-r1.log",
+      "sha256": "fd3ebeeda0edae3daa944b1b67dc8051f59fab76545cce7958b5a05eaa8df3a9",
+      "result": "4 passed, 8721 deselected, 1 xpassed",
+      "tail": "========= 4 passed, 8721 deselected, 1 xpassed, 174 warnings in 8.30s =========="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-source-order-golden-r1.log",
+      "sha256": "31aedd176c74b54546fc66ed1fdfc70ea74532357a49a969a6919718c20276c9",
+      "result": "83 passed",
+      "tail": "======================= 83 passed, 42 warnings in 18.31s ======================="
+    }
+  ],
+  "retained_prefixed_attempts": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-source-order-prefixed-regression-r1.log",
+      "sha256": "2a0427e4aa7a5f92345f551c406f25dcb9eb42387c45d154a33b3e8573b55275",
+      "tail": "======================== 2 warnings, 2 errors in 1.51s ========================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-source-order-prefixed-regression-r2.log",
+      "sha256": "fd462bdd2fb61cd6ae5b9e9107e416e5f7d0bd5aaf10f6d200d1b109cab735ae",
+      "tail": "================ 3 failed, 55 deselected, 4 warnings in 17.20s ================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-source-order-prefixed-regression-r3.log",
+      "sha256": "930e197f92978216f74f30f0a5959bb6c3023ada7dde8bf5858e567535b9744d",
+      "tail": "================ 3 failed, 55 deselected, 8 warnings in 17.77s ================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-source-order-prefixed-regression-r4.log",
+      "sha256": "3480760cb8077463780c1d3e0b7a00f2cfba1654237a84a4cda1ad9bdaceca48",
+      "tail": "================ 3 failed, 55 deselected, 8 warnings in 16.08s ================="
+    }
+  ],
+  "full_python_passes": 8697,
+  "skips": 16,
+  "known_xfails": 8,
+  "affected_passes": 252,
+  "isolated_timing_passes": 4,
+  "existing_timing_xpass": 1,
+  "golden_passes": 83,
+  "new_regression_cases": 3,
+  "all_three_reproduce_observed_failure_before_fix": true,
+  "native_inputs_verified": 225,
+  "native_tests_reused": 169,
+  "fresh_native_execution": false,
+  "fresh_driving_on_original_failed_source": 1,
+  "fresh_driving_on_corrected_source": 0,
+  "reader_and_numeric_gates_unchanged": true,
+  "exact_final_head_ci": "Pending after commit/push",
+  "full_C30_complete": false,
+  "full_B05_complete": false
+}
