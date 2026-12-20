@@ -1,0 +1,14 @@
+{
+  "id": "c31h20261219_awake_behind_recovery",
+  "status": "NOT_MET",
+  "failures": [
+    "original_selective_drive_prerequisite_or_grade"
+  ],
+  "error": "Actual producer differs from the registered shadow experiment",
+  "schema": "response_selective_design_cell_v1",
+  "plan_sha256": "bd9f377fbd35e7deb5dcabb6c8ccd338db918b5b198b27a33a00c16b34c9e7a3",
+  "acquisition_sha256": "a0f75a2c00656962cdd9ab612a3e604b34942ec20d7572ea7fb2a6d1e8778f58",
+  "independent_qualification_credit": false,
+  "model_qualification_issued": false,
+  "driving_release_complete": false
+}

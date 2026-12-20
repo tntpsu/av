@@ -1,0 +1,13 @@
+# C8 traffic-exit checkpoint, December 14, 2026
+
+All six fresh model trajectories pass: 33,411 correlated future observations, zero envelope violations. The independent units are six whole drives. Runtime d8c73ca has exact-head CI283 success and all required local code checks.
+
+The fresh enabled awake drive completes a physical traffic exit after deliberately slowing behind the same blocker. It commits once at station527.3816m, 172.6184m before the exit versus the old157.7656m window, following1.06s continuous readiness. Original-source replay independently establishes5.4s target-lane time. No collision, gore entry, pavement departure, prohibited crossing or uncertainty coverage failure occurs.
+
+The trial remains **NOT_MET**: moving native camera-command availability98.2447342% is below99%. All five empirical three-sigma metrics are100%; maximum lateral-estimation error0.01787m. Keep all77 expiration events and the35 unavailable moving samples.29of34 native misses fall within the admission span including the next recorded pose;112 recorded assessments take median35.21ms/p9541.50ms. This is temporal correlation, not proof that all misses share one cause. The official cadence report is retained; its known queue-depth warning is not a new backlog diagnosis. Assessment-only profiling includes profiler overhead and is not native worker timing.
+
+All seven unique raw recordings, original acquisition receipts, frozen plans and independent source bundles remain at their guarded SSD/workspace paths. All1,439unique current source pins match. Three comparison arms remain unrun after the failed positive; no unchanged retry or runtime promotion is allowed. B05 remains active before B06.
+
+Offline preparation adds82passing targeted checks, supplemental causal graders and a guarded sequential runner. The release inventory remains a non-executable draft:136boundcells/14,320drive seconds/74.68GiB output reservation plus15GiB free-space floors. Multi-lane and curved preparation still need exact bindings. No full campaign has been scheduled. Its source snapshots are archived as text to avoid accidental test collection or execution outside their original workspace layout. The labeled continuous reference video is an existing-admission/shadow model check, not this enabled result.
+
+See summary.json, copied-evidence-manifest.json, delivery-diagnosis-c8-20261214.json and enabled/awake_enabled/assessment/report.json. A future candidate needs a demonstrated current-source timing improvement without stale authority or relaxed gates, then new relevant model/driving evidence, comparisons/threats/controls, full frozen overnight release, publication and exact-final-head CI.

@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/test_scoring_regression.py",
+    "tests/test_comfort_gate_replay.py",
+    "tests/test_golden_witnesses.py",
+    "-n",
+    "0",
+    "-q",
+    "--color=no"
+  ],
+  "pid": 57076,
+  "started_at": "2026-12-19T19:50:47.597423+00:00",
+  "finished_at": "2026-12-19T19:51:06.959152+00:00",
+  "exit_code": 0,
+  "platform": "darwin",
+  "source_revision": "8ce2c91e77edb53287c9b22599a71fa0f4098b97",
+  "log": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-mac-required-canonical-report-20261219-r1/scoring_comfort.log",
+    "sha256": "2c74cee73f8093dc8752ffc086a57f02b9da512e8ea64b9a2a9550e90ea0175e"
+  }
+}
