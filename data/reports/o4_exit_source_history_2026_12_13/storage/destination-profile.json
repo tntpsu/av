@@ -1,0 +1,27 @@
+{
+  "schema": "av_external_capture_destination_v1",
+  "status": "DESTINATION_READY_ACQUISITION_HELPER_NOT_YET_FROZEN",
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "volume_mount": "/Volumes/KINGSTON",
+  "storage_marker": "/Volumes/KINGSTON/AV/.av-storage.json",
+  "recording_output_root": "/Volumes/KINGSTON/AV/captures/exit-source-history-20261212",
+  "receipt_root": "/Volumes/KINGSTON/AV/receipts",
+  "external_live_reserve_bytes": 16106127360,
+  "internal_live_reserve_bytes": 16106127360,
+  "complete_output_rate_estimate_bytes_per_sim_second": 5100000,
+  "next_six_case_sim_seconds": 660,
+  "next_six_case_output_estimate_bytes": 3366000000,
+  "budget_note": "Preparation estimate for full output including sidecars; refresh during candidate freeze. This profile is not a capture admission receipt.",
+  "admission_requirements": [
+    "Verify actual mount and exact volume UUID before creating output",
+    "Require output root to resolve inside this volume; never create an internal /Volumes fallback",
+    "Reserve complete output budget plus external floor; retain internal OS floor",
+    "Monitor destination mount/identity and actual external/internal free space throughout acquisition",
+    "Preserve interrupted outputs and return nonzero on storage failure",
+    "Run captures sequentially; no heavy analysis/builds/encoding alongside native capture"
+  ],
+  "ordinary_nightly_destination_or_schedule_changed": false,
+  "native_captures_run": 0,
+  "filesystem": "exfat",
+  "recording_discovery_policy": "Use actual recording_*.h5 payloads or exact receipt filenames; classify macOS ._ companions separately. Internal archive discovery folders retain original names."
+}

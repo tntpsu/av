@@ -1,0 +1,13 @@
+{
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "PYTHONUNBUFFERED": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "AV_REQUIRE_ACTOR_KERNEL": "1",
+  "AV_DURATION_TARGET_S": "60.0",
+  "AV_RUN_COMMAND": "[\"caffeinate\", \"-d\", \"-u\", \"-i\", \"/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/start_av_stack.sh\", \"--no-run-unity-player\", \"--unity-build-path\", \"/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-timing-20261219/AVSimulation.app\", \"--track-yaml\", \"/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-actual-design-inputs-pending-hold-20261219/worlds/behind_recovery.yml\", \"--duration\", \"60.0\", \"--camera-stride\", \"1\", \"--config\", \"/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-actual-design-inputs-pending-hold-20261219/cases/c31h20261219_awake_off_no_request/overlay.yml\", \"--recording_dir\", \"/Volumes/KINGSTON/AV/captures/c31-native-named-timing-control-20261219/recordings\", \"--gt-ego-station-continuous\", \"true\", \"--segmentation-checkpoint\", \"/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt\"]",
+  "AV_TRACK_ID": "c31_native_named_timing_control_20261219",
+  "AV_CONNECTED_ROAD_MANIFEST": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-actual-design-inputs-pending-hold-20261219/worlds/behind_recovery-assets/native-manifest.json",
+  "AV_NATIVE_TIMING_OUTPUT": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-control-20261219/native-timings.jsonl"
+}

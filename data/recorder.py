@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Optional, Dict, Any, List
 from datetime import datetime
 import cv2
+from data.traffic_actors import ACTOR_FIELDS, actor_array, create_actor_datasets, write_actor_batch
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,11 @@ class DataRecorder:
         self.flush_queue: "queue.Queue[List[RecordingFrame]]" = queue.Queue()
         self.flush_stop_event = threading.Event()
         self.frame_count = 0
+        self.native_observations_enabled = False
+        self._native_observation_buffer = []
+        self._native_observation_count = 0
+        self._native_observation_error = None
+        self._native_observation_closed = False
         self.last_unity_time: Optional[float] = None
         self.last_unity_frame_count: Optional[int] = None
         self.last_record_wall_time: Optional[float] = None
@@ -323,6 +329,12 @@ class DataRecorder:
             del meta["runtime_config_json"]
         ds = meta.create_dataset("runtime_config_json", (1,), dtype=str_dt)
         ds[0] = json_str
+        # The dashboard snapshot above is deliberately filtered. Source-bound
+        # experiment replay needs the complete startup configuration, including
+        # nested/list values. Write it before any frames or later derivations;
+        # never reconstruct missing settings from a current overlay at grading.
+        source_json = json.dumps(cfg_public, sort_keys=True, allow_nan=False)
+        meta.create_dataset("source_config_json", data=[source_json], dtype=str_dt)
         self._runtime_config_written = True
         logger.info("Wrote meta/runtime_config_json (%d bytes)", len(json_str))
 
@@ -575,8 +587,11 @@ class DataRecorder:
             dtype=np.float32
         )
         for _k in ("vehicle/lane_traffic_leader_gap_m", "vehicle/lane_traffic_leader_speed_mps", "vehicle/lane_traffic_follower_gap_m", "vehicle/lane_traffic_follower_speed_mps",
-                   "vehicle/traffic_actor_reaction", "vehicle/traffic_actor_speed_mps", "vehicle/traffic_actor_desired_speed_mps", "vehicle/traffic_actor_idm_accel_mps2", "vehicle/traffic_actor_leader_gap_m", "vehicle/traffic_actor_leader_kind", "vehicle/traffic_actor_station_m"):
+                   "vehicle/lane_traffic_leader_desired_speed_mps", "vehicle/lane_traffic_follower_desired_speed_mps",
+                   ):
             self.h5_file.create_dataset(_k, shape=(0, 4), maxshape=(None, 4), dtype=np.float32)   # Phase 4 (2026-11-14): the GT per-lane traffic table (4 lanes max, -1 = none)
+        self.h5_file.create_dataset("vehicle/lane_traffic_desired_speed_schema", shape=(0,), maxshape=(None,), dtype=np.int32)
+        create_actor_datasets(self.h5_file["vehicle"])
         self.h5_file.create_dataset(
             "vehicle/wheel_rpm",
             shape=(0, 4),
@@ -702,7 +717,7 @@ class DataRecorder:
             dtype=np.float32
         )
         self.h5_file.create_dataset("vehicle/physics_clock_json", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
-        for field in ("command_trace_events_json", "control_client_events_json"):
+        for field in ("native_body_motion_json", "ego_applied_indication_json", "response_departure_experiment_json", "response_qualification_json", "traffic_driver_response_observation_json", "traffic_driver_response_audit_json", "command_trace_events_json", "control_client_events_json"):
             self.h5_file.create_dataset("vehicle/" + field, shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
         for field in ("tail_client_json", "tail_unity_json"):
             self.h5_file.create_dataset("control_trace/" + field, shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
@@ -2988,6 +3003,7 @@ class DataRecorder:
         self.h5_file.create_dataset("control/mpc_q_lat_effective", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_preview_ld_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/target_lane_index", shape=(0,), maxshape=max_shape, dtype=np.int8)
+        self.h5_file.create_dataset("control/lane_change_target_lane_index", shape=(0,), maxshape=max_shape, dtype=np.int8)
         self.h5_file.create_dataset("control/lane_reference_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=64))
         self.h5_file.create_dataset("control/regime_blend_partner_cmd", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/regime_blend_partner_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=16))
@@ -5070,6 +5086,49 @@ class DataRecorder:
             dtype=np.int8
         )
     
+    def enable_recorded_physics_duration(self, target_s):
+        from data.recorded_duration import RecordedPhysicsDuration
+        with self.frame_buffer_lock:
+            if self.frame_count or getattr(self, '_recorded_physics_duration', None) is not None:
+                raise ValueError('Recorded duration must be bound once before the first recorded frame')
+            meter=RecordedPhysicsDuration(target_s)
+            self._recorded_physics_duration=meter
+            provenance=self.metadata.setdefault('recording_provenance', {})
+            provenance.update(duration_clock='recorded_physics',duration_target_s=meter.target_s)
+            return meter
+
+    def enable_native_observations(self):
+        """Declare the channel before any frame or source receipt is recorded."""
+        from data.native_observations import POLICY
+        with self.frame_buffer_lock:
+            if self.native_observations_enabled or self.frame_count or self._native_observation_closed:
+                raise ValueError('Native observation capture must be enabled once before recording')
+            group = self.h5_file.create_group('native_observations')
+            group.attrs['policy'] = POLICY
+            group.create_dataset('packets_json', shape=(0,), maxshape=(None,),
+                dtype=h5py.string_dtype('utf-8'), chunks=True)
+            self.metadata.setdefault('recording_provenance', {})['native_observation_policy'] = POLICY
+            self.native_observations_enabled = True
+
+    def record_native_observation(self, raw):
+        """Queue an immutable actual receipt, independently of camera/publication."""
+        from data.native_observations import NativeObservationBatch, encode_receipt
+        with self.frame_buffer_lock:
+            if not self.native_observations_enabled or self._native_observation_closed:
+                raise RuntimeError('Native observation channel is not open')
+            self._native_observation_count += 1
+            packet = encode_receipt(raw, self._native_observation_count, time.monotonic_ns())
+            self._native_observation_buffer.append(packet)
+            if len(self._native_observation_buffer) >= self.flush_every:
+                self.flush_queue.put(NativeObservationBatch(tuple(self._native_observation_buffer)))
+                self._native_observation_buffer = []
+
+    def _flush_native_observations(self, batch):
+        dataset = self.h5_file['native_observations/packets_json']
+        offset = len(dataset)
+        dataset.resize((offset + len(batch.packets),))
+        dataset[offset:] = batch.packets
+
     def record_frame(self, frame: RecordingFrame):
         """
         Record a complete frame of data.
@@ -5109,6 +5168,10 @@ class DataRecorder:
         with self.frame_buffer_lock:
             self.frame_buffer.append(frame)
             self.frame_count += 1
+            meter=getattr(self, '_recorded_physics_duration', None)
+            if meter is not None and frame.vehicle_state is not None:
+                meter.observe(getattr(frame.vehicle_state, 'physics_clock_json', ''),
+                    getattr(frame.vehicle_state, 'unity_frame_count', None))
 
             # Flush buffer periodically (async)
             if len(self.frame_buffer) >= self.flush_every:
@@ -5146,13 +5209,16 @@ class DataRecorder:
     
     def flush(self):
         """Flush buffered frames to disk."""
+        from data.native_observations import NativeObservationBatch
         with self.frame_buffer_lock:
-            if not self.frame_buffer:
-                return
-            frames = self.frame_buffer
-            self.frame_buffer = []
-        self._debug_print(f"[RECORDER_FLUSH_START] buffer={len(frames)}")
-        self.flush_queue.put(frames)
+            if self.frame_buffer:
+                frames = self.frame_buffer
+                self.frame_buffer = []
+                self._debug_print(f"[RECORDER_FLUSH_START] buffer={len(frames)}")
+                self.flush_queue.put(frames)
+            if self._native_observation_buffer:
+                self.flush_queue.put(NativeObservationBatch(tuple(self._native_observation_buffer)))
+                self._native_observation_buffer = []
     
     def _flush_worker(self):
         while not self.flush_stop_event.is_set() or not self.flush_queue.empty():
@@ -5166,8 +5232,17 @@ class DataRecorder:
                     self.flush_queue.qsize(),
                     self.flush_queue_warn_threshold,
                 )
+            from data.native_observations import NativeObservationBatch
             try:
-                self._flush_frames(frames)
+                if isinstance(frames, NativeObservationBatch):
+                    try:
+                        self._flush_native_observations(frames)
+                    except Exception as error:
+                        if self._native_observation_error is None:
+                            self._native_observation_error = repr(error)
+                        logger.exception('Native observation write failed; recording cannot qualify')
+                else:
+                    self._flush_frames(frames)
             finally:
                 self.flush_queue.task_done()
 
@@ -5551,6 +5626,9 @@ class DataRecorder:
         lane_traffic_leader_speed_mps_list = []
         lane_traffic_follower_gap_m_list = []
         lane_traffic_follower_speed_mps_list = []
+        lane_traffic_desired_speed_schema_list = []
+        lane_traffic_leader_desired_speed_mps_list = []
+        lane_traffic_follower_desired_speed_mps_list = []
         traffic_actor_reaction_list = []
         traffic_actor_speed_mps_list = []
         traffic_actor_desired_speed_mps_list = []
@@ -5596,6 +5674,12 @@ class DataRecorder:
         timestamps = []
         unity_times = []
         vehicle_physics_clocks = []
+        native_body_motions = []
+        applied_indications = []
+        departure_experiments = []
+        response_qualifications = []
+        driver_response_observations = []
+        driver_response_audits = []
         command_trace_batches = []
         control_client_batches = []
         unity_frame_counts = []
@@ -5942,9 +6026,12 @@ class DataRecorder:
             )
             for _attr, _lst in (('gt_lane_leader_gap_m', lane_traffic_leader_gap_m_list), ('gt_lane_leader_speed_mps', lane_traffic_leader_speed_mps_list),
                                 ('gt_lane_follower_gap_m', lane_traffic_follower_gap_m_list), ('gt_lane_follower_speed_mps', lane_traffic_follower_speed_mps_list),
+                                ('gt_lane_leader_desired_speed_mps', lane_traffic_leader_desired_speed_mps_list), ('gt_lane_follower_desired_speed_mps', lane_traffic_follower_desired_speed_mps_list),
                                 ('traffic_actor_reaction', traffic_actor_reaction_list), ('traffic_actor_speed_mps', traffic_actor_speed_mps_list), ('traffic_actor_desired_speed_mps', traffic_actor_desired_speed_mps_list), ('traffic_actor_idm_accel_mps2', traffic_actor_idm_accel_mps2_list), ('traffic_actor_leader_gap_m', traffic_actor_leader_gap_m_list), ('traffic_actor_leader_kind', traffic_actor_leader_kind_list), ('traffic_actor_station_m', traffic_actor_station_m_list)):
                 _v = getattr(vs, _attr, None)
-                _lst.append(np.array(_v, dtype=np.float32) if _v is not None else np.full(4, -1.0, dtype=np.float32))
+                _lst.append(actor_array(_v) if _attr.startswith("traffic_actor_") else
+                            (np.array(_v, dtype=np.float32) if _v is not None else np.full(4, -1.0, dtype=np.float32)))
+            lane_traffic_desired_speed_schema_list.append(int(getattr(vs, 'gt_lane_desired_speed_schema', 0) or 0))
             _w_rpm = getattr(vs, 'wheel_rpm', None)
             wheel_rpm_list.append(
                 np.array(_w_rpm, dtype=np.float32) if _w_rpm is not None else np.zeros(4, dtype=np.float32)
@@ -6013,6 +6100,12 @@ class DataRecorder:
             timestamps.append(vs.timestamp)
             unity_times.append(unity_time)
             vehicle_physics_clocks.append(str(getattr(vs, "physics_clock_json", "") or ""))
+            native_body_motions.append(str(getattr(vs, "native_body_motion_json", "") or ""))
+            applied_indications.append(str(getattr(vs, "ego_applied_indication_json", "") or ""))
+            departure_experiments.append(str(getattr(vs, "response_departure_experiment_json", "") or ""))
+            response_qualifications.append(str(getattr(vs, "response_qualification_json", "") or ""))
+            driver_response_observations.append(str(getattr(vs, "traffic_driver_response_observation_json", "") or ""))
+            driver_response_audits.append(str(getattr(vs, "traffic_driver_response_audit_json", "") or ""))
             command_trace_batches.append(str(getattr(vs, "command_trace_events_json", "") or ""))
             control_client_batches.append(str(getattr(vs, "control_client_events_json", "") or ""))
             unity_frame_counts.append(unity_frame_count)
@@ -6732,7 +6825,7 @@ class DataRecorder:
             _WHEEL_4_KEYS = {
                 "wheel_sideways_slip", "wheel_forward_slip", "wheel_contact_force",
                 "wheel_rpm", "wheel_sprung_mass", "wheel_contact_normal_y",
-                "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps", "traffic_actor_reaction", "traffic_actor_speed_mps", "traffic_actor_desired_speed_mps", "traffic_actor_idm_accel_mps2", "traffic_actor_leader_gap_m", "traffic_actor_leader_kind", "traffic_actor_station_m",
+                "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps", "lane_traffic_leader_desired_speed_mps", "lane_traffic_follower_desired_speed_mps",
             }
             for key in ["timestamps", "position", "rotation", "velocity",
                        "angular_velocity", "speed", "speed_limit", "speed_limit_preview",
@@ -6770,7 +6863,7 @@ class DataRecorder:
                        "pitch_rad", "roll_rad", "road_grade",
                        "wheel_sideways_slip", "wheel_forward_slip", "wheel_contact_force",
                        "wheel_rpm", "wheel_sprung_mass", "wheel_contact_normal_y",
-                       "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps", "traffic_actor_reaction", "traffic_actor_speed_mps", "traffic_actor_desired_speed_mps", "traffic_actor_idm_accel_mps2", "traffic_actor_leader_gap_m", "traffic_actor_leader_kind", "traffic_actor_station_m",
+                       "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps", "lane_traffic_leader_desired_speed_mps", "lane_traffic_follower_desired_speed_mps", "lane_traffic_desired_speed_schema", "traffic_actor_reaction", "traffic_actor_speed_mps", "traffic_actor_desired_speed_mps", "traffic_actor_idm_accel_mps2", "traffic_actor_leader_gap_m", "traffic_actor_leader_kind", "traffic_actor_station_m",
                        "wheel_steer_angle_actual",
                        "chassis_ground_min_clearance_m",
                        "chassis_ground_effective_min_clearance_m",
@@ -6787,9 +6880,12 @@ class DataRecorder:
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
-                       "physics_clock_json", "command_trace_events_json", "control_client_events_json", "unity_time", "unity_frame_count", "unity_delta_time",
+                       "ego_applied_indication_json", "response_departure_experiment_json", "response_qualification_json", "traffic_driver_response_observation_json", "traffic_driver_response_audit_json",
+                       "native_body_motion_json", "physics_clock_json", "command_trace_events_json", "control_client_events_json", "unity_time", "unity_frame_count", "unity_delta_time",
                        "unity_smooth_delta_time", "unity_unscaled_delta_time",
                        "unity_time_scale"]:
+                if key in ACTOR_FIELDS:
+                    continue  # independently sized actor datasets are written as one batch
                 if key in _WHEEL_4_KEYS:
                     self.h5_file[f"vehicle/{key}"].resize((new_size, 4))
                 elif key in ("position", "velocity", "angular_velocity"):
@@ -6931,13 +7027,18 @@ class DataRecorder:
             self.h5_file["vehicle/lane_traffic_leader_speed_mps"][current_size:] = np.array(lane_traffic_leader_speed_mps_list, dtype=np.float32)
             self.h5_file["vehicle/lane_traffic_follower_gap_m"][current_size:] = np.array(lane_traffic_follower_gap_m_list, dtype=np.float32)
             self.h5_file["vehicle/lane_traffic_follower_speed_mps"][current_size:] = np.array(lane_traffic_follower_speed_mps_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_reaction"][current_size:] = np.array(traffic_actor_reaction_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_speed_mps"][current_size:] = np.array(traffic_actor_speed_mps_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_desired_speed_mps"][current_size:] = np.array(traffic_actor_desired_speed_mps_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_idm_accel_mps2"][current_size:] = np.array(traffic_actor_idm_accel_mps2_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_leader_gap_m"][current_size:] = np.array(traffic_actor_leader_gap_m_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_leader_kind"][current_size:] = np.array(traffic_actor_leader_kind_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_station_m"][current_size:] = np.array(traffic_actor_station_m_list, dtype=np.float32)
+            self.h5_file["vehicle/lane_traffic_desired_speed_schema"][current_size:] = np.array(lane_traffic_desired_speed_schema_list, dtype=np.int32)
+            self.h5_file["vehicle/lane_traffic_leader_desired_speed_mps"][current_size:] = np.array(lane_traffic_leader_desired_speed_mps_list, dtype=np.float32)
+            self.h5_file["vehicle/lane_traffic_follower_desired_speed_mps"][current_size:] = np.array(lane_traffic_follower_desired_speed_mps_list, dtype=np.float32)
+            write_actor_batch(self.h5_file["vehicle"], {
+                "traffic_actor_reaction": traffic_actor_reaction_list,
+                "traffic_actor_speed_mps": traffic_actor_speed_mps_list,
+                "traffic_actor_desired_speed_mps": traffic_actor_desired_speed_mps_list,
+                "traffic_actor_idm_accel_mps2": traffic_actor_idm_accel_mps2_list,
+                "traffic_actor_leader_gap_m": traffic_actor_leader_gap_m_list,
+                "traffic_actor_leader_kind": traffic_actor_leader_kind_list,
+                "traffic_actor_station_m": traffic_actor_station_m_list,
+            }, current_size)
             self.h5_file["vehicle/wheel_rpm"][current_size:] = np.array(
                 wheel_rpm_list, dtype=np.float32
             )
@@ -6999,6 +7100,12 @@ class DataRecorder:
             self.h5_file["vehicle/tyre_substeps"][current_size:] = tyre_substeps_list
             self.h5_file["vehicle/unity_time"][current_size:] = np.array(unity_times, dtype=np.float64)
             self.h5_file["vehicle/physics_clock_json"][current_size:] = vehicle_physics_clocks
+            self.h5_file["vehicle/native_body_motion_json"][current_size:] = native_body_motions
+            self.h5_file["vehicle/ego_applied_indication_json"][current_size:] = applied_indications
+            self.h5_file["vehicle/response_departure_experiment_json"][current_size:] = departure_experiments
+            self.h5_file["vehicle/response_qualification_json"][current_size:] = response_qualifications
+            self.h5_file["vehicle/traffic_driver_response_observation_json"][current_size:] = driver_response_observations
+            self.h5_file["vehicle/traffic_driver_response_audit_json"][current_size:] = driver_response_audits
             self.h5_file["vehicle/command_trace_events_json"][current_size:] = command_trace_batches
             self.h5_file["vehicle/control_client_events_json"][current_size:] = control_client_batches
             self.h5_file["vehicle/unity_frame_count"][current_size:] = np.array(unity_frame_counts, dtype=np.int32)
@@ -8172,6 +8279,7 @@ class DataRecorder:
         mpc_q_lat_effective_list = []
         mpc_preview_ld_m_list = []
         target_lane_index_list = []
+        lane_change_target_lane_index_list = []
         lane_reference_source_list = []
         lane_change_state_list = []
         lane_change_reason_list = []
@@ -9720,6 +9828,10 @@ class DataRecorder:
             mpc_q_lat_effective_list.append(float(getattr(cc, 'mpc_q_lat_effective', 0.0)))
             mpc_preview_ld_m_list.append(float(getattr(cc, 'mpc_preview_ld_m', 0.0)))
             target_lane_index_list.append(int(getattr(cc, 'target_lane_index', -1)))
+            decision_target = getattr(cc, 'lane_change_target_lane_index', None)
+            # Legacy ControlCommand callers used the sent target for both.
+            lane_change_target_lane_index_list.append(int(
+                cc.target_lane_index if decision_target is None else decision_target))
             lane_reference_source_list.append(str(getattr(cc, 'lane_reference_source', '') or ''))
             regime_blend_partner_cmd_list.append(float(getattr(cc, 'regime_blend_partner_cmd', float('nan'))))
             regime_blend_partner_source_list.append(str(getattr(cc, 'regime_blend_partner_source', '') or ''))
@@ -10142,7 +10254,7 @@ class DataRecorder:
                        "mpc_actuator_model_active",
                        "mpc_q_lat_effective",
                        "mpc_preview_ld_m",
-                       "target_lane_index", "lane_reference_source", "lane_reference_cross_track_m",
+                       "target_lane_index", "lane_change_target_lane_index", "lane_reference_source", "lane_reference_cross_track_m",
                        "lane_change_state", "lane_change_reason", "lane_change_incentive_mps2", "lane_change_safety_margin_mps2", "lane_change_progress", "lane_change_duration_s", "lane_change_length_m", "lane_change_abort_clearance_m", "lane_change_in_lane_predicted_s", "lane_change_abort_turnaround_m", "lane_change_station_m", "lane_reference_offset_m", "lane_change_curvature_ref",
                        "regime_blend_partner_cmd", "regime_blend_partner_source", "regime_blend_incoming_cmd",
                        "interframe_steering_sent",
@@ -11450,6 +11562,7 @@ class DataRecorder:
             self.h5_file["control/mpc_q_lat_effective"][current_size:] = np.array(mpc_q_lat_effective_list, dtype=np.float32)
             self.h5_file["control/mpc_preview_ld_m"][current_size:] = np.array(mpc_preview_ld_m_list, dtype=np.float32)
             self.h5_file["control/target_lane_index"][current_size:] = np.array(target_lane_index_list, dtype=np.int8)
+            self.h5_file["control/lane_change_target_lane_index"][current_size:] = np.array(lane_change_target_lane_index_list, dtype=np.int8)
             self.h5_file["control/lane_reference_source"][current_size:] = np.array(lane_reference_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=64))
             self.h5_file["control/regime_blend_partner_cmd"][current_size:] = regime_blend_partner_cmd_list
             self.h5_file["control/regime_blend_partner_source"][current_size:] = np.array(regime_blend_partner_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=16))
@@ -12579,15 +12692,15 @@ class DataRecorder:
         """Close the recording file."""
         try:
             with self.frame_buffer_lock:
-                if self.frame_buffer:
-                    frames = self.frame_buffer
-                    self.frame_buffer = []
-                    self.flush_queue.put(frames)
+                self._native_observation_closed = True
+            self.flush()
             self.flush_stop_event.set()
-            self.flush_thread.join(timeout=5.0)
+            # A timed join can return while HDF5 writes are still in flight.
+            # Final metadata and close must wait for the writer to drain.
+            self.flush_thread.join()
         except Exception as e:
             logger.error(f"Error during final flush: {e}", exc_info=True)
-            # Continue to close the file even if flush fails
+            raise
         
         for field, raw in zip(("tail_client_json", "tail_unity_json"), getattr(self, "_control_trace_tail", ("", ""))):
             if raw:
@@ -12595,6 +12708,16 @@ class DataRecorder:
                 dataset.resize((1,))
                 dataset[0] = raw
 
+        # The writer is drained before publishing the original queued-row clock.
+        meter=getattr(self, '_recorded_physics_duration', None)
+        if meter is not None:
+            self.metadata.setdefault('recording_provenance', {})['duration_clock_evidence']=meter.snapshot()
+        if self.native_observations_enabled:
+            self.metadata.setdefault('recording_provenance', {})['native_observation_evidence'] = dict(
+                received_packets=self._native_observation_count,
+                stored_packets=len(self.h5_file['native_observations/packets_json']),
+                writer_error=self._native_observation_error,
+                capture_scope='decoded vehicle GET receipts during run, before stop cleanup')
         # Save metadata
         self.metadata["recording_end_time"] = datetime.now().isoformat()
         self.metadata["total_frames"] = self.frame_count
@@ -12611,6 +12734,9 @@ class DataRecorder:
         except Exception as e:
             logger.error(f"Error closing HDF5 file: {e}", exc_info=True)
             raise
+        if self._native_observation_error is not None:
+            raise RuntimeError('Native observation writer failed; original recording retained: '
+                + self._native_observation_error)
     
     def __enter__(self):
         return self

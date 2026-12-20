@@ -1,0 +1,14 @@
+{
+  "id": "c31j20261219_awake_behind_recovery",
+  "status": "NOT_MET",
+  "failures": [
+    "original_selective_drive_prerequisite_or_grade"
+  ],
+  "error": "Whole registered drive must cover its duration under the original source sampling bound",
+  "schema": "response_selective_design_cell_v1",
+  "plan_sha256": "3c926a45b448a04dad21a831d0fa3c0db81481334886e614ecf4619d0e419cbd",
+  "acquisition_sha256": "bfd003793cb105f920fb98459540ddb9993ae00cc0c3cf169aae8663a37236f7",
+  "independent_qualification_credit": false,
+  "model_qualification_issued": false,
+  "driving_release_complete": false
+}

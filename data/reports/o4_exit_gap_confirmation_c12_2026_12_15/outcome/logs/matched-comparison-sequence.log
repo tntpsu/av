@@ -1,0 +1,10 @@
+{"status": "MATCHED_COMPARISON_ACQUISITION", "phase": "capture", "active_native_cell": "awake_off", "comparison_cells_passed": ["awake_enabled"]}
+{"phase": "grade", "active_native_cell": null, "grading_cell": "awake_off", "native_captures": 8}
+{"comparison_cells_passed": ["awake_enabled", "awake_off"], "grading_cell": null}
+{"status": "MATCHED_COMPARISON_ACQUISITION", "phase": "capture", "active_native_cell": "asleep_enabled", "comparison_cells_passed": ["awake_enabled", "awake_off"]}
+{"phase": "grade", "active_native_cell": null, "grading_cell": "asleep_enabled", "native_captures": 9}
+{"comparison_cells_passed": ["awake_enabled", "awake_off", "asleep_enabled"], "grading_cell": null}
+{"status": "MATCHED_COMPARISON_ACQUISITION", "phase": "capture", "active_native_cell": "asleep_off", "comparison_cells_passed": ["awake_enabled", "awake_off", "asleep_enabled"]}
+{"phase": "grade", "active_native_cell": null, "grading_cell": "asleep_off", "native_captures": 10}
+{"comparison_cells_passed": ["awake_enabled", "awake_off", "asleep_enabled", "asleep_off"], "grading_cell": null}
+{"status": "TARGETED_COMPARISONS_PASS_FULL_B05_PENDING", "phase": null, "active_native_cell": null, "comparison_status": "PASS", "native_captures": 10}

@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-12-14T22:17:49.216157-05:00",
+  "source_pins": 1435,
+  "source_drift": [],
+  "runtime_head": "dc407640ccfa8d3ce3e43661d3fe90cbb5e78830",
+  "active_remote_connection": false,
+  "storage": {
+    "device": 16777237,
+    "external_free": 389294325760,
+    "internal_free": 181772476416,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  },
+  "model_cells": [
+    "awake_yield_behind",
+    "awake_available_gap",
+    "awake_braking_follow",
+    "asleep_yield_behind",
+    "asleep_available_gap",
+    "asleep_braking_follow"
+  ],
+  "compiled_binary_bound": true
+}
