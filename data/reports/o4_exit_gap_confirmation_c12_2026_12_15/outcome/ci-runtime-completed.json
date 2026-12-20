@@ -1,0 +1,23 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "workflow_runs": [
+      {
+        "id": 49480499573,
+        "name": "Run Tests",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 291,
+        "jobs_url": "https://api.github.com/repos/tntpsu/av/actions/runs/49480499573/jobs",
+        "logs_url": "https://api.github.com/repos/tntpsu/av/actions/runs/49480499573/logs",
+        "workflow_id": 220490886
+      }
+    ]
+  },
+  "isError": false
+}

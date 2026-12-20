@@ -1,0 +1,259 @@
+{
+  "status": "DRAFT_NOT_EXECUTABLE",
+  "runtime": "325475ba19b598344e7c3bbb7b4399f45a88c023",
+  "original_inventory": "data/reports/o4_exit_traffic_c8_2026_12_14/offline-preparation/artifacts/prepared-matrix-final/matrix.json",
+  "original_inventory_sha256": "90ccffcb51608b2b3cba735fff6c9f061eede0a1dd7297c6d8f0913b4a1d5c10",
+  "current_model_qualification": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-command-stage-c10-20261214/artifacts/holdout-traffic-exit-c10/independent-qualification/qualification.json",
+  "model_status": "PASS",
+  "first_gate": "CI287 actualPASS then first frozen awake_enabled physical/source/model replay PASS",
+  "sequence": [
+    "Complete original three unrun matched enabled/off/display comparisons after first positive",
+    "Rebind original seven remaining causal/control families prospectively for both display regimes (14cells)",
+    "Bind two missing multi-lane/curved preparation families with supported or unchanged-owner parity expectations",
+    "Seal final source/player/assets/evaluator, retain comparisons/failures, separately schedule applicable full release"
+  ],
+  "families": [
+    {
+      "case": {
+        "id": "coordinated_yield",
+        "track": "tracks/exits/o4_yield_behind_exit.yml",
+        "expected": "exit",
+        "physical_case": "traffic_exit",
+        "duration_s": 120,
+        "requested": true,
+        "yield_behind": true,
+        "level": "heavy",
+        "request_station_m": 400.0,
+        "require_ego_response": true,
+        "coordination_mode": "enabled",
+        "families": [
+          "blocked_useful_pre_window"
+        ]
+      },
+      "role": "qualification",
+      "track_sha256": "21c1a7617fc06bfac0030d4fd512e6aaa53ccf8f3b5618f568226edb42ca8f87",
+      "current_track_path": "/Users/philtullai/.codex/worktrees/exit-traffic-coordination-c8-20261213/av/tracks/exits/o4_yield_behind_exit.yml",
+      "execution_allowed": false
+    },
+    {
+      "case": {
+        "id": "coordination_off",
+        "track": "tracks/exits/o4_yield_behind_exit.yml",
+        "expected": "exit",
+        "physical_case": "traffic_exit",
+        "duration_s": 120,
+        "requested": true,
+        "yield_behind": true,
+        "level": "heavy",
+        "request_station_m": 400.0,
+        "require_ego_response": true,
+        "coordination_mode": "off",
+        "families": [
+          "identical_world_feature_off"
+        ]
+      },
+      "role": "comparison",
+      "track_sha256": "21c1a7617fc06bfac0030d4fd512e6aaa53ccf8f3b5618f568226edb42ca8f87",
+      "current_track_path": "/Users/philtullai/.codex/worktrees/exit-traffic-coordination-c8-20261213/av/tracks/exits/o4_yield_behind_exit.yml",
+      "execution_allowed": false
+    },
+    {
+      "case": {
+        "id": "fast_rear_future_unsafe",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-offline-20261214/artifacts/prepared-matrix-final/tracks/fast_rear_future_unsafe.yml",
+        "duration_s": 120,
+        "expected": "exit",
+        "physical_case": "traffic_exit",
+        "requested": true,
+        "yield_behind": true,
+        "request_station_m": 400.0,
+        "require_ego_response": false,
+        "level": "risk",
+        "coordination_mode": "enabled",
+        "roles": {
+          "origin_lane": 1,
+          "target_lane": 2,
+          "target_rear_actor_index": 1,
+          "leader_actor_index": 0
+        },
+        "families": [
+          "current_safe_future_unsafe",
+          "fast_target_rear"
+        ]
+      },
+      "role": "qualification",
+      "track_sha256": "deb3057f64e5502173decb91ecfb5022853afe61c02d6ecae970f344eb9da8e1",
+      "current_track_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-offline-20261214/artifacts/prepared-matrix-final/tracks/fast_rear_future_unsafe.yml",
+      "execution_allowed": false
+    },
+    {
+      "case": {
+        "id": "follower_limited_yield",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-offline-20261214/artifacts/prepared-matrix-final/tracks/follower_limited_yield.yml",
+        "duration_s": 120,
+        "expected": "exit",
+        "physical_case": "traffic_exit",
+        "requested": true,
+        "yield_behind": true,
+        "request_station_m": 400.0,
+        "require_ego_response": true,
+        "level": "risk3",
+        "coordination_mode": "enabled",
+        "roles": {
+          "origin_lane": 1,
+          "target_lane": 2,
+          "current_lane_follower_actor_index": 2,
+          "blocker_actor_index": 0,
+          "target_rear_actor_index": 1
+        },
+        "families": [
+          "own_follower_limits_slowdown"
+        ]
+      },
+      "role": "qualification",
+      "track_sha256": "08817262183c82ec19c9ae08552a50cbb3948e01cab0823c567a10be515c18d1",
+      "current_track_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-offline-20261214/artifacts/prepared-matrix-final/tracks/follower_limited_yield.yml",
+      "execution_allowed": false
+    },
+    {
+      "case": {
+        "id": "post_commit_recovery",
+        "track": "tracks/exits/o4_follower_abort.yml",
+        "expected": "mainline",
+        "physical_case": "follower_abort",
+        "duration_s": 90,
+        "requested": true,
+        "yield_behind": true,
+        "level": "risk",
+        "request_station_m": 0.0,
+        "require_ego_response": false,
+        "coordination_mode": "enabled",
+        "families": [
+          "genuine_post_commit_recovery"
+        ],
+        "roles": {
+          "origin_lane": 1,
+          "target_lane": 2,
+          "target_rear_actor_index": 1
+        },
+        "evidence_scope": "old_owner_recovery_parity; scripted desired-speed change outside qualified future model"
+      },
+      "role": "qualification",
+      "track_sha256": "96a9c0eefdaa0ae5c1bfeb8ce62b438eeb9610ef0da8e0e9a958e65c0e5e7f57",
+      "current_track_path": "/Users/philtullai/.codex/worktrees/exit-traffic-coordination-c8-20261213/av/tracks/exits/o4_follower_abort.yml",
+      "execution_allowed": false
+    },
+    {
+      "case": {
+        "id": "blocked_platoon",
+        "track": "tracks/exits/o4_heavy_blocked_exit.yml",
+        "expected": "mainline",
+        "physical_case": "blocked_exit",
+        "duration_s": 120,
+        "requested": true,
+        "yield_behind": true,
+        "level": "heavy",
+        "request_station_m": 400.0,
+        "require_ego_response": false,
+        "coordination_mode": "enabled",
+        "families": [
+          "blocked_platoon"
+        ]
+      },
+      "role": "qualification",
+      "track_sha256": "4a43fbdc7f4c2bf35c9593f474f8989172dbc08138febe795e4635f8daa9a59a",
+      "current_track_path": "/Users/philtullai/.codex/worktrees/exit-traffic-coordination-c8-20261213/av/tracks/exits/o4_heavy_blocked_exit.yml",
+      "execution_allowed": false
+    },
+    {
+      "case": {
+        "id": "late_request",
+        "track": "tracks/exits/o4_late_missed_exit.yml",
+        "duration_s": 40,
+        "expected": "mainline",
+        "physical_case": "late_missed_exit",
+        "requested": true,
+        "request_station_m": 710.0,
+        "yield_behind": true,
+        "coordination_mode": "enabled",
+        "families": [
+          "late_request"
+        ],
+        "definition_provenance": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/route-overlay.yaml",
+          "sha256": "db4ad6466d4bae9badd1f5a26c407b68885c52dad31c9cee348bf80a38acfcc4"
+        },
+        "grading_adapter": "existing exit whole-drive grader, late_missed_exit case"
+      },
+      "role": "qualification",
+      "track_sha256": "a6d7bfce0f3fd05c144265dd5db7024bed7369e3b93e2835622e40f2793f374a",
+      "current_track_path": "/Users/philtullai/.codex/worktrees/exit-traffic-coordination-c8-20261213/av/tracks/exits/o4_late_missed_exit.yml",
+      "execution_allowed": false
+    },
+    {
+      "case": {
+        "id": "available_gap_control",
+        "track": "tracks/exits/o4_heavy_exit.yml",
+        "expected": "exit",
+        "physical_case": "traffic_exit",
+        "duration_s": 90,
+        "requested": true,
+        "yield_behind": true,
+        "level": "heavy",
+        "request_station_m": 0.0,
+        "require_ego_response": true,
+        "coordination_mode": "enabled",
+        "families": [
+          "available_gap"
+        ]
+      },
+      "role": "qualification",
+      "track_sha256": "1c9874a1fc453a6c2b90e0088a2f4b91e0e74fb3c240a37d2b3bb4ec6567a206",
+      "current_track_path": "/Users/philtullai/.codex/worktrees/exit-traffic-coordination-c8-20261213/av/tracks/exits/o4_heavy_exit.yml",
+      "execution_allowed": false
+    },
+    {
+      "case": {
+        "id": "no_request_control",
+        "track": "tracks/exits/o4_yield_behind_exit.yml",
+        "expected": "mainline",
+        "physical_case": "stay_mainline",
+        "duration_s": 120,
+        "requested": false,
+        "yield_behind": true,
+        "level": "heavy",
+        "request_station_m": 400.0,
+        "require_ego_response": false,
+        "coordination_mode": "enabled",
+        "families": [
+          "no_request"
+        ]
+      },
+      "role": "qualification",
+      "track_sha256": "21c1a7617fc06bfac0030d4fd512e6aaa53ccf8f3b5618f568226edb42ca8f87",
+      "current_track_path": "/Users/philtullai/.codex/worktrees/exit-traffic-coordination-c8-20261213/av/tracks/exits/o4_yield_behind_exit.yml",
+      "execution_allowed": false
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "family": "multi_lane_exit_preparation",
+      "status": "UNBOUND",
+      "reason": "A pass-and-return lane-change case does not establish two-step exit preparation; register exact supported or parity inputs and expectations."
+    },
+    {
+      "family": "curved_exit_preparation",
+      "status": "UNBOUND",
+      "reason": "Existing curved_exit starts in the exit lane and validates curved branch following, not curved lane preparation. Register exact affected or unsupported-parity coverage."
+    }
+  ],
+  "release_minimum": {
+    "bound_cells": 136,
+    "drive_seconds": 14320,
+    "output_reservation_gib": 74.68461990356445,
+    "floor_each_volume_gib": 15,
+    "note": "Prior draft inventory only, before startup/grading/cleanup and missing families. No inherited runtime qualification or schedule."
+  },
+  "scheduled": false,
+  "source_policy": "Existing durations/outcomes/actors/gates unchanged. Readiness checklist only; do not export assets or launch this draft before its original gates. Unsupported model fixtures must retain explicit old-owner parity scope."
+}

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "Offline diagnosis only; old failed run remains failed",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c5-20261213/enabled-exit-20261213-c5/awake_enabled/recordings/recording_20261213_210349.h5",
+    "sha256": "a84ce7c3902db9eac86d3f23dc2c9714cee2a73c08f61bf56aa650c92d6a3d5f"
+  },
+  "frame": 742,
+  "source_map_lane_width_m": 3.6,
+  "source_map_road_width_m": 10.8,
+  "expected_native_float32_lane_width_m": 3.6000001430511475,
+  "recorded_native_lane_width_m": 3.6000001430511475,
+  "independent_replay_target_time_s": 5.349999999999989,
+  "tolerance_added": false,
+  "native_sources_changed": false
+}

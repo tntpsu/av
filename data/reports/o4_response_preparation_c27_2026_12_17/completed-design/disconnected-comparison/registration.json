@@ -1,0 +1,23 @@
+{
+  "status": "REGISTERED_BEFORE_ACQUISITION",
+  "created_at": "2026-12-17T20:30:08.115877-05:00",
+  "runtime_head": "46d165f9f904f4636874f667d728dfa094fb3cdd",
+  "original_plan_sha256": "d75c3273db8b2dbd1a6371aa33aae8a67b4285b79422330ba831191ab754545c",
+  "plan_sha256": "dfbc585e4221d318aff7686c2a673c2c1c3cf192489f0f526cd9e8e80313646c",
+  "original_capture_id": "awake_open_off_c27_buffered_history",
+  "new_capture_id": "awake_open_off_c27_disconnected_control",
+  "original_receipt_sha256": "089abe4897a61967eddfdde35e4ab88ccf3328bfc5016700f5054c58311b26d5",
+  "original_invalid_diagnostic_sha256": "b47c6c9954077bf1f94d9e6abe8a1202495cc1f55596eba29f43e20bdba30411",
+  "supplemental_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/run_disconnected_comparison.py": "ffe665af15f644ad93ba53cea4f9a19eee84f4ec15d7387f20ac9b4fb778c2bd",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/artifacts/disconnected-comparison/registry.json": "727dcbb16ad1f776eaed5f3d7d1a1f1f3d7f6ae595d9c2e2d32e7dd02c16a754"
+  },
+  "acquisition_change": "User has disconnected Jump Desktop; live no-connection admission plus original during-capture interaction/wake rejection remain required.",
+  "original_invalid_attempt_retained": true,
+  "diagnostic_failures_retained": true,
+  "exclusive_remote_causality_established": false,
+  "behavior_scene_model_player_policy_duration_grader_error_gates_unchanged": true,
+  "one_prospective_acquisition_only": true,
+  "no_further_unchanged_functional_retry": true,
+  "new_exit_authority": false
+}

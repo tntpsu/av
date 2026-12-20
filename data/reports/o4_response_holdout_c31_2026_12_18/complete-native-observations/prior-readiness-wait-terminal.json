@@ -1,0 +1,10 @@
+{
+  "session_id": 2483,
+  "pid": 73773,
+  "exit_code": 1,
+  "output": "Local checks preserved; exact-head CI still unavailable, no readiness issued\n",
+  "chunk_id": "444655",
+  "collected_at": "2026-12-19T21:05:04.040611+00:00",
+  "required_check_groups": "all three previously terminal PASS; this exit only expires the subsequent readiness wait",
+  "source_revision": "541bdf940b788b47d5b25a7a3d2d1f59334f3d44"
+}

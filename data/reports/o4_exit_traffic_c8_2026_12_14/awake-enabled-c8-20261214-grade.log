@@ -1,0 +1,21 @@
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1317: RuntimeWarning: divide by zero encountered in divide
+  a = -(dx2) / (dx1 * (dx1 + dx2))
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1318: RuntimeWarning: divide by zero encountered in divide
+  b = (dx2 - dx1) / (dx1 * dx2)
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1319: RuntimeWarning: divide by zero encountered in divide
+  c = dx1 / (dx2 * (dx1 + dx2))
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1328: RuntimeWarning: invalid value encountered in add
+  out[tuple(slice1)] = a * f[tuple(slice2)] + b * f[tuple(slice3)] \
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1338: RuntimeWarning: invalid value encountered in scalar divide
+  out[tuple(slice1)] = (f[tuple(slice2)] - f[tuple(slice3)]) / dx_0
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1328: RuntimeWarning: invalid value encountered in multiply
+  out[tuple(slice1)] = a * f[tuple(slice2)] + b * f[tuple(slice3)] \
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1338: RuntimeWarning: divide by zero encountered in scalar divide
+  out[tuple(slice1)] = (f[tuple(slice2)] - f[tuple(slice3)]) / dx_0
+** On entry to DLASCL, parameter number  4 had an illegal value
+** On entry to DLASCL, parameter number  4 had an illegal value
+** On entry to DLASCL, parameter number  4 had an illegal value
+** On entry to DLASCL, parameter number  4 had an illegal value
+** On entry to DLASCL, parameter number  5 had an illegal value
+** On entry to DLASCL, parameter number  4 had an illegal value
+GRADE awake_enabled NOT_MET ['native_moving_camera_availability'] {'mode': 'enabled', 'scope': 'targeted design; not full release', 'commit_frame': 761, 'commit_station_m': 527.3816067751155, 'commit_time_s': 37.15998683390023, 'navigation_distance_m': 172.61839322488447, 'old_preparation_distance_m': 157.76562657973864, 'independent_replayed_target_time_s': 5.399999999999989, 'continuous_ready_before_commit_s': 1.059999624433111}

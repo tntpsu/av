@@ -1,0 +1,27 @@
+{
+  "schema_version": "ground_footprint_grading_addendum_v1",
+  "created_at": "2026-12-16T04:03:17.297152+00:00",
+  "original_plan_sha256": "d3963bf2c868f726c50becdb90daef3ff4fa137edf055b92d6f4397e863c3aaf",
+  "original_grader_sha256": "4aeab4fbfa7599319d11307086c15ca2f37a2b3af8e802fd220bd4dff85f49c0",
+  "original_failed_assessment_sha256": "9ef163569b638b10460b2a594f3c7ef2a01afae1efc902d54201682a2a19d30d",
+  "only_changed_function": "origin_contains_body",
+  "reason": "The additional reader projected elevated3Dbody corners into an exactly planar road chart; actual bodyy3.7966 versus roadplaney3 caused a no-foot error. Canonical tools.exit_execution already projects actual X/Z footprint corners to the road plane. Preserve finite poses, rotated X/Z corners, all4strict lane bounds and all other grading functions/numerical gates.",
+  "original_failures_and_raw_retained": true,
+  "no_native_retry": true,
+  "all_other_grading_functions_asts_equal": true,
+  "original_and_new_whole_drive_reports_must_match_exactly": true,
+  "before": {
+    "valid_elevated_body_regressions_failed": 3,
+    "negative_controls_passed": 6
+  },
+  "corrected_grader_checks_passed": 109,
+  "additional_source_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/causal_grader_ground.py": "8534d18938491f06ea2828b33fab9b3b9ae061b034d47a201a8763ffba6ab311",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/prepare_ground_grader.py": "dc8a34cb54abdb6a05851d16a6ba70e946ea3e727082f732530ac2ec14ad8af4",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/test_ground_footprint.py": "960f553405a3a2bde42f64ffa58b8f1e43676f0c6fbee207ca0a79c28241bfdd",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/run_ground_grader_tests.py": "1fd6338fe07def35a70e0dbcaaa36687e10cec427b2c47b4fb2a405c5c942cb4",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/ground-grader-before.log": "1772c5d88b1f2f53c10aed43f72dd34d57ab30286a04a0796550ba636ea2219e",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/ground-grader-checks.log": "3e45f80ef2e05a7277c3a10e6f3253bf25a09d2f2ff093237f0470801ba556c9",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/regrade_ground_recovery.py": "93bcb4b7f3e0b76764591721b3626d2210257a9c1f6fba3f8bd4a1d7d2be8cd3"
+  }
+}
