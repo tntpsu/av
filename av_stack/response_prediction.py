@@ -154,6 +154,20 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
                     raise ValueError('Continuation scalar source differs from the registered root chart')
                 o = decode_active_continuation(raw,station_source,actor_lanes=self.route.yield_runtime.lanes,lane_count=lane_count)
                 old = self.response_history.last
+                # An unavailable camera is an ordinary lifecycle condition,
+                # not a malformed history update. Only attempt the new active
+                # operation while its witnessed, unchanged indication exists.
+                # Otherwise retain the original fresh-camera rejoin path.
+                if (old is None or self.response_history.unavailable_reason is not None or
+                        self.response_history.active_target < 0 or
+                        not any(s.episode and not s.release_requested for s in self.response_history.responses.values())):
+                    raise ValueError('A witnessed active episode is required for passive continuation')
+                before, current = old.indication, o.indication
+                if (current.target_lane != before.target_lane or current.side != before.side or
+                        current.episode_start_s != before.episode_start_s or current.change_time_s != before.change_time_s or
+                        current.last_event_seq != before.last_event_seq or current.dropped_before_seq != before.dropped_before_seq or
+                        current.events != before.events or current.origin != before.origin or current.trace_session != before.trace_session):
+                    raise ValueError('A fresh camera observation is required for an indication change')
                 self.response_history.continue_active(o)
                 stats['accepted'] += 1
                 stats['unique_body_epochs'] += int(old is None or o.time_s > old.time_s)
