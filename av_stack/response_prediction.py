@@ -144,8 +144,15 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
                 if type(station_source) is not ScalarStationReceipt:
                     raise ValueError('Explicit measured scalar station receipt required')
                 now=camera.get('input_physics_time_s');capture=camera.get('observation_time_s');deadline=camera.get('feedback_deadline_physics_s')
-                if (not all(type(v) in (int,float) and math.isfinite(v) for v in (now,capture,deadline)) or
-                        now != station_source.time_s or not 0 <= capture <= now or deadline < capture):
+                # A real expired joint observer has no pose or control deadline.
+                # Keep that absence explicit: only measured, already-latched
+                # response timers continue; no camera/forecast authority is added.
+                no_pose_deadline = (deadline is None and camera.get('state') is None
+                    and camera.get('pose_available') is False)
+                if (not all(type(v) in (int,float) and math.isfinite(v) for v in (now,capture)) or
+                        now != station_source.time_s or not 0 <= capture <= now or
+                        not (no_pose_deadline or (type(deadline) in (int,float)
+                            and math.isfinite(deadline) and deadline >= capture))):
                     raise ValueError('Causal same-body camera status required for passive continuation')
                 source_road = self.route.topology.root_road_id
                 model = self.route.estimator.inner.joint_settings.station_uncertainty_model
