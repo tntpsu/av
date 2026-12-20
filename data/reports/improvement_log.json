@@ -4483,5 +4483,20 @@
     "prevention": "Explicit sensor-only callback boundary, original full-camera fallback for transitions, exact three-mode timer comparison, camera rejoin and strict source negatives.",
     "detection_method": "Original numeric/JSON whole-drive camera-domain diagnosis, canonical cadence attribution and isolated genuine-estimator paired component timing.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-20",
+    "commit_summary": "Bind OFF desired-speed audit to actual native actor initialization",
+    "issue": "A physically passing matched OFF control is rejected on eight pre-first-profile camera rows because a second audit always expects initialized base/effective desired speeds.",
+    "deduction_eliminated": "Scorer-only candidate; original NOT_MET retained. Actual-source diagnostic passes, full bound revalidation and four fresh screen-off drives pending.",
+    "tracks_affected": [
+      "response_c31_design_behind_recovery / matched OFF control"
+    ],
+    "root_cause": "The OFF audit assumed an initialized profile on every camera row; its own-command startup allowance did not represent the separate actor initialization state already verified by NativeTruth.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Exact original camera-to-native initialization binding, real recorder/reader integration, preserved legacy behavior, activity/registry/source negatives and explicit scorer-only provenance guard.",
+    "detection_method": "Retained whole-drive source failure, full physical PASS and numeric/JSON per-row native initialization diagnosis.",
+    "detection_delay_iterations": 0
   }
 ]

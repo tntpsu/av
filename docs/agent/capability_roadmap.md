@@ -2,7 +2,7 @@
 
 Updated 2026-12-20. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
-**Active next slice:** C31 independent response qualification before response-aware traffic exits. Current source746 passes full Mac/CI; its first fresh recovery has complete motion phases and zero scored prediction-envelope violations but fails primary-source future coverage at a real camera-quality outage. The new sensor-only receipt-work candidate retains camera/forecast gates and needs full current checks and all eight fresh awake/asleep designs. Separate frozen36+12independent whole drives, matching qualification, actual traffic-exit integration and remaining B05 release gates precede B06 on-ramps. [C31 plan](../plans/response-holdout-c31-2026-12-18.md).
+**Active next slice:** Finish C31's original eight awake/asleep development drives on unchanged runtime70e. Three awake positive cases pass159,135future comparisons/zero violations; the physically passing OFF control retains a startup-registry audit failure. A separate scorer correction binds actual native initialization while preserving every original report and runtime/model/native source. Full analysis checks and explicit bound OFF revalidation precede the four unrun screen-off cases. Separate36+12independent qualification, matching receipt, actual traffic-exit integration and remainingB05release gates still precedeB06on-ramps. [C31 plan](../plans/response-holdout-c31-2026-12-18.md).
 
 ## How work is selected
 

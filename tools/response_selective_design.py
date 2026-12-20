@@ -112,6 +112,27 @@ def assess_off_control(f,domain,lanes,scope,*,native_truth=None):
     audits=f['vehicle/traffic_driver_response_audit_json'][:];rows=f['control/route_intent_json'][:]
     if not len(applied)==len(observed)==len(audits)==len(rows)==len(times):
         raise ValueError('Complete off-control source/signal/decision histories required')
+    initialized_sources=None;uninitialized_actor_rows=[]
+    if native_truth is not None:
+        # The bound native reader already verifies the real first profile
+        # step, retained startup zeros, eventual initialization and absence of
+        # partial/rewound initialization. Match the exact original camera
+        # clock AND observation text; own-command startup is a separate clock.
+        initialized_sources={}
+        for packet in native_truth.source_packets:
+            flags=packet['trafficActorDesiredSpeedInitialized']
+            if (type(flags) is not list or len(flags)!=n or any(type(v) is not bool for v in flags)
+                    or any(flags) and not all(flags)):
+                raise ValueError('Complete uniform actual actor initialization flags required')
+            key=(packet['physicsClockJson'],packet['trafficDriverResponseObservationJson'])
+            ready=all(flags)
+            if key in initialized_sources and initialized_sources[key]!=ready:
+                raise ValueError('Conflicting original same-source actor initialization')
+            initialized_sources[key]=ready
+        if not any(initialized_sources.values()):
+            raise ValueError('Original native actor initialization was never observed')
+    text=lambda value:value.decode('utf-8') if isinstance(value,bytes) else value
+    clock_text=f['vehicle/physics_clock_json'][:]
     subject=[k for k,_ in domain.base_preferences].index(domain.responder_id)
     modes=[0]*n;modes[subject]=1
     saw_command=False;startup=[]
@@ -130,7 +151,16 @@ def assess_off_control(f,domain,lanes,scope,*,native_truth=None):
         if (o['targetLane']!=-1 or o['side']!=0 or o['lit'] is not False or o['signalProbe'] is not False
                 or any(any(a[k]!=0 for k in ('phase','role','ageS','offsetMps','offsetRateMps2')) for a in o['actors'])):
             failures.append('off_control_has_native_indication_or_response')
-        if (any(a['baseDesiredMps']!=base or a['effectiveDesiredMps']!=base
+        ready=True
+        if initialized_sources is not None:
+            key=(text(clock_text[i]),text(raw))
+            if key not in initialized_sources:
+                raise ValueError('Original camera actor initialization source missing from bound native receipts')
+            ready=initialized_sources[key]
+            if not ready:
+                uninitialized_actor_rows.append(i)
+                if np.any(actors[i]!=0):failures.append('off_control_uninitialized_actor_motion')
+        if (any(a['baseDesiredMps']!=(base if ready else 0) or a['effectiveDesiredMps']!=(base if ready else 0)
                 or a['capable'] is not (j==subject) for j,(a,(_,base)) in enumerate(zip(o['actors'],domain.base_preferences)))
                 or _object(audit)!=dict(schema=1,unityFrameCount=frames[i],actorIds=list(range(n)),modes=modes)):
             failures.append('off_control_foreign_native_actor_or_truth_registry')
@@ -155,6 +185,7 @@ def assess_off_control(f,domain,lanes,scope,*,native_truth=None):
         failures=sorted(set(failures)),checked_rows=len(times),published_commands=len(commands),
         actual_signal_episodes=0 if not failures else None,actual_response_phases=0 if not failures else None,
         **({'inactive_startup_rows':startup} if startup else {}),
+        **({'uninitialized_native_actor_rows':uninitialized_actor_rows} if uninitialized_actor_rows else {}),
         initial_actual_episode_role=None,model_predictions_scored=0,independent_qualification_credit=False,
         **({'native_observation_truth':native_truth.evidence()} if native_truth is not None else {}))
 
