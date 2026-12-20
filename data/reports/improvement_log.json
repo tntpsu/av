@@ -4453,5 +4453,20 @@
     "prevention": "Real route-context and command-publisher interoperability checks for startup, both writers, ordinary root driving and active/handoff negatives.",
     "detection_method": "Fresh fixed-eight control gate, retained native player rejection log and numeric/JSON whole-drive diagnostics.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-20",
+    "commit_summary": "ad137c94: preserve active response timers when a genuine expired joint observer has no control deadline",
+    "issue": "The passive response-history adapter discarded measured scalar/native receipts when the joint camera correctly withheld its pose and deadline after expiry.",
+    "deduction_eliminated": "Candidate correction only; original missing recovery/phase4 failure retained, fresh corrected driving pending.",
+    "tracks_affected": [
+      "response_c31_design_behind_recovery / awake"
+    ],
+    "root_cause": "Adapter tests supplied an expired synthetic camera with a numeric deadline, missing the real no-pose/no-deadline observer contract.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Genuine joint-observer-to-passive-producer tests at rest and in motion, retaining camera-quality and clock/status negatives.",
+    "detection_method": "Fresh whole-drive coverage failure, original numeric/JSON source audit and genuine joint observer reproducer.",
+    "detection_delay_iterations": 0
   }
 ]
