@@ -160,6 +160,11 @@ def test_current_source_actual_application_distance_and_hold_are_all_required(re
     from tools.debug_visualizer.backend.invariant_lint import check_physical_purpose_return
     with h5py.File(path) as f:assert check_physical_purpose_return(f)['severity']=='PASS'
     assert len(result['accepted'])==1 and result['physical_return_verified']
+    from tools.physical_returns import assess_registered_returns
+    with h5py.File(path) as f:
+        registered_result=assess_registered_returns(f,dict(family='recovery',permissions={'return':{}}))
+    assert registered_result['status']=='PASS' and registered_result['applicable']
+    assert registered_result['accepted']==result['accepted'] and registered_result['physical_return_verified']
     actual=result['accepted'][0]
     assert actual['decision_frame']==frame and actual['finish_frame']==finish
     assert actual['completion_s']>1. and actual['hold_s']==2.
@@ -175,6 +180,10 @@ def test_labels_and_partial_evidence_cannot_establish_a_physical_return(register
     route,_,_=registered;path,_,_=make_return(tmp_path/'return.h5',route,monkeypatch,fault=fault)
     with h5py.File(path) as f:result=analyze_returns(f)
     assert result['status']=='FAIL' and not result['physical_return_verified'],result
+    from tools.physical_returns import assess_registered_returns
+    with h5py.File(path) as f:
+        registered_result=assess_registered_returns(f,dict(family='recovery',permissions={'return':{}}))
+    assert registered_result['status']=='FAIL' and not registered_result['physical_return_verified']
 
 
 def test_body_factor_preserves_original_corner_arithmetic():

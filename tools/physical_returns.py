@@ -268,3 +268,68 @@ def analyze_returns(f):
     return dict(status='FAIL' if failures else 'PASS',accepted=accepted,declined=declined,failures=failures,
         physical_return_verified=bool(accepted) and not failures,model_qualified=False,
         comfort_policy='ordinary planned maneuver; no evasive waiver')
+
+
+def assess_registered_returns(f, cell):
+    """Verify recovery, or prove that this registered case has no return.
+
+    The general analyzer's SKIP grants no evidence. Only an explicit departure
+    or keep case with original aligned sources and no return attribution can
+    establish non-applicability. This never awards physical-return credit.
+    """
+    family=cell.get('family');permissions=cell.get('permissions')
+    base=dict(accepted=[],declined=[],physical_return_verified=False,
+        model_qualified=False,applicable=family=='recovery',registered_family=family)
+    try:
+        if family not in ('recovery','departure','keep') or type(permissions) is not dict:
+            raise ValueError('Known registered case family and permissions required')
+        if family=='recovery':
+            if 'return' not in permissions:
+                raise ValueError('Registered recovery requires its return permission')
+            result=analyze_returns(f)
+            if (result['status']!='PASS' or len(result['accepted'])!=1 or result['declined']
+                    or result.get('physical_return_verified') is not True):
+                raise ValueError('Registered recovery requires its complete original physical return: '+str(result))
+            return dict(result,applicable=True,registered_family=family)
+        if 'return' in permissions:
+            raise ValueError('Non-return case cannot retain a return permission')
+        settings=[]
+        for kind in ('source','runtime'):
+            dataset=f['meta/'+kind+'_config_json']
+            if len(dataset)!=1:raise ValueError('One original source and runtime configuration required')
+            cfg=json.loads(dataset[0])
+            value=cfg['behavior']['route_intent']['response_prediction']
+            if type(value) is not dict:raise ValueError('Original response settings required')
+            if any(key.startswith('return_experiment_') for key in value):
+                raise ValueError('Non-return case has recorded return configuration')
+            settings.append(value)
+        if settings[0]!=settings[1]:
+            raise ValueError('Original startup and runtime response settings differ')
+        route=[json.loads(x) for x in f['control/route_intent_json'][:]]
+        feedback=[json.loads(x) for x in f['control/lane_feedback_json'][:]]
+        reasons=_strings(f,'control/lane_change_reason')
+        count=len(f['vehicle/unity_frame_count'])
+        if not count or not len(route)==len(feedback)==len(reasons)==count:
+            raise ValueError('Complete aligned original decision and native rows required')
+        for row,body,reason in zip(route,feedback,reasons):
+            if type(row) is not dict or type(body) is not dict:
+                raise ValueError('Original decision and feedback objects required')
+            for owner in (row,body):
+                record=owner.get('return_experiment')
+                if record is not None and (type(record) is not dict or record):
+                    raise ValueError('Non-return case contains a return experiment record')
+                path=owner.get('executed_lane_change_path')
+                if (owner.get('return_experiment_sha256') is not None
+                        or type(path) is dict and path.get('two_phase') is True
+                        or owner.get('lane_change_state')=='abort'
+                        or owner.get('lane_change_reason')=='cancelled_by_request'):
+                    raise ValueError('Non-return case contains return execution attribution')
+            if reason=='cancelled_by_request':
+                raise ValueError('Non-return case contains a cancellation outcome')
+        result=analyze_returns(f)
+        if result!=dict(status='SKIP',accepted=[],declined=[],failures=[]):
+            raise ValueError('Non-return source must have the original empty non-applicable analysis')
+        return dict(base,status='PASS',failures=[],not_applicable_verified=True,
+            checked_source_rows=count,reason='registered_case_without_return_experiment')
+    except (ValueError,KeyError,TypeError,IndexError,AttributeError,OSError) as error:
+        return dict(base,status='FAIL',failures=[str(error)],not_applicable_verified=False)

@@ -378,7 +378,7 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
     from tools.response_prediction_validation import analyze as prediction_grade
     from tools.response_activation_validation import assess_earliest_activation
     from tools.response_mechanism_validation import assess_mechanism
-    from tools.physical_returns import analyze_returns
+    from tools.physical_returns import assess_registered_returns
     from tools.exit_execution import recorded_network
     from response_prediction_contract import load_domain
     pins=registration['source_sha256'];out=Path(output);out.mkdir(parents=True,exist_ok=False)
@@ -398,7 +398,7 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
         network=recorded_network(f)
         source=assess_earliest_activation(f,child,cell['permissions']['activation']['sha256'],parent,
             cell['permissions']['departure']['sha256'],domain,root_road_id=network.topology.root_road_id)
-        returns=analyze_returns(f)
+        returns=assess_registered_returns(f,cell)
     _write(out/'source-assessment.json',source);_write(out/'physical-return-assessment.json',returns)
     physical=physical_grade(path,case_id=cell['collection']['physical_case_id'],
         surface_path=cell['collection']['surface']['path'],regime=cell['regime'],output=out/'physical',
