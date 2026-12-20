@@ -1,0 +1,31 @@
+{
+  "schema_version": "traffic_exit_candidate2_checkpoint_v1",
+  "runtime_head": "f7476a5a6ba2d464480212108d86f842eb31113b",
+  "status": "ENABLED_NOT_MET",
+  "goal_complete": false,
+  "model_status": "PASS",
+  "fresh_model_cells": 6,
+  "model_scored_future_points": 34107,
+  "envelope_violations": 0,
+  "enabled_captures": 1,
+  "enabled_commits": 0,
+  "physical_exit_completed": false,
+  "camera_availability_pct": 96.61084529505582,
+  "feedback_expirations": 110,
+  "enabled_failures": [
+    "body_not_in_exit_lane_before_no_cross_boundary",
+    "missing_blockage_yield_or_commit",
+    "native_moving_camera_availability",
+    "physical_exit_not_completed",
+    "exactly_one_commit_required"
+  ],
+  "comparisons_unrun": [
+    "awake_off",
+    "asleep_enabled",
+    "asleep_off"
+  ],
+  "full_release": "PENDING",
+  "raw_records_preserved_on_ssd": true,
+  "unchanged_retry": false,
+  "promoted": false
+}

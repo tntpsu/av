@@ -1,0 +1,7 @@
+# Native observation legacy wiring
+
+The first full Mac check on aa78d066 failed 16 integrations, with 9,341 passed, 16 known skips and eight expected failures in 357.04 seconds. Its complete original log, process receipt and original source files are retained here. No fresh simulator input was frozen or captured.
+
+Eight failures passed an optional `native_truth=None` argument to legacy adapters with their original call signature. Eight others used a legacy source/config fixture whose current assembler now declares the new receipt policy, despite the fixture having no such channel. The correction preserves the legacy call signature and explicitly declares that fixture's legacy scope. A new regression ensures declared receipt cases still reject a missing channel before source-audit fallback. No runtime recording, observation validation, numerical bound, camera/physical/error gate or default changes.
+
+All 390 affected checks pass, including the originally failing suites and producer, strict truth, prediction wiring, collector, registration/input and capture contracts. All 208 native inputs remain exact, allowing hash-bound reuse of the original 270 native tests and private player/probe. Corrected full Mac Python, isolated timing, scoring/comfort, exact-head CI, new eight-case freeze and fresh awake/asleep designs remain pending. CI351 belongs to the original failed source and supplies no corrected readiness. Independent 36+12 qualification and the complete B05 traffic-exit objective remain open; no merge, promotion or on-ramps.

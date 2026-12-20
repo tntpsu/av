@@ -1,0 +1,2287 @@
+[
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.h5",
+    "sha256": "d853e660b24bec64f296c57346e7c56a973a698593a0e0719e568f4f4da55067",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-1.json",
+    "sha256": "6ccab034e222c4f84a65a49059d69bf087f9d279a38f288c197bd2872fa6295c",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-1.pickle",
+    "sha256": "6464d797b198d752cbd3123fc3ef7cca4dc5d02841c84489f5cabb1468761d2e",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-10.json",
+    "sha256": "141d42899267a25aff0e5fa1270f3a266319a00c2ea3e20f4c02bf681f993e54",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-10.pickle",
+    "sha256": "9cea4f09f7974bfb3d9dfb498ff02757243e91b3000706d4161ccc249fd1ee55",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-11.json",
+    "sha256": "1d85e24d878df2aeb13108d9be1419e7223d71edbfea5fb238ce229fae115836",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-11.pickle",
+    "sha256": "7c9aeb19cc83ee75ebd7bf1241fc49b275f2e34f8f921f32eb5b8c5fcdad8191",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-12.json",
+    "sha256": "64151b234fb618e927e6a14dac5b00ec2b554ba6085d9a8f6765563d86b3ca1a",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-12.pickle",
+    "sha256": "6342383855ad5d145b5cd886b5a47d0eafc623e8e468d0e6b5dbfacb86dc603f",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-13.json",
+    "sha256": "2216a24dae04b80ce527ae1cdccaa76e56f94f29a7f9fa3a29518634b6cd9aae",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-13.pickle",
+    "sha256": "0dd875c91c754088fd88072e04d4b4d00c1f1242e6963d867de3a80dfeef4740",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-14.json",
+    "sha256": "72973b320476b8261fb3d61c929b5a74f0dbc7303ce88c85fde9ea63108b6391",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-14.pickle",
+    "sha256": "4302294bf624f9759f4c79a9558097a5783555e12d459eaea1b84ef06f2f24df",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-15.json",
+    "sha256": "236e956ae615a69f515a367de0a1ecbeb33f09f51a4801d96f62631be342e849",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-15.pickle",
+    "sha256": "d9bddb6a2a9b508fd002bda00a172ef0f429f1ff4a0f14d2fba7577c009a39b9",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-16.json",
+    "sha256": "2ed8d6e19a227e46633043cec37829645d28471442ec390ee8c6bd282df44949",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-16.pickle",
+    "sha256": "5f85534a18e4373cdf572f084f4ecfe1da89e136a1adec905f505033aa69240c",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-17.json",
+    "sha256": "a46e447af0fe0e4666bd90080bd09a54fd0fdd0c6be310701490560426232643",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-17.pickle",
+    "sha256": "7af28ae2885bbe20c6bbac6801325e06b9eea0f0bd13c9dd4d6861599eb50272",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-18.json",
+    "sha256": "5220d689bd42b93d332feaa85973229fd60cbc58704d49b0b58859128c9aea22",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-18.pickle",
+    "sha256": "b99c93f8b4d96c0d059a61892f771a00c7c45d1e519c3c2e1b939bcc2e59dd2a",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-19.json",
+    "sha256": "d02241c2d745b2e40ce38822712118adc252ad591a2118692c124e9e91d3d3ef",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-19.pickle",
+    "sha256": "0b048d190a668beade099dfe402a5d07373a4a08c5dd7aad070a965f3783164d",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-2.json",
+    "sha256": "3853fe1828470327f2f61a5173e3ee3af6078da635dd42dfbdaedf9c2bf5e32f",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-2.pickle",
+    "sha256": "4eda48497a10f1d567385f7c281cdae941731d8d0c9b24bdff134ecd244e7bfa",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-20.json",
+    "sha256": "5f8a3c6521cf0bd0d964112c042b1c46cc1993070901b930dde65fa563d8430f",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-20.pickle",
+    "sha256": "676cee2105845f5ef72072924705d25b28002a152ab060cf41a01c24f5d79a18",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-21.json",
+    "sha256": "74b7836f17c90a7f16518f4412a02345f0fae8573f3b70c221e56c5fc3b9744f",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-21.pickle",
+    "sha256": "d594b097311eb1462674aba54ecec9e086360671b3d1a718c760efaf394043bd",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-22.json",
+    "sha256": "01c2e27186c759baa3500cc6c6fbaee7622c0130cd782ce8206f9fac8a0adac9",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-22.pickle",
+    "sha256": "be2ae67d6de95f6c5d3fb688382cc228926fa62f8da54aee09ed7fa61d7635ad",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-23.json",
+    "sha256": "e6223eea7d0ff4b9ca93a5405be8829d2d7f866241840da759d47ac501bef4ff",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-23.pickle",
+    "sha256": "132344ed075f447434863e5af80f705af448a0ece6502bb6eeed813ac3b57ce5",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-24.json",
+    "sha256": "6685cf21bc30182f1ac6dcd6ea2715320e45289a5efbaf7e6e0f4b1c85cbdaf5",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-24.pickle",
+    "sha256": "ccef54464fe273d545d33639923ecee87f2172790053b0df8be2c4eac78a6191",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-25.json",
+    "sha256": "0b3ca94bd20e4e0dce10a550cfbbf76755eebd68557898410157f1e57998df60",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-25.pickle",
+    "sha256": "4c35c45439a8bfc5e2b1d3e32e99f93bcc064b8c9eb51ffc9f3c454646423c6e",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-26.json",
+    "sha256": "e4cb26413b5be5f9786b48d3b86160140bbed4752db4ca4c0b6762450cdcf5a1",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-26.pickle",
+    "sha256": "098692cd60df19e23008777a9635a7199ac670653da78d97d601f8b0af49eb27",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-27.json",
+    "sha256": "c1e8f7c79b7efddb141fdbabbe1f92a19e1ac1cc5a099c6baa7e993a9f82c73a",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-27.pickle",
+    "sha256": "28c0399ff4491ec5f6730f79c3e9745224e8637e50c2ab5047d3b0da16eb6a0e",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-28.json",
+    "sha256": "774b8a7c79b973be4cdd9685296288ec3609e17915cac4825f4c36fc3693520e",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-28.pickle",
+    "sha256": "b65ce1e564138e9e93c51e27670525c09da8024060b8e78ad5fe948924aa1eb3",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-29.json",
+    "sha256": "b898001a2c2bf4a9ce48083a8501d466a05557bcf16f391345efe69047b0cca8",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-29.pickle",
+    "sha256": "27df109d629fbd932d27085c72ba811323f897966649e13bff127076b68471c5",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-3.json",
+    "sha256": "27956e57b7598832b66ca1df64d6bbb6a30b98d0bdcb328248ab6301ff665653",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-3.pickle",
+    "sha256": "b9b33b973924138ff2d328b5e5acf55bea367fefc977c23502dc09bb40610c45",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-30.json",
+    "sha256": "60c3e1eab1694a8d303ffc1a5852a225f331b249c15205afacd7010db22ddf21",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-30.pickle",
+    "sha256": "a30e2612b06208f672ed6c172961e2b54911b9d09bb70c3e33156fc8886e68ae",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-31.json",
+    "sha256": "efa7a1f1f47a1a17e277ccf25eb8324c4ce95902e40031db93453536be0fc719",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-31.pickle",
+    "sha256": "181755f1a88dab40ae11a3ee7702dca5dd912bd29e0a4646924d677c5103fb1e",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-4.json",
+    "sha256": "615121cd1ec885438a8e6bb32ffaf4618f1b24ac70c9199301bf4fb5e8f0d402",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-4.pickle",
+    "sha256": "3fef500ce7723f966e43862a8ab2c01dfd778eb7ad40b1d5f103ca2935265e5f",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-5.json",
+    "sha256": "ee4a50e62da775f98758831d492ce6b57bdf68ed77e954776a0d9d1232fcf9cf",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-5.pickle",
+    "sha256": "aa399aca0e3f4e656b4bf605ea3c427e172fd3272e05ed7c3c7474f247b020ee",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-6.json",
+    "sha256": "2f7e5d20bce58273f259bd97f91a4a3e4546cb94a645edca69325d06f96dfc5e",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-6.pickle",
+    "sha256": "50569491d930b9b0c7446603c45af1d52e209caec00891fc321a0f66b0082819",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-7.json",
+    "sha256": "6991a9b2465763b2654c478eeeeb49c06132479190560dda952566a0e0176ce2",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-7.pickle",
+    "sha256": "6fb820a7758329d62f2e229b4aed253a5bcec5cf0aed00f5f8b8fbbdfe0b0ce4",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-8.json",
+    "sha256": "683821dc61bbb9f460fb4cdd37d9f9f79cfaff54f9fb012589c693c04bef32e0",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-8.pickle",
+    "sha256": "010233f72c5826740bba890922db8b1803f431972c3523d60f503558bcb059e5",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-9.json",
+    "sha256": "11685e989d77aaea9a4b4e27b2448f8f81adddba98ffe77feb63575ffb988c11",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.coordination/bdcdb198facc44e98c9bd6ecdecc1a5e-9.pickle",
+    "sha256": "4099610c73f1e38a38078b348071a85cdcc98f1096dd85d72f3fe67dcb3eb4ed",
+    "cell": "awake_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.h5",
+    "sha256": "1526da5bffe36c019bea4326b28236e41271b27186b2ec9fea9271a0d9be20c5",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-1.json",
+    "sha256": "e60682300b168cac5fd0ebb18298a9959ae06f42fb09bf04cd88a933787af864",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-1.pickle",
+    "sha256": "1ec3bf8c6d3fdd8a582d7619b2b0adab8b82920eee3a34ed00dada31235ce83b",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-10.json",
+    "sha256": "616b6bfcd11635416d0bea21cd99742ab75bad9afd6ab8f41292917c1807cf80",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-10.pickle",
+    "sha256": "8fe31be79e9c8875a20d8b472c8dda9616f0acc82197bfc6e2768b5bfcd634a9",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-11.json",
+    "sha256": "b60866d9f399fab5e45728ce4f5ab8c1da45b3a0b1430cecd60b960131eebed2",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-11.pickle",
+    "sha256": "99664a2381e8cb1268e9252e035f86f0660b82ff6870b4ff664d19ba206bb0f3",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-12.json",
+    "sha256": "379b77bcbe7a2762b948bfb069251e1aa39cde7d818615f6df80711559a029c2",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-12.pickle",
+    "sha256": "75525d485fce0539c23a69db6e986a1a56b436be84a4ee82d188110f72b5a712",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-13.json",
+    "sha256": "06f8df691356dda95c61e0de26279aa4529e30377b99497e60850c6309998f33",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-13.pickle",
+    "sha256": "dd12c3c4db1bffa83651ed874175b421248e4685d698d929f569262bc031f35d",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-14.json",
+    "sha256": "909bdfc168f18bd955943917e044571c0d23e4b9f2d0c5c2b18fc069b73591da",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-14.pickle",
+    "sha256": "d0ee7d5f209d5611827f4d6bfcdb41dae652375dc79006405f54a5d785007ac2",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-15.json",
+    "sha256": "8503fcdcaa24d64bb7022ff1e560c53174a79d55737674f4827dae326c6ef7ae",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-15.pickle",
+    "sha256": "3f70f30850cdaeca8a43caab72251b84ad50178b6175bdd43bcdcfc33b7097b2",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-16.json",
+    "sha256": "2e4ae231d1f523a70b5c3017e00b5349c618adca1603f2dd794ab5042a98e1ca",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-16.pickle",
+    "sha256": "94067cbc34370a67a75f465d0381a1fb209efbe67d0e73c8589ff72df4150734",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-17.json",
+    "sha256": "e8a7db7f9573648dd595338d1e0c5f1915ddc8dc4ad93f78685a9c3d544000f6",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-17.pickle",
+    "sha256": "8fc7ff8f8540ea5e2d8ee028cb6b17222f12940e8f6883cc83ec55510fd9bfbd",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-18.json",
+    "sha256": "01a541d469ae75e6c34c576f3fc106713366e8792039b80e3d60da83493616df",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-18.pickle",
+    "sha256": "a90d5575dc8adaeb6a07587870e1b488300f01dd14c8aed451568de4b1b03fcf",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-19.json",
+    "sha256": "743776e9a789a195080ee858d0faf02c8061cc8cd7755f071d7685de07a76041",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-19.pickle",
+    "sha256": "a2e83886392320ba49c2fc87728f170a19eece182109396500d14a3e18fddf50",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-2.json",
+    "sha256": "ba88d128277275e64aa64fdcac08550a19bf91844ead5569fc695d8887e4dab5",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-2.pickle",
+    "sha256": "2934624ff2280b87f7d59829d5a7d67186a1c721ab10d55288eddbeb02ab9439",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-20.json",
+    "sha256": "1d6850db54fc5c1357bd5698e5edfcd35be681d3e10a3f86e17cc6d9d3a981fd",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-20.pickle",
+    "sha256": "7b63224f4b0e5f51a3df45cb56c6353d72d57e88e56e43d12124e4e68f5c24e0",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-21.json",
+    "sha256": "203f182313ac0ae23e9b03b596f030a9ad40b804a30735b228ca693ec8040464",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-21.pickle",
+    "sha256": "04e9b5c56dcb42ad7c1246637ef5af1e240939bf6d41cbc085a7d24091e931d0",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-22.json",
+    "sha256": "feec79afd1f5664f0a2793675199ee90c73e120eaa9f5bfaa76835e274e89c57",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-22.pickle",
+    "sha256": "ea74f14a1d41571da78627717200af99f1e9add2dacf0d1813ab7925ae9fa8c3",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-23.json",
+    "sha256": "18c831fe38f8159f38c4c2dc0365434ca11461ae820302a844ef87ee0287b7a4",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-23.pickle",
+    "sha256": "9dc6f2b523b2bb356914f3568f193c37f4810cf5eede66b4dea7cfbf590922c8",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-24.json",
+    "sha256": "eb471c7d90bae2832e57295120ea4d8c58e339ad9c90d4c8e11e404f71a0bf73",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-24.pickle",
+    "sha256": "248a88e40744aa3539080fb1fd4663c4b62f524e4f316fe4cc59dd716f72c3c1",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-25.json",
+    "sha256": "1c9185852c7db837cf42667bce24489900a0718adbcb310aedeead73dd8fc0c3",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-25.pickle",
+    "sha256": "0e058494ee951e2dab28d77036a933a49a88babf824c55bd43c02926666413ea",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-26.json",
+    "sha256": "5ceb170dc750b0973a52231ae2c001f50c63fb5e17ccf3511ad0b89dc558eadc",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-26.pickle",
+    "sha256": "cabaae2d700123dd92d2f8eaf33d6c51623bc56e758e75e1ffb5e2be43173e37",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-27.json",
+    "sha256": "69448524d8fe84f251bf257bdf8ee0e66be4fd029e7f7c60b619f381d377b30f",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-27.pickle",
+    "sha256": "09c0b6e7734cfc04e2ff514b1d22a50d6be6d398c704361c7f9fa65b321db956",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-28.json",
+    "sha256": "5b940afedb2a3e59c6e6e33cf8f960db1c0eae9f6da2f41c77718662dee86389",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-28.pickle",
+    "sha256": "ed37d74b59c820c196f55ca10fae1bd29c801363d820ebdcae13cfec8b98ecff",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-29.json",
+    "sha256": "a00d282125537891ccf08687880a32d6a5aab96c3dc5f595bf2dc396f4915ea6",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-29.pickle",
+    "sha256": "b8613eec4ca33032e787504625c5c60d0efeb22c1104c5f9a7352a15105bd77e",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-3.json",
+    "sha256": "9fe2d1d33f00958c56fa938f487b976bab38f0d6178b5bba47d2dda6932a9dc2",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-3.pickle",
+    "sha256": "8b553789981e8e28b18752113f99053cb7f203724a5a09b4427700d2f07fcfae",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-30.json",
+    "sha256": "e87650713e651708f97ad97f1c92804686efa0201125dacec31a9d68932d8186",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-30.pickle",
+    "sha256": "d7d11e2e471cb506b2eedd5343db8aa09ba262eea939ba29809c8912528262ea",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-31.json",
+    "sha256": "f5e1e7ec5f2c98090c44b18c2d577eb667cd8e0e42cd6809dbd26eed60a3206e",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-31.pickle",
+    "sha256": "115f850aedbaaebe907021eae8ee30ad01392c63adfd8c86529c4aba24934989",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-32.json",
+    "sha256": "c60acf4456fcc0e5b906a70964182b55ea0f66ff779f7e0b61b1255462dc1f12",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-32.pickle",
+    "sha256": "4e69532de9f4a5c9a19efe88308a025b244c0507d41b1c4fdf5d50442c6c43dd",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-33.json",
+    "sha256": "94957f0a71fb1170a741985217e953b8ac6dc5f8e411d5d87af2bae31c924eec",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-33.pickle",
+    "sha256": "fc08a3c6a67bd88e14fecfd14ed0bcae84a0592d5e261280bb2652c70eba990c",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-34.json",
+    "sha256": "20e74a43b76abfc577cbc82c6caa736e62802dfeaafd1deded28c2d755cc0af6",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-34.pickle",
+    "sha256": "976e0197c1338f460d91d6f7f68c809434132ead36cc990524d5395d17db208b",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-35.json",
+    "sha256": "545a14a12ad5f6e276e083331ee74ee30e22db83b6f988bc91e417ada875bd57",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-35.pickle",
+    "sha256": "f0d16f9384ee194f8048507ec97fbe19ec0f7cc7648d09ca57c9ab1b88ad5292",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-36.json",
+    "sha256": "12348b98999b7b5db447ecb81c293ca857637bdcf0a2d0139c98f0f7dde51012",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-36.pickle",
+    "sha256": "af835abf927b805699e8aee214184feef3007317c1d5e87f77f8c82b701a0398",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-4.json",
+    "sha256": "a42167bbd626512d5161fde5f8fe2ff180a0a596ab25e7fd5592c7fc480aa2ff",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-4.pickle",
+    "sha256": "de1cf5c8894b6d1458b3a9c37ec86282b850e0a827f78fe03c853de74723de90",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-5.json",
+    "sha256": "8ccc8de8f43a1f3e5d5590c6a8ab04db5bcd182aba4cfe737a3abb8c18ede1d3",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-5.pickle",
+    "sha256": "033a2f5debd0ef546801f3cc6e4306df0b7402f09a58fc8708e9aebab8f68d30",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-6.json",
+    "sha256": "d1248e1f68d5ef42bcd407b2b6baae722aa7665920b6838dead8772462522a78",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-6.pickle",
+    "sha256": "95c04d59e5b7168dd1ea73f039f011deaa986814946f0d0b9268ee5ff00fa7fe",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-7.json",
+    "sha256": "2b7a3a2652097c13097d175dafc9b82dd1552cc2332a01ed59e9a320307790da",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-7.pickle",
+    "sha256": "00e8aad818801ee12435a79ed738f9cf2518f81eda1c8080ea25c5ba88502ac3",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-8.json",
+    "sha256": "dccece67ecbdac33c38015b6668f0af29be8eec50d50894aaf1d4a08d193a1a7",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-8.pickle",
+    "sha256": "51823777710d5e32037aa07c9029ca951bd9c99a70915de866ee90e96713a765",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-9.json",
+    "sha256": "09674e6b07ce87c8b93854846b8e7cba015c153223efe45e06fdf0cfd736c059",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.coordination/333a3b64b5b24bcdb910abf87eb2b0e3-9.pickle",
+    "sha256": "c65994bcb8acd012f43359791f0c29594209720fcac5d7e4814ae32208f84e9e",
+    "cell": "awake_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.h5",
+    "sha256": "af6d809c56c11bd1a35e537dfcf44f86566b778750f4899cdea0e837229044c3",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-1.json",
+    "sha256": "7d1e25fb3f027b8074eedbcbed0a7f817ac7ba4e6182613163fc603484273bc8",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-1.pickle",
+    "sha256": "5ff134ff27244921d3fd6c2abad3ba6a84790ca577528608d95a1a8675459820",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-10.json",
+    "sha256": "59e113fd2fd22c2560ac1a0d0f42c4f50e4928bc1b000b646249bf231372f7c8",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-10.pickle",
+    "sha256": "62068ffa900551d2bc71353484ecfcc1bd198344214759e395b28bbc8bb84a7d",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-11.json",
+    "sha256": "7b69e04db3c011fc614fbc7f84298c621a67d0c99737246883124324f1c08fb4",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-11.pickle",
+    "sha256": "1ac62abf2669b6cc2cde6d1700252312dd90f1c5077f6fbc641d50d7e8563de5",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-12.json",
+    "sha256": "2d0861f8981e4ebc72146e3d55d231cc5f7e8b1ff2e4d1af88304462e6af4d0a",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-12.pickle",
+    "sha256": "a369c4bfcb4ee058e273e111d34d17c0dbd2dd9cf7e9c08512f4bfe8d23ab64f",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-13.json",
+    "sha256": "d46352e2260edc9c5cedfb293157c468ff380d6189a3747562a618cd0c786d43",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-13.pickle",
+    "sha256": "9f7718f00e3b247abe8e18263a1b79a0a4f23d768e453ee3b61ce4f370db8c56",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-14.json",
+    "sha256": "751f594b26946c221320aae5ba19deb8e3110f1709b5e38ce743109e9f6b4607",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-14.pickle",
+    "sha256": "22142cd9f99e378a4fc689a60e5d440defe95152ee880c9797a7716b76f9a0c9",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-15.json",
+    "sha256": "1aa479cd86904ba194925d37234d261f354b32114d2e5e0f79e382751bf41331",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-15.pickle",
+    "sha256": "27c85a872f93008d8a487b15f8933496cf53607c04b1ac898c6ec6603b7544c7",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-16.json",
+    "sha256": "399a8677177c20a9b4ca4fa9a01539cbe33d6a3c60a02550455550c91048ff5b",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-16.pickle",
+    "sha256": "78684a108f480e3c95746b89a73747a7fa72a8b2293098ee4dc74543472275bc",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-17.json",
+    "sha256": "e09b82496a3296fae56ff94cad5febcae43090c9a0b93f71f1765db37e8da189",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-17.pickle",
+    "sha256": "1bbbfeb5c0b14966ca89d07f659c9d138e4e19e4f047b9d6eff93e38ffabc98f",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-18.json",
+    "sha256": "26bb317ef5af6b051b01cfb373de563ef24a14d5606ea1642d430953bc1ceec5",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-18.pickle",
+    "sha256": "aca2080231871c180d497473f80f14c14f50a61e3c1170f8a94c3029c646eaa7",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-19.json",
+    "sha256": "f85fcc2dac3ea63dca5db5d67a56911f56db7f85b3ad2c5757d40ddea3e104ce",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-19.pickle",
+    "sha256": "aef144d3206927891b64287e33084c5a866f3ac1f73f1183ae45da1cbf9b99db",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-2.json",
+    "sha256": "0f86690e97a95b31f66ab23a40f576e80ee12c2bda402b0f9c86fbce9792c48f",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-2.pickle",
+    "sha256": "db5626690111410a131dce6841fee0ad6a6b68159d4953c7f7dfd71115598896",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-20.json",
+    "sha256": "af8b650521dcc24ef5b44e4f78b3a9381ea9fe01d624cdc77ea4c40ec6b111ad",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-20.pickle",
+    "sha256": "1475266b4121ebb9a1ff715b448f8d68cda1d6bfea77d48b914373e2096bb7be",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-21.json",
+    "sha256": "57dc061e3ca329cea05f29459f2e91af34a4c966ae7c91e594cd170460eb6950",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-21.pickle",
+    "sha256": "7adf1e05bee8bc558e155ac068f88afb2fbb01ad6467bbd92d681cc68c1395c6",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-22.json",
+    "sha256": "996945100941967320983f60678709a6f1f7ea7d842f07e0699a94023373f3ae",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-22.pickle",
+    "sha256": "df8f2c2f48bf6bd8c7cae061bf67ade656404c3f78c42cf76cfc4009a678f3d7",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-23.json",
+    "sha256": "df5d9cc5967ef909104e91f7a7b8ed57bc7aa4671bd232f0ed0c14ae9599c8d7",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-23.pickle",
+    "sha256": "eed68fcf8cc64129669f72acd67e0583b6dcb447736a3ec1b059b9effd4402d9",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-24.json",
+    "sha256": "f707de13d876b7571effba8c151c812fc656a30b4c45b79f27d7f65d5d6d682a",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-24.pickle",
+    "sha256": "98253bf34b85309cd870cf97c437b32f2c539a1d5a6e7e11416612da2c02fa62",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-25.json",
+    "sha256": "91f67dec4d1d9609e6972b3c487cc3aa9d669a0e0634eb20fc669d8d4fcf35a9",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-25.pickle",
+    "sha256": "550b95081feb896895a06c54901a7445552a7dc4a15cf1f8313c68e434c6bf31",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-26.json",
+    "sha256": "df2780d00b1f0760d4976e8112a44d06bff82e9ff87ecca52670ef5d4240297d",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-26.pickle",
+    "sha256": "82add306215f83f57190a2a9cf879cce35df6576d2222a1253594f6504c7ab77",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-27.json",
+    "sha256": "877a33c376f4e3ec09bad952f29377cb8b1a186ffec4b23795dbad1853afd5f8",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-27.pickle",
+    "sha256": "a00165124fe80acd288c915851828695f7a7376cac143e005d94a6ea411fd6a6",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-28.json",
+    "sha256": "28eec677036c929974753ba5cdf00b33d17cb880debc97f6598345c3d6040d16",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-28.pickle",
+    "sha256": "be0a97ea3913bc1211c5cdfac44fe187d2f1362709576e7cd85ad68c4a2c0277",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-29.json",
+    "sha256": "3fc36c22c70dc99a50e9a89f02a52b796c2238efbd8381823072901f2e8d6204",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-29.pickle",
+    "sha256": "23a145581b2ee69e07761418ef5b1d556c5b02eadb1333b1c94eb86af8d9833b",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-3.json",
+    "sha256": "33d97a2df5d8fdd037a0cf284c28583800d67bb4100d3a3edee597cbfa88dd58",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-3.pickle",
+    "sha256": "6c4359c2ef79c2f884c0fcb18ea8e0d1643ce5853c6fa12ee77fbe7848ae03cc",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-30.json",
+    "sha256": "836eef10f9eddb27f4ba79b171a95c4f6d6710e05ff202eb3d36d9f163d674d1",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-30.pickle",
+    "sha256": "a6672ee6d9bf7f941186d8f6f51bf748d30344733f3cc88a228a06afd67051f6",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-31.json",
+    "sha256": "d5ce339994dd5b16bc698452576cc607f5afb0760e49e0961574ea02d9e97426",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-31.pickle",
+    "sha256": "c7da522512b790b665d08fc93db585489546e44185819893d3dd22a8ba9fe586",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-32.json",
+    "sha256": "eb6cb6681ab9245390d880d64b284176c0a08d40a1b9b17579425f1a5f502336",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-32.pickle",
+    "sha256": "6be5e1a26d42a1f38173d57e34061f3490d9684a5b37cd2b85559ba4007426ef",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-33.json",
+    "sha256": "9f95d15199da9568a00fbe819197872a8c4a86f622b29a22c907cb026b3e37d2",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-33.pickle",
+    "sha256": "7657272d9a48286da3e9e29611ae1d52468adce4b26c06193e3f720fbcaf1df4",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-34.json",
+    "sha256": "b2def6f34040500ffe86f5d39983cffb7064cdf7a97b18cbce15f2282b74c35a",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-34.pickle",
+    "sha256": "9182355242797b36e396001131c838db28c0018fcaa5425c47387a2d4077e506",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-4.json",
+    "sha256": "04fc0e17ff9eaa4df0b4db25e084811fd2cf80efa2ce1f7db136481f2a3d8836",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-4.pickle",
+    "sha256": "db2fab8cb0c1ddc7131a9761fc3c6fb7ce30be8e5f1de5c97234d898df82b3cf",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-5.json",
+    "sha256": "ecc8a8adcc5170a7ae371935ab98aa83a9de498c558c9d0292e90bca86b9318c",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-5.pickle",
+    "sha256": "7818c1982b82aec1a0036b067c8c6738bceecd80e35833f6187aa7f6897c8985",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-6.json",
+    "sha256": "231b12413a9c7c31811692913f48833a649becbd4c8be06518b386f35515c7ed",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-6.pickle",
+    "sha256": "2f1c5831566f9e5ee20e1a5ad56ef2a1be2f34233a57e437b08a779a1a394c35",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-7.json",
+    "sha256": "4dfff52ab57d15400ecabf33d811c8be95053198edf273b18e84e198553f07df",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-7.pickle",
+    "sha256": "565631256e353e333e247a43e4ae0625e22ca802192e1a6a1aa5afc11400054c",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-8.json",
+    "sha256": "7eaab1e097657a769783cfd75a351130ea55fe176bad297bb809eb1dc50b07d0",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-8.pickle",
+    "sha256": "4fdc79a8a8283f8fe5ef02101d50b4b89a3baa9e9cac96965bc5965a4be6e575",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-9.json",
+    "sha256": "75c1ff93179be4b87556ad69582fec31ee2cdb63866018f67a31cf0e5cbe736a",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.coordination/c2071cfd56034467a1003d34e6f54c61-9.pickle",
+    "sha256": "9d3e17224d292f414d7bdacfb5ade2449633cdc3002c6903289c268fc6e3077d",
+    "cell": "awake_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.h5",
+    "sha256": "3c0809e5ccbbca2c0d42df2ff3a4d03e1c8f6d028d844abbdb41ea5c78ee07e5",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-1.json",
+    "sha256": "050289a8bbe34307f1d87a26cafefcb02a3978b46d1917a2d633760d894de190",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-1.pickle",
+    "sha256": "9f999311f0eda7c7aff2f08d3f2350324365a5dc6753006b73e42f31467ea0f2",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-10.json",
+    "sha256": "84722e01493a98d31b08d48238572f8dfc0ce6a7629072ab40e663364615c47c",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-10.pickle",
+    "sha256": "2ae776497218bed028f40e503d8f6843357cc7b2e40a4242c73908723d9fc0a6",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-11.json",
+    "sha256": "f9aa368e0f0820878d0f5537b98cc6c8a700455e304e92ccc61bfef4443c0f1c",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-11.pickle",
+    "sha256": "7cf6851a7326f9eb104deb6b5a7cf5cbde430e80d8fecb83158e7ec7e6aa5767",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-12.json",
+    "sha256": "08527441cd509ba09a83dd50aff8d7df0e36b068fafb37cf0b90a1380fe91140",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-12.pickle",
+    "sha256": "09510a8d20ac20621368717143a9b789bd22a31d2d5ae12fefa44251f613f7bf",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-13.json",
+    "sha256": "de040814bdefa912e661bafe2aa00857bdf6a5b1b3bdc4629a64fe74fd1a5075",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-13.pickle",
+    "sha256": "3cfd36f41762151de4c0f8597389f9cc557dd07c31be14be8c569bf658c8f635",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-14.json",
+    "sha256": "f33c666c3071f038e43963b323e516ae60f9cfb8a7d18feebd0f3f6df6d4d481",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-14.pickle",
+    "sha256": "5a2587e42c28097e91793edd0b8517d0689677c5886e7ff7b3e41973dd9aafe3",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-15.json",
+    "sha256": "2627da4f5f428dbcc1a615430b61b6bb9d4814602da9df79a2dc0344bc41702b",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-15.pickle",
+    "sha256": "af84fdea8f2ae324ca04e71542fa6e7be68c7ff16fd9ee112ea2c3066ecedc80",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-16.json",
+    "sha256": "35d7822b3c635fc3235887318e7f2190b2d0fa2497ccd71b74f12098a3e3c615",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-16.pickle",
+    "sha256": "1e258e18e7374b0ca8d7936c4f5d0f1677045157783d7ac7503792b1202d4277",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-17.json",
+    "sha256": "25a34ec9d7bf35e0d265bf5b053b2c6cc34d44bbb9eade85a3f99129524de3ba",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-17.pickle",
+    "sha256": "94a82d57c99025b3c875d1339d3f6da1384ae09a024c13afbdf3417aada330c4",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-18.json",
+    "sha256": "a2e158c1bffe6eb02e01c8047dc60edd28dad157b4a21ace15cd5bebe8b0b1fa",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-18.pickle",
+    "sha256": "7a981a0adfb661ce38429a4eba670a5d7a1a6a2c0bbf61d154774343b9a21b1d",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-19.json",
+    "sha256": "863f44dc94400066c398f58e82d123d7f06e4b18e7d8c23c26008f2c52af5f66",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-19.pickle",
+    "sha256": "07d40254e659280376b0ff3c8fa9cb140685810515c307c7105ec70caa48cb09",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-2.json",
+    "sha256": "b8887f63423eeca2bc3bf1f818f27eeb082af6d6599229ca0c10bcca3bbcc956",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-2.pickle",
+    "sha256": "611c64771003c4d3bbcbf7d08872bc4a902f4a8ee5f895364a1ff26369c43751",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-20.json",
+    "sha256": "71caa2468f69dd25d95188fd4e47c36f2c603b9836e02b92eb65e9093dbb4c25",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-20.pickle",
+    "sha256": "fd8f5a225a4e799212d7dca00abe6d196334caecf876b702287ce469eeea8bf8",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-21.json",
+    "sha256": "834cc5b05386e4b4aa18ad5602ddf22de15ca487f7e29a61a8b805c2d1e4e4e5",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-21.pickle",
+    "sha256": "960ca35f5595d85538384047127fbc04dfb0624c688d5a0d434427e0ccba4fe4",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-22.json",
+    "sha256": "152ce5328cf86a916fa5ae9b5575ed1279b6dfc3d03aef74e76af0edb8bea7b4",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-22.pickle",
+    "sha256": "05b90f2582c9d7a8ea9f664213cc003545b114c7ca6855ce8ea0996f702dac8b",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-23.json",
+    "sha256": "28fd37c3e09779a37550325ef8af3d1ffd396407264ecf9f481d011e12c037e3",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-23.pickle",
+    "sha256": "ee5fcad4ad229e2365ac11307e1894f06b408a43a15272090aab8d89b926c1fd",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-24.json",
+    "sha256": "9d20f8317e522030d849545e4cd29dfa0d51a7c1c2d3d8f544bfac585b9a8f1c",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-24.pickle",
+    "sha256": "059d1bea9e2b856434a3906e909120534fb76bb38ec4fe8e0299a14493098d2b",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-25.json",
+    "sha256": "2e4ad7e6036e2bd407fe48d4de10a691390da89a7615980103684d0f37d59824",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-25.pickle",
+    "sha256": "1b60bb7fd3a113b45d3bbfb01a55203a0be893c550a79ce7956e5f72baffca87",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-26.json",
+    "sha256": "4924095702ca51ccb2eab25066a2bda8d9c650e3d6f34a0c9b0d6e83c1156101",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-26.pickle",
+    "sha256": "387d0ff014f7d0b42fd887736debc8bf53a95a40cb047e51e2cfa9dcc9bf9b48",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-27.json",
+    "sha256": "292edc3b581de6b739580673c61108fe6ce2db962478c9edc362fd688f6b62db",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-27.pickle",
+    "sha256": "469a369129f9f61a2ae5f39825d300ac25d552f68fab114aab886b13cefddccf",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-28.json",
+    "sha256": "3b1f5ba4b252d4af9db47405c72d6f6748675e6777d24b87696354f350c51718",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-28.pickle",
+    "sha256": "ede2e047279c4c03e4b663fdc8d4bcfcdfe56754b1a82be98a2caed16d6aacc0",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-29.json",
+    "sha256": "3c215efb1e95d7c4ad04a3e3fa9921656303663aed3854d7e9531e935cc99a50",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-29.pickle",
+    "sha256": "ceb1524917b44fa79758b9cd52148cc80e1a61e60b7a75a7f072313df806ac24",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-3.json",
+    "sha256": "3b5132fb510e846dcac34f453ed13bdc63df8112581eb2c272a5f710a99aa510",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-3.pickle",
+    "sha256": "ef90597c6dad82bd0a12ab288d8b5a1a1156c2c70a21b193b44acdebbde571e3",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-30.json",
+    "sha256": "ed39854e1a605dc092219de91050cc667253fe933ed978ed95cfbba09913ffc3",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-30.pickle",
+    "sha256": "1a1e46ec57e16d3d52577ed67150cef62cf5664529309ac465c06232bf69e6c0",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-31.json",
+    "sha256": "d55d399619b138fa0de4e1b88444e4c970f2170c627156c2711a51ed39c251b3",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-31.pickle",
+    "sha256": "47e12467d2ff576534b678173932c7e94b5fdbadaff0981f6b4a2572f4ce8825",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-4.json",
+    "sha256": "471c9dcea545b31b955272a4c60abb3f8f0ca639db90b540103de6a410e64996",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-4.pickle",
+    "sha256": "b662aafe219b443ccdb734ff8adbb04cccb508c67d3d829b02515fb30435f541",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-5.json",
+    "sha256": "2712c44a13cd6fd2a6819fe25703f5dae954fe6db1e62a41fdd2da9f4442d305",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-5.pickle",
+    "sha256": "d4e6723404aae9a976ae141a99987d249d86f6fa2b4a411a5a740ac377cc2c8b",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-6.json",
+    "sha256": "ae21c5a40bbdbba899e11a32a15325eaedd0327a1c863d866c7350993379c685",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-6.pickle",
+    "sha256": "97650bf3c959e70d5a712cac67dd2c2b0d29e85a1490beff93207956843141bd",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-7.json",
+    "sha256": "df9bcc80b4edb888332f87786a2623b2685ab1dd1d59f6a785c64f7268f5136b",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-7.pickle",
+    "sha256": "cac0cc14bc8a1cc49d5e0de404d72ddf57466b004a5bc5d79b20e477de8b02aa",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-8.json",
+    "sha256": "68d0fcbbb1530c6476e2b19bcdb65ba9691bdbc58d581b22a3329e0ee2a21ae6",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-8.pickle",
+    "sha256": "32df5bf6bc6d8f04ff62ed63a0c968fd41f93ff0d52f390f7581aa5fc3a965b1",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-9.json",
+    "sha256": "1624d7188a45a628611cef604561d810e95c38709c6750311a101b56eab0545f",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.coordination/d457f72a5be9484c913ce9bd76c75ae8-9.pickle",
+    "sha256": "cf834bdb81cbb73685233e612314c165e0c330b39ab972329cde99b1ed20b39a",
+    "cell": "asleep_yield_behind"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.h5",
+    "sha256": "db3a4e48f81d033e8093f53d907d335f17afaaf25b3ae2d9e41a93f4d18ab97c",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-1.json",
+    "sha256": "addc4bb63aea5d6b5e972afc88df0f06cc683da3551d1c3ec2eb623f8dae9968",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-1.pickle",
+    "sha256": "b9f6c760aa7b98f0016043865f0fba912136da24b8d55aaa537ff8522dde3576",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-10.json",
+    "sha256": "125cda169bce9e505ff00ce3c59729ab8d7288002b702f226a458a8670ac89f6",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-10.pickle",
+    "sha256": "69f7b690e406b4c53179ee29a8905e7d9aae26da2b322bb84cd4591ed206a25c",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-11.json",
+    "sha256": "761ebbee67d282b4d1e3ed62807de494ecf93d8056e532d442496d83ab7d093a",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-11.pickle",
+    "sha256": "28d3d253b230f5ea02ce57e0a902bb64739c707e502a7df5aa8000e805916322",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-12.json",
+    "sha256": "3be9ce183ab8df307c8c35286072215569f624b80089011be44f8a5b580346b9",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-12.pickle",
+    "sha256": "9d413454bf2366ca44fce1671cd7ca8028527b1e5a516da44cebfdc588604a3b",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-13.json",
+    "sha256": "7199878f0b5abe6984db13d06716e4c549c42266ae8a902458ab793b17fe96b1",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-13.pickle",
+    "sha256": "10e2e8d6d55b2502470633f38528a8aefceb42b726dbf22118b0a5c61a078353",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-14.json",
+    "sha256": "05dc553fc5585fcdf21a7d4cca959f1fcafbab891731e53410f75df64f32a68d",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-14.pickle",
+    "sha256": "4e9dc071f46b473a8f267d8bcca2232930be33dec514a9a11d584301f7b52684",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-15.json",
+    "sha256": "08fd1240a0e69d34a3b13c975ccb1e53f771dd2c514237a3bd097d766056665d",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-15.pickle",
+    "sha256": "c2685805dd979e94839868285206958d58f7869f32bae2a68ea0ce3a05b25d99",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-16.json",
+    "sha256": "104fa84d40eeeb7e68fb8be4558208f6ccbf0a50fed734c599c1bfa16af043b6",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-16.pickle",
+    "sha256": "f681bcac03ed2be2d31769869cd765738105f7003497e42bafff3b0f4b5e3080",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-17.json",
+    "sha256": "3dcd7daded522786650b5cc34c15f111cc06c15326b7c77bdc675ef04aedef3a",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-17.pickle",
+    "sha256": "7ec8182da378a616a0162496a2ba455788b93f16a58a76d8ddee1c6ad5b01e92",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-18.json",
+    "sha256": "18baa273ec41791ac43221b9158d91411cd474188849aeb8a76b82fa8aa4e61a",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-18.pickle",
+    "sha256": "f00be2a389156d3b4965e6578c5392261c26962f644da6138f44d4793eb3c8d6",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-19.json",
+    "sha256": "703e6292987c5a5b69ffb71f06e8e115c848431742aa82fb1803b83672bb0c51",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-19.pickle",
+    "sha256": "b423b1cc7a7438703abdf905fc50e1c6e75d23ca79df0de1fae0403d5129c3fd",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-2.json",
+    "sha256": "72ae16b686ed4459759e6c48798beb37dc1721c3451dea015c0a884dccac7803",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-2.pickle",
+    "sha256": "2978709f54ade98652cf5b9d3dc0da51a0fe89801146da8ad0d0045b8bddc851",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-20.json",
+    "sha256": "a6dabcf51cc09399faedb04f16ae2790b17273e1f96c874709634172b864f2a7",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-20.pickle",
+    "sha256": "97e2daa2d2aae1eede95a9690e82436bf87314ae52a0672737001e77af102b1e",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-21.json",
+    "sha256": "93d1566278388c9cbf8b1940e65a6b84ee6ef3500e003409b97ff6dbd744e34a",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-21.pickle",
+    "sha256": "ea68350fec3758c919829671b0bca73d1e4c435f8b27b33ed5b94970176c86b4",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-22.json",
+    "sha256": "70ea336b873f66ce41c7f933a947128b88b55895f242cf412522571eed9d5234",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-22.pickle",
+    "sha256": "b561925c300f60e2d6314b6cde2c115c9875d76210b7b8735b6117a097a8a348",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-23.json",
+    "sha256": "c5b2b53a7b29f85b7f21c424955ecdf631162fe5eb00cbd0ec0e93e2c658a3df",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-23.pickle",
+    "sha256": "7ff3d7583e739abf00d2a2d6ef8af5b28236a0aad0cb112b5faeb7511443b83f",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-24.json",
+    "sha256": "166cd8e129a4e8b09280a4ea4a3976b3a07f215600c530d2c3cbbaca8b7df26f",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-24.pickle",
+    "sha256": "17da155b5a26eaa6580ca273c2ea8f7f6b109438dd9dbb7d763b33dd360dde55",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-25.json",
+    "sha256": "59c7dfcc7143796919eb897346608d460f71f07f95ae8745995079d205d310e3",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-25.pickle",
+    "sha256": "b21a234b4ca80fc3f8c74c9ec335fc94c9d56417dc64c0a8c755dd00c8e46c27",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-26.json",
+    "sha256": "e9d16b50b3551db9dbb40df7f725b69ab0467b3fa3eab209bbe81ccd0a550b41",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-26.pickle",
+    "sha256": "2e1685f9b259d4d2af9564a9875990ede8288fa2e5ccac485f2b546f0325b9d4",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-27.json",
+    "sha256": "8f7b9315e30963d8a139298f058f9026ed39949dc5768f31902f733a6d6241e7",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-27.pickle",
+    "sha256": "185c21345d46e04cfc1b4b05f002a5d09b788511666623f5fd416a6a77f12b9f",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-28.json",
+    "sha256": "3557759365576c90f5ab339e5f3be66e095ed67a7d849ffadf072c9f745eaed9",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-28.pickle",
+    "sha256": "d4ba1017dab044ca2a8ba2ea640004485df83e4fc5e43fba166026bceb20f899",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-29.json",
+    "sha256": "4aede8fd27db8860f24f8bd93c853de966a92d3b121f3ed13e8482b70ceb6523",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-29.pickle",
+    "sha256": "6700926d4b586174d5dc30d121b54c425854d1eedbb6c422a96b036217c05540",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-3.json",
+    "sha256": "8115935204d0a63592c7990af931425d300fc3023888292d95054d2ea0c18328",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-3.pickle",
+    "sha256": "9f784fd59143ea7ee1b262a73fe9e2e6b2f6af3ed6c1ed04ae5ccea8be5b0aa0",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-30.json",
+    "sha256": "df3ecbca3b0ed6249a58240c33645c959cef20c5f7621a4dd30e67815b27acb8",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-30.pickle",
+    "sha256": "0aa7046831d66802c3ee2db5183723044ffe05d200ca9863ba4e280ffd329757",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-31.json",
+    "sha256": "87dba6562ccb4cf7f96820ebc446af1baa64379f00424d13c0676ad490c9448d",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-31.pickle",
+    "sha256": "f67ec9faede8b747523de86b7d975371d7c41d0217ae59d54566cd2047482f4e",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-32.json",
+    "sha256": "6cc48a118e274675c04c9e266dc93a23956dd62ec41ab12227ea937881340b6f",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-32.pickle",
+    "sha256": "b0fb9f74251ac0a17f320f524597b5f746ead7a1b3b6b196ffae1e99c7b662ba",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-33.json",
+    "sha256": "f54600b643fd802594708f76250344631168e2ba486ca7b475f0f98afa51e156",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-33.pickle",
+    "sha256": "74fcf380bc04f5717eca4940a82532afbf89e885e9dd70ff429cf468d552b4e8",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-34.json",
+    "sha256": "df8cee927daa38e2f8fabe8e97311e25b106eabd761eb5a544b2cd045d484393",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-34.pickle",
+    "sha256": "b4fef33d28c4e050d083dd26d9a435aa2c327fcdd5af01535f2fd21c379f2c19",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-35.json",
+    "sha256": "c7148b4717d70c9c1789c68c664081997d90c9c57289f2eca61bff6637cc3b92",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-35.pickle",
+    "sha256": "e1268ecd3431e07082247b6bc6097061f407b7ee51bfcc53c3cdb7c97e645530",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-36.json",
+    "sha256": "d498857c317bc6c440902c986d6074661b4d28220e04022287ec2aad032eebc9",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-36.pickle",
+    "sha256": "de8c803036acb6573562930e408395eea6f593ce8814e9d140d50d0fb746344f",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-4.json",
+    "sha256": "d9249cbeda8ecc9c9e7c5f9139ac2924cfc20b785e24d9d8157a3e19a10914f7",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-4.pickle",
+    "sha256": "9b1c78ba7346f44bb726ce27bdbe5910203f222f417119f9f1fb659342e19951",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-5.json",
+    "sha256": "ec763a284eb8535fbb20170b2b5af7891c385b61dead757b8a3279879c4c126e",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-5.pickle",
+    "sha256": "ee6b10e595f77e1a9209ca8654e8cf90d41ec70bac336e15c8eb12f5e95877c2",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-6.json",
+    "sha256": "d54f6bfb6b83c0ca9424986acb28e2e79a6a4201e319b121e5575afe47cc4de4",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-6.pickle",
+    "sha256": "a2aab01460a77e66d9045153ce9189961764ca73c1cccd541732c42de09312b3",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-7.json",
+    "sha256": "22c036cf75bde564a92751e64cfdf0687eed9772bd93774be3d1c9829967c9cd",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-7.pickle",
+    "sha256": "3b6788a5a41d03c9e41c2dde00eb79e3df537b8209d0a65cb9aeca9824cb1871",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-8.json",
+    "sha256": "c3a834d42fc8b32fa2d680a903b4232a64138e7e3e7c4e7faafbfdf670ded903",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-8.pickle",
+    "sha256": "94f1da5b23570453def59b5d8313ab64e135299447fd0af5042ce28e9cf50b4d",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-9.json",
+    "sha256": "7de337fb1a875acbf723b0bfb04ca9307e9ac4819231867914727e7c1a1ee9dd",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.coordination/118ca2d8870f463da3613ce3e24e3465-9.pickle",
+    "sha256": "850401ad1a38018439ca9a0bc28375a8013d899ec3fc8e228432e3e451474e68",
+    "cell": "asleep_available_gap"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.h5",
+    "sha256": "bc29fcfd856d4f558f6588355f3a739af70b56bd2e6976f3c8a3ff933b2e99aa",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-1.json",
+    "sha256": "7450a193ad0ed942833bc5407bc857bd150b4ee06c18fd849878a50e9a05e4d1",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-1.pickle",
+    "sha256": "8847a0a27a6c484db124ee8e3b0d1c89e37b6049b621a470b9fd964536711643",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-10.json",
+    "sha256": "18d872effabc732cebf1a0f2a6d47177b664c182d5aca10315e9e1deb08750d7",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-10.pickle",
+    "sha256": "0e339f28485a12f032278b3b371374425ef905e21bc528ac74f1e89354ba70f0",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-11.json",
+    "sha256": "d34b04c16f6cd6381d3abfe6f08e4b08c000a398e20b47a6740e24ad82e08c20",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-11.pickle",
+    "sha256": "116a07382cec5e600acad4482efd6a4a87a482b971c05e511f298330753659a7",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-12.json",
+    "sha256": "42fc6e0448a0e1712f8779b18a272d4934e40d50f5f25f15110a5cf6b55a3f02",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-12.pickle",
+    "sha256": "2f8d8a64bb7ef328976fd1c0b3bb83e25cfadaac749e14bcc503f9c0364b5581",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-13.json",
+    "sha256": "5c4536c446c4395f00713d1f183a878cbea3290dd4d4b73cc9b7fb674444f7e2",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-13.pickle",
+    "sha256": "5654d203f96a43dcb720896368c588c16b1f29a6e5c1b1304543af4ee6092439",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-14.json",
+    "sha256": "de992443e15dbd6774015372f21ed405a67cec5307c17e674ff1b07ef6f9213f",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-14.pickle",
+    "sha256": "eef9ee4a07e5c55ff2bb977189e11a5489aca972b34300cad90c69de41068688",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-15.json",
+    "sha256": "88db4e9e4dd6c99773f9ecd161fba503dbd0ab50406c885d0b43e01e460de45f",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-15.pickle",
+    "sha256": "6f7628e2f9a2586020c26078c6a10d3fb025de609c0a9f1076af27b3b2cd6ab3",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-16.json",
+    "sha256": "b5f7944b4db673444480e41a5a38c0c0432577940ce3baf8958174c451cd098f",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-16.pickle",
+    "sha256": "243cc2dd2d985ec8638ff426a5c6f1c25f2d6ffba6aff281e590b607cc3628a0",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-17.json",
+    "sha256": "73f8341fa33579573f09cf3d86407afef04604aaa48d5a0eb46957cc9d73ac6c",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-17.pickle",
+    "sha256": "651bbd43708a1a45f21351ed64a701ee1c67d8f4fb1f7028bbd7c7ff330833de",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-18.json",
+    "sha256": "5f68e51a16da1a72059bd5a9b15e77abaa4fc27e2dea617634bdb1a80532f774",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-18.pickle",
+    "sha256": "799b72cb04da0fe7ffe97026bea0f4fc9e55906cefcf7388e0a642ad1cfe2182",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-19.json",
+    "sha256": "e4ba8757728400764019b8802a7b30648cc22b8faca1a85f9f844c36248936c3",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-19.pickle",
+    "sha256": "c8081288ae74e40db396ddc899e3f0cd159fc25ef918ac343274391fb04de589",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-2.json",
+    "sha256": "9fe972337c917b307573b54b66cc6537227b0be4d27e6a2ecc96fb3466c8a461",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-2.pickle",
+    "sha256": "2f7900adaeeb399d66be03941690ebdc96d7ed41172a97b7e19a795ec73d2ff2",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-20.json",
+    "sha256": "49bfcbb1969ff929d86df06a84cd8fa7c4db126329396ce684968149a655283b",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-20.pickle",
+    "sha256": "5c926b65ae38168dedd5f04a5705a4db1ee3c6849d137ce0cbb2e135135e5fbc",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-21.json",
+    "sha256": "8521cd418f77ced316a151328fb05cafa733ab268a67578cc49483d6ba13f3e1",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-21.pickle",
+    "sha256": "21dba44b7631c8672ee328e12053d6c751d64b6fa29b099d208466a9b52afe23",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-22.json",
+    "sha256": "0f60e478303996dc3030d71247cdaa88610eab7dbd23d2504f1c2d369342655a",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-22.pickle",
+    "sha256": "8388668595fa01bcd6a5e90f4d74aee033ecf0e14e1406c33ed09ce1a6bc2029",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-23.json",
+    "sha256": "ff6cc0b1b87289916127cfbd37c4c62a6cdb6b1de957be10b31ac79465d5a034",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-23.pickle",
+    "sha256": "ccad5bf9677b41c10b3db8aff5912d2cd14295bf52ea2adcecdd1f36debbfad9",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-24.json",
+    "sha256": "f12c8146bb0b31cf856393f3b3c150af8f89be1991829fb994fdc9a8f444e3da",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-24.pickle",
+    "sha256": "7a12da19c224ec91c31d08f5e6706da82726f9e45d93a463774100dbe2473473",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-25.json",
+    "sha256": "6a767b50b9697580d0e6c5a5b00e7fa96ef0426c06c71bfe49d85f1ff9bee1b6",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-25.pickle",
+    "sha256": "477c72ea89e300d9c1a628ae070610edb5c52fb2570aad8c6e9ee36895caba1a",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-26.json",
+    "sha256": "2fcc0a77737a4f31421ebed5b69e73f86767fa499ae8ac2ae47e03ec896f8e61",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-26.pickle",
+    "sha256": "cf730c0bf3ee96d0b7c5d41a5b3f87c9febd3749de7be37b04ad45f1ced2d3bf",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-27.json",
+    "sha256": "4e1468436e2f37f66a5e220f40202a082945eca64f69efc988e24d4df0e8a10a",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-27.pickle",
+    "sha256": "274f37871813580891e57967e2cbba38fc36dd5681b6f631f7068135f03a51c9",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-28.json",
+    "sha256": "bd469db4242193a5d78b1ba88aa16ec2ae256881628e1ca1e1b2e300730277cd",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-28.pickle",
+    "sha256": "c25c16ac4fb52f6e30089f68b92597b1f8d9cc89c61ff5247b3359db39af32f3",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-29.json",
+    "sha256": "9bfcad35b3862064665e105d294bb2c326e0d15d22a153d938d23a2c04b18de0",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-29.pickle",
+    "sha256": "bc7fab10869d32b688bb5c3f3d0342334dfaef8dd4038e1f1e0c721fa56bcb94",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-3.json",
+    "sha256": "eff3ec65f06e7c4206e70bd8a1626791277019982ba934db037916700c3591d9",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-3.pickle",
+    "sha256": "83dfea9966a12fb296fa9a08e9cbcb1e8a54eb6c650034853290cf0bc3eb298c",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-30.json",
+    "sha256": "bdeb22e593db3846e61344fbff72c605e9bad05f941f120ce5e64e5bd169f11b",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-30.pickle",
+    "sha256": "49c68387ee3656367fdc45740254d0b126e382131a1f5f00faa97ebd3498c3cb",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-31.json",
+    "sha256": "00651092e4e353a3c1a77e0226dc36fd329849cf4338c11a8c3c3203f8b05713",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-31.pickle",
+    "sha256": "c9db10c904bf63e890fdfe8a51e8add12d05d1f76464457bef668561849b9097",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-32.json",
+    "sha256": "68fd1a73b1becab7e066d4f75865f39639dcebdc1dc9b553fe9d16268ab1250d",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-32.pickle",
+    "sha256": "0eeccd514368d11642cea314a5b72b7bd357b7e35b38a7747469f449dc2ff76a",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-33.json",
+    "sha256": "0a8ee6a0668ad1f7f93a31f2a1534e03261cd908bebb9785d9adce333007d93e",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-33.pickle",
+    "sha256": "0e9c5958c434c701e819a65ab14f27735c96c04cb868de8f049173152870062e",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-34.json",
+    "sha256": "55d1615a857786a978b2b9cc432f635568e1d4cccd9f67466e03f544ee721b98",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-34.pickle",
+    "sha256": "a20369f0cc6190169d280445ee1611c2cbf0c610625a146abcc8ed344b961e5a",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-4.json",
+    "sha256": "6f1364ed50fce048a7f8faa7b367424c78f50e6cd79e99e070f0b7af54c7e430",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-4.pickle",
+    "sha256": "fc64a822f261efb19a345840d36960fedef2e9bf4a17fa94af9bffaa8389a7cf",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-5.json",
+    "sha256": "01dce1b7a863842268395fab356c0a15cca73a8cd6fcec94cb38ce9cd985b20b",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-5.pickle",
+    "sha256": "9246ce08eec881481f9e30c75f977f4b998eec80841fe10961913ba6d45d1154",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-6.json",
+    "sha256": "f625b103bb583e317193374425d6adf0464fe09eb273b92decc368af176387df",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-6.pickle",
+    "sha256": "94984c64d0ffa37869bbd25ce917c3190fca4f027bd58d6fb8aa26f7c5219d12",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-7.json",
+    "sha256": "fa7efed1dbf53f7c38bde81537c3d06aaeba1736d8329651b2e30e21b26c5c38",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-7.pickle",
+    "sha256": "4fe3da431036cec3603a2972afb540d598917e236c0b9376d000be5c7a3c7513",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-8.json",
+    "sha256": "c8b9a1c3fa4a70a78e79d804fd18f44ff151d1cdb5610e03d57788ff18dc61a0",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-8.pickle",
+    "sha256": "c7e6cd7235799d8e9d45c42de2907db72761201f7e3a98d4f8b5d9d5b31d9e75",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-9.json",
+    "sha256": "562d25a6fca025c92efdc62683fb4e7f4ee2d3848e781a0657172af96ef83422",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.coordination/136a2b93f4254c8eb7c4c99f3368734a-9.pickle",
+    "sha256": "b723dbf51cc3c18e6db40f8b23904ecf38cbdeaccdad91cf698d9034f6ab0022",
+    "cell": "asleep_braking_follow"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.h5",
+    "sha256": "444ec36b7d158359f18428d8b9b59add4a9411590b886e94c6de181fd11060a6",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-1.json",
+    "sha256": "3879f0582f1237cd3d5984dd2a9ef85018864e1269c9b41d16c0f9d8c007e74f",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-1.pickle",
+    "sha256": "479aa69fb13d972f2b2eaabdfe51db2a1a0aafb8aef136a99154093692e6838e",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-10.json",
+    "sha256": "db8443ba0a6b79aef2b4a423f1805e6d233432efa62c5e6cd93f06ef7722414d",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-10.pickle",
+    "sha256": "5ea6aed6d8f970a94ee5e7163011ae40c44bdb378aaec6901260228d040ffcba",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-11.json",
+    "sha256": "0ebcfdce8e3aab768fe48c5e0c196aa921ac20266b52d096cbdd6d5e290acade",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-11.pickle",
+    "sha256": "1e1d9fd034181b29e91b7da811a5431474bbc90997059286a2271445756a5701",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-12.json",
+    "sha256": "9808acddde962a4396d6c8dc430f0d481138d92759736a3b297f2b708c0c2cce",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-12.pickle",
+    "sha256": "22cfb7b1624ad41009d7d53ed86849101ff26c6e2e3f1e1561181f73ee4275a6",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-13.json",
+    "sha256": "a91c4c26cecfddc879296bc98751ae4867d9276c3b234edc715e1b3afe169f46",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-13.pickle",
+    "sha256": "6442f6661de90fa8b1ada50d72f03fa2094a291805c0c2c3d7baf8e3215a19d8",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-14.json",
+    "sha256": "8bbdb86dab5af2777a6c50d1564e496335601b555a4534f2504fa56836b2e96f",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-14.pickle",
+    "sha256": "666c8bed87ff5da6b4592adfe3e3ae902de57e4f2e569d2e96cdc78f3e5d3016",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-15.json",
+    "sha256": "900f2cbf7ace9ff8ef487842254fe185eb30f04c60f328c2d121c6565b33f4e3",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-15.pickle",
+    "sha256": "816e92a4f4debd8e05d4320cdd711398d9886d394daaa4ecb8463a12fb68b97b",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-16.json",
+    "sha256": "68fa4235d68d77c800ac2e7490bc6b196d7c51a074f8c6b9db33f8ec97c7f705",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-16.pickle",
+    "sha256": "b69166c13c8c4e55c979f2a806b74ae72b3073c551139e51e3d285749c98afdb",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-17.json",
+    "sha256": "dd2f707373a8d4aff83a6afcad59987f689b8408e5dbf640a3ac3cb3cb541867",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-17.pickle",
+    "sha256": "bf81c78ae8419a29976dc6a7175a4f620d4dad399aefbbb2a3f2a61d6edacd97",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-18.json",
+    "sha256": "80d0eb724731578d0b28e2927d3adeac4ee6910818702b24631196331bf0449c",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-18.pickle",
+    "sha256": "b86ac4f851a8d39c5697b31e398eec200d3f3fd3b239f001377f0261bb32d1e4",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-19.json",
+    "sha256": "09a189a2f306b06927a11b7366fa68de703852b929ed64fd3f75537e8865853e",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-19.pickle",
+    "sha256": "f61c1923f6f40bca8d7bb73b81a30b9cbed79622ad02e58db24042ed1682f231",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-2.json",
+    "sha256": "145d4a2b0536e7318426f45f32bd8d40eeb46b2dd7444b96557e8a2c2a740e5d",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-2.pickle",
+    "sha256": "8e250f686c3a54e1a412072252c834f0e33d44244b0d21a9bfe451e136c75dda",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-20.json",
+    "sha256": "ec5da8309a36ae6e910141b25dff5563cb1b0736c8f6f5e22d06ca9ecf83400e",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-20.pickle",
+    "sha256": "32ae7563a2939b13558a35d908b8c40aedb3438157371412cdc6e4eb5a29979e",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-21.json",
+    "sha256": "1374eef13f824492ca49347e4b23e8187e1430b6e1407046ffd14dea619e3d8c",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-21.pickle",
+    "sha256": "41fe0fac5ab13a09a1fadb7cdcc9d1b079bf4de7c1562e70392af465dbf99906",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-22.json",
+    "sha256": "a97998ec65e6fe9d4a56a7b3748c2bc9b1d093452efc78c5313847dd81452115",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-22.pickle",
+    "sha256": "0d47254cac1db1e938cc839bfc76a8cfc91225a31306b7f6924eacf369412254",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-23.json",
+    "sha256": "20f8bfdec72131a0698731e812564bb1762551fc51ee3661a1b886b0d0bc978c",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-23.pickle",
+    "sha256": "7e43e3ba118f4b3c7d0397e15b62248402536c7a7f404ad624674f423990c103",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-3.json",
+    "sha256": "9eed0564946fc079ce511470fc7d94912a96ad72cb77bc751bd3798f56a92816",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-3.pickle",
+    "sha256": "ca7d21d107b46ed428d40d34e215f055def8904cee1786be3584c1d1a8613a82",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-4.json",
+    "sha256": "616dff78558065de8eaaf5f1c7600357f1b4a8d2c545214571793a54161a6908",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-4.pickle",
+    "sha256": "1392adfbcf275d9c7ac412a357eabe5e7d0cd780cc32b573c41eef39be190c04",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-5.json",
+    "sha256": "9053a8535c18ab532cad400fa5db2b9f98a9bf80eacd564071d92d9630500091",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-5.pickle",
+    "sha256": "0c26f64573ffc9eaeddb3181242dbf185acebddbd40eb9836b84e841374f79ed",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-6.json",
+    "sha256": "658c3240d34b8187f98b2b6d17e0531105e58bb255d698670222a4e0b2be7e30",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-6.pickle",
+    "sha256": "8a02495a58e4c75f1fcc14210fbf2f0fa6666dde4bc2ff5c11c541e11babdb6d",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-7.json",
+    "sha256": "7b1954a84d948d163e7de1c53736cc3832b1f2d2542606616ed3dca9f3e15324",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-7.pickle",
+    "sha256": "17c23e9dcf67798e4d927020821b0d33cb6a050e7ae4a814cc9dc3e1438803c5",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-8.json",
+    "sha256": "6ea1394af36341f083c9a59d7d0c0687f4d6a5499fc6982a2b673c9e0e223360",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-8.pickle",
+    "sha256": "462a1e19945efa630499b175ecfcaa4f694d19da6d9e6b76d415ae01efffdc3b",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-9.json",
+    "sha256": "0f570c9f8ca8361a559190259b5d96098210558fde19e714ad9af258818e4e48",
+    "cell": "awake_fast_rear_future_unsafe"
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.coordination/e2f5f925628c49ebafdc4db0e5fce7f8-9.pickle",
+    "sha256": "394e28fef600a6082830a15e7401994bc4463ce32f18cba6b0b63cf39046770a",
+    "cell": "awake_fast_rear_future_unsafe"
+  }
+]
