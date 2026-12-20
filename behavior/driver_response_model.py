@@ -71,16 +71,7 @@ class DriverResponse:
         if type(indicated) is not bool or type(adjacent) is not bool:
             raise ValueError('Explicit observed indication and adjacency required')
         same = indicated and indicated_lane == actor_lane
-        if self.episode:
-            self.release_requested = not same
-            if self.release_requested and self.phase == 1 and self.offset_mps == 0:
-                self.episode = False
-                self.phase = self.role = 0
-                self.age_s = 0.
-            elif self.release_requested and self.phase == 3:
-                self._begin_return()
-            return
-        if self.phase == 4:
+        if self._observe_existing(same):
             return
         if same and adjacent and finite(actor_minus_ego_m) and abs(actor_minus_ego_m) <= self.bounds.range_m:
             self.role = 1 if actor_minus_ego_m >= 0 else -1
@@ -92,6 +83,30 @@ class DriverResponse:
             self.phase = 1
             self.episode = True
             self.release_requested = False
+
+    def _observe_existing(self, same):
+        if self.episode:
+            self.release_requested = not same
+            if self.release_requested and self.phase == 1 and self.offset_mps == 0:
+                self.episode = False
+                self.phase = self.role = 0
+                self.age_s = 0.
+            elif self.release_requested and self.phase == 3:
+                self._begin_return()
+            return True
+        if self.phase == 4:
+            return True
+        return False
+
+    def observe_without_geometry(self, indicated, indicated_lane, actor_lane):
+        """Only an existing episode or an inactive indication needs no lane."""
+        if self.mode == ResponseMode.OFF:
+            return
+        if type(indicated) is not bool:
+            raise ValueError('Explicit observed indication required')
+        same = indicated and indicated_lane == actor_lane
+        if not self._observe_existing(same) and same:
+            raise ValueError('Observed adjacency and relative geometry required for activation')
 
     def _begin_return(self):
         self.episode = False

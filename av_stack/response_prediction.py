@@ -9,7 +9,7 @@ from av_stack.lane_change_reference import LaneChangePath,TwoPhaseReturnPath
 from av_stack.lane_model import lane_center_offset
 from behavior.coordinated_prediction import MotionInput,SpeedOwners,FirstControl
 from behavior.exit_yield import YieldActor,YieldObservation,ExitYieldPlanner
-from behavior.response_observation import decode_observation
+from behavior.response_observation import decode_observation, decode_active_continuation, ScalarStationReceipt
 from behavior.response_hypotheses import ResponseHistory,forecast_all_modes
 from behavior.lane_change import CoordinatedTiming,change_duration_s,mobil_terms,LaneTraffic
 from response_prediction_contract import config,load_domain
@@ -136,10 +136,33 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             from av_stack.coordination_recovery_worker import InitialRecoveryWorker
             self.recovery_worker=InitialRecoveryWorker()
 
-    def observe_source(self,raw,camera,*,lane_count):
+    def observe_source(self,raw,camera,*,lane_count,station_source=None):
         """Observe real buffered inputs, without stepping a speed or lane owner."""
         stats=self.history_capture;stats['receipts']+=1
         try:
+            if station_source is not None and camera.get('local_candidate_eligible') is False:
+                if type(station_source) is not ScalarStationReceipt:
+                    raise ValueError('Explicit measured scalar station receipt required')
+                now=camera.get('input_physics_time_s');capture=camera.get('observation_time_s');deadline=camera.get('feedback_deadline_physics_s')
+                if (not all(type(v) in (int,float) and math.isfinite(v) for v in (now,capture,deadline)) or
+                        now != station_source.time_s or not 0 <= capture <= now or deadline < capture):
+                    raise ValueError('Causal same-body camera status required for passive continuation')
+                source_road = self.route.topology.root_road_id
+                model = self.route.estimator.inner.joint_settings.station_uncertainty_model
+                if (station_source.source_road_id != source_road or station_source.uncertainty_model != model or
+                        station_source.sigma_m != self.route.estimator.localization_sigma_m):
+                    raise ValueError('Continuation scalar source differs from the registered root chart')
+                o = decode_active_continuation(raw,station_source,actor_lanes=self.route.yield_runtime.lanes,lane_count=lane_count)
+                old = self.response_history.last
+                self.response_history.continue_active(o)
+                stats['accepted'] += 1
+                stats['unique_body_epochs'] += int(old is None or o.time_s > old.time_s)
+                stats['active_continuations'] = stats.get('active_continuations',0) + 1
+                stats.update(last_source_time_s=o.time_s,last_source_unity_frame=o.unity_frame,last_error=None,
+                    last_active_continuation=dict(schema='measured_active_response_continuation_v1',
+                        time_s=o.time_s,unity_frame=o.unity_frame,station_source=asdict(station_source),
+                        observed_lateral_state=False,forecast_authority=False))
+                return True
             now=camera.get('input_physics_time_s');capture=camera.get('observation_time_s');deadline=camera.get('feedback_deadline_physics_s')
             if (not all(type(v) in (int,float) and math.isfinite(v) for v in (now,capture,deadline))
                 or not 0<=capture<=now<=deadline):

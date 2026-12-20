@@ -148,22 +148,7 @@ def decode_observation(raw, camera_state, *, actor_lanes, lane_count, allow_prob
     if camera_state.get('local_candidate_eligible') is not True:
         raise ValueError('Current qualified camera state required')
     now = number(camera_state.get('input_physics_time_s'), 'camera body epoch')
-    frame = raw.get('unityFrameCount')
-    if type(frame) is not int or frame < 0:
-        raise ValueError('Current native frame identity required')
-    clock = parse_physics_clock(raw.get('physicsClockJson'), expected_kind='vehicle', expected_unity_frame_count=frame)
-    if clock.clock is None or not clock.clock.pose_clock_supported or clock.clock.physics_time_s != now:
-        raise ValueError('Current direct native body clock required')
-    fields = ('trafficActorStationM', 'trafficActorSpeedMps', 'trafficActorReaction')
-    arrays = [raw.get(k) for k in fields]
-    if any(type(a) is not list or len(a) != len(actor_lanes) for a in arrays):
-        raise ValueError('Complete current kinematics required')
-    actors = []
-    for i, lane in enumerate(actor_lanes):
-        if type(arrays[2][i]) not in (int, float) or arrays[2][i] != 1:
-            raise ValueError('Only declared current IDM actors are supported')
-        actors.append(ObservedActor('traffic/'+str(i), lane,
-            number(arrays[0][i], 'actor station'), number(arrays[1][i], 'actor speed')))
+    frame, clock, actors = _native_kinematics(raw, now, actor_lanes, lane_count)
     physical = camera_state.get('physical_lane_index')
     if type(physical) is not int or not 0 <= physical < lane_count:
         raise ValueError('Camera-supported physical lane required')
@@ -181,3 +166,73 @@ def decode_observation(raw, camera_state, *, actor_lanes, lane_count, allow_prob
     return ResponseObservation(now, frame, clock.clock.fixed_delta_time_s,
         number(mean[0], 'own assisted station'), number(raw.get('speed'), 'own speed'),
         physical, lane_count, tuple(actors), indication)
+
+
+def _native_kinematics(raw, now, actor_lanes, lane_count):
+    if type(lane_count) is not int or lane_count < 1 or type(actor_lanes) is not tuple or not actor_lanes:
+        raise ValueError('Explicit immutable actor registry and lane geometry required')
+    if any(type(l) is not int or not 0 <= l < lane_count for l in actor_lanes):
+        raise ValueError('Unsupported actor lane identity')
+    frame = raw.get('unityFrameCount')
+    if type(frame) is not int or frame < 0:
+        raise ValueError('Current native frame identity required')
+    clock = parse_physics_clock(raw.get('physicsClockJson'), expected_kind='vehicle', expected_unity_frame_count=frame)
+    if clock.clock is None or not clock.clock.pose_clock_supported or clock.clock.physics_time_s != now:
+        raise ValueError('Current direct native body clock required')
+    fields = ('trafficActorStationM', 'trafficActorSpeedMps', 'trafficActorReaction')
+    arrays = [raw.get(k) for k in fields]
+    if any(type(a) is not list or len(a) != len(actor_lanes) for a in arrays):
+        raise ValueError('Complete current kinematics required')
+    actors = []
+    for i, lane in enumerate(actor_lanes):
+        if type(arrays[2][i]) not in (int, float) or arrays[2][i] != 1:
+            raise ValueError('Only declared current IDM actors are supported')
+        actors.append(ObservedActor('traffic/'+str(i), lane,
+            number(arrays[0][i], 'actor station'), number(arrays[1][i], 'actor speed')))
+    return frame, clock, actors
+
+
+@dataclass(frozen=True)
+class ScalarStationReceipt:
+    time_s: float
+    unity_frame: int
+    source_road_id: str
+    station_m: float
+    sigma_m: float
+    source: str
+    uncertainty_model: str
+
+
+@dataclass(frozen=True)
+class ActiveResponseContinuation:
+    """Measured body/traffic receipt, with NO current lateral observation."""
+    time_s: float
+    unity_frame: int
+    fixed_dt_s: float
+    own_station_m: float
+    own_speed_mps: float
+    lane_count: int
+    actors: tuple[ObservedActor, ...]
+    indication: AppliedIndication
+    station_source: ScalarStationReceipt
+
+
+def decode_active_continuation(raw, station, *, actor_lanes, lane_count):
+    if type(station) is not ScalarStationReceipt:
+        raise ValueError('Explicit measured scalar station receipt required')
+    now = number(station.time_s, 'station body epoch')
+    scalar = number(station.station_m, 'measured scalar station')
+    sigma = number(station.sigma_m, 'measured station uncertainty')
+    if (sigma <= 0 or 3*sigma > ORIGINAL_POLICY['own_station_m'] or
+            type(station.unity_frame) is not int or station.unity_frame < 0 or
+            station.source != 'assisted_gnss_map_station' or
+            not isinstance(station.source_road_id, str) or not station.source_road_id or
+            not isinstance(station.uncertainty_model, str) or not station.uncertainty_model):
+        raise ValueError('Measured scalar source outside registered station budget')
+    frame, clock, actors = _native_kinematics(raw, now, actor_lanes, lane_count)
+    if frame != station.unity_frame:
+        raise ValueError('Scalar station and native body identities differ')
+    indication = decode_indication(raw.get('egoAppliedIndicationJson'), time_s=now,
+        unity_frame=frame, lane_count=lane_count, allow_probe=False)
+    return ActiveResponseContinuation(now, frame, clock.clock.fixed_delta_time_s,
+        scalar, number(raw.get('speed'), 'own speed'), lane_count, tuple(actors), indication, station)

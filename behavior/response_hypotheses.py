@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 import math
 
 from behavior.driver_response_model import DriverResponse, ResponseBounds, ResponseMode, finite
-from behavior.response_observation import ResponseObservation
+from behavior.response_observation import ResponseObservation, ActiveResponseContinuation
 from behavior.response_policy import ORIGINAL_POLICY
 
 MODES = (ResponseMode.OPEN, ResponseMode.HOLD, ResponseMode.CLOSE)
@@ -93,6 +93,13 @@ class ResponseHistory:
             return
         if observation.fixed_dt_s != self.fixed_dt_s:
             self._reject('Native fixed step changed within response history')
+        if type(old) is ActiveResponseContinuation:
+            if (observation.lane_count != old.lane_count or
+                    tuple(a.lane for a in observation.actors) != tuple(a.lane for a in old.actors)):
+                self._reject('Response actor registry changed')
+            if observation.time_s == old.time_s:
+                self._continue_active(observation)
+                return
         dt = observation.time_s - old.time_s
         if dt < 0 or observation.unity_frame < old.unity_frame:
             self._reject('Out-of-order response source history')
@@ -135,6 +142,70 @@ class ResponseHistory:
         b=ORIGINAL_POLICY['own_station_m']
         self.same_body_station_interval=(observation.own_station_m-b,observation.own_station_m+b)
 
+    def continue_active(self, observation):
+        """Advance witnessed response timers; never infer a lane or activation."""
+        if type(observation) is not ActiveResponseContinuation:
+            self._reject('Explicit active continuation receipt required')
+        self._continue_active(observation)
+
+    def _continue_active(self, observation):
+        if self.unavailable_reason is not None:
+            raise ValueError(self.unavailable_reason)
+        old = self.last
+        if type(old) not in (ResponseObservation, ActiveResponseContinuation):
+            self._reject('A fully observed active episode must precede continuation')
+        if (tuple(a.id for a in observation.actors) != tuple(k for k, _ in self.domain.base_preferences) or
+                tuple(a.lane for a in observation.actors) != tuple(a.lane for a in old.actors) or
+                observation.lane_count != old.lane_count):
+            self._reject('Response actor registry changed')
+        if (observation.own_speed_mps > self.domain.maximum_own_speed_mps or
+                any(a.speed_mps > self.domain.maximum_actor_speed_mps for a in observation.actors)):
+            self._reject('Response source exceeds its registered speed domain')
+        if observation.fixed_dt_s != self.fixed_dt_s:
+            self._reject('Native fixed step changed within response history')
+        dt = observation.time_s - old.time_s
+        if dt < 0 or observation.unity_frame < old.unity_frame:
+            self._reject('Out-of-order response source history')
+        if dt > self.domain.maximum_source_gap_s:
+            self._reject('Response source history gap exceeded')
+        before, now = old.indication, observation.indication
+        subject = next(a for a in observation.actors if a.id == self.domain.responder_id)
+        if (before.origin != 'accepted_command' or now.origin != before.origin or
+                self.active_target < 0 or now.target_lane != self.active_target or
+                now.target_lane != before.target_lane or now.target_lane != subject.lane or
+                now.side != before.side or now.episode_start_s != before.episode_start_s or
+                now.change_time_s != before.change_time_s or now.last_event_seq != before.last_event_seq or
+                now.dropped_before_seq != before.dropped_before_seq or now.events != before.events or
+                now.trace_session != before.trace_session or now.trace_seq < before.trace_seq or
+                set(self.responses) != set(MODES) or len({s.role for s in self.responses.values()}) != 1 or
+                not all(s.mode == mode and s.bounds == self.domain.bounds and s.episode and
+                    not s.release_requested and s.phase in (1, 2, 3) and s.role in (-1, 1)
+                    for mode, s in self.responses.items())):
+            self._reject('Fresh camera observation required for unobserved indication or activation')
+        b = ORIGINAL_POLICY['own_station_m']
+        interval = (observation.own_station_m-b, observation.own_station_m+b)
+        if dt == 0:
+            indication = replace(now, unity_frame=before.unity_frame)
+            if (observation.own_speed_mps != old.own_speed_mps or observation.actors != old.actors or
+                    indication != before):
+                self._reject('Contradictory response state at one body epoch')
+            interval = (max(self.same_body_station_interval[0], interval[0]),
+                        min(self.same_body_station_interval[1], interval[1]))
+            if interval[0] > interval[1]:
+                self._reject('Contradictory response state at one body epoch')
+        else:
+            # DriverResponse.observe returns before reading geometry for an
+            # already latched episode with the same accepted target. Its only
+            # write is release_requested=False, required above. Thus these are
+            # the exact original fixed-step timers, without a fabricated lane.
+            base = dict(self.domain.base_preferences)[self.domain.responder_id]
+            steps = max(1, math.ceil(dt / self.fixed_dt_s))
+            for _ in range(steps):
+                for state in self.responses.values():
+                    state.step(base, dt / steps)
+        self.last = observation
+        self.same_body_station_interval = interval
+
     def _observe(self,old,new,time_s):
         previous=next(a for a in old.actors if a.id==self.domain.responder_id)
         current=next(a for a in new.actors if a.id==self.domain.responder_id)
@@ -142,10 +213,13 @@ class ResponseHistory:
         dt=new.time_s-old.time_s
         fraction=(time_s-old.time_s)/dt
         gap=gap0+fraction*(gap1-gap0)
-        physical=old.physical_lane
-        adjacent=abs(current.lane-physical)==1
+        physical=getattr(old,'physical_lane',None)
+        adjacent=None if physical is None else abs(current.lane-physical)==1
         for state in self.responses.values():
-            if self.active_target==current.lane and not state.episode and state.phase!=4 and adjacent:
+            possible_activation=self.active_target==current.lane and not state.episode and state.phase!=4
+            if possible_activation and adjacent is None:
+                self._reject('Observed camera geometry required for activation after continuation')
+            if possible_activation and adjacent:
                 # A same-direction speed box encloses every intervening gap,
                 # including between sparse body samples. No interpolation is
                 # treated as a precise observed activation geometry.
@@ -156,7 +230,10 @@ class ResponseHistory:
                 inside=(lower>0 or upper<0) and max(abs(lower),abs(upper))<=self.domain.bounds.range_m
                 if not outside and (not inside or old.physical_lane!=new.physical_lane):
                     self._reject('Activation role or range is unresolved by observed history')
-            state.observe(self.active_target>=0,self.active_target,current.lane,adjacent,gap)
+            if adjacent is None:
+                try:state.observe_without_geometry(self.active_target>=0,self.active_target,current.lane)
+                except ValueError as error:self._reject(str(error))
+            else:state.observe(self.active_target>=0,self.active_target,current.lane,adjacent,gap)
 
     def _advance(self, old,new,start,end):
         dt=end-start
@@ -172,6 +249,8 @@ class ResponseHistory:
     def freeze(self):
         if self.last is None or self.unavailable_reason is not None:
             raise ValueError('Complete causal response history required')
+        if type(self.last) is not ResponseObservation:
+            raise ValueError('A fresh qualified camera observation must precede forecasting')
         o = self.last
         return tuple(ResponseSeed(o.time_s, o.unity_frame, self.domain, mode,
                      deepcopy(self.responses[mode]), o.indication.target_lane,
