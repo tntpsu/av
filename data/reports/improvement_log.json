@@ -4438,5 +4438,20 @@
     "prevention": "Exercise actual activated camera/interframe writer contexts and same-epoch identity negatives; retain original whole source window.",
     "detection_method": "Source audit integration review, then exact-headCI340 positive and negative regressions.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-20",
+    "commit_summary": "4bcb010a: keep no-request root commands free of exit requests",
+    "issue": "Matched OFF control never released its parking brake or started traffic because diagnostic connection provenance was marshalled as an exit connection command.",
+    "deduction_eliminated": "Candidate correction only; original NOT_MET retained and fresh corrected driving still pending.",
+    "tracks_affected": [
+      "response_c31_design_behind_recovery / permission-off control"
+    ],
+    "root_cause": "A static diagnostic connection id crossed into native command authority; the native no-request lock correctly rejected it.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Real route-context and command-publisher interoperability checks for startup, both writers, ordinary root driving and active/handoff negatives.",
+    "detection_method": "Fresh fixed-eight control gate, retained native player rejection log and numeric/JSON whole-drive diagnostics.",
+    "detection_delay_iterations": 0
   }
 ]
