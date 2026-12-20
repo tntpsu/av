@@ -48,7 +48,7 @@ def recording(tmp_path):
         maximum_actor_speed_mps=15.1,
         bounds=SimpleNamespace(delta_mps=1.5,delay_s=.75,rate_mps2=1.,jerk_mps3=2.,range_m=75.))
     parent = dict(maximum_own_speed_mps=13., actor_speed_upper_mps=[10.52,10.52],
-        native_tree='1'*40, physics_step_s=STEP)
+        native_tree='1'*40, physics_step_s=STEP, lane_count=3)
     rec = DataRecorder(str(tmp_path), recording_name='native_truth')
     rec.enable_native_observations()
     try:
@@ -300,3 +300,58 @@ def test_off_control_keeps_actual_startup_truth_without_response_authority(recor
         assert result.evidence()['uninitialized_receipts']==1
         assert result.evidence()['command_authority'] is False
         assert result.actor_speeds[0].tolist()==[0.,0.]
+
+
+
+def inactive_receipt(accepted=False):
+    return dict(schema='native_applied_indication_v1',origin='accepted_command',
+        trace_session='synthetic-startup-command',trace_seq=5,accepted=accepted,source_fresh=False,
+        reason='command_cancel' if accepted else 'physics_source_unavailable',
+        physics_time_s=10.,unity_frame_count=500,state_change_physics_s=0.,
+        episode_start_physics_s=-1.,feedback_deadline_physics_s=9.9,target_lane=-1,side=0,
+        last_event_seq=0,dropped_before_seq=0,events=[])
+
+
+def set_startup_indication(f,recording,p):
+    set_startup(f,recording);ds=f['native_observations/packets_json'];r=json.loads(ds[0])
+    line=json.dumps(p);r['packet']['egoAppliedIndicationJson']=line;ds[0]=json.dumps(r)
+    f['vehicle/ego_applied_indication_json'][0]=line
+
+
+@pytest.mark.parametrize('accepted',[False,True])
+def test_valid_inactive_command_sequence_does_not_claim_actor_initialization(recording,accepted,monkeypatch):
+    import behavior.response_observation as observation
+    original=observation.decode_indication;calls=[]
+    def decode(raw,**kwargs):
+        calls.append(json.loads(raw));return original(raw,**kwargs)
+    monkeypatch.setattr(observation,'decode_indication',decode)
+    with h5py.File(recording[0],'r+') as f:set_startup_indication(f,recording,inactive_receipt(accepted))
+    with h5py.File(recording[0],'r') as f:
+        result=load(f,recording)
+        assert calls and calls[0]['trace_seq']==5 and calls[0]['accepted'] is accepted
+        assert result.uninitialized_receipts==1
+        assert result.source_packets[0]['trafficActorDesiredSpeedInitialized']==[False,False]
+        assert result.actor_speeds[0].tolist()==[0.,0.]
+        assert result.evidence()['command_authority'] is False
+
+
+@pytest.mark.parametrize('fault',['frame','clock','missing_identity','numeric_sequence','active_target','history','dropped_history','missing_freshness'])
+def test_inactive_startup_sequence_keeps_original_receipt_and_absence_guards(recording,fault):
+    p=inactive_receipt()
+    if fault=='frame':p['unity_frame_count']+=1
+    elif fault=='clock':p['physics_time_s']+=.02
+    elif fault=='missing_identity':p['trace_session']=''
+    elif fault=='numeric_sequence':p['trace_seq']=5.
+    elif fault=='active_target':p.update(target_lane=2,side=1)
+    elif fault=='history':p['events']=[{}]
+    elif fault=='dropped_history':p['last_event_seq']=p['dropped_before_seq']=1
+    elif fault=='missing_freshness':p.pop('source_fresh')
+    with h5py.File(recording[0],'r+') as f:set_startup_indication(f,recording,p)
+    with h5py.File(recording[0],'r') as f,pytest.raises(ValueError):load(f,recording)
+
+
+def test_exact_native_precommand_default_uses_existing_startup_contract(recording):
+    p=inactive_receipt();p.update(trace_session='',trace_seq=0,reason='',feedback_deadline_physics_s=-1.)
+    with h5py.File(recording[0],'r+') as f:set_startup_indication(f,recording,p)
+    with h5py.File(recording[0],'r') as f:
+        assert load(f,recording).uninitialized_receipts==1

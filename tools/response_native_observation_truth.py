@@ -212,11 +212,25 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
             startup_station = arrays['trafficActorStationM'].copy()
             if raw['egoAppliedIndicationJson']:
                 indication = _json(raw['egoAppliedIndicationJson'])
-                if (indication.get('schema') != 'native_applied_indication_v1'
-                        or indication.get('accepted') is not False or indication.get('target_lane') != -1
-                        or indication.get('side') != 0 or indication.get('trace_seq') != 0
-                        or indication.get('last_event_seq') != 0 or indication.get('events') != []):
-                    raise ValueError('Uninitialized native actors cannot follow an applied command')
+                if (indication.get('target_lane') != -1 or indication.get('side') != 0
+                        or indication.get('last_event_seq') != 0 or indication.get('dropped_before_seq') != 0
+                        or indication.get('events') != []):
+                    raise ValueError('Uninitialized native actors cannot acquire an active indication or history')
+                from tools.response_activation_validation import inactive_startup_indication
+                from behavior.response_observation import decode_indication
+                if not inactive_startup_indication(indication,_json(raw['physicsClockJson']),body['speed_mps']):
+                    # A canonical inactive command can already have a sequence,
+                    # including a physics_source_unavailable rejection. Reuse
+                    # the original identity/clock/deadline parser; never infer
+                    # actor initialization from own-car command chronology.
+                    lane_count = physical.get('lane_count')
+                    if type(lane_count) is not int:
+                        lanes = physical.get('actor_lanes')
+                        if type(lanes) not in (list,tuple) or not lanes:
+                            raise ValueError('Original lane scope required for native indication')
+                        lane_count = max(lanes)+1
+                    decode_indication(raw['egoAppliedIndicationJson'],time_s=t,
+                        unity_frame=frame,lane_count=lane_count)
             uninitialized_receipts += 1
         else:
             initialized_seen = True
