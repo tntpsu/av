@@ -1,0 +1,71 @@
+{
+  "original_c12_runtime": "dd5b6cc0e8232998978beab93664d742156459f9",
+  "original_c12_publication": "1f2ac6104a4226b903fa000834bfa12232f6b7ac",
+  "safety_baseline": {
+    "plan_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/artifacts/safety-baseline-v1/plan.json",
+    "plan_sha256": "9f685f8c134cbdd6e3b8357f435ac33e892cffd06b9f744086cf0ac9b6bb05a4",
+    "native_captures": 1,
+    "remaining_cells_unrun": 13,
+    "acquisition_valid": true,
+    "whole_drive": "PASS",
+    "causal_addendum": "NOT_MET",
+    "reason": "No qualified same-source current-safe/future-unsafe witness; fixed actor desired speed15 exceeds existing qualified maximum 9",
+    "raw_sha256": "cefafbf0c6daa0f22e4a5cd9b91798726cca96c5aecdb07fb280f179104c3f1a"
+  },
+  "diagnostic": {
+    "qualified_source_frames": 30,
+    "selected_future_points": 4659,
+    "violations": 38,
+    "ego_station": 21,
+    "ego_speed": 17,
+    "first_command_maximum_absolute_error": 1.703654584e-08,
+    "independent_holdout_credit": false
+  },
+  "copied_evidence": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/native-radar-component-parity.json",
+      "published": "native-radar-component-parity.json",
+      "sha256": "3efeb9083428b8907fdb82d96858abae866b3c3983c78b9e44190f6638ed0182"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-motion-domain-20261215/development-actor15-diagnostic.json",
+      "published": "development-envelope-failure.json",
+      "sha256": "448f219260169c7ef9b80c9ce9ceaa536dc914c7bcbfbb291aadbf9dca95a0ba"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-motion-domain-20261215/do-not-launch-v1.json",
+      "published": "held-domain-proposal.json",
+      "sha256": "32a93cb731d4d3f2d376c389b156c1a7fd32b54796efe1f046724019beddc4ca"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/artifacts/safety-baseline-v1/awake_fast_rear_future_unsafe/causal-assessment-v2/causal-report.json",
+      "published": "original-safety-causal-report.json",
+      "sha256": "4f9662d8b955065068da7317463d47e8dafbac16272b9262c8940b5358a3bbde"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/evaluator-v2-registration.json",
+      "published": "evaluator-v2-registration.json",
+      "sha256": "020645fd28e59141ea3bf275598fb0d61c770286c24b083a990fddbed56b7c14"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/fixture_domain.py",
+      "published": "fixture_domain.py",
+      "sha256": "3e119a3d551251ab3ae43f5a81c5b678d82b648f9e13d1fa66fdcf654bf7332e"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/test_fixture_domain.py",
+      "published": "test_fixture_domain.py",
+      "sha256": "a8c827ffd3995f0f625b51629a73cac08f5565214a5d19541d82926c65f53abb"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/test_compiled_evaluator_identity.py",
+      "published": "test_compiled_evaluator_identity.py",
+      "sha256": "00a9ba29f64b7e163472baa8d1aca999d3a42b30ad0e16d8451084163fef59d9"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-safety-baseline-20261215/causal_grader_v2.py",
+      "published": "causal_grader_v2.py",
+      "sha256": "431969ed5d75eaa0866f971e7ea9962454bc8f3a20a2b304587a5ab6bc8c4bfd"
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "schema": "c25_response_prediction_development_outcome_v1",
+  "status": "SELECTIVE_DESIGN_PASS",
+  "runtime_head": "f527385e679a68620e75eac20c744dbc68336f97",
+  "runtime_ci_run": 49961919375,
+  "runtime_ci_status": "PASS",
+  "source_bundle": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-refinement-20261216/artifacts/keep-design/frozen-source-bundle",
+  "source_bundle_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-refinement-20261216/artifacts/keep-design/frozen-source-bundle-manifest.json",
+  "source_bundle_manifest_sha256": "a9d2d35d52ba34264214a718348a92a1e1456e487a886e4bbcf19682e04955e0",
+  "freeze_receipt_sha256": "0cb352f5e09aceb4ce8a51a5d1a8becaeddde8a10a0ba5e703e2dca2712256ea",
+  "plan_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-refinement-20261216/artifacts/keep-design/plan.json",
+  "plan_sha256": "951fcf19b9a71b9e360ce5d497854f10922d8ad069249364e6ae7cd05ec3c21b",
+  "independent_source_files": 1536,
+  "cells": [
+    {
+      "id": "awake_response_open_refinement",
+      "regime": "awake",
+      "response": "open",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_open_refinement/recordings/recording_20261216_220235.h5",
+        "sha256": "9c848132f7d09b10572262bbaad702ff7378699fda41100d4f18ee77fd99d570"
+      },
+      "scored_future_points": 10203,
+      "envelope_violations": 0,
+      "physical_source_pass": true,
+      "mechanism_pass": true,
+      "phase_coverage": [
+        1,
+        2,
+        3
+      ],
+      "camera_availability_pct": 99.74006683995545,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "report_path": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_open_refinement/design-report.json"
+    },
+    {
+      "id": "awake_response_hold_refinement",
+      "regime": "awake",
+      "response": "hold",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_hold_refinement/recordings/recording_20261216_220608.h5",
+        "sha256": "73d3bfb450c7fe009b24a2899cf2d8c1301a8e3175792fc28c906d1291e672a8"
+      },
+      "scored_future_points": 10157,
+      "envelope_violations": 0,
+      "physical_source_pass": true,
+      "mechanism_pass": true,
+      "phase_coverage": [
+        1,
+        2,
+        3
+      ],
+      "camera_availability_pct": 99.68907889623007,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "report_path": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_hold_refinement/design-report.json"
+    },
+    {
+      "id": "awake_response_close_refinement",
+      "regime": "awake",
+      "response": "close",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_close_refinement/recordings/recording_20261216_220906.h5",
+        "sha256": "c628a624f2a74295ce446c00ce556bfb9f44005ba5fd8dc2cc0cfbc4c0cb4b93"
+      },
+      "scored_future_points": 10081,
+      "envelope_violations": 0,
+      "physical_source_pass": true,
+      "mechanism_pass": true,
+      "phase_coverage": [
+        1,
+        2,
+        3
+      ],
+      "camera_availability_pct": 99.72804972804973,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "report_path": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_close_refinement/design-report.json"
+    },
+    {
+      "id": "asleep_response_open_refinement",
+      "regime": "asleep",
+      "response": "open",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_open_refinement/recordings/recording_20261216_221218.h5",
+        "sha256": "3616a0a6787ace60c8c969407a1c61a390416b54d5657ba06880c0bd64286c23"
+      },
+      "scored_future_points": 10254,
+      "envelope_violations": 0,
+      "physical_source_pass": true,
+      "mechanism_pass": true,
+      "phase_coverage": [
+        1,
+        2,
+        3
+      ],
+      "camera_availability_pct": 99.93157714676703,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "report_path": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_open_refinement/design-report.json"
+    },
+    {
+      "id": "asleep_response_hold_refinement",
+      "regime": "asleep",
+      "response": "hold",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_hold_refinement/recordings/recording_20261216_221528.h5",
+        "sha256": "56a965c5ec46a134d8e8b2eadcbba5b2b12c0113c443d7f49b23ff0d0db3be27"
+      },
+      "scored_future_points": 10151,
+      "envelope_violations": 0,
+      "physical_source_pass": true,
+      "mechanism_pass": true,
+      "phase_coverage": [
+        1,
+        2,
+        3
+      ],
+      "camera_availability_pct": 99.86225895316805,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "report_path": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_hold_refinement/design-report.json"
+    },
+    {
+      "id": "asleep_response_close_refinement",
+      "regime": "asleep",
+      "response": "close",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_close_refinement/recordings/recording_20261216_221825.h5",
+        "sha256": "ad0c647b94d9897ab9a56c0bc18558bcf28c4137209c401be95175d551606f98"
+      },
+      "scored_future_points": 10156,
+      "envelope_violations": 0,
+      "physical_source_pass": true,
+      "mechanism_pass": true,
+      "phase_coverage": [
+        1,
+        2,
+        3
+      ],
+      "camera_availability_pct": 99.93105825577388,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "report_path": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_close_refinement/design-report.json"
+    }
+  ],
+  "total_correlated_future_points": 61002,
+  "total_envelope_violations": 0,
+  "original_error_policy": {
+    "horizon_s": 12,
+    "own_station_m": 0.1,
+    "own_station_rate_mps": 0.4,
+    "own_station_accel_mps2": 0,
+    "own_speed_mps": 1.2,
+    "own_speed_rate_mps2": 0,
+    "actor_station_m": 1,
+    "actor_station_rate_mps": 0.05,
+    "actor_station_accel_mps2": 0,
+    "actor_speed_mps": 0.15,
+    "actor_speed_rate_mps2": 0.01
+  },
+  "original_failure": {
+    "status": "ORIGINAL_NOT_MET_NO_MODEL_CREDIT",
+    "recording_sha256": "cf38be1211723beff0d33040a5fa995d12837786a5a28220e87e6b8facb37acd",
+    "original_plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-20261216/artifacts/keep-design/plan.json",
+    "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-20261216/artifacts/keep-design/awake_response_open_c25/design-report.json",
+    "remaining_original_cells": "5UNRUN"
+  },
+  "local_code_checks": {
+    "status": "LOCAL_CODE_CHECKS_PASS",
+    "head_sha": "f527385e679a68620e75eac20c744dbc68336f97",
+    "full_python": {
+      "passed": 8166,
+      "skipped": 20,
+      "xfailed": 8,
+      "failures": 0,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-refinement-20261216/full-python-r1.log"
+    },
+    "restored_report_checks": {
+      "passed": 4,
+      "reason": "Report directory materialized by metadata commit after full suite started; rerun unchanged"
+    },
+    "effective_original_skips": 16,
+    "scoring_comfort_passed": 66,
+    "isolated_timing": {
+      "passed": 4,
+      "xpassed": 1
+    },
+    "capture_helper_guards": 28,
+    "affected_checks": 187,
+    "native_tests": {
+      "fresh": false,
+      "reused_under_complete_input_hash_equality": 143
+    },
+    "native_qualification": false,
+    "exit_authority": false
+  },
+  "native_test_evidence": "143 existing passes reused under complete221input and189player-file hash equality; no fresh native tests claimed",
+  "retained_modes": [
+    "open",
+    "hold",
+    "close"
+  ],
+  "private_mode_used_for_decisions": false,
+  "signal_origin": "native_probe",
+  "yield_behind": false,
+  "new_exit_authority": false,
+  "independent_model_qualification": false,
+  "driving_release_complete": false,
+  "b05_complete": false,
+  "next_gate": "Accepted-command keep/cancel/resignal, speed-policy parity and independently bounded departure/recovery characterization; then development-disjoint whole-drive holdouts before response-aware exit authority",
+  "raw_recordings_and_all_sidecars_retained": true,
+  "archived_controller_snapshots_loaded": false,
+  "protected_nightly_jobs_modified": false
+}
