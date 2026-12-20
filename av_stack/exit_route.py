@@ -293,8 +293,15 @@ class ExitRouteRuntime:
         return bound<=.10
 
     def command_context(self):
-        return dict(road_id=self.estimator.road_id,connection_id=self.connection.id,track_sha256=self.track_sha256,
+        context=dict(road_id=self.estimator.road_id,connection_id=self.connection.id,track_sha256=self.track_sha256,
             command_road_id=self.estimator.road_id,handoff=self.handoff,road_membership_verified=False,physical_exit_qualified=False)
+        if (self.cfg.get('requested',True) is False and self.yield_runtime is None and self.coordination_runtime is None
+                and self.estimator.road_id==self.topology.root_road_id and self.handoff is None
+                and not self.preparing and not self.committed):
+            # Keep the authored connection in diagnostic provenance, but an
+            # ordinary no-request root command must not request that connection.
+            context['command_connection_id']=''
+        return context
 
     def observe_json(self,owner,command,raw):
         if self.yield_runtime is not None:self.last_intent['yield_plan']=self.yield_runtime.last

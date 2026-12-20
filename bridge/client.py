@@ -1518,6 +1518,11 @@ class UnityBridgeClient:
             if any(not isinstance(route.get(key),str) or not route[key] for key in names.values()):
                 raise ValueError('Incomplete connected-road command metadata')
             command.update({name:route[key] for name,key in names.items()})
+            if 'command_connection_id' in route:
+                if (route['command_connection_id']!='' or route.get('handoff') is not None
+                        or route.get('command_road_id')!=route.get('road_id')):
+                    raise ValueError('Explicit no-connection command requires unchanged road provenance and no handoff')
+                command['route_connection_id']=''
         journal = getattr(self, "_control_trace", None)
         if journal is None:
             self._control_trace = journal = ControlJournal()
