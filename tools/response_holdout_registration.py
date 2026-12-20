@@ -187,8 +187,8 @@ def _load_registration(path, expected_sha256, *, root=None, _selective_design=Fa
                 or type(case.get('duration_s')) not in (int, float)
                 or not math.isfinite(case['duration_s']) or case['duration_s'] <= ORIGINAL_POLICY['horizon_s']):
             raise ValueError('Independent case identity/world/duration differs from its registration')
-        from data.native_observations import POLICY as NATIVE_OBSERVATION_POLICY
-        if case.get('native_observation_policy') not in (None,NATIVE_OBSERVATION_POLICY):
+        from data.native_observations import SUPPORTED_POLICIES as NATIVE_OBSERVATION_POLICIES
+        if case.get('native_observation_policy') not in (None,*NATIVE_OBSERVATION_POLICIES):
             raise ValueError('Unknown prospectively bound native observation policy')
         cfg = cell['model_configuration']
         actual = dict(common, config_sha256=digest(model_config(cfg)))

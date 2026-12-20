@@ -266,13 +266,19 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
         write(control/(cell_id+'-process-finished.json'),dict(case_id=cell_id,registration_sha256=registration_sha256,
             started_at=start.isoformat(),finished_at=finish.isoformat(),process_exit_code=None if proc is None else proc.returncode,
             stop_reason=reason,requested_duration_s=duration,observed_wall_duration_s=wall))
-    completion=storage_snapshot(root,snapshot['device']);require_space(completion)
-    write(out/'storage-completion.json',completion);power(out,'after')
+    power(out,'after')
     events=subprocess.check_output(['pmset','-g','log'],text=True)
     wakes,interactions=display_events(events,start,finish)
     (out/'display-events.txt').write_text('\n'.join(wakes+interactions)+'\n')
     player_log=Path.home()/'Library/Logs/DefaultCompany/AVSimulation/Player.log'
     if player_log.is_file():shutil.copyfile(player_log,out/'player.log')
+    # Retain the exact bridge/client diagnostics before the next owned run can
+    # replace them. This occurs only after acquisition has stopped.
+    for name in ('av_bridge.log','av_stack.log'):
+        original=ROOT/'tmp/logs'/name
+        if original.is_file():shutil.copyfile(original,out/name)
+    completion=storage_snapshot(root,snapshot['device']);require_space(completion)
+    write(out/'storage-completion.json',completion)
     check_pins(pins)
     records=[p for p in recording_payloads(pool) if not p.is_symlink()]
     failures=[]

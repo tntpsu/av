@@ -68,6 +68,8 @@ class UnityBridgeClient:
         # Second session for parallel vehicle GET (Session is not thread-safe across threads).
         self._vehicle_parallel_session = self._new_bridge_session()
         self._native_observation_sink = None
+        self._native_observation_lock = threading.RLock()
+        self._native_observation_cursor_s = None
         # Persistent executor for parallel vehicle fetch — reused every frame to avoid
         # per-call thread creation/join overhead (~20-80 ms on macOS per call).
         self._parallel_executor = concurrent.futures.ThreadPoolExecutor(
@@ -476,17 +478,37 @@ class UnityBridgeClient:
         """Attach an opt-in recorder at actual decoded vehicle GET receipts."""
         if sink is not None and not callable(sink):
             raise TypeError("Native observation sink must be callable or None")
-        self._native_observation_sink = sink
+        lock=getattr(self,"_native_observation_lock",None)
+        if lock is None:
+            lock=self._native_observation_lock=threading.RLock()
+        with lock:
+            self._native_observation_sink = sink
+            self._native_observation_cursor_s = None
 
     def _sync_get_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:
-        """GET /api/vehicle/state/latest using the given Session (thread-local for parallel fetch)."""
+        """GET a current state; opt-in capture serializes its history cursor."""
+        if getattr(self,"_native_observation_sink",None) is None:
+            return self._request_latest_vehicle_state(session,own_history_after_physics_s=own_history_after_physics_s,
+                include_response_history=include_response_history)
+        with self._native_observation_lock:
+            return self._request_latest_vehicle_state(session,own_history_after_physics_s=own_history_after_physics_s,
+                include_response_history=include_response_history)
+
+    def _request_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None, include_response_history=False):
         if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
             raise ValueError('Response history requires an explicit own-history cursor')
+        # A request belongs to the capture epoch active when it was sent.
+        sink = getattr(self, "_native_observation_sink", None)
         try:
             kwargs = {'timeout': 0.5}
             if own_history_after_physics_s is not None:
                 kwargs['params'] = {'own_history_after_physics_s': float(own_history_after_physics_s)}
                 if include_response_history:kwargs['params']['include_response_history']=True
+            if sink is not None:
+                if self._native_observation_cursor_s is None:
+                    kwargs.setdefault('params',{})['native_observation_history']=True
+                else:
+                    kwargs.setdefault('params',{})['native_observation_after_physics_s']=self._native_observation_cursor_s
             response = session.get(f"{self.base_url}/api/vehicle/state/latest", **kwargs)
             response.raise_for_status()
             data = response.json()
@@ -498,9 +520,19 @@ class UnityBridgeClient:
             return None
         except requests.RequestException:
             return None
-        sink = getattr(self, "_native_observation_sink", None)
         if sink is not None:
+            from data.native_observations import HISTORY_KEY
             sink(data)
+            if type(data) is dict:
+                if HISTORY_KEY not in data:
+                    raise ValueError('Opt-in native capture requires original bridge receive history')
+                # Diagnostic history is never passed to the controller/planner.
+                data.pop(HISTORY_KEY)
+                try:
+                    epoch=json.loads(data['physicsClockJson'])['physics_time_s']
+                    if type(epoch) in (int,float) and np.isfinite(epoch) and (self._native_observation_cursor_s is None or epoch>=self._native_observation_cursor_s):
+                        self._native_observation_cursor_s=float(epoch)
+                except (ValueError,KeyError,TypeError):pass
         return data
 
     def get_latest_vehicle_state(self, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:

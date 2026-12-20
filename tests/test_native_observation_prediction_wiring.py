@@ -19,6 +19,7 @@ from tools.coordinated_prediction_validation import analyze
 from tools.response_native_observation_truth import load_native_truth
 from tests.test_native_observation_truth import recording, PARENT_SHA, packet
 from tests import test_exit_runtime as exit_helpers
+from tests.test_native_observation_capture import with_history
 
 assets = exit_helpers.assets
 
@@ -113,6 +114,7 @@ def test_receipts_after_original_camera_endpoint_cannot_extend_the_future(native
         ds=f['native_observations/packets_json'];last=json.loads(ds[-1]);extra=deepcopy(last)
         extra.update(receipt_seq=4,received_monotonic_ns=last['received_monotonic_ns']+1)
         extra['packet']=packet(10.4,520)
+        extra['native_post_history']=with_history(extra['packet'])['_native_observation_receive_history']
         extra['packet']['position']=dict(zip('xyz',root.world_point(124.8,0.).tolist()))
         ds.resize((4,));ds[3]=json.dumps(extra)
         meta=json.loads(f.attrs['metadata']);e=meta['recording_provenance']['native_observation_evidence']

@@ -3591,7 +3591,7 @@ async def get_next_camera_frame_raw(camera_id: str = "front_center"):
 
 
 @app.get("/api/vehicle/state/latest")
-async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] = None, include_response_history: bool = False):
+async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] = None, include_response_history: bool = False, native_observation_after_physics_s: Optional[float] = None, native_observation_history: bool = False):
     """
     Get latest vehicle state (for AV stack processing).
     
@@ -3648,6 +3648,20 @@ async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] 
                 history.append((epoch,row))
             history.sort(key=lambda row:(row[0],row[1]['unityFrameCount']) if include_response_history else (row[0],))
         sanitized_state = dict(sanitized_state, _camera_own_sensor_history=[row[1] for row in history])
+    if native_observation_history or native_observation_after_physics_s is not None:
+        from data.native_observations import HISTORY_KEY,receive_history
+        states=tuple(vehicle_state_queue)
+        if native_observation_after_physics_s is None:
+            # The first opted-in GET anchors the live capture. Do not import
+            # queue entries from before recording began.
+            states=()
+            try:native_observation_after_physics_s=json.loads(sanitized_state['physicsClockJson'])['physics_time_s']
+            except (ValueError,KeyError,TypeError):native_observation_after_physics_s=0.
+        try:
+            history=receive_history(states,sanitized_state,native_observation_after_physics_s)
+        except ValueError as error:
+            raise HTTPException(status_code=400,detail=str(error)) from error
+        sanitized_state=dict(sanitized_state,**{HISTORY_KEY:history})
     return sanitized_state
 
 

@@ -128,8 +128,8 @@ def analyze(recording,output,case_path,*,case_sha256,registration_path=None,regi
         raise ValueError('Development data cannot be relabeled through a holdout registration')
     mode={'open':1,'hold':2,'close':3}[case['truth_branch']]
     native_truth=None
-    from data.native_observations import POLICY as NATIVE_OBSERVATION_POLICY
-    if case.get('native_observation_policy') not in (None,NATIVE_OBSERVATION_POLICY):
+    from data.native_observations import SUPPORTED_POLICIES as NATIVE_OBSERVATION_POLICIES
+    if case.get('native_observation_policy') not in (None,*NATIVE_OBSERVATION_POLICIES):
         raise ValueError('Unknown prospectively registered native observation policy')
     with h5py.File(recording,'r') as f:
         config=json.loads(f['meta/runtime_config_json'][0])

@@ -1,7 +1,7 @@
 """Read prospectively declared actual native receipts; never manufacture truth.
 
 Camera/control rows keep their original indices. This additional observation
-channel supplies independent body/actor truth at actual vehicle GET epochs.
+channel supplies independent body/actor truth at original native epochs retained in live vehicle GET responses.
 It grants no camera freshness, controller eligibility or command authority.
 """
 from dataclasses import dataclass
@@ -12,7 +12,8 @@ import math
 
 import numpy as np
 
-from data.native_observations import FIELDS, POLICY, SCHEMA
+from data.native_observations import FIELDS, POLICY, SUPPORTED_POLICIES
+from tools.native_observation_receipts import native_packets
 from data.native_body_motion import SCHEMA as BODY_SCHEMA, SOURCE as BODY_SOURCE, _checked
 from driver_response_contract import parse_observation
 
@@ -64,12 +65,14 @@ class NativeTruth:
     recorded_receipts: int
     uninitialized_receipts: int = 0
     policy: str = POLICY
+    recorded_history_observations: int = 0
 
     def evidence(self):
         return dict(policy=self.policy, actual_receipts=len(self.times),
             recorded_receipts=self.recorded_receipts,
+            recorded_history_observations=self.recorded_history_observations,
             uninitialized_receipts=self.uninitialized_receipts,
-            outside_registered_interval_receipts=self.recorded_receipts-len(self.times),
+            outside_registered_interval_receipts=self.recorded_receipts+self.recorded_history_observations-len(self.times),
             first_physics_s=float(self.times[0]), last_physics_s=float(self.times[-1]),
             maximum_gap_s=float(np.diff(self.times).max()),
             original_camera_rows=len(self.original_camera_times),
@@ -85,14 +88,15 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
     body epoch. Startup/cleanup receipts are retained and structurally checked;
     they cannot extend the registered future or create a longer drive.
     """
-    if case.get('native_observation_policy') != POLICY:
+    policy=case.get('native_observation_policy')
+    if policy not in SUPPORTED_POLICIES:
         raise ValueError('Prospectively pinned native receipt policy required')
     meta = _json(f.attrs.get('metadata', '{}'))
     provenance = meta.get('recording_provenance', {})
     evidence = provenance.get('native_observation_evidence', {})
     group = f.get('native_observations')
-    if (provenance.get('native_observation_policy') != POLICY or group is None
-            or group.attrs.get('policy') != POLICY or 'packets_json' not in group):
+    if (provenance.get('native_observation_policy') != policy or group is None
+            or group.attrs.get('policy') != policy or 'packets_json' not in group):
         raise ValueError('Original declared native receipt channel missing')
     dataset = group['packets_json']
     if any(type(evidence.get(k)) is not int for k in ('received_packets', 'stored_packets')):
@@ -120,7 +124,7 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
     traits = dict(idmMaxAccelMps2=idm.max_accel_mps2, deltaMps=domain.bounds.delta_mps,
         delayS=domain.bounds.delay_s, rateMps2=domain.bounds.rate_mps2,
         jerkMps3=domain.bounds.jerk_mps3, rangeM=domain.bounds.range_m)
-    previous_time = previous_frame = previous_receipt = None
+    previous_time = previous_frame = None
     same_identity = {}
     all_samples = []
     selected = []
@@ -128,19 +132,9 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
     initialized_seen = False
     startup_station = None
     uninitialized_receipts = 0
-    for index, encoded in enumerate(dataset):
-        receipt = _json(encoded)
-        if (set(receipt) != {'schema', 'receipt_seq', 'received_monotonic_ns', 'capture_site', 'packet'}
-                or receipt['schema'] != SCHEMA or type(receipt['receipt_seq']) is not int
-                or receipt['receipt_seq'] != index + 1
-                or type(receipt['received_monotonic_ns']) is not int or receipt['received_monotonic_ns'] <= 0
-                or previous_receipt is not None and receipt['received_monotonic_ns'] < previous_receipt
-                or receipt['capture_site'] != 'vehicle_state_latest_http_response'):
-            raise ValueError('Complete ordered original native HTTP receipt required')
-        previous_receipt = receipt['received_monotonic_ns']
-        raw = receipt['packet']
-        if type(raw) is not dict or set(raw) != set(FIELDS):
-            raise ValueError('Complete original native receipt fields required')
+    recorded_history_observations=0
+    for raw,is_history in native_packets(dataset,policy):
+        recorded_history_observations+=int(is_history)
         # Locate the immutable registered interval using a valid original clock.
         # Initialization receipts remain stored; they grant no future/drive credit.
         from physics_clock_contract import parse_physics_clock
@@ -335,7 +329,8 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
         actor_stations=station, actor_speeds=actor_speed, counts=np.full(len(selected), n),
         source_packets=tuple(s['raw'] for s in selected), original_camera_times=camera_times,
         recording_path=str(Path(f.filename).resolve()), recording_sha256=_file_sha(f.filename), case_id=case['id'],
-        recorded_receipts=len(dataset), uninitialized_receipts=uninitialized_receipts)
+        recorded_receipts=len(dataset), uninitialized_receipts=uninitialized_receipts,
+        policy=policy,recorded_history_observations=recorded_history_observations)
 
 
 def _file_sha(path):
@@ -344,7 +339,7 @@ def _file_sha(path):
 
 
 def bind_native_truth(truth, recording, *, recording_sha256=None, case_id=None):
-    if (type(truth) is not NativeTruth or truth.policy != POLICY
+    if (type(truth) is not NativeTruth or truth.policy not in SUPPORTED_POLICIES
             or truth.recording_path != str(Path(recording).resolve())
             or truth.recording_sha256 != (recording_sha256 or _file_sha(recording))
             or case_id is not None and truth.case_id != case_id):

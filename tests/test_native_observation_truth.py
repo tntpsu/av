@@ -11,7 +11,7 @@ from data.recorder import DataRecorder
 from data.formats.data_format import RecordingFrame, VehicleState
 from data.native_observations import POLICY
 from tools.response_native_observation_truth import load_native_truth
-from tests.test_native_observation_capture import raw
+from tests.test_native_observation_capture import raw, with_history
 from tests.test_recorded_duration import clock
 
 
@@ -53,7 +53,7 @@ def recording(tmp_path):
     rec.enable_native_observations()
     try:
         for i, value in enumerate((packet(10.,500),packet(10.18,509),packet(10.22,511))):
-            rec.record_native_observation(value)
+            rec.record_native_observation(with_history(value))
             if i == 1: continue
             rec.record_frame(RecordingFrame(timestamp=10.+i*.11, frame_id=i,
                 vehicle_state=VehicleState(timestamp=10.+i*.11,
@@ -129,7 +129,7 @@ def test_no_bad_receipt_can_be_discarded_to_obtain_complete_truth(recording,faul
 
 def test_actual_missing_observation_still_fails_original_gap_limit(recording):
     with h5py.File(recording[0],'r+') as f:
-        mutate_middle(f,lambda r:r.update(packet=packet(10.22,511)))
+        mutate_middle(f,lambda r:r.update(packet=packet(10.22,511),native_post_history=with_history(packet(10.22,511))['_native_observation_receive_history']))
         with pytest.raises(ValueError,match='source gap exceeded'):load(f,recording)
 
 
@@ -165,6 +165,7 @@ def test_startup_receipts_are_retained_but_cannot_extend_registered_truth(record
     with h5py.File(recording[0],'r+') as f:
         ds=f['native_observations/packets_json'];old=[json.loads(v) for v in ds[:]]
         early=deepcopy(old[0]);early['packet']=packet(9.98,499)
+        early['native_post_history']=with_history(early['packet'])['_native_observation_receive_history']
         early['packet']['position']=None
         early['packet']['trafficActorStationM']=[]
         if bad_clock:early['packet']['physicsClockJson']='unparseable clock'

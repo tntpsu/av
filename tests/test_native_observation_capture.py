@@ -10,7 +10,7 @@ import pytest
 from bridge.client import UnityBridgeClient
 from data.recorder import DataRecorder
 from data.formats.data_format import RecordingFrame, VehicleState
-from data.native_observations import FIELDS, POLICY
+from data.native_observations import FIELDS, POLICY, HISTORY_KEY, receive_history
 from tests.test_recorded_duration import clock
 
 
@@ -24,6 +24,10 @@ def raw(t=1., frame=50):
         trafficActorLeaderKind=[0, 0], trafficActorReaction=[1, 1],
         egoAppliedIndicationJson='{}', responseDepartureExperimentJson='{}',
         trafficDriverResponseObservationJson='{}', trafficDriverResponseAuditJson='{}')
+
+
+def with_history(value,rows=(),after=0.):
+    return dict(value,**{HISTORY_KEY:receive_history(rows,value,after)})
 
 
 def client(values):
@@ -48,7 +52,7 @@ def packets(rec):
 def test_real_camera_and_history_vehicle_receipts_are_recorded_before_caller_mutation(tmp_path):
     rec = DataRecorder(str(tmp_path), recording_name='http_receipts')
     rec.enable_native_observations()
-    first, second = raw(), raw(1.18, 60)
+    first, second = with_history(raw()), with_history(raw(1.18, 60),after=1.)
     originals = deepcopy([first, second])
     bridge, calls = client([first, second])
     bridge.set_native_observation_sink(rec.record_native_observation)
@@ -61,10 +65,12 @@ def test_real_camera_and_history_vehicle_receipts_are_recorded_before_caller_mut
     finally:
         rec.close()
     rows, provenance = packets(rec)
-    assert [r['packet'] for r in rows] == originals
+    assert [r['packet'] for r in rows] == [{k:v for k,v in p.items() if k in FIELDS} for p in originals]
+    assert [r['native_post_history'] for r in rows] == [p[HISTORY_KEY] for p in originals]
+    assert HISTORY_KEY not in first and HISTORY_KEY not in second
     assert [r['receipt_seq'] for r in rows] == [1, 2]
     assert rows[0]['received_monotonic_ns'] <= rows[1]['received_monotonic_ns']
-    assert calls[1][1]['params'] == dict(own_history_after_physics_s=1., include_response_history=True)
+    assert calls[1][1]['params'] == dict(own_history_after_physics_s=1., include_response_history=True,native_observation_after_physics_s=1.)
     assert provenance['native_observation_policy'] == POLICY
     assert provenance['native_observation_evidence']['received_packets'] == 2
     assert provenance['native_observation_evidence']['stored_packets'] == 2
@@ -77,7 +83,7 @@ def test_real_async_writer_keeps_independent_counts_and_final_partial_batch(tmp_
     rec.enable_native_observations()
     try:
         for i in range(97):
-            rec.record_native_observation(raw(1. + .02*i, 50+i))
+            rec.record_native_observation(with_history(raw(1. + .02*i, 50+i)))
             if i in (0, 96):
                 rec.record_frame(RecordingFrame(timestamp=1.+i*.02, frame_id=i,
                     vehicle_state=VehicleState(timestamp=1.+i*.02,
@@ -131,7 +137,7 @@ def test_writer_failure_is_latched_raw_closed_and_no_complete_evidence_issued(tm
 def test_real_run_binds_before_first_get_and_real_stop_detaches_before_cleanup(tmp_path):
     from av_stack.orchestrator import AVStack
     rec = DataRecorder(str(tmp_path), recording_name='run_scope')
-    bridge, calls = client([raw(), raw(1.18, 60), raw(2., 100)])
+    bridge, calls = client([with_history(raw()), with_history(raw(1.18, 60),after=1.), raw(2., 100)])
     bridge.signal_shutdown = lambda: None
     owner = SimpleNamespace(config={'trajectory': {'lane_reference_source': 'camera_lane_map_context'}},
         safety_config={}, recorder=rec, bridge=bridge, _exit_route_runtime=None,
@@ -183,7 +189,7 @@ def test_channel_cannot_be_rebound_or_written_after_close(tmp_path):
 
 def test_capture_failure_cannot_be_mistaken_for_an_http_timeout():
     import requests
-    bridge, _ = client([raw()])
+    bridge, _ = client([with_history(raw())])
     def fail(_): raise requests.exceptions.Timeout('recording callback failure')
     bridge.set_native_observation_sink(fail)
     with pytest.raises(requests.exceptions.Timeout, match='recording callback failure'):
