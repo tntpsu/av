@@ -1,5 +1,36 @@
 # Script Runbook
 
+## C31 prospective independent world assets
+
+The eight targeted awake/asleep drives and publicationCI364 pass. The earlier
+pending-drive notes below are retained history. Independent36+12 acquisition
+and B05 release remain open.
+
+`python -m tools.response_independent_scenes` authors candidate world assets for
+all48 original coverage keys, sharing24 physical worlds between display regimes.
+It requires `--base-plan`, its exact `--base-sha256`, `--base-runtime` pointing
+to the original frozen runtime, `--template`, `--surface-specification`, a new
+`--output` directory and a unique `--prefix`. The original design registration
+and all source pins are checked before its domain is reused. Prospective IDs
+must be disjoint from the original development ledger and design IDs.
+
+Run from committed authoring source after its relevant checks. The source,
+template, surface specification, world files and exported assets are hashed.
+All24 actors retain constant-base9 IDM preferences and source-bound response
+rules. Coupled scenes use the existing12→6.5m/s spatial posted-limit path,
+ordinary following and zero holding offset. Root length retains the complete
+350s drive plus12s future and original body/error/speed caps.
+
+Output `world-assets.json` explicitly says `WORLD_ASSETS_ONLY`. This command
+does not assemble validation permissions, register/freeze acquisition, schedule
+a job, launch Unity, read recorded futures or issue qualification. Preserve
+rejected or partial output without capture credit. Before any independent
+drive, complete every case/permission chain, actual native/source/maneuver
+feasibility, updated development exclusions, full readiness/storage admission
+and a persistent verified overnight job outside01:30–05:30New York. Full original
+grading and all coverage keys remain mandatory. See
+[world preparation](../data/reports/o4_response_holdout_c31_2026_12_18/independent-world-preparation/README.md).
+
 **C31 OFF native-startup audit (2026-12-20):** Frozen70e passes9596Mac/four timing plus existingXPASS/83goldens/native275/CI362 and three fresh awake positives (159,135future comparisons/zero violations). Its OFF drive physically passes99.9498998%camera/all5sigma100 but the source auditor expectsbase9on8actualpre-profilezero rows; originalNOT_MET and4asleepunrun remain. The audit now binds exact camera clock/observation text to already verified native initialization flags; absence, registry/capability/source/physical gates remain. All197affected checks pass, including32new native/receipt/provenance negatives; originalraw/grades unchanged. Actual source-only diagnostic passesall8019rows. FullanalysisMac/CI and explicit separately bound revalidation/resume remain pending. Runtime/model/native sources stay exactly70e; preserve validawakecaptures. Independent48/B05open. [Evidence](../data/reports/o4_response_holdout_c31_2026_12_18/off-native-startup/README.md).
 
 **C31 sensor-only active receipt work (2026-12-20):** Source746 passes9575Mac/four isolated timing plus existingXPASS/83goldens/native275/exact-sourceCI361. Its first fresh recovery retains source/physical/quality/mechanism PASS and46,881future comparisons/zero violations, but one real camera heading-allocation outage excludes two primary-recovery future points; original NOT_MET/sevenunrun remain. The candidate advances unchanged already-witnessed active timers from the real bound scalar/native receipts on explicitly sensor-only callbacks, avoiding another lateral snapshot. New/changed/releasing episodes retain full-camera processing; fresh qualified camera data still gates forecasts and admission. All312affected checks pass, including21new cases. Genuine-estimator paired component work falls4.574024to0.130522ms/receipt with exact three-hypothesis timer parity; whole-drive improvement is unproven. Full current Mac/CI/new8 remain pending; independent48 and B05 stay open. [Evidence](../data/reports/o4_response_holdout_c31_2026_12_18/active-receipt-camera-work/README.md).
