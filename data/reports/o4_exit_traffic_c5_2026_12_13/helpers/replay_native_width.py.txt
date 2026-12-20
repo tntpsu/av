@@ -1,0 +1,18 @@
+from pathlib import Path
+import json,sys,hashlib
+import h5py,numpy as np
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'))
+from tools.lane_change_analysis import decision_events
+src=(D/'repo/tools/coordination_replay.py').read_text();old='''    if int(f["ground_truth/lane_count"][frame]) != count or np.float32(
+        event.get("lane_width_m")
+    ) != np.float32(width):''';new='''    if int(f["ground_truth/lane_count"][frame]) != count or np.float32(
+        event.get("lane_width_m")
+    ) != np.float32(np.float32(count * width) / np.float32(count)):'''
+assert old in src;ns={};exec(compile(src.replace(old,new),'<offline exact-native-width replay>','exec'),ns)
+r=json.load(open(D/'artifacts/admission-traffic-exit-c5/awake_enabled/receipt.json'))['recordings'][0]
+with Path(r['path']).open('rb') as h:assert hashlib.file_digest(h,'sha256').hexdigest()==r['sha256']
+with h5py.File(r['path'],'r') as f:
+ rows=[json.loads(x) for x in f['control/route_intent_json']];ev=next(e for e in decision_events(f) if e['kind']=='commit');actual=ns['replay_commit'](f,ev,rows)
+ assert actual==rows[ev['frame']]['coordination_decision']['primary']['metrics']['target_lane_time_s']
+ out=dict(status='PASS',scope='Offline diagnosis only; old failed run remains failed',recording=r,frame=ev['frame'],source_map_lane_width_m=3.6,source_map_road_width_m=10.8,expected_native_float32_lane_width_m=float(np.float32(np.float32(10.8)/np.float32(3))),recorded_native_lane_width_m=ev['lane_width_m'],independent_replay_target_time_s=actual,tolerance_added=False,native_sources_changed=False)
+ (D/'native-width-replay.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

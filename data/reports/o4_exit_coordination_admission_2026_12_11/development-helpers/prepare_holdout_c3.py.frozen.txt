@@ -1,0 +1,109 @@
+"""Freeze prospective independent model error holdouts; no acquisition."""
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from dataclasses import asdict
+import hashlib,json,shutil,subprocess,sys
+import yaml
+D=Path(__file__).resolve().parent;C=D/'repo';ORIGINAL=Path('/Users/philtullai/av')
+sys.path.insert(0,str(C))
+from av_stack.config import load_config
+from tools.export_connected_drive import export
+from behavior.coordination_evidence import digest,model_identity,model_config
+from behavior.coordinated_assessment import ErrorEnvelope
+
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def write(p,v):p.write_text(json.dumps(v,indent=2,allow_nan=False)+'\n')
+index=int(sys.argv[1]);assert 1<=index<=3
+storage_path=D/'artifacts/measured-native-storage-budget.json'
+storage=json.loads(storage_path.read_text())
+assert shutil.disk_usage(C).free>=storage['reserve_bytes']+storage['native_budget_bytes'], 'Measured full-batch reserve'
+base=D/'artifacts'/f'holdout-c{index}';base.mkdir(exist_ok=False)
+registry=json.loads((C/'tracks/exits/yield_cases.json').read_text())
+selected=[c for c in registry['cases'] if c['id'] in ('yield_behind','available_gap')]
+# A close reactive lead starts slowly and reaches its fixed desired speed.
+# Only current native desired speed enters a forecast; after the initial ramp,
+# the model must predict real ACC braking/following and subsequent acceleration.
+track=yaml.safe_load((C/'tracks/exits/o4_yield_behind_exit.yml').read_text())
+track.update(name='coordination_braking_follow',ego_initial_speed_mps=0.0 if index>=2 else 8.0,
+ traffic_actors=[dict(start_distance_m=325.,lane=1,reaction='idm',speed_profile=dict(type='accel_at_time',speed_mps=3.,accel_at_time_s=0.,accel_mps2=2.,accel_to_speed_mps=9.)),
+                 dict(start_distance_m=200.,lane=2,reaction='idm',speed_profile=dict(type='constant',speed_mps=9.))])
+track.pop('lead_vehicle',None)
+track_path=base/'braking_follow.yml';track_path.write_text(yaml.safe_dump(track,sort_keys=False))
+selected.append(dict(id='braking_follow',track=str(track_path),expected='exit',physical_case='traffic_exit',
+ duration_s=120,requested=True,yield_behind=True,level='risk',request_station_m=0.,require_ego_response=False))
+registry['cases']=selected;registry['purpose']='independent motion holdout; unchanged physical/source/gates'
+registry_path=base/'registry.json';write(registry_path,registry)
+assets={};identity=None;configuration=None
+for case in selected:
+ a=export(C/case['track'],C/'tests/fixtures/o4_junction_mounted_surface_spec.yml',
+          base/'assets'/case['id'],requested=case['requested'],request_station_m=case['request_station_m'])
+ p=Path(a['overlay']);v=yaml.safe_load(p.read_text());v['behavior']['route_intent'].update(yield_behind=True,coordination_mode='shadow')
+ p.write_text(yaml.safe_dump(v,sort_keys=False));assets[case['id']]=a
+ current=model_identity(load_config(p))
+ if identity is None:identity=current;configuration=model_config(load_config(p))
+ assert current==identity,case['id']
+cells=[dict(id=regime+'_'+case['id'],case=case,regime=regime,assets=assets[case['id']],duration_s=case['duration_s'])
+       for regime in ['awake','asleep'] for case in selected]
+paths=set()
+for flags in [['ls-files','-z'],['ls-files','--others','--exclude-standard','-z']]:
+ paths.update(p for p in subprocess.check_output(['git',*flags],cwd=C,text=True).split('\0') if p)
+extensions={'.py','.cs','.meta','.yml','.yaml','.sh','.unity','.prefab','.shader','.hlsl','.cginc','.asmdef'}
+pins={str(C/p):sha(C/p) for p in sorted(paths) if Path(p).suffix in extensions and not p.startswith('data/reports/')}
+old_native=json.loads((D.parent/'o4-exit-driving-20261208/native-followup3/native-sources-final.json').read_text())['files']
+for row in old_native:
+ rel=Path(row['path']).relative_to(ORIGINAL)
+ p=Path(row['path']) if str(rel).startswith('unity/AVSimulation/Library/') else C/rel
+ assert sha(p)==row['sha256'],p
+ pins[str(p)]=sha(p)
+model=ORIGINAL/'data/segmentation_dataset/checkpoints/segnet_best.pt'
+assert sha(model)=='0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261'
+pins[str(model)]=sha(model)
+player=D/'artifacts/private-player/AVSimulation.app'
+for root in [base/'assets',player]:
+ for p in root.rglob('*'):
+  if p.is_file():pins[str(p)]=sha(p)
+for p in [track_path,registry_path,*player.parent.glob('*stamp*'),D/'prepare_holdout.py',Path(__file__),D/'run_native_batch.py',D/'run_native_batch_c3.py',storage_path,D/'assess_holdout.py']:
+ pins[str(p)]=sha(p)
+for name in ['tracks/exits/yield_cases.json','tests/fixtures/longitudinal_plant_witness.json']:
+ pins[str(C/name)]=sha(C/name)
+development=[]
+for n in (1,2,3):
+ for p in (D.parent/f'exit-coordination-20261210/artifacts/model-c{n}').glob('*/receipt.json'):
+  development.extend(r['sha256'] for r in json.loads(p.read_text())['recordings'])
+assert len(development)==6
+for prior in range(1,index):
+ for p in (D/'artifacts'/f'holdout-c{prior}').glob('*/receipt.json'):
+  development.extend(r['sha256'] for r in json.loads(p.read_text())['recordings'])
+policy=asdict(ErrorEnvelope(12,.1,.4,0,1.2,0,1,.05,0,.15,.01))
+contract=dict(partition='independent_holdout',candidate_limit=3,candidate_index=index,
+ policy=policy,prospective_policy_sha256=digest(policy),model_identity=identity,model_configuration=configuration,
+ minimum_future_points_per_cell=1000,minimum_horizon_s=8.,
+ development_recording_sha256=development,
+ domain=dict(road='straight_root',traffic='source_bound_fixed_lane_current_desired_idm',
+  minimum_speed_mps=6.,maximum_speed_mps=13.,maximum_actor_desired_mps=9.,startup='standing_camera_priming'),
+ acceptance='Every registered whole native physical/source/uncertainty/comfort/scoring gate; all future errors inside frozen policy; exact first command; no development reuse or unchanged functional retries.',
+ stronger_constraint='braking_follow: standing camera priming; moving speed drawdown >=0.5m/s within10s from a model-source ACC frame at>=6m/s; ACC owns>=1.5s with>=2modeled source frames; whole physical exit and unchanged gates',
+ calibration='C1 and failed C2 are consumed development data only. C2 native speed phase transient peaks0.929836m/s. Conservative1.2m/s future ego speed error covers all consumed supported sources; all other declared envelopes,50ms integration and physical/source/camera/braking/time/comfort/scoring limits remain unchanged. Development readiness probes still find pre-window complete candidates in both regimes. All18 earlier recordings are excluded; fresh independent six-cell qualification required.',
+ source_selection='Select only by original current source speed, free-flow, actor desired speed and station three-sigma bounds in the frozen domain. Retain and judge every future observation of each selected source, including future domain exits and large errors. Report exclusions separately; no selection by future outcome.',
+ scope='Model only; new admission, continuation/recovery driving and broad release still pending.')
+plan=dict(schema_version='exit_motion_independent_holdout_plan_v1',created_at=datetime.now(ZoneInfo('America/New_York')).isoformat(),
+ baseline_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=C,text=True).strip(),
+ purpose='independent prospective future-error qualification of frozen private motion model; shadow only',
+ qualifying_full_milestone=False,player=str(player),checkpoint=str(model),registry=registry,
+ registry_path=str(registry_path),cells=cells,source_sha256=pins,motion_error_contract=contract,
+ native_dependencies_unchanged=len(old_native),recording_estimate_gib=sum(c['duration_s'] for c in cells)*2997995/1024**3,
+ storage_budget=storage,disk_reserve_gib=15,policy='Keep all failures; no implicit build, source rebaseline, simultaneous capture/analysis or retry on unchanged functional code.')
+assert set(storage['per_case_observed_max_bytes'])=={c['id'] for c in cells}
+assert shutil.disk_usage(C).free>=storage['reserve_bytes']+storage['native_budget_bytes']
+write(base/'plan.json',plan)
+entries=[]
+for original,expected in pins.items():
+ p=Path(original);rel=p.relative_to(C) if p.is_relative_to(C) else None
+ target=base/'frozen-source-bundle'/('repo' if rel else 'external')/(rel if rel else str(p).lstrip('/'))
+ target.parent.mkdir(parents=True,exist_ok=True);subprocess.run(['/bin/cp','-c',str(p),str(target)],check=True)
+ assert sha(target)==expected and p.stat().st_ino!=target.stat().st_ino
+ entries.append(dict(original=original,frozen=str(target),sha256=expected))
+write(base/'frozen-source-bundle-manifest.json',dict(entries=entries,all_expected_sha256_verified=True))
+print('FROZEN',base,len(cells),'cells',len(pins),'pins',plan['recording_estimate_gib'],'GiB',flush=True)

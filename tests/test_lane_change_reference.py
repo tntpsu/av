@@ -174,7 +174,7 @@ class TestOrchestratorSites:
         assert src.count("_lane_change_path_heading_rad(getattr(self, '_lane_change_path', None), vehicle_state_dict,") >= 2   # LMPC helper + camera gt_heading
         assert "self._lane_change_kappa_ref = (_lc_apply(reference_point, getattr(self, '_lane_change_path', None), _lc_u)" in src   # camera κ + horizon
         assert "_lane_change_path_curvature(getattr(self, '_lane_change_path', None), vehicle_state_dict, _lane_change_station(self, vehicle_state_dict))" in src   # inter-frame κ
-        assert "self._pf_plan_lane_change(traj, gov, gated, vehicle_state_dict)" in src
+        assert "self._pf_plan_lane_change(traj, gov, gated, vehicle_state_dict, fv)" in src
 
 
 def test_no_module_level_definition_follows_the_main_guard():

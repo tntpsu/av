@@ -1,0 +1,1233 @@
+{
+  "schema_version": "c24_world_mechanism_outcome_v1",
+  "status": "PASS_TARGETED_WORLD_MECHANISM",
+  "runtime_head": "1a400ed32f52a3a0c8d4d31c897eddd182d4c3ce",
+  "native_tree": "515cf2af4435fed45d3b2dea0b22e52dc16237b3",
+  "ci": {
+    "head_sha": "1a400ed32f52a3a0c8d4d31c897eddd182d4c3ce",
+    "run_id": 49918670077,
+    "run_number": 305,
+    "status": "completed",
+    "conclusion": "success",
+    "job": {
+      "completedAt": "2026-12-16T22:26:31Z",
+      "conclusion": "success",
+      "databaseId": 153851125357,
+      "name": "test",
+      "startedAt": "2026-12-16T22:16:13Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-16T22:16:17Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-16T22:16:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:16:25Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v3",
+          "number": 2,
+          "startedAt": "2026-12-16T22:16:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:16:34Z",
+          "conclusion": "success",
+          "name": "Set up Python",
+          "number": 3,
+          "startedAt": "2026-12-16T22:16:25Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:17:05Z",
+          "conclusion": "success",
+          "name": "Install shell test dependency",
+          "number": 4,
+          "startedAt": "2026-12-16T22:16:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:18:42Z",
+          "conclusion": "success",
+          "name": "Install dependencies",
+          "number": 5,
+          "startedAt": "2026-12-16T22:17:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:18:46Z",
+          "conclusion": "success",
+          "name": "Build exact actor motion kernel",
+          "number": 6,
+          "startedAt": "2026-12-16T22:18:42Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:18:46Z",
+          "conclusion": "success",
+          "name": "Enforce script runbook updates",
+          "number": 7,
+          "startedAt": "2026-12-16T22:18:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:18:48Z",
+          "conclusion": "success",
+          "name": "Verify platform guards before the full suite",
+          "number": 8,
+          "startedAt": "2026-12-16T22:18:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:26:17Z",
+          "conclusion": "success",
+          "name": "Run tests and coverage",
+          "number": 9,
+          "startedAt": "2026-12-16T22:18:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:26:25Z",
+          "conclusion": "success",
+          "name": "Run solve-timing tests in isolation",
+          "number": 10,
+          "startedAt": "2026-12-16T22:26:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:26:26Z",
+          "conclusion": "success",
+          "name": "Scoring regression check",
+          "number": 11,
+          "startedAt": "2026-12-16T22:26:25Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:26:26Z",
+          "conclusion": "success",
+          "name": "Config change report",
+          "number": 12,
+          "startedAt": "2026-12-16T22:26:26Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:26:27Z",
+          "conclusion": "success",
+          "name": "Upload coverage to Codecov",
+          "number": 13,
+          "startedAt": "2026-12-16T22:26:26Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:26:27Z",
+          "conclusion": "success",
+          "name": "Post Set up Python",
+          "number": 25,
+          "startedAt": "2026-12-16T22:26:27Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:26:27Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v3",
+          "number": 26,
+          "startedAt": "2026-12-16T22:26:27Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T22:26:28Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 27,
+          "startedAt": "2026-12-16T22:26:27Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/tntpsu/av/actions/runs/49918670077/job/153851125357"
+    },
+    "source": "https://github.com/tntpsu/av/actions/runs/49918670077"
+  },
+  "cells": [
+    {
+      "id": "awake_response_off_lensfix",
+      "mode": "off",
+      "regime": "awake",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-lensfix/awake_response_off_lensfix/recordings/recording_20261216_172820.h5",
+        "sha256": "b57fe17cc68b9a9f3f8c67bfd5575a8c0f6206675f4ee1d4ae0fed6bda51191a"
+      },
+      "receipt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_off_lensfix/receipt.json",
+        "sha256": "c91be6cf245bd0baff52af6cb1e01c09f981fb7a813a69e308c46594c84709aa"
+      },
+      "assessment": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_off_lensfix/assessment/report.json",
+        "sha256": "697a0d4d82168652586b1e97f3f136f7d71a58761c3361eb2c2841a031734b0a"
+      },
+      "mechanism_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_off_lensfix/mechanism-report.json",
+        "sha256": "f64bd7dc6f74988a75f84cc0e9ceb68171fb8be611a6b116c4054266f2b11245"
+      },
+      "mechanism": {
+        "status": "PASS",
+        "failures": [],
+        "mode": "off",
+        "rows": 2643,
+        "signal_source_frame": 4438,
+        "signal_time_s": 74.13997373157596,
+        "signal_station_m": 1000.8417979747776,
+        "signal_actor_relative_station_m": -51.84362902946509,
+        "observed_relative_role": -1,
+        "latched_relative_role": 0,
+        "post_signal_s": 46.63998347505668,
+        "comparison_frame": 4918,
+        "actual_actor_speed_change_mps": 0.0,
+        "relative_station_before_m": -51.66372132428182,
+        "relative_station_after_m": -52.12939953915452,
+        "signed_gap_response_m": null,
+        "final_response_offset_mps": 0.0,
+        "maximum_motion_residual_m": 0.9167255124455341,
+        "private_mode_used_only_for_registered_audit": true,
+        "prediction_qualification_credit": false,
+        "exit_admission_credit": false
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2643,
+        "moving_frames": 2604,
+        "native_moving_camera_availability_pct": 99.96159754224271,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.008167518715304812,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1420.8652573553857,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2638
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.79735349805253,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 39.03998616780045,
+        "moving_preparation_frames": 887,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 39.03998616780045,
+        "minimum_ego_led_accel_mps2": -0.00043377833208069205,
+        "minimum_actor_pair_gap_bound_m": 163.49966430664062,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 26.88791382193977
+      },
+      "collisions": 0,
+      "display_wakes": [],
+      "display_interactions": [],
+      "sidecar_artifacts_verified": 0
+    },
+    {
+      "id": "awake_response_open_lensfix",
+      "mode": "open",
+      "regime": "awake",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-lensfix/awake_response_open_lensfix/recordings/recording_20261216_173053.h5",
+        "sha256": "c99e003e21d7f98a3279764cf9de844380c3f254ec87f9ee1e00c723ca8af02b"
+      },
+      "receipt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_open_lensfix/receipt.json",
+        "sha256": "acdf7a7d89fe08c1bc1153ca1a95250c977a417ada4b08fdadd5bfbdae15e758"
+      },
+      "assessment": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_open_lensfix/assessment/report.json",
+        "sha256": "ef8973d80fc2f42b22b1f77562d23a39365ab5429946c91d9f4ec1736ec4c065"
+      },
+      "mechanism_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_open_lensfix/mechanism-report.json",
+        "sha256": "6431d931fb6e2ff6cc85d5b5ac031c5e9927b9b8b4e48a94dddaff14cba33e03"
+      },
+      "mechanism": {
+        "status": "PASS",
+        "failures": [],
+        "mode": "open",
+        "rows": 2724,
+        "signal_source_frame": 4389,
+        "signal_time_s": 73.53997394416099,
+        "signal_station_m": 1000.6923717301354,
+        "signal_actor_relative_station_m": -51.69420278482289,
+        "observed_relative_role": -1,
+        "latched_relative_role": -1,
+        "post_signal_s": 46.819983411281186,
+        "comparison_frame": 4870,
+        "actual_actor_speed_change_mps": -1.4974746704101562,
+        "relative_station_before_m": -51.51315985637882,
+        "relative_station_after_m": -59.2713547947119,
+        "signed_gap_response_m": 7.758194938333077,
+        "final_response_offset_mps": -1.5,
+        "maximum_motion_residual_m": 0.9583628945054935,
+        "private_mode_used_only_for_registered_audit": true,
+        "prediction_qualification_credit": false,
+        "exit_admission_credit": false
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2724,
+        "moving_frames": 2687,
+        "native_moving_camera_availability_pct": 99.81391886862671,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.0075641241231333076,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1422.2748675845774,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2719
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.790048741327,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 39.07998615362811,
+        "moving_preparation_frames": 893,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 39.07998615362811,
+        "minimum_ego_led_accel_mps2": -0.00036558316787704825,
+        "minimum_actor_pair_gap_bound_m": 163.49966430664062,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 27.032274992801344
+      },
+      "collisions": 0,
+      "display_wakes": [],
+      "display_interactions": [],
+      "sidecar_artifacts_verified": 0
+    },
+    {
+      "id": "awake_response_hold_lensfix",
+      "mode": "hold",
+      "regime": "awake",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-lensfix/awake_response_hold_lensfix/recordings/recording_20261216_173327.h5",
+        "sha256": "26cdfe0914a12172a2b2fba6ea0c37c6fb38b52d6ed659155590ad5c1477457d"
+      },
+      "receipt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_hold_lensfix/receipt.json",
+        "sha256": "6413d55a2a68ebc45e882f608d769e3a70c94e3e0938c956e0c411d61d12ad4c"
+      },
+      "assessment": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_hold_lensfix/assessment/report.json",
+        "sha256": "9ff019c12b1d4900778964f247fe56529a9a92aaa34ec7656f786cabe40f0c59"
+      },
+      "mechanism_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_hold_lensfix/mechanism-report.json",
+        "sha256": "fab891ae1713f6f50c784727ee23ffe26f2e48814ce53ca9c7459fc40330495a"
+      },
+      "mechanism": {
+        "status": "PASS",
+        "failures": [],
+        "mode": "hold",
+        "rows": 2565,
+        "signal_source_frame": 4413,
+        "signal_time_s": 73.55997393707483,
+        "signal_station_m": 1000.8465726579669,
+        "signal_actor_relative_station_m": -51.84840371265443,
+        "observed_relative_role": -1,
+        "latched_relative_role": -1,
+        "post_signal_s": 46.79998341836735,
+        "comparison_frame": 4894,
+        "actual_actor_speed_change_mps": 0.0,
+        "relative_station_before_m": -51.488722523848196,
+        "relative_station_after_m": -52.08702688086487,
+        "signed_gap_response_m": null,
+        "final_response_offset_mps": 0.0,
+        "maximum_motion_residual_m": 0.9004570073911223,
+        "private_mode_used_only_for_registered_audit": true,
+        "prediction_qualification_credit": false,
+        "exit_admission_credit": false
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2565,
+        "moving_frames": 2524,
+        "native_moving_camera_availability_pct": 99.8811410459588,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.009320776852774125,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1422.2340475990643,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2560
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.79475876239722,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 39.07998615362811,
+        "moving_preparation_frames": 851,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 39.07998615362811,
+        "minimum_ego_led_accel_mps2": -0.00044252112274989486,
+        "minimum_actor_pair_gap_bound_m": 163.49966430664062,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 27.363005215556164
+      },
+      "collisions": 0,
+      "display_wakes": [],
+      "display_interactions": [],
+      "sidecar_artifacts_verified": 0
+    },
+    {
+      "id": "awake_response_close_lensfix",
+      "mode": "close",
+      "regime": "awake",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-lensfix/awake_response_close_lensfix/recordings/recording_20261216_173601.h5",
+        "sha256": "99084abb07feed044f5fc3c4fc715c1e395291ece7ad9c568e32a6faf59886af"
+      },
+      "receipt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_close_lensfix/receipt.json",
+        "sha256": "8bbc1ea2fd429412c26f78a8e3f6c320a032d55c63426b9538fc16a545759b9c"
+      },
+      "assessment": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_close_lensfix/assessment/report.json",
+        "sha256": "135b42d3db6c4cafc59cd8d907d1acf2a9585965b7441888604e9c2960c61d12"
+      },
+      "mechanism_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/awake_response_close_lensfix/mechanism-report.json",
+        "sha256": "065f71b97ec8f3ff798719d5780441489e927c5d6ace2e2ec4efc0135aaca3be"
+      },
+      "mechanism": {
+        "status": "PASS",
+        "failures": [],
+        "mode": "close",
+        "rows": 2698,
+        "signal_source_frame": 4397,
+        "signal_time_s": 73.659973901644,
+        "signal_station_m": 1001.055592117318,
+        "signal_actor_relative_station_m": -52.05742317200554,
+        "observed_relative_role": -1,
+        "latched_relative_role": -1,
+        "post_signal_s": 46.71998344671201,
+        "comparison_frame": 4877,
+        "actual_actor_speed_change_mps": 1.4804401397705078,
+        "relative_station_before_m": -51.3381830029839,
+        "relative_station_after_m": -44.54133911576582,
+        "signed_gap_response_m": 6.796843887218074,
+        "final_response_offset_mps": 1.5,
+        "maximum_motion_residual_m": 0.9502285084639309,
+        "private_mode_used_only_for_registered_audit": true,
+        "prediction_qualification_credit": false,
+        "exit_admission_credit": false
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2698,
+        "moving_frames": 2656,
+        "native_moving_camera_availability_pct": 99.92469879518072,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.008172345691028416,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1421.7454229291538,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2693
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.79672438522684,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 39.03998616780045,
+        "moving_preparation_frames": 888,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 39.03998616780045,
+        "minimum_ego_led_accel_mps2": -0.00034819208667613566,
+        "minimum_actor_pair_gap_bound_m": 163.49966430664062,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 26.911782488364445
+      },
+      "collisions": 0,
+      "display_wakes": [],
+      "display_interactions": [],
+      "sidecar_artifacts_verified": 0
+    },
+    {
+      "id": "asleep_response_off_lensfix",
+      "mode": "off",
+      "regime": "asleep",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-lensfix/asleep_response_off_lensfix/recordings/recording_20261216_173837.h5",
+        "sha256": "e07e7ecfd190eb45d357373e91f843c3d04bb0d55f9da85c4db4fb5d65a7ce71"
+      },
+      "receipt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_off_lensfix/receipt.json",
+        "sha256": "6f9ffe6e0f0b3e76a8061c07bc0ea301b316e45e24f620fa214bf23cf680480a"
+      },
+      "assessment": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_off_lensfix/assessment/report.json",
+        "sha256": "be708d42a54a9773c5591b94daffb03a2a5348bb6688493d1d9f19722f199a7e"
+      },
+      "mechanism_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_off_lensfix/mechanism-report.json",
+        "sha256": "9b4d1929e8f448f6df332ca9ee69437a5dd58ee79a8eb5ad79bbf623148726b9"
+      },
+      "mechanism": {
+        "status": "PASS",
+        "failures": [],
+        "mode": "off",
+        "rows": 3000,
+        "signal_source_frame": 4239,
+        "signal_time_s": 73.659973901644,
+        "signal_station_m": 1000.7261981026467,
+        "signal_actor_relative_station_m": -51.72802915733416,
+        "observed_relative_role": -1,
+        "latched_relative_role": 0,
+        "post_signal_s": 46.81998341128117,
+        "comparison_frame": 4701,
+        "actual_actor_speed_change_mps": 0.0,
+        "relative_station_before_m": -51.36611425388014,
+        "relative_station_after_m": -52.173038177433,
+        "signed_gap_response_m": null,
+        "final_response_offset_mps": 0.0,
+        "maximum_motion_residual_m": 0.9167255505924933,
+        "private_mode_used_only_for_registered_audit": true,
+        "prediction_qualification_credit": false,
+        "exit_admission_credit": false
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 3000,
+        "moving_frames": 2957,
+        "native_moving_camera_availability_pct": 99.96618194115658,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.008024025685026786,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1422.24699778446,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2995
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.789670853533,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 38.89998621740362,
+        "moving_preparation_frames": 973,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 38.89998621740362,
+        "minimum_ego_led_accel_mps2": -0.000464772863779217,
+        "minimum_actor_pair_gap_bound_m": 163.49966430664062,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 26.040720331644707
+      },
+      "collisions": 0,
+      "display_wakes": [],
+      "display_interactions": [],
+      "sidecar_artifacts_verified": 0
+    },
+    {
+      "id": "asleep_response_open_lensfix",
+      "mode": "open",
+      "regime": "asleep",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-lensfix/asleep_response_open_lensfix/recordings/recording_20261216_174115.h5",
+        "sha256": "51c7fdc4ef30e6105c7b7921a89a44daf8369d2400d6d43972ed72e6485d6164"
+      },
+      "receipt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_open_lensfix/receipt.json",
+        "sha256": "6592450f03269d5471effcdd4a7753107c1cd1576008bfdee21595e81ec9458e"
+      },
+      "assessment": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_open_lensfix/assessment/report.json",
+        "sha256": "5432402ea0efd0c5ee4fd69e40c3b4d32967f58b881fab3a4743fd7600c94437"
+      },
+      "mechanism_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_open_lensfix/mechanism-report.json",
+        "sha256": "9c2c41ea7cf3003f9e6c120b25881915a1ec4a3af4e2585062c201032cfd22ff"
+      },
+      "mechanism": {
+        "status": "PASS",
+        "failures": [],
+        "mode": "open",
+        "rows": 2972,
+        "signal_source_frame": 4231,
+        "signal_time_s": 73.61997391581632,
+        "signal_station_m": 1000.6947516793125,
+        "signal_actor_relative_station_m": -51.696582734,
+        "observed_relative_role": -1,
+        "latched_relative_role": -1,
+        "post_signal_s": 46.83998340419501,
+        "comparison_frame": 4693,
+        "actual_actor_speed_change_mps": -1.4973645210266113,
+        "relative_station_before_m": -51.97659799342932,
+        "relative_station_after_m": -58.90430066119484,
+        "signed_gap_response_m": 6.927702667765516,
+        "final_response_offset_mps": -1.5,
+        "maximum_motion_residual_m": 0.9270774146005206,
+        "private_mode_used_only_for_registered_audit": true,
+        "prediction_qualification_credit": false,
+        "exit_admission_credit": false
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2972,
+        "moving_frames": 2930,
+        "native_moving_camera_availability_pct": 100.0,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.009197795086730586,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1422.4057141934636,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2967
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.78691401885996,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 38.93998620323129,
+        "moving_preparation_frames": 960,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 0.9999999999999998,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 38.939986203231285,
+        "minimum_ego_led_accel_mps2": -0.000450882624136284,
+        "minimum_actor_pair_gap_bound_m": 163.49966430664062,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 26.40751816263616
+      },
+      "collisions": 0,
+      "display_wakes": [],
+      "display_interactions": [],
+      "sidecar_artifacts_verified": 0
+    },
+    {
+      "id": "asleep_response_hold_lensfix",
+      "mode": "hold",
+      "regime": "asleep",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-lensfix/asleep_response_hold_lensfix/recordings/recording_20261216_174354.h5",
+        "sha256": "1c01726e398bcb5d7571c758e10daf92f27c3bf0effbc3f367a9caf9503ad750"
+      },
+      "receipt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_hold_lensfix/receipt.json",
+        "sha256": "e0b0ec63cb050cd35b6584183c67c9e7aa4566a2115358d40d72aedab03b6709"
+      },
+      "assessment": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_hold_lensfix/assessment/report.json",
+        "sha256": "39fec9eb6ed0d7c357ffb226b162bce6dd4ae9dbd8d9004665824ad37468c498"
+      },
+      "mechanism_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_hold_lensfix/mechanism-report.json",
+        "sha256": "b09026adc8491fd0045a94d5d937f40ef6cd5338e2d66daee3bb045a9c18156e"
+      },
+      "mechanism": {
+        "status": "PASS",
+        "failures": [],
+        "mode": "hold",
+        "rows": 2985,
+        "signal_source_frame": 4234,
+        "signal_time_s": 73.63997390873016,
+        "signal_station_m": 1000.6943723476037,
+        "signal_actor_relative_station_m": -51.69620340229119,
+        "observed_relative_role": -1,
+        "latched_relative_role": -1,
+        "post_signal_s": 46.81998341128117,
+        "comparison_frame": 4695,
+        "actual_actor_speed_change_mps": 0.0,
+        "relative_station_before_m": -51.51538017212442,
+        "relative_station_after_m": -51.933328879266355,
+        "signed_gap_response_m": null,
+        "final_response_offset_mps": 0.0,
+        "maximum_motion_residual_m": 0.9502285036955613,
+        "private_mode_used_only_for_registered_audit": true,
+        "prediction_qualification_credit": false,
+        "exit_admission_credit": false
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2985,
+        "moving_frames": 2943,
+        "native_moving_camera_availability_pct": 99.93204213387699,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.008416612849110616,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1422.2619894769966,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2980
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.78890663506559,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 38.939986203231285,
+        "moving_preparation_frames": 968,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 38.939986203231285,
+        "minimum_ego_led_accel_mps2": -0.0004685590974986553,
+        "minimum_actor_pair_gap_bound_m": 163.49966430664062,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 25.968231472400134
+      },
+      "collisions": 0,
+      "display_wakes": [],
+      "display_interactions": [],
+      "sidecar_artifacts_verified": 0
+    },
+    {
+      "id": "asleep_response_close_lensfix",
+      "mode": "close",
+      "regime": "asleep",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-lensfix/asleep_response_close_lensfix/recordings/recording_20261216_174633.h5",
+        "sha256": "1d19ca69771499997ae5c08c3a0b1a5df551c48e69f540318ab077f5a87c67fb"
+      },
+      "receipt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_close_lensfix/receipt.json",
+        "sha256": "2418fe78642df09fd9d73bbd5d93cf35576c3e8671a28105369f86b554857aa4"
+      },
+      "assessment": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_close_lensfix/assessment/report.json",
+        "sha256": "461f8fa38f1874f7e4039ca184fa45d3f329fd913155dc32d51046dae09ea87b"
+      },
+      "mechanism_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/asleep_response_close_lensfix/mechanism-report.json",
+        "sha256": "f58111517e9d91798a174ed46cab9abe91523a1e9751699381b04ef38409ef25"
+      },
+      "mechanism": {
+        "status": "PASS",
+        "failures": [],
+        "mode": "close",
+        "rows": 2980,
+        "signal_source_frame": 4243,
+        "signal_time_s": 73.69997388747166,
+        "signal_station_m": 1001.055396444979,
+        "signal_actor_relative_station_m": -52.05722749966651,
+        "observed_relative_role": -1,
+        "latched_relative_role": -1,
+        "post_signal_s": 46.75998343253967,
+        "comparison_frame": 4704,
+        "actual_actor_speed_change_mps": 1.480137825012207,
+        "relative_station_before_m": -51.33680336254088,
+        "relative_station_after_m": -45.357853401432976,
+        "signed_gap_response_m": 5.978949961107901,
+        "final_response_offset_mps": 1.5,
+        "maximum_motion_residual_m": 0.9462357711494302,
+        "private_mode_used_only_for_registered_audit": true,
+        "prediction_qualification_credit": false,
+        "exit_admission_credit": false
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2980,
+        "moving_frames": 2939,
+        "native_moving_camera_availability_pct": 99.96597482136781,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.007874067729784372,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1422.1021852036424,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2975
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.78741557505857,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 38.97998618905895,
+        "moving_preparation_frames": 969,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 38.97998618905895,
+        "minimum_ego_led_accel_mps2": -0.0004434796283021569,
+        "minimum_actor_pair_gap_bound_m": 163.49966430664062,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 26.38374402168524
+      },
+      "collisions": 0,
+      "display_wakes": [],
+      "display_interactions": [],
+      "sidecar_artifacts_verified": 0
+    }
+  ],
+  "minimum_camera_availability_pct": 99.81391886862671,
+  "minimum_scored_layer": 99.78691401885996,
+  "maximum_lateral_error_m": 0.009320776852774125,
+  "all_five_empirical_three_sigma_pct": 100.0,
+  "source_files_verified": 1182,
+  "frozen_independent_source_copies_verified": 1182,
+  "plan": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/plan.json",
+    "sha256": "4fb3a114980a5755050672ebd997d00914fcb9a71bec74b008f4127b95501d39"
+  },
+  "source_manifest": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-lensfix/frozen-source-bundle-manifest.json",
+    "sha256": "0eebff63e948dee078dfeee8e38e720dea36483137d6d9487e4256209cdad44a"
+  },
+  "qualification_scope": "Eight matched off/open/hold/close full-duration three-actor simulator world-mechanism drives, awake/asleep. No prediction, response-aware exit, full highway or real-object-sensing qualification.",
+  "model_or_controller_or_threshold_changes": false,
+  "new_exit_authority": false,
+  "fresh_prediction_qualification": false,
+  "full_b05_complete": false,
+  "default_promotion": false,
+  "retained_failures": [
+    {
+      "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design/plan.json",
+      "plan_sha256": "6919a0e30d73403ca63bc90f5dd38cb6e6477d2dcde237646ca96477a5db1f90",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design/awake_response_off/receipt.json",
+      "receipt_sha256": "f90540636f547e02b03d1ce8589ad6f15bab296aa3e8b508c7277446fcc9eace",
+      "status": "FAILED_STARTUP_NO_RECORDING_NO_CREDIT",
+      "correction": "coordination_mode shadow\u2192off only; no-request/no-yield world experiment needs no observer",
+      "unchanged_physical_inputs": true,
+      "unchanged_numeric_grading_gates": true,
+      "new_cell_ids": true,
+      "not_an_unchanged_native_retry": true
+    },
+    {
+      "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-cfg2/plan.json",
+      "plan_sha256": "1d8ea08dff2012099fd87ff93c8cd61a65cdd38cc90456dd73054e93c4f297a9",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-cfg2/awake_response_off_cfg2/receipt.json",
+      "receipt_sha256": "a016f5c21e7e94627a157a878b4ae262215402a5681201e4b52a104143afa094",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-cfg2/awake_response_off_cfg2/recordings/recording_20261216_161940.h5",
+        "sha256": "3a25ddc8a516765e51825ebe3bad9dcd610786cb9992d759e35e6f09a0a26f63"
+      },
+      "diagnosis": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/spawn-failure-diagnosis.json",
+      "diagnosis_sha256": "1a21fa3b4fbaac94fd0b4ac6dd40f27ba382bbb2bf04bbcd812ab1c3795d7052",
+      "frozen_source_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-cfg2/frozen-source-bundle-manifest.json",
+      "frozen_source_manifest_sha256": "7ac3352c8871fb5daca523bc72aac1cf921211d3623d407b3e13fb794ccffc93",
+      "original_source_files_verified": 1160,
+      "status": "FAILED_ZERO_ACTORS_NO_CREDIT",
+      "old_remaining_arms": "7UNRUN",
+      "producer_changed": "Authored-lane startup validation; actual3-actor native regression and invalid-probe state protection",
+      "unchanged_physical_inputs": true,
+      "unchanged_grading_thresholds": true,
+      "new_cell_ids": true
+    },
+    {
+      "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-spawnfix/plan.json",
+      "plan_sha256": "1d4414858938d4e93a0f86e47e481fa88eb3f18d9f3847f22fb2cef8b245c585",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-spawnfix/awake_response_off_spawnfix/receipt.json",
+      "receipt_sha256": "1dc8fc420dde31bff7d3f8f8ce94a1e225b2606a1f2ccd960c1fd4dd0905a044",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-spawnfix/awake_response_off_spawnfix/recordings/recording_20261216_165529.h5",
+        "sha256": "1f542ffbaca321d73fea5f17353e79e98411d618ab3b38f017429a4d10430c4b"
+      },
+      "diagnosis": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/signal-camera-failure-diagnosis.json",
+      "diagnosis_sha256": "2ebaa1c3abc85a0694e998e6344af5164d5950ff0a123dd4f201ba8ed94bd4ae",
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-spawnfix/awake_response_off_spawnfix/mechanism-report.json",
+      "report_sha256": "9790b00df587cdc08ce6ea8ba7fe07f1370955d1f347453070b776f542f27afb",
+      "frozen_source_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/artifacts/mechanism-design-spawnfix/frozen-source-bundle-manifest.json",
+      "frozen_source_manifest_sha256": "fe937503854c7c6e638954d7e007cb39ee7c59ac741c5a8480c7071784a17699",
+      "original_source_files_verified": 1165,
+      "status": "ORIGINAL_CAMERA_AND_SCORE_FAILURE_NO_CREDIT",
+      "old_remaining_arms": "7UNRUN",
+      "producer_changed": "Outward wraparound lenses replace inward/top glowing cube faces; source camera and six actual-prefab regressions",
+      "unchanged_physical_inputs": true,
+      "unchanged_grading_thresholds": true,
+      "new_cell_ids": true
+    }
+  ]
+}

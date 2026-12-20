@@ -1,0 +1,20 @@
+{
+  "status": "FAILED_NO_TRAFFIC_NO_CREDIT",
+  "cell": "awake_response_off_cfg2",
+  "acquisition_valid": true,
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-cfg2/awake_response_off_cfg2/recordings/recording_20261216_161940.h5",
+      "sha256": "3a25ddc8a516765e51825ebe3bad9dcd610786cb9992d759e35e6f09a0a26f63"
+    }
+  ],
+  "rows": 2716,
+  "native_actor_count_every_row": 0,
+  "native_error": "ArgumentException: A valid explicit native signal probe station/lane is required",
+  "cause": "AVBridge validated authored lane2 against GroundTruthReporter temporary2-lane startup state, aborting SpawnLeadVehicle before any actor was created.",
+  "fix": "Validate the authored TrackConfig.lanes before mutating probe state; native regression spawns all3actors before reporter layout initialization.",
+  "native_tests": "121 PASS including real3-actor spawn and5invalid-probe cases; initial EditMode temporary-object cleanup error retained and corrected without log suppression.",
+  "original_grader_exception": "Missing, changing or incomplete native actor registry",
+  "remaining_old_cells": "7UNRUN; no unchanged native retry",
+  "new_producer_required": true
+}

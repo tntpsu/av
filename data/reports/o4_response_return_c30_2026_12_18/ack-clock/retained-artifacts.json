@@ -1,0 +1,44 @@
+{
+  "artifacts": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/assessments/awake_reachable_c30_native_body/design-report.json",
+      "sha256": "97dd294cfce02cbe60dcd73e5626e7900ce14680af63a110746fc622374169e5",
+      "copy": "awake_reachable_c30_native_body-original-report.json"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/awake_reachable_c30_native_body/receipt.json",
+      "sha256": "0aaa9351b0116eafecc8e6395feacd4ddf1739fe5f9fabdd5eab050bb5fb0877",
+      "copy": "awake_reachable_c30_native_body-capture-receipt.json"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/assessments/awake_late_c30_native_body/design-report.json",
+      "sha256": "9f9d9600e755651cdfeec6648d2a6261f9c9f14773b378991c3ddbf0cb2d78fb",
+      "copy": "awake_late_c30_native_body-original-report.json"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/awake_late_c30_native_body/receipt.json",
+      "sha256": "b18a01121157b5f6f4de784b2609f2757c9d4fdec3393b88b4d211dcb6e44dfe",
+      "copy": "awake_late_c30_native_body-capture-receipt.json"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/late-refusal-diagnostic-r1.json",
+      "sha256": "bea24fb3febc58b740fb832a649c92105f6aff11374a4a0a4359b1a7cb50bc65",
+      "copy": "late-refusal-diagnostic.json"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-ack-clock-before-r1.log",
+      "sha256": "4e0df125c3b82f60030399a45f2ac26875b6befdd9af430e3c0fbc671b24c398",
+      "copy": "before-fix.log"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-20261218/ci-pass.json",
+      "sha256": "5abc4019a4c570ac6328634e1729b65b2e655721c5eae91cf72f33777b2eeec7",
+      "copy": "runtime-ci-pass.json"
+    }
+  ],
+  "original_awake_return_status": "PASS",
+  "original_late_status": "NOT_MET",
+  "remaining_cases_unrun": 6,
+  "correction_regrade_status": "PENDING_SEPARATE_FROZEN_GRADING",
+  "failures_preserved": true
+}

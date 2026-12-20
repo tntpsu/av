@@ -1,0 +1,11 @@
+{
+  "plan_sha256": "7e3286624a9e0cfb32b82d85fed8dfeb7e73e803ff2b883e6141259f355d5c1c",
+  "source_count": 1436,
+  "source_bundle": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/grading-source-bundle",
+  "original_acquisition_plan_preserved": true,
+  "original_reports_preserved": true,
+  "native_tests_reused": 169,
+  "fresh_native_execution": false,
+  "fresh_capture_credit": false,
+  "created_at": "2026-12-18T21:20:31.930988-05:00"
+}

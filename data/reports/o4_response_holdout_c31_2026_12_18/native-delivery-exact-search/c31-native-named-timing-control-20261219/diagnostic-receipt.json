@@ -1,0 +1,19 @@
+{
+  "schema": "av_named_native_timing_receipt_v1",
+  "purpose": "matched_off_control_named_method_cost_diagnosis_only",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-control-20261219/recordings/recording_20261219_132338.h5",
+    "sha256": "266446f7ff65179f74455395f53077eef92f62376de7f71c988a12a4478b1b68"
+  },
+  "timings": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-control-20261219/native-timings.jsonl",
+    "sha256": "6963d31ff0e745670a49126402a791565a3e444331c1164dc739efef73f70045"
+  },
+  "timing_batches": 32,
+  "duration_s": 60.0,
+  "source_revision": "2b8654758844bb5150797a4d56e9af56e869b43d",
+  "original_case_unmodified": true,
+  "original_candidate_unchanged": true,
+  "qualification_credit": false,
+  "independent_qualification_issued": false
+}

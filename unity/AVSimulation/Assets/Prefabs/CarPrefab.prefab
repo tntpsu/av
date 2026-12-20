@@ -185,7 +185,7 @@ MonoBehaviour:
   wheelbaseMeters: 2.5
   motorForce: 8
   brakeForce: 5000
-  maxSpeed: 10
+  maxSpeed: 13
   speedPreventionThreshold: 0.9
   speedPreventionCutoff: 0.98
   speedPreventionThrottleFactor: 0.15
