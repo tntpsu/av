@@ -5,6 +5,7 @@ neither creates camera frames nor supplies data to a planner or controller.
 """
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import lru_cache
 import json
 import math
 
@@ -31,6 +32,30 @@ def snapshot(raw):
             if isinstance(raw, dict) else {'invalid_root': deepcopy(raw)})
 
 
+@lru_cache(maxsize=2 * HISTORY_CAPACITY)
+def _finite_clock_epoch(raw):
+    # Pure immutable clock text only; no observation, authority or result cache.
+    try:
+        value = json.loads(raw)['physics_time_s']
+    except (ValueError, KeyError, TypeError):
+        return False, None
+    return (True, value) if type(value) in (int, float) and math.isfinite(value) else (False, None)
+
+
+def _clock_epoch(state):
+    try:
+        raw = state['physicsClockJson']
+        if type(raw) is str and len(raw) <= 4096:
+            valid, value = _finite_clock_epoch(raw)
+            if valid:
+                return value
+        # Preserve every original malformed/nonfinite value for strict rejection,
+        # including mutable JSON values; none is borrowed from a cached object.
+        return json.loads(raw)['physics_time_s']
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
 def receive_history(states, latest, after_physics_s):
     """Copy original queue values in receive order; retain malformed sources.
 
@@ -39,14 +64,10 @@ def receive_history(states, latest, after_physics_s):
     """
     if type(after_physics_s) not in (int, float) or not math.isfinite(after_physics_s) or after_physics_s < 0:
         raise ValueError('Native observation cursor must be a finite nonnegative physics epoch')
-    try:
-        through=json.loads(latest['physicsClockJson'])['physics_time_s']
-    except (ValueError,KeyError,TypeError):through=None
+    through = _clock_epoch(latest)
     rows=[]
     for state in states:
-        try:
-            epoch=json.loads(state['physicsClockJson'])['physics_time_s']
-        except (ValueError,KeyError,TypeError):epoch=None
+        epoch = _clock_epoch(state)
         if (type(epoch) not in (int,float) or not math.isfinite(epoch)
                 or epoch>after_physics_s):
             rows.append(snapshot(state))

@@ -1,5 +1,7 @@
 # Script Runbook
 
+**C31 camera-command delivery (2026-12-19):** Source df4 passes Mac9455/timing4 plus existing XPASS/83goldens, unchanged native275 and exact-head CI356. Fresh recovery and departure pass; coupled keep-lane remains NOT_MET solely at98.955159% native camera availability, with source/prediction/mechanism PASS and62,160 future comparisons/zero violations. Five cases are unrun. All raw/failures/frozen inputs remain preserved. The candidate batches original own/response history with the initial vehicle read, reuses that exact response once within its camera cycle and retains strict source checks, fallback and the late refresh. Bounded immutable clock-text parsing also preserves exact receipt values. All254 affected contracts pass; actual camera commands are identical with one fewer HTTP read, and pure history parsing improves90.10% in a source-equivalent component benchmark. Full current Mac/CI and new eight awake/asleep designs remain pending; unchanged native evidence requires exact inventory verification. Independent48 and full B05 remain open. [Evidence and limits](../data/reports/o4_response_holdout_c31_2026_12_18/camera-command-delivery/README.md).
+
 
 ## C31 first-applied role/source development audit
 

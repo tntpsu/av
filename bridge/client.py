@@ -575,6 +575,9 @@ class UnityBridgeClient:
     def get_latest_camera_and_vehicle_parallel(
         self,
         camera_id: str = "front_center",
+        *,
+        own_history_after_physics_s=None,
+        include_response_history=False,
     ) -> Tuple[
         Optional[Tuple[np.ndarray, float, Optional[int], Dict]],
         Optional[Dict],
@@ -591,8 +594,16 @@ class UnityBridgeClient:
         Returns:
             (frame_data, vehicle_state_dict, front_ready_mono_s, vehicle_ready_mono_s)
         """
+        if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
+            raise ValueError('Response history requires an explicit own-history cursor')
+        options = {}
+        if own_history_after_physics_s is not None:
+            options['own_history_after_physics_s'] = own_history_after_physics_s
+            if include_response_history:
+                options['include_response_history'] = True
+
         def _vehicle_worker() -> Tuple[Optional[Dict], float]:
-            d = self._sync_get_latest_vehicle_state(self._vehicle_parallel_session)
+            d = self._sync_get_latest_vehicle_state(self._vehicle_parallel_session, **options)
             return d, time.monotonic()
 
         fut = self._parallel_executor.submit(_vehicle_worker)

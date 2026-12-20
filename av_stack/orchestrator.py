@@ -4253,7 +4253,7 @@ class AVStack:
                         continue
                 elif not self._parallel_vehicle_state_fetch:
                     front_ready_mono_s = time.monotonic()
-                    vehicle_state_dict = self.bridge.get_latest_vehicle_state()
+                    vehicle_state_dict = self._fetch_camera_vehicle_state()
                     if vehicle_state_dict is None:
                         time.sleep(self.frame_interval)
                         continue
@@ -4413,11 +4413,39 @@ class AVStack:
             self.last_consumed_sync_packet_unity_frame = current_frame
         return int(skipped)
 
+    def _camera_early_history_options(self):
+        # Read an existing observer only. The first stationary datum still has
+        # its original owner; fetching inputs must never initialize/reset it.
+        estimator = getattr(self, '_camera_lane_estimator_instance', None)
+        if not _camera_lane_mode(self) or estimator is None or not estimator.sensors:
+            return {}
+        from av_stack.response_capture import request_options
+        return request_options(self, estimator.sensors[-1].time_s)
+
+    def _bind_camera_early_history(self, raw, options):
+        # One actual HTTP response, one camera cycle. Identity and source-clock
+        # pins prevent a later/replaced body from borrowing an older receipt.
+        self._camera_early_history_receipt = None
+        if options and isinstance(raw, dict) and isinstance(raw.get('_camera_own_sensor_history'), list):
+            self._camera_early_history_receipt = (raw, options['own_history_after_physics_s'],
+                raw.get('physicsClockJson'), raw.get('unityFrameCount'))
+
+    def _fetch_camera_vehicle_state(self):
+        options = self._camera_early_history_options()
+        raw = self.bridge.get_latest_vehicle_state(**options)
+        self._bind_camera_early_history(raw, options)
+        return raw
+
     def _fetch_legacy_ingest_inputs(self, *, include_vehicle: bool = False):
         if self._parallel_vehicle_state_fetch:
-            return self.bridge.get_latest_camera_and_vehicle_parallel()
+            options = self._camera_early_history_options()
+            result = self.bridge.get_latest_camera_and_vehicle_parallel(**options)
+            self._bind_camera_early_history(result[1], options)
+            return result
         frame_data = self.bridge.get_latest_camera_frame_with_metadata()
-        vehicle_state_dict = self.bridge.get_latest_vehicle_state() if include_vehicle else None
+        vehicle_state_dict = self._fetch_camera_vehicle_state() if include_vehicle else None
+        if not include_vehicle:
+            self._camera_early_history_receipt = None
         front_ready_mono_s = time.monotonic() if frame_data is not None else 0.0
         vehicle_ready_mono_s = time.monotonic() if vehicle_state_dict is not None else 0.0
         return frame_data, vehicle_state_dict, front_ready_mono_s, vehicle_ready_mono_s
@@ -5464,6 +5492,8 @@ class AVStack:
     def _camera_lane_recover_pre_frame_history(self, raw):
         """Close the previous-frame gap before ingesting the early frame itself."""
         from physics_clock_contract import parse_physics_clock
+        receipt = getattr(self, '_camera_early_history_receipt', None)
+        self._camera_early_history_receipt = None
         estimator = self._camera_lane_estimator()
         if not estimator.sensors:
             return 0  # preserve the registered initial datum/spawn owner
@@ -5474,8 +5504,16 @@ class AVStack:
         since = estimator.sensors[-1].time_s
         if current.clock.physics_time_s <= since:
             return 0
-        from av_stack.response_capture import request_options
-        response = self.bridge.get_latest_vehicle_state(**request_options(self,since))
+        response = None
+        if (isinstance(receipt, tuple) and len(receipt) == 4 and receipt[0] is raw and
+                type(receipt[1]) in (int, float) and np.isfinite(receipt[1]) and
+                0 <= receipt[1] <= since and receipt[2] == raw.get('physicsClockJson') and
+                receipt[3] == raw.get('unityFrameCount') and
+                isinstance(raw.get('_camera_own_sensor_history'), list)):
+            response = raw
+        if response is None:
+            from av_stack.response_capture import request_options
+            response = self.bridge.get_latest_vehicle_state(**request_options(self,since))
         if not isinstance(response, dict):
             return 0
         return self._camera_lane_admit_own_history(response, after_physics_s=since,
