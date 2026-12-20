@@ -4498,5 +4498,23 @@
     "prevention": "Exact original camera-to-native initialization binding, real recorder/reader integration, preserved legacy behavior, activity/registry/source negatives and explicit scorer-only provenance guard.",
     "detection_method": "Retained whole-drive source failure, full physical PASS and numeric/JSON per-row native initialization diagnosis.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-20",
+    "commit_summary": "Complete all eight frozen C31 awake/asleep designs with explicit scorer-only control revalidation",
+    "issue": "Original OFF auditing confused native actor initialization with command initialization; remaining screen-off checks and complete evidence publication were pending.",
+    "deduction_eliminated": "All eight targeted designs pass; six positives score318617future comparisons with zero violations. This does not issue independent model qualification or complete B05.",
+    "tracks_affected": [
+      "response_c31_design_behind_recovery / awake and asleep",
+      "response_c31_design_ahead_departure / awake and asleep",
+      "response_c31_design_coupled_keep / awake and asleep",
+      "matched no-request controls / awake and asleep"
+    ],
+    "root_cause": "Scorer startup assumption corrected separately from the frozen70e driving code; strict source-bound continuation preserves valid captures and original failed reports.",
+    "process_stage": "validation",
+    "process_sub": "validation/evidence-completion",
+    "prevention": "Prospective source-bound resume proof, four fresh unrun screen-off cases, exact-head local/CI readiness, complete raw hashes, immutable original verdicts and an explicit qualification boundary.",
+    "detection_method": "Actual serial simulator drives, original complete grading and separately bound control revalidation; all344compressed original artifacts verified against source bytes.",
+    "detection_delay_iterations": 0
   }
 ]

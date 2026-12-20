@@ -1,5 +1,7 @@
 # Driving behaviors and capability roadmap
 
+**Current prediction prerequisite (2026-12-20):** C31 completes all eight targeted awake/asleep design drives, with 318,617 future comparisons and zero violations on the unchanged tested runtime. The separate 36+12 independent model qualification and matching receipt remain required before response-aware traffic exits; B05 follower-hazard, multi-lane/curved preparation and full release remain open. [Completed design evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/eight-design-completion/README.md).
+
 Updated 2026-12-20. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
 **Active next slice:** Finish C31's original eight awake/asleep development drives on unchanged runtime70e. Three awake positive cases pass159,135future comparisons/zero violations; the physically passing OFF control retains a startup-registry audit failure. A separate scorer correction binds actual native initialization while preserving every original report and runtime/model/native source. Full analysis checks and explicit bound OFF revalidation precede the four unrun screen-off cases. Separate36+12independent qualification, matching receipt, actual traffic-exit integration and remainingB05release gates still precedeB06on-ramps. [C31 plan](../plans/response-holdout-c31-2026-12-18.md).
