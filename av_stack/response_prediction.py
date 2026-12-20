@@ -136,6 +136,49 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             from av_stack.coordination_recovery_worker import InitialRecoveryWorker
             self.recovery_worker=InitialRecoveryWorker()
 
+    def observe_active_receipt(self,raw,station_source,*,lane_count):
+        """Try scalar-only timers on a sensor-only callback; grant no forecast seed.
+
+        Initial activation, a changed indication or a releasing episode falls
+        back to the existing full camera observation. The common history owner
+        retains every original source, identity and continuity rejection.
+        """
+        history=self.response_history;old=history.last
+        states=history.responses
+        if (old is None or history.unavailable_reason is not None or history.active_target<0 or
+                len(states)!=3 or len({s.role for s in states.values()})!=1 or
+                not all(s.mode==mode and s.bounds==self.domain.bounds and s.episode and
+                    not s.release_requested and s.phase in (1,2,3) and s.role in (-1,1)
+                    for mode,s in states.items())):
+            return False
+        try:
+            if (type(station_source) is not ScalarStationReceipt or
+                    station_source.source_road_id!=self.route.topology.root_road_id or
+                    station_source.uncertainty_model!=self.route.estimator.inner.joint_settings.station_uncertainty_model or
+                    station_source.sigma_m!=self.route.estimator.localization_sigma_m):
+                return False
+            o=decode_active_continuation(raw,station_source,
+                actor_lanes=self.route.yield_runtime.lanes,lane_count=lane_count)
+            before,current=old.indication,o.indication
+            if (current.target_lane!=before.target_lane or current.side!=before.side or
+                    current.episode_start_s!=before.episode_start_s or current.change_time_s!=before.change_time_s or
+                    current.last_event_seq!=before.last_event_seq or current.dropped_before_seq!=before.dropped_before_seq or
+                    current.events!=before.events or current.origin!=before.origin or current.trace_session!=before.trace_session):
+                return False
+            history.continue_active(o)
+        except (ValueError,KeyError,TypeError,IndexError):
+            return False
+        stats=self.history_capture
+        stats['receipts']+=1;stats['accepted']+=1
+        stats['unique_body_epochs']+=int(o.time_s>old.time_s)
+        stats['active_continuations']=stats.get('active_continuations',0)+1
+        stats['sensor_only_active_receipts']=stats.get('sensor_only_active_receipts',0)+1
+        stats.update(last_source_time_s=o.time_s,last_source_unity_frame=o.unity_frame,last_error=None,
+            last_active_continuation=dict(schema='measured_active_response_continuation_v1',
+                time_s=o.time_s,unity_frame=o.unity_frame,station_source=asdict(station_source),
+                observed_lateral_state=False,forecast_authority=False))
+        return True
+
     def observe_source(self,raw,camera,*,lane_count,station_source=None):
         """Observe real buffered inputs, without stepping a speed or lane owner."""
         stats=self.history_capture;stats['receipts']+=1

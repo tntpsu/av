@@ -1,8 +1,8 @@
 # Driving behaviors and capability roadmap
 
-Updated 2026-12-17. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
+Updated 2026-12-20. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
-**Active next slice:** Independently bounded physical departure/continuation and reachable-return characterization. C26 all six actual-command and C27 all eight controlled-slowdown design cases now PASS awake/asleep, with zero original-envelope violations and every original physical/source/uncertainty gate. The retained interrupted comparison earns no credit; its separately preregistered disconnected acquisition passes. Independent response whole-drive qualification, response-aware exit integration and the remaining full B05 contract still precede B06 on-ramps. [Completed C27 design](../../data/reports/o4_response_preparation_c27_2026_12_17/completed-design/summary.json). C28 implements and checks the conditional geometric prerequisite; native bound/source admission remains pending. [C28 plan](../plans/response-departure-c28-2026-12-17.md).
+**Active next slice:** C31 independent response qualification before response-aware traffic exits. Current source746 passes full Mac/CI; its first fresh recovery has complete motion phases and zero scored prediction-envelope violations but fails primary-source future coverage at a real camera-quality outage. The new sensor-only receipt-work candidate retains camera/forecast gates and needs full current checks and all eight fresh awake/asleep designs. Separate frozen36+12independent whole drives, matching qualification, actual traffic-exit integration and remaining B05 release gates precede B06 on-ramps. [C31 plan](../plans/response-holdout-c31-2026-12-18.md).
 
 ## How work is selected
 

@@ -5468,7 +5468,7 @@ class AVStack:
         count = 0
         for epoch, own in sorted(rows, key=lambda row:(row[0],row[1]['unityFrameCount'])):
             if epoch <= cursor:
-                if epoch==cursor:observe_response(route,own,estimator,epoch)
+                if epoch==cursor:observe_response(route,own,estimator,epoch,sensor_only=True)
                 continue
             # Validate independent inputs before changing the odometer. The
             # actual station is still supplied by the existing localization owner.
@@ -5485,7 +5485,7 @@ class AVStack:
                 admitted = sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
                 added = estimator.add_sensor(admitted)
             count += int(added)
-            observe_response(route,own,estimator,admitted.time_s)
+            observe_response(route,own,estimator,admitted.time_s,sensor_only=True)
             cursor = admitted.time_s
         return count
 

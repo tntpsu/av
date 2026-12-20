@@ -236,7 +236,7 @@ class ExitRouteRuntime:
         _,sample=self.estimator.add_raw(raw);owner._camera_latest_sensor=sample
         if sensor_only:
             from av_stack.response_capture import observe
-            observe(self,raw,self.estimator,sample.time_s)
+            observe(self,raw,self.estimator,sample.time_s,sensor_only=True)
             # The early call only supplies causal history before inference.
             # No controller reads a prediction from this discarded return.
             return None

@@ -4468,5 +4468,20 @@
     "prevention": "Genuine joint-observer-to-passive-producer tests at rest and in motion, retaining camera-quality and clock/status negatives.",
     "detection_method": "Fresh whole-drive coverage failure, original numeric/JSON source audit and genuine joint observer reproducer.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-20",
+    "commit_summary": "Avoid repeated lateral estimation for sensor-only unchanged active response receipts",
+    "issue": "The first recovery source loses two future samples at a genuine camera heading-allocation outage; repeated lateral snapshot work occurs during active scalar/native receipt fan-out.",
+    "deduction_eliminated": "Candidate efficiency change only; original NOT_MET retained, whole-drive improvement and fresh corrected evidence pending.",
+    "tracks_affected": [
+      "response_c31_design_behind_recovery / awake"
+    ],
+    "root_cause": "Sensor-only timer tracking repeatedly invokes the full joint lateral snapshot even though already-witnessed unchanged response timers need no lateral geometry; paired component work is 4.574024 versus 0.130522 ms per receipt.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/unnecessary-work",
+    "prevention": "Explicit sensor-only callback boundary, original full-camera fallback for transitions, exact three-mode timer comparison, camera rejoin and strict source negatives.",
+    "detection_method": "Original numeric/JSON whole-drive camera-domain diagnosis, canonical cadence attribution and isolated genuine-estimator paired component timing.",
+    "detection_delay_iterations": 0
   }
 ]
