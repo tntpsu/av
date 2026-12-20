@@ -1,0 +1,29 @@
+{
+  "status": "LOCAL_CODE_CHECKS_PASS",
+  "head_sha": "f527385e679a68620e75eac20c744dbc68336f97",
+  "full_python": {
+    "passed": 8166,
+    "skipped": 20,
+    "xfailed": 8,
+    "failures": 0,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-refinement-20261216/full-python-r1.log"
+  },
+  "restored_report_checks": {
+    "passed": 4,
+    "reason": "Report directory materialized by metadata commit after full suite started; rerun unchanged"
+  },
+  "effective_original_skips": 16,
+  "scoring_comfort_passed": 66,
+  "isolated_timing": {
+    "passed": 4,
+    "xpassed": 1
+  },
+  "capture_helper_guards": 28,
+  "affected_checks": 187,
+  "native_tests": {
+    "fresh": false,
+    "reused_under_complete_input_hash_equality": 143
+  },
+  "native_qualification": false,
+  "exit_authority": false
+}

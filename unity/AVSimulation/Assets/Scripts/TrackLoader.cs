@@ -134,6 +134,8 @@ public static class TrackLoader
                         line.StartsWith("lane_width_m:") ||
                         line.StartsWith("ego_lane:") ||
                         line.StartsWith("lane_change_permitted:") ||
+                        line.StartsWith("driver_signal_probe_lane:") ||
+                        line.StartsWith("driver_signal_probe_station_m:") ||
                         line.StartsWith("lane_line_width:") ||
                         line.StartsWith("sample_spacing:") ||
                         line.StartsWith("start_distance:") ||   // top-level (no _m suffix)
@@ -344,6 +346,12 @@ public static class TrackLoader
             case "ego_lane":
                 if (int.TryParse(value.Trim(), out int el)) config.egoLane = el;
                 break;
+            case "driver_signal_probe_lane":
+                if (!int.TryParse(value.Trim(), out config.driverSignalProbeLane)) throw new ArgumentException("Invalid signal probe lane");
+                break;
+            case "driver_signal_probe_station_m":
+                if (!TryParseFloat(value, out config.driverSignalProbeStationM)) throw new ArgumentException("Invalid signal probe station");
+                break;
             case "lane_change_permitted":
                 config.laneChangePermitted = value.Trim().ToLowerInvariant().StartsWith("t") || value.Trim() == "1";
                 break;
@@ -456,6 +464,25 @@ public static class TrackLoader
                 break;
             case "vehicle_type":
                 lv.vehicleType = value.Trim().Trim('"').ToLowerInvariant();
+                break;
+            case "gap_response_mode":
+                lv.gapResponseMode = Unquote(value).ToLowerInvariant();
+                DriverGapResponse.ParseMode(lv.gapResponseMode);
+                break;
+            case "gap_response_delta_speed_mps":
+                if (!TryParseFloat(value, out lv.gapResponseDeltaSpeedMps)) throw new ArgumentException("Invalid gap response delta");
+                break;
+            case "gap_response_delay_s":
+                if (!TryParseFloat(value, out lv.gapResponseDelayS)) throw new ArgumentException("Invalid gap response delay");
+                break;
+            case "gap_response_rate_mps2":
+                if (!TryParseFloat(value, out lv.gapResponseRateMps2)) throw new ArgumentException("Invalid gap response rate");
+                break;
+            case "gap_response_jerk_mps3":
+                if (!TryParseFloat(value, out lv.gapResponseJerkMps3)) throw new ArgumentException("Invalid gap response jerk");
+                break;
+            case "gap_response_range_m":
+                if (!TryParseFloat(value, out lv.gapResponseRangeM)) throw new ArgumentException("Invalid gap response range");
                 break;
             case "reaction":        // T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): scripted | idm
                 lv.reaction = value.Trim().Trim('"').ToLowerInvariant();

@@ -1,0 +1,125 @@
+{
+  "status": "PASS",
+  "purpose": "Local code checks only; no new native qualification credit",
+  "full_python": {
+    "passed": 7797,
+    "skipped": 16,
+    "xfail": 8,
+    "solve_timing_excluded": true
+  },
+  "affected_passed": 91,
+  "new_radar_cases": 9,
+  "isolated_timing": {
+    "passed": 4,
+    "existing_xpass": 1
+  },
+  "scoring_comfort_passed": 66,
+  "preparation_guards_passed": 8,
+  "native": {
+    "reused_passes": 49,
+    "all_129_dependencies_equal": true,
+    "independent_app_files": 189
+  },
+  "ssd_hdf_roundtrip_bytes": 8390656,
+  "first_full_run": {
+    "passed": 7521,
+    "skipped": 287,
+    "xfailed": 8,
+    "qualification_credit": false,
+    "reason": "Missing golden fixture links in new checkout; all 324 existing read-only links and tracked improvement log restored before second run"
+  },
+  "interrupted_serial_run": {
+    "passed": 6222,
+    "skipped": 7,
+    "xfailed": 9,
+    "status": "INTERRUPTED",
+    "qualification_credit": false,
+    "reason": "Accidentally serial command corrected to the standard four-worker untimed suite; original retained; no native attempt"
+  },
+  "model_status": "PENDING",
+  "enabled_status": "UNRUN",
+  "production_promoted": false,
+  "logs": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/radar-before.log",
+      "original_sha256": "529738b80577544ad470e86658146e323bfa2651b547e6429fc203537b551d43",
+      "published": "radar-before.log",
+      "published_sha256": "529738b80577544ad470e86658146e323bfa2651b547e6429fc203537b551d43",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/affected-r1.log",
+      "original_sha256": "4204fe186819616acdbf605e56de51ce427baebf4045daba7a964e7820711fed",
+      "published": "affected-r1.log",
+      "published_sha256": "4204fe186819616acdbf605e56de51ce427baebf4045daba7a964e7820711fed",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/affected-r2.log",
+      "original_sha256": "eb9a9564242aad8834375b231fa7e7913e0813e255d86c06934a16afe2c7d053",
+      "published": "affected-r2.log",
+      "published_sha256": "eb9a9564242aad8834375b231fa7e7913e0813e255d86c06934a16afe2c7d053",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/full-python-r1.log",
+      "original_sha256": "e2844431e1a0a72d996fc944f4ad1e22ee11800263d3042f58368b7996d01921",
+      "published": "full-python-r1.log",
+      "published_sha256": "e2844431e1a0a72d996fc944f4ad1e22ee11800263d3042f58368b7996d01921",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/full-python-r2.log",
+      "original_sha256": "1b792c16a59e443fbbc30dc15f494e309ccfd1f45eb19a54213a8935eea09a7d",
+      "published": "full-python-r2.log",
+      "published_sha256": "be15a38f8f443fdcaeed44db2d80457dfd06155a9a8acb1ef6a327782fec5d12",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/full-python-r3.log",
+      "original_sha256": "e442df951203fb321f4964b98ded35267159998e7de59d307211a6e943db7287",
+      "published": "full-python-r3.log",
+      "published_sha256": "e442df951203fb321f4964b98ded35267159998e7de59d307211a6e943db7287",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/isolated-timing-r1.log",
+      "original_sha256": "842b972a360189641af23d2e6a618603b4076ee217280031502316c8c634f8c9",
+      "published": "isolated-timing-r1.log",
+      "published_sha256": "842b972a360189641af23d2e6a618603b4076ee217280031502316c8c634f8c9",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/scoring-comfort-r1.log",
+      "original_sha256": "dd61cfd820d476fab2e736d1f26f1daee9844cf6bba7652e5c74c2b59431308b",
+      "published": "scoring-comfort-r1.log",
+      "published_sha256": "dd61cfd820d476fab2e736d1f26f1daee9844cf6bba7652e5c74c2b59431308b",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/audit-native-setup.log",
+      "original_sha256": "23de069d666e1c46ac4c9bbd3891592522ae4ef3c4bf5e02252276814eec52ea",
+      "published": "audit-native-setup.log",
+      "published_sha256": "23de069d666e1c46ac4c9bbd3891592522ae4ef3c4bf5e02252276814eec52ea",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/preparation-guards.log",
+      "original_sha256": "1aa0e443d6a2862389f7bee3ed0eda88e529d0c587a357ebc29f39d56207d12e",
+      "published": "preparation-guards.log",
+      "published_sha256": "1aa0e443d6a2862389f7bee3ed0eda88e529d0c587a357ebc29f39d56207d12e",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/verify-ssd-setup.log",
+      "original_sha256": "69254d232042daeace677013bbd6296f3b9c71bb5f659f667a2cfbe1b200e069",
+      "published": "verify-ssd-setup.log",
+      "published_sha256": "69254d232042daeace677013bbd6296f3b9c71bb5f659f667a2cfbe1b200e069",
+      "transformation": "ANSI rendering codes and trailing whitespace only; original retained"
+    }
+  ],
+  "source_sha256": {
+    "behavior/coordinated_prediction.py": "ccfa36a6c50b7c7dfa58a047cb683b1f7f73b35209b1c1432082d0bd63a9bd5d",
+    "tests/test_coordinated_radar_visibility.py": "83d67ad02bf7211e689831605793e0755c7347df5e46251922096492ec6714a2"
+  }
+}

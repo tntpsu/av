@@ -1,0 +1,12 @@
+{
+  "schema": "original_off_history_diagnostic_v1",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-no-change-20261219/recordings/recording_20261219_133339.h5",
+    "sha256": "f111242fd9d67b44b07ff9042cea0a7e953072fa17aec88eb28a89a22ce8938c"
+  },
+  "rows": 1080,
+  "missing_native_indication_rows": 1080,
+  "missing_at_or_after_original_60s_prefix": 19,
+  "original_raw_unchanged": true,
+  "qualification_credit": false
+}

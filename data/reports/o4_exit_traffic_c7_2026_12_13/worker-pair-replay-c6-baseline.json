@@ -1,0 +1,312 @@
+{
+  "status": "PASS",
+  "scope": "Trusted saved-input exact parity and caller scheduling only; no native or qualification credit",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c6-20261213/enabled-exit-20261213-c6/awake_enabled/recordings/recording_20261213_220135.h5",
+    "sha256": "4871a8c40daf8c576ecd5f4f38087955f2d8145edb81ac4824d84faa62534b76"
+  },
+  "source_snapshots": 20,
+  "passing_snapshots": 4,
+  "all_original_primary_recovery_results_equal": true,
+  "all_source_inputs_unmodified": true,
+  "cases": [
+    {
+      "frame": 357,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 393,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 416,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 437,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 459,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 482,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 508,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 532,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 555,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 575,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 595,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 615,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 635,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 654,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 674,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 688,
+      "result": "blocked",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 696,
+      "result": "conditional_pass",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 698,
+      "result": "conditional_pass",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 703,
+      "result": "conditional_pass",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    },
+    {
+      "frame": 715,
+      "result": "conditional_pass",
+      "exact_original_results_equal": true,
+      "live_owner_unchanged": true
+    }
+  ],
+  "timings": [
+    {
+      "frame": 696,
+      "mode": "primary_on_caller",
+      "wall_ms": 46.25337477773428,
+      "helper_thread_largest_gap_ms": 1.7584161832928658,
+      "helper_thread_pulses": 29
+    },
+    {
+      "frame": 696,
+      "mode": "primary_on_caller",
+      "wall_ms": 46.67179100215435,
+      "helper_thread_largest_gap_ms": 1.735917292535305,
+      "helper_thread_pulses": 29
+    },
+    {
+      "frame": 696,
+      "mode": "primary_on_caller",
+      "wall_ms": 48.36999997496605,
+      "helper_thread_largest_gap_ms": 1.7450004816055298,
+      "helper_thread_pulses": 29
+    },
+    {
+      "frame": 696,
+      "mode": "both_on_workers",
+      "wall_ms": 47.13604226708412,
+      "helper_thread_largest_gap_ms": 1.5443749725818634,
+      "helper_thread_pulses": 31
+    },
+    {
+      "frame": 696,
+      "mode": "both_on_workers",
+      "wall_ms": 47.4227499216795,
+      "helper_thread_largest_gap_ms": 1.5150001272559166,
+      "helper_thread_pulses": 31
+    },
+    {
+      "frame": 696,
+      "mode": "both_on_workers",
+      "wall_ms": 47.54291754215956,
+      "helper_thread_largest_gap_ms": 1.5167919918894768,
+      "helper_thread_pulses": 31
+    },
+    {
+      "frame": 698,
+      "mode": "primary_on_caller",
+      "wall_ms": 47.12675046175718,
+      "helper_thread_largest_gap_ms": 1.7374176532030106,
+      "helper_thread_pulses": 29
+    },
+    {
+      "frame": 698,
+      "mode": "primary_on_caller",
+      "wall_ms": 46.98662459850311,
+      "helper_thread_largest_gap_ms": 1.879916526377201,
+      "helper_thread_pulses": 29
+    },
+    {
+      "frame": 698,
+      "mode": "primary_on_caller",
+      "wall_ms": 47.13841620832682,
+      "helper_thread_largest_gap_ms": 1.815582625567913,
+      "helper_thread_pulses": 29
+    },
+    {
+      "frame": 698,
+      "mode": "both_on_workers",
+      "wall_ms": 48.21608308702707,
+      "helper_thread_largest_gap_ms": 1.5152078121900558,
+      "helper_thread_pulses": 31
+    },
+    {
+      "frame": 698,
+      "mode": "both_on_workers",
+      "wall_ms": 47.15858306735754,
+      "helper_thread_largest_gap_ms": 1.5355832874774933,
+      "helper_thread_pulses": 31
+    },
+    {
+      "frame": 698,
+      "mode": "both_on_workers",
+      "wall_ms": 47.96445835381746,
+      "helper_thread_largest_gap_ms": 1.5439996495842934,
+      "helper_thread_pulses": 31
+    },
+    {
+      "frame": 703,
+      "mode": "primary_on_caller",
+      "wall_ms": 46.869708225131035,
+      "helper_thread_largest_gap_ms": 1.8512094393372536,
+      "helper_thread_pulses": 28
+    },
+    {
+      "frame": 703,
+      "mode": "primary_on_caller",
+      "wall_ms": 46.529458835721016,
+      "helper_thread_largest_gap_ms": 1.7311247065663338,
+      "helper_thread_pulses": 29
+    },
+    {
+      "frame": 703,
+      "mode": "primary_on_caller",
+      "wall_ms": 46.99695762246847,
+      "helper_thread_largest_gap_ms": 1.8513333052396774,
+      "helper_thread_pulses": 29
+    },
+    {
+      "frame": 703,
+      "mode": "both_on_workers",
+      "wall_ms": 49.39574934542179,
+      "helper_thread_largest_gap_ms": 1.5447502955794334,
+      "helper_thread_pulses": 32
+    },
+    {
+      "frame": 703,
+      "mode": "both_on_workers",
+      "wall_ms": 48.343208618462086,
+      "helper_thread_largest_gap_ms": 1.5126662328839302,
+      "helper_thread_pulses": 32
+    },
+    {
+      "frame": 703,
+      "mode": "both_on_workers",
+      "wall_ms": 58.047374710440636,
+      "helper_thread_largest_gap_ms": 1.5160422772169113,
+      "helper_thread_pulses": 38
+    },
+    {
+      "frame": 715,
+      "mode": "primary_on_caller",
+      "wall_ms": 46.81216739118099,
+      "helper_thread_largest_gap_ms": 1.7350409179925919,
+      "helper_thread_pulses": 29
+    },
+    {
+      "frame": 715,
+      "mode": "primary_on_caller",
+      "wall_ms": 46.69133294373751,
+      "helper_thread_largest_gap_ms": 1.942249946296215,
+      "helper_thread_pulses": 28
+    },
+    {
+      "frame": 715,
+      "mode": "primary_on_caller",
+      "wall_ms": 55.941750295460224,
+      "helper_thread_largest_gap_ms": 1.7721671611070633,
+      "helper_thread_pulses": 35
+    },
+    {
+      "frame": 715,
+      "mode": "both_on_workers",
+      "wall_ms": 47.5144162774086,
+      "helper_thread_largest_gap_ms": 1.513209193944931,
+      "helper_thread_pulses": 31
+    },
+    {
+      "frame": 715,
+      "mode": "both_on_workers",
+      "wall_ms": 47.0210425555706,
+      "helper_thread_largest_gap_ms": 1.5151668339967728,
+      "helper_thread_pulses": 31
+    },
+    {
+      "frame": 715,
+      "mode": "both_on_workers",
+      "wall_ms": 47.193833626806736,
+      "helper_thread_largest_gap_ms": 1.5480415895581245,
+      "helper_thread_pulses": 31
+    }
+  ],
+  "primary_on_caller": {
+    "median_wall_ms": 46.928166411817074,
+    "median_helper_largest_gap_ms": 1.7652916721999645
+  },
+  "both_on_workers": {
+    "median_wall_ms": 47.52866690978408,
+    "median_helper_largest_gap_ms": 1.516417134553194
+  }
+}

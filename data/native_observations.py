@@ -1,0 +1,69 @@
+"""Lossless, non-authoritative observations from original bridge receipts.
+
+The opt-in history consists only of states already received from Unity. It
+neither creates camera frames nor supplies data to a planner or controller.
+"""
+from copy import deepcopy
+from dataclasses import dataclass
+import json
+import math
+
+LEGACY_POLICY = 'recorded_vehicle_get_receipts_v2'
+LEGACY_SCHEMA = 'recorded_native_vehicle_receipt_v2'
+POLICY = 'recorded_vehicle_get_and_post_history_v3'
+SCHEMA = 'recorded_native_vehicle_receipt_v3'
+SUPPORTED_POLICIES = (LEGACY_POLICY, POLICY)
+HISTORY_KEY = '_native_observation_receive_history'
+HISTORY_SCHEMA = 'original_bridge_vehicle_receive_history_v1'
+HISTORY_CAPACITY = 600
+FIELDS = (
+    'unityFrameCount', 'physicsClockJson', 'position', 'rotation', 'velocity', 'speed',
+    'trafficActorStationM', 'trafficActorSpeedMps',
+    'trafficActorDesiredSpeedMps', 'trafficActorDesiredSpeedInitialized',
+    'trafficActorIdmAccelMps2', 'trafficActorLeaderKind',
+    'trafficActorReaction', 'egoAppliedIndicationJson', 'responseDepartureExperimentJson',
+    'trafficDriverResponseObservationJson', 'trafficDriverResponseAuditJson',
+)
+
+
+def snapshot(raw):
+    return ({name: deepcopy(raw.get(name)) for name in FIELDS}
+            if isinstance(raw, dict) else {'invalid_root': deepcopy(raw)})
+
+
+def receive_history(states, latest, after_physics_s):
+    """Copy original queue values in receive order; retain malformed sources.
+
+    The latest response fixes the upper epoch. Invalid clocks are retained for
+    strict offline rejection instead of being repaired or quietly discarded.
+    """
+    if type(after_physics_s) not in (int, float) or not math.isfinite(after_physics_s) or after_physics_s < 0:
+        raise ValueError('Native observation cursor must be a finite nonnegative physics epoch')
+    try:
+        through=json.loads(latest['physicsClockJson'])['physics_time_s']
+    except (ValueError,KeyError,TypeError):through=None
+    rows=[]
+    for state in states:
+        try:
+            epoch=json.loads(state['physicsClockJson'])['physics_time_s']
+        except (ValueError,KeyError,TypeError):epoch=None
+        if (type(epoch) not in (int,float) or not math.isfinite(epoch)
+                or epoch>after_physics_s):
+            rows.append(snapshot(state))
+    if len(rows)>HISTORY_CAPACITY:raise ValueError('Original bounded receive queue required')
+    return dict(schema=HISTORY_SCHEMA,source='bridge_vehicle_state_receive_queue',capacity=HISTORY_CAPACITY,
+        after_physics_s=after_physics_s,through_physics_s=through,
+        through_unity_frame_count=latest.get('unityFrameCount'),rows=rows)
+
+
+@dataclass(frozen=True)
+class NativeObservationBatch:
+    packets: tuple[str, ...]
+
+
+def encode_receipt(raw, sequence, received_monotonic_ns):
+    """Copy actual values before caller mutation; preserve invalid input."""
+    history=deepcopy(raw.get(HISTORY_KEY)) if isinstance(raw,dict) else None
+    return json.dumps(dict(schema=SCHEMA,receipt_seq=sequence,
+        received_monotonic_ns=received_monotonic_ns,capture_site='vehicle_state_latest_http_response',
+        packet=snapshot(raw),native_post_history=history),separators=(',', ':'),allow_nan=True)
