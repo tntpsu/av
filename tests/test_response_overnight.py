@@ -102,6 +102,7 @@ def test_pending_failed_partial_or_different_tree_ci_cannot_release_capture(muta
 def campaign(tmp_path,monkeypatch):
     from tools import response_independent_inputs as inputs,response_holdout_registration as registration
     from tools import response_holdout_qualification as qualification,response_native_capture as capture
+    from tools import response_launch_agent
     out=tmp_path/'control';out.mkdir();root=tmp_path/'captures'
     cells=[dict(id='synthetic_'+str(i),regime='asleep',collection=dict()) for i in range(48)]
     plan=dict(cells=cells,source_sha256={})
@@ -113,6 +114,7 @@ def campaign(tmp_path,monkeypatch):
         capture_root=str(root),qualification_root=str(tmp_path/'qualified'))
     path=tmp_path/'campaign.json';path.write_text(json.dumps(value))
     monkeypatch.setattr(runner,'require_source',lambda _:None)
+    monkeypatch.setattr(response_launch_agent,'verify_agent',lambda *a:None)
     monkeypatch.setattr(runner,'poll_ci',lambda *a:local)
     monkeypatch.setattr(runner,'readiness',lambda *a:local)
     monkeypatch.setattr(runner,'capture_window',lambda *a:True)
@@ -132,6 +134,16 @@ def campaign(tmp_path,monkeypatch):
     monkeypatch.setattr(capture,'require_space',lambda *a:None)
     monkeypatch.setattr(capture,'execution_contract',lambda *a:dict(reservation_bytes=4*1024**3))
     return path,out,root,value
+
+
+def test_invalid_service_profile_cannot_reach_ci_or_capture(campaign,monkeypatch):
+    from tools import response_launch_agent
+    path,out,_,_=campaign
+    def reject(*args):raise ValueError('Actual interactive profile required')
+    monkeypatch.setattr(response_launch_agent,'verify_agent',reject)
+    monkeypatch.setattr(runner,'poll_ci',lambda *a:pytest.fail('Profile gate bypassed'))
+    with pytest.raises(ValueError,match='interactive profile'):runner.run_campaign(path,sha(path))
+    assert not (out/'registration.json').exists()
 
 
 def test_first_failed_stage_stops_without_retry_or_later_captures(campaign,monkeypatch):

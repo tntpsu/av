@@ -355,6 +355,19 @@ def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,a
     if environment!=launch_environment(cell,execution,duration,expected_command)[1]:
         raise ValueError('Actual public capture environment differs from original duration/permission/source inputs')
     start=_time(r['started_at']);finish=_time(r['finished_at'])
+    if cell['regime']=='asleep':
+        from tools.response_display_bootstrap import verify_witness,verify_recording_start
+        expected_path=Path(entry['receipt_path']).parent/'display-startup.json'
+        item=r.get('display_startup',{})
+        if item.get('path')!=str(expected_path) or file_sha(expected_path)!=item.get('sha256'):
+            raise ValueError('Original pre-controller sleeping-display receipt required')
+        witness=_json(expected_path.read_bytes())
+        stamp,_=verify_witness(witness,expected_helper_sha256=file_sha(ROOT/'tools/response_display_bootstrap.py'))
+        if stamp!=start:raise ValueError('Capture must start at its original sleeping-display witness')
+        verify_recording_start(path,witness)
+        history=r.get('startup_display_events',{})
+        if history.get('path')!=str(expected_path.parent/'startup-display-events.json') or file_sha(history['path'])!=history.get('sha256'):
+            raise ValueError('Original separate native-startup power history required')
     wakes,interactions=display_events(Path(r['display_events']['path']).read_text(),start,finish)
     if (interactions or cell['regime']=='asleep' and (wakes or active_remote(Path(r['power_before']['path']).read_text()))
             or r.get('physical_display_wakes')!=wakes or r.get('external_display_interactions')!=interactions):

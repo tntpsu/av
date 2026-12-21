@@ -107,6 +107,8 @@ def launch_command(registration,cell,entry,execution,duration):
         raise ValueError('Unknown prospectively bound native observation policy')
     if case.get('native_observation_policy')==NATIVE_OBSERVATION_POLICY:
         command.append('--record-native-observations')
+    if cell['regime']=='asleep':
+        command.extend(['--capture-display-startup-receipt',str(Path(entry['receipt_path']).parent/'display-startup.json')])
     return ['caffeinate',*(['-d','-u','-i'] if cell['regime']=='awake' else ['-i']),*command]
 
 
@@ -243,8 +245,12 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     write(out/'command.json',command);write(out/'environment.json',public)
     write(out/'storage-admission.json',dict(snapshot,reservation_bytes=budget))
     if not fits_window(now(),duration+600):raise RuntimeError('Preparation exhausted the complete protected-job reservation')
-    if cell['regime']=='asleep':subprocess.run(['pmset','displaysleepnow'],check=True);time.sleep(2)
-    power(out,'before');start=now();monotonic_start=time.monotonic();proc=None;reason=None;interruptions=[]
+    # Awake native startup is outside the sleeping capture interval. The shell
+    # waits for the owned player/camera, sleeps the displays, writes the witness,
+    # and only THEN starts the controller and recorder. No recorded rows are cut.
+    power(out,'bootstrap' if cell['regime']=='asleep' else 'before')
+    launcher_start=now();start=launcher_start;monotonic_start=time.monotonic();proc=None;reason=None;interruptions=[]
+    startup_failure=None;startup=None;startup_ref=None
     previous={sig:signal.signal(sig,lambda signum,frame:interruptions.append(signum)) for sig in (signal.SIGINT,signal.SIGTERM)}
     try:
         with (out/'launch.log').open('x') as log:
@@ -262,14 +268,33 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
             if proc.poll() is not None and reason is None:reason='owned_children_outlived_launcher'
             stop_owned(proc)
         for sig,handler in previous.items():signal.signal(sig,handler)
-        finish=now();wall=time.monotonic()-monotonic_start
+        finish=now();monotonic_finish=time.monotonic();wall=monotonic_finish-monotonic_start
+        if cell['regime']=='asleep':
+            try:
+                from tools.response_display_bootstrap import verify_witness
+                startup=json.loads((out/'display-startup.json').read_bytes())
+                stamp,mono=verify_witness(startup,expected_helper_sha256=sha(ROOT/'tools/response_display_bootstrap.py'))
+                if not launcher_start<=stamp<=finish or not monotonic_start<=mono<=monotonic_finish:
+                    raise ValueError('Sleeping capture startup is outside the owned launcher interval')
+                start=stamp.astimezone(ZoneInfo('America/New_York'));wall=monotonic_finish-mono
+                startup_ref=ref(out/'display-startup.json')
+            except (OSError,ValueError,TypeError,KeyError) as error:
+                startup_failure='display_startup_invalid:'+str(error)
+            for kind in ('power','display'):
+                before=out/(kind+'-before.txt')
+                if not before.exists():shutil.copyfile(out/(kind+'-bootstrap.txt'),before)
         write(control/(cell_id+'-process-finished.json'),dict(case_id=cell_id,registration_sha256=registration_sha256,
             started_at=start.isoformat(),finished_at=finish.isoformat(),process_exit_code=None if proc is None else proc.returncode,
+            launcher_started_at=launcher_start.isoformat(),display_startup_failure=startup_failure,
             stop_reason=reason,requested_duration_s=duration,observed_wall_duration_s=wall))
     power(out,'after')
     events=subprocess.check_output(['pmset','-g','log'],text=True)
     wakes,interactions=display_events(events,start,finish)
     (out/'display-events.txt').write_text('\n'.join(wakes+interactions)+'\n')
+    startup_wakes,startup_interactions=display_events(events,launcher_start,start)
+    write(out/'startup-display-events.json',dict(launcher_started_at=launcher_start.isoformat(),
+        capture_started_at=start.isoformat(),wakes=startup_wakes,interactions=startup_interactions,
+        controller_and_recording_started_after_startup=True))
     player_log=Path.home()/'Library/Logs/DefaultCompany/AVSimulation/Player.log'
     if player_log.is_file():shutil.copyfile(player_log,out/'player.log')
     # Retain the exact bridge/client diagnostics before the next owned run can
@@ -284,6 +309,7 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     failures=[]
     if proc is None or proc.returncode!=0:failures.append('launch_exit')
     if reason:failures.append(reason)
+    if startup_failure:failures.append(startup_failure)
     if len(records)!=1:failures.append('exactly_one_original_whole_recording')
     if interactions:failures.append('external_display_interaction')
     if cell['regime']=='asleep' and wakes:failures.append('physical_display_woke')
@@ -297,6 +323,10 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
             provenance=json.loads(f.attrs.get('metadata','{}')).get('recording_provenance',{})
             run_reason=provenance.get('run_end_reason')
             if provenance.get('duration_target_s')!=duration or run_reason!='duration':failures.append('original_duration_provenance')
+        if cell['regime']=='asleep' and startup is not None:
+            from tools.response_display_bootstrap import verify_recording_start
+            try:verify_recording_start(records[0],startup)
+            except (OSError,ValueError,KeyError,TypeError) as error:failures.append('pre_bootstrap_recording:'+str(error))
     receipt=dict(schema='driver_response_whole_drive_acquisition_v1',partition=registration['partition'],case_id=cell_id,
         registration_sha256=registration_sha256,acquisition_contract_sha256=acquisition_sha256,
         prospective_case_sha256=cell['validation_case']['sha256'],
@@ -308,6 +338,9 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
         storage_admission=ref(out/'storage-admission.json'),storage_completion=ref(out/'storage-completion.json'),
         acquisition_valid=not failures,failures=failures,physical_display_wakes=wakes,external_display_interactions=interactions,
         qualifying_full_milestone=False)
+    if cell['regime']=='asleep':
+        receipt.update(display_startup=startup_ref,startup_display_events=ref(out/'startup-display-events.json'),
+            launcher_started_at=launcher_start.isoformat())
     if len(records)==1:original_recording(entry,receipt)
     write(entry['receipt_path'],receipt)
     print(json.dumps(dict(case_id=cell_id,acquisition_valid=not failures,failures=failures)),flush=True)

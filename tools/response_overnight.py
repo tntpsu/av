@@ -203,6 +203,8 @@ def run_campaign(campaign_path,campaign_sha):
     if (campaign.get('schema')!='response_independent_overnight_campaign_v1' or campaign.get('case_count')!=48
             or campaign.get('source_root')!=str(ROOT) or campaign.get('capture_cutoff_hour') not in range(6,13)):
         raise ValueError('Complete source-bound independent overnight campaign required')
+    from tools.response_launch_agent import verify_agent
+    verify_agent(campaign,campaign_path,campaign_sha)
     read_ref(campaign['draft']);read_ref(campaign['local_checks'])
     out=Path(campaign['control_root']);out.mkdir(parents=True,exist_ok=True)
     with worker_lock(out/'worker.lock'):
@@ -241,6 +243,7 @@ def run_campaign(campaign_path,campaign_sha):
                         event(out,'WAITING_FOR_CAPTURE_WINDOW_OR_AVAILABLE_HOST',next_case=cell['id'],completed=len(list(completed.glob('*.json'))));time.sleep(30);continue
                     with nightly_lock() as acquired:
                         if not acquired:time.sleep(30);continue
+                        verify_agent(campaign,campaign_path,campaign_sha)
                         # Recheck after obtaining the shared lock and before launch.
                         if not capture_window(local_now(),campaign['capture_cutoff_hour']):continue
                         check_pins(plan['source_sha256'])

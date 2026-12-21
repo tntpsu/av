@@ -2,11 +2,24 @@
 from copy import deepcopy
 from datetime import datetime,timezone
 from pathlib import Path
-import json
+import json,re
 from tools.response_design_inputs import sha,write,pin,save,git,read_ref,verify_readiness
 
 ROOT=Path(__file__).resolve().parents[1]
 DRAFT_SCHEMA='driver_response_independent_draft_v1'
+
+
+def prospective_cases(manifest,case_prefix=None):
+    """New disjoint case IDs may reuse unchanged physical world assets."""
+    rows=deepcopy(manifest['cases'])
+    if case_prefix is not None:
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{2,100}',case_prefix):
+            raise ValueError('Unique simple prospective independent case prefix required')
+        for row in rows:
+            row['id']=case_prefix+'_'+row['coverage_key']['regime']+'_'+row['scene_key']
+    if len(rows)!=48 or len({r['id'] for r in rows})!=48:
+        raise ValueError('All48 distinct prospective independent case IDs required')
+    return rows
 
 
 def verify_world_preflights(manifest_path,native_path,feasibility_path):
@@ -110,7 +123,7 @@ def assemble_independent_case(folder,cid,regime,spec,assets,domain_ref,scope,com
         producer_model_identity=model_identity(cfg),collection=dict(coupled=coupled,execution=execution)),cfg
 
 
-def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,native_directory,checkpoint,ledger,*,reservation_bytes=4*1024**3):
+def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,native_directory,checkpoint,ledger,*,reservation_bytes=4*1024**3,case_prefix=None):
     from tools.response_native_capture import exclusive_host
     from av_stack.config import load_config
     from behavior.coordination_evidence import digest,production_model_config,production_model_identity
@@ -123,9 +136,10 @@ def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,n
     if str(Path(__file__).resolve()) not in closure or git('status','--porcelain') or any(sha(p)!=h for p,h in closure.items()):
         raise ValueError('Commit and freeze complete actual independent assembler source first')
     worlds,native_check,feasible=verify_world_preflights(world_manifest,native_preflight,feasibility)
+    cases=prospective_cases(worlds,case_prefix)
     base=json.loads(Path(base_plan).read_bytes());ledger_value=json.loads(Path(ledger).read_bytes())
     if (ledger_value.get('schema')!='response_development_ledger_v1' or not ledger_value.get('case_ids')
-            or not ledger_value.get('recording_sha256') or set(c['id'] for c in worlds['cases'])&set(ledger_value['case_ids'])):
+            or not ledger_value.get('recording_sha256') or set(c['id'] for c in cases)&set(ledger_value['case_ids'])):
         raise ValueError('Complete development-disjoint original ledger required')
     native=Path(native_directory).resolve();player_path=native/'private-player-receipt.json';process_path=native/'process-receipt.json';probe_path=native/'native-operating-probe.json'
     player=json.loads(player_path.read_bytes());process=json.loads(process_path.read_bytes());pins=dict(closure)
@@ -170,7 +184,7 @@ def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,n
         minimum_nearby_fraction=0,minimum_moving_preparation_s=10,minimum_responding_actors=0,
         minimum_response_duration_s=.5,speed_response_mps=.25,minimum_response_decel_mps2=.05,require_idm=True)
     # Fixed prospective order: finish the screen-off cases before screen-on.
-    for item in sorted(worlds['cases'],key=lambda c:(c['coverage_key']['regime']!='asleep',c['id'])):
+    for item in sorted(cases,key=lambda c:(c['coverage_key']['regime']!='asleep',c['id'])):
         spec=item['coverage_key'];cid=item['id'];assets=worlds['worlds'][item['scene_key']]['assets']
         cell,_=assemble_independent_case(out/'cases'/cid,cid,spec['regime'],spec,assets,domain_ref,scope,common,common_config,tree,pins,checkpoint_ref,reservation_bytes)
         cell['collection'].update(schema=COLLECTION_SCHEMA,physical_case_id=cid,private_player=player_ref,native_preparation=process_ref,
@@ -225,6 +239,7 @@ def main():
     draft=sub.add_parser('draft')
     for name in ('output','world_manifest','native_preflight','feasibility','base_plan','native_directory','checkpoint','ledger'):
         draft.add_argument('--'+name.replace('_','-'),required=True)
+    draft.add_argument('--case-prefix')
     freeze=sub.add_parser('freeze')
     for name in ('draft','readiness','plan','acquisition','capture_root'):freeze.add_argument('--'+name.replace('_','-'),required=True)
     args=vars(parser.parse_args());action=args.pop('action')
