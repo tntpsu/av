@@ -1,0 +1,43 @@
+{
+  "cell": {
+    "id": "awake_yield_behind",
+    "case": {
+      "id": "yield_behind",
+      "track": "tracks/exits/o4_yield_behind_exit.yml",
+      "expected": "exit",
+      "physical_case": "traffic_exit",
+      "duration_s": 120,
+      "requested": true,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 400.0,
+      "require_ego_response": true
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c2/assets/yield_behind/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c2/assets/yield_behind/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/repo/tracks/exits/o4_yield_behind_exit.yml",
+      "track_sha256": "9d5a24c4ab9f95bd0153de51ac0658cd3223f8f6ef1e888394d412d92cd421a9",
+      "surface_sha256": "25698d3e879e01e45bbdb1eea64212d8eee5e79158f456a939abc35d8d963a61",
+      "geometry_sha256": "34f8ca851b445ac76f5c018793dc154027d7425bf839aaaf96b65f3d3577fb45",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 120
+  },
+  "started_at": "2026-12-10T20:53:13.066922-05:00",
+  "finished_at": "2026-12-10T20:55:17.083429-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c2/awake_yield_behind/recordings/recording_20261210_205315.h5",
+      "sha256": "17e8f04ab1132b00f47fbaf402c0959f39a757d796dd8b3ac33e2781cdc5161c"
+    }
+  ],
+  "purpose": "model c2 development: exact first-control inputs, actual keep/yield and full-path copied production owners; no coordinated admission or release credit",
+  "qualifying_full_milestone": false
+}

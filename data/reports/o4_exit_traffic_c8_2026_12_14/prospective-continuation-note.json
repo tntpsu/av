@@ -1,0 +1,15 @@
+{
+  "scope": "Prospective continuation after a pre-capture remote-display pause only; no native functional retry",
+  "registered_before_any_asleep_acquisition": true,
+  "original_supervisor_sha256": "1ba9c33015af04236dce9777f438386ee62fa21f79ec2f51f3210a661bc0b74e",
+  "continuation_sha256": "ee165fd094fce245bc0d364241f94458cd57a0012ee2761d65dfe8159e3a8c80",
+  "plan_sha256": "08c54cba8fd1477438a58b5fc6582c2b0ddd2d0b2559d52e7e4b9064eb04d7b3",
+  "correction": "The initial supervisor resume branch looks for a plan hash in receipt.json, but the existing capture writer records it in storage-admission.json. Preserve the original frozen supervisor/contract, verify that actual admission hash and all original source pins in this separate continuation. No initial capture or grading behavior changes.",
+  "restrictions": [
+    "Require the original AWAKE_PASS_ASLEEP_BLOCKED_REMOTE status",
+    "Verify every existing prefix receipt, physical report and incremental model PASS",
+    "Never reacquire any existing cell",
+    "Verify original supervisor SHA, frozen plan SHA, current continuation SHA and all1429 source pins",
+    "Only acquire the original unacquired unique asleep cells; same grader and complete independent six-cell qualification"
+  ]
+}

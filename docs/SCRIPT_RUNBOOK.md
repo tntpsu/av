@@ -1,6 +1,166 @@
 # Script Runbook
 
+## C31 responsive unattended launch and sleeping startup
+
+`tools.response_launch_agent.build_agent` creates the complete immutable
+`ProcessType=Interactive` LaunchAgent. The campaign must bind `launch_service`
+with its exact `label`, installed `plist_path` and `output_root`. The executor
+checks the actual installed arguments/environment and current launchd PID/class
+before freezing and before each capture. Do not run the independent executor
+from a background/Standard job or bypass the service check from a terminal.
+
+For asleep captures, the original launcher receives
+`--capture-display-startup-receipt /absolute/new/display-startup.json`.
+`tools/response_display_bootstrap.py` finishes display wake before player launch,
+waits for two advancing fresh native front frames, sleeps all online displays,
+and writes original power/startup witnesses synchronously before controller and
+recorder startup. The original full350 s drive follows that marker. Its original
+HDF recording and first input clocks must follow the marker; startup wake history
+is retained separately. No active controller frames are omitted. Missing/invalid
+witnesses, capture-time wakes, remote interactions or stale camera remain failures.
+
+Independent input `draft --case-prefix PREFIX` binds new IDs while reusing the
+same world assets and all48 coverage keys. Extend the development ledger with
+every inspected failed/diagnostic raw before drafting. Never silently reuse a
+now-development case ID, remove the old STOP, or grant the120 s A/B/A clips any
+screen-off/full-road/independent credit. See
+[launch diagnosis](../data/reports/o4_response_holdout_c31_2026_12_18/unattended-launch-profile/README.md).
+
+## C31 independent input freeze and persistent overnight acquisition
+
+The public original capture CLI requires `--case-id`. The overnight executor uses
+`capture_command` and a regression test runs the actual original argument parser,
+stopping before acquisition. The original sourceec88 job used `--cell-id` and
+retains its argument-parser exit2/STOP with no capture or independent credit.
+Corrected source requires its own code readiness and new acquisition freeze; never
+rewrite or silently restart the original frozen campaign.
+
+`python -m tools.response_independent_inputs draft` requires a new output, the
+original world manifest, native preflight and nominal feasibility receipts, base
+plan, native directory, checkpoint and fresh exclusion ledger. Source must be
+committed and clean. Output is a rejected draft with all48 actual case/permission/
+overlay chains; generation grants no qualification. `freeze` additionally requires
+actual original complete Mac readiness and exact-head terminal CI. It validates
+all original independent/collection/execution contracts and192GiB output budget
+plus15GiB live floors before publishing usable registration bytes.
+
+`python -m tools.response_mac_readiness --head HEAD --output NEW` runs complete
+Python, isolated timing and scoring/comfort/golden groups on the actual Mac,
+retaining process/log evidence. It does not launch driving or substitute Linux CI.
+
+`python -m tools.response_overnight run --campaign PATH --campaign-sha256 SHA`
+is the local LaunchAgent entrypoint, not a reminder. Its immutable campaign binds
+the committed checkout, draft, actual Mac checks and explicit SSD/control outputs.
+It waits for the original exact-head CI and verifies complete logs and the actual
+tested full Git tree, then freezes the inputs. Captures run20:00–08:00 New York,
+reserving full capture and grading time outside01:30–05:30. The existing nightly
+job lock is shared and never cleared/displaced. Each actual drive is immediately
+graded through the original grader. A failure, unexplained interruption, source
+change or unacknowledged original attempt writes STOP.json and ends the worker;
+there is no unchanged automatic driving retry. Passing original bindings are
+rechecked on resume. Existing scheduled jobs are unchanged. Pending work survives
+the morning cutoff and continues the next evening. Final original48-case grading
+and receiver verification are required before a model receipt; B05 remains open.
+
+`tools.response_native_input_probe` is isolated non-driving Unity input/pure
+mechanism evidence. `tools.response_independent_feasibility` is nominal component
+opportunity evidence; neither supplies camera/actual maneuver or driving credit.
+See [preflight evidence](../data/reports/o4_response_holdout_c31_2026_12_18/independent-acquisition-preflight/README.md).
+
+## C31 prospective independent world assets
+
+The eight targeted awake/asleep drives and publicationCI364 pass. The earlier
+pending-drive notes below are retained history. Independent36+12 acquisition
+and B05 release remain open.
+
+`python -m tools.response_independent_scenes` authors candidate world assets for
+all48 original coverage keys, sharing24 physical worlds between display regimes.
+It requires `--base-plan`, its exact `--base-sha256`, `--base-runtime` pointing
+to the original frozen runtime, `--template`, `--surface-specification`, a new
+`--output` directory and a unique `--prefix`. The original design registration
+and all source pins are checked before its domain is reused. Prospective IDs
+must be disjoint from the original development ledger and design IDs.
+
+Run from committed authoring source after its relevant checks. The source,
+template, surface specification, world files and exported assets are hashed.
+All24 actors retain constant-base9 IDM preferences and source-bound response
+rules. Coupled scenes use the existing12→6.5m/s spatial posted-limit path,
+ordinary following and zero holding offset. Root length retains the complete
+350s drive plus12s future and original body/error/speed caps.
+
+Output `world-assets.json` explicitly says `WORLD_ASSETS_ONLY`. This command
+does not assemble validation permissions, register/freeze acquisition, schedule
+a job, launch Unity, read recorded futures or issue qualification. Preserve
+rejected or partial output without capture credit. Before any independent
+drive, complete every case/permission chain, actual native/source/maneuver
+feasibility, updated development exclusions, full readiness/storage admission
+and a persistent verified overnight job outside01:30–05:30New York. Full original
+grading and all coverage keys remain mandatory. See
+[world preparation](../data/reports/o4_response_holdout_c31_2026_12_18/independent-world-preparation/README.md).
+
+**C31 OFF native-startup audit (2026-12-20):** Frozen70e passes9596Mac/four timing plus existingXPASS/83goldens/native275/CI362 and three fresh awake positives (159,135future comparisons/zero violations). Its OFF drive physically passes99.9498998%camera/all5sigma100 but the source auditor expectsbase9on8actualpre-profilezero rows; originalNOT_MET and4asleepunrun remain. The audit now binds exact camera clock/observation text to already verified native initialization flags; absence, registry/capability/source/physical gates remain. All197affected checks pass, including32new native/receipt/provenance negatives; originalraw/grades unchanged. Actual source-only diagnostic passesall8019rows. FullanalysisMac/CI and explicit separately bound revalidation/resume remain pending. Runtime/model/native sources stay exactly70e; preserve validawakecaptures. Independent48/B05open. [Evidence](../data/reports/o4_response_holdout_c31_2026_12_18/off-native-startup/README.md).
+
+**C31 sensor-only active receipt work (2026-12-20):** Source746 passes9575Mac/four isolated timing plus existingXPASS/83goldens/native275/exact-sourceCI361. Its first fresh recovery retains source/physical/quality/mechanism PASS and46,881future comparisons/zero violations, but one real camera heading-allocation outage excludes two primary-recovery future points; original NOT_MET/sevenunrun remain. The candidate advances unchanged already-witnessed active timers from the real bound scalar/native receipts on explicitly sensor-only callbacks, avoiding another lateral snapshot. New/changed/releasing episodes retain full-camera processing; fresh qualified camera data still gates forecasts and admission. All312affected checks pass, including21new cases. Genuine-estimator paired component work falls4.574024to0.130522ms/receipt with exact three-hypothesis timer parity; whole-drive improvement is unproven. Full current Mac/CI/new8 remain pending; independent48 and B05 stay open. [Evidence](../data/reports/o4_response_holdout_c31_2026_12_18/active-receipt-camera-work/README.md).
+
+**C31 real joint-expiry continuation (2026-12-20):** Source3bc passes9566Mac/4timing plus existingXPASS/83goldens/exact-sourceCI360. Its first fresh recovery remains NOT_MET: physical return/source/qualityPASS43,832future comparisons/zero violations, but expiry drops response receipts and loses later recovery/phase4 coverage. The real joint observer has no pose or control deadline after expiry; the passive adapter now permits that explicit absence while retaining same-body/causal clocks, the real scalar source, witnessed unchanged active hypotheses and all original source-gap rules. It fabricates no deadline/lateral state and still requires fresh qualified camera data for forecasts/admission. All320affected contracts pass, including real stationary/moving expiry and strict status negatives. Full corrected Mac/CI/new8pending; independent48/B05open. [Evidence](../data/reports/o4_response_holdout_c31_2026_12_18/expired-joint-response-continuation/README.md).
+
+
+**C31 no-request root command correction (2026-12-20):** Source43 passes Mac9549/timing4 plus existing XPASS/83goldens/native275/exact-sourceCI359. Three fresh awake positive cases pass158,961future comparisons with zero envelope violations, including departure late-phase coverage and coupled camera availability. The fourth control remains NOT_MET: diagnostic exit-connection metadata triggers8,952native no-request lock rejections, preventing drive start. The candidate keeps diagnostic provenance but marshals an empty connection command only for an inactive no-request root; native locks, control values and gates are unchanged. All277affected checks pass, including17new routing/negative contracts. Corrected full Mac/CI and a new eight-case awake/asleep set remain pending. Independent48/B05 remain open. [Evidence](../data/reports/o4_response_holdout_c31_2026_12_18/off-control-root-command/README.md).
+
+
+**C31 continuity lifecycle correction (2026-12-20):** The first continuity candidate5b7b2f13 passes9544Mac/4timing plus existing XPASS/83goldens, but five added startup/inactive/indication-change regressions fail before any capture. The producer now attempts passive continuation only for a witnessed active episode and unchanged accepted indication; other unavailable callbacks leave history untouched for the original fresh-camera rules. All405 affected checks pass; genuine gaps/contradictions/unobserved activations still fail. Original failure outputs/source are retained. Corrected full Mac/CI and eight new awake/asleep designs remain pending; native evidence requires exact reuse verification. Independent48 and B05 remain open. [Evidence](../data/reports/o4_response_holdout_c31_2026_12_18/active-response-continuity/startup-lifecycle/README.md).
+
+**C31 active response continuity (2026-12-19):** Source e5bcd050 passes Mac9492/timing4 plus existing XPASS/83goldens/native275/exact-source CI357. Fresh recovery passes47,134 future comparisons/zero violations; departure remains NOT_MET solely missing late forecast roles/phase4 despite physical/source/prediction PASS43,352/zero and99.817375%camera availability. One camera-unavailable row drops live response inputs and latches the original source-gap rejection; all original native data remains. A separately typed, non-authoritative scalar/native continuation now preserves only already witnessed active response timers, with all three hypotheses, unchanged accepted indication and original0.2s measured-source bound. It cannot supply lateral state, infer activation or produce forecast seeds until fresh qualified camera data returns. All400 affected contracts pass, including exact original timing, cancellation, source negatives and the actual stall pattern. Original failed raw/grades remain unchanged; full current Mac/CI and eight fresh awake/asleep designs are pending. Independent48/B05 remain open. [Evidence and limits](../data/reports/o4_response_holdout_c31_2026_12_18/active-response-continuity/README.md).
+
+**C31 camera-command delivery (2026-12-19):** Source df4 passes Mac9455/timing4 plus existing XPASS/83goldens, unchanged native275 and exact-head CI356. Fresh recovery and departure pass; coupled keep-lane remains NOT_MET solely at98.955159% native camera availability, with source/prediction/mechanism PASS and62,160 future comparisons/zero violations. Five cases are unrun. All raw/failures/frozen inputs remain preserved. The candidate batches original own/response history with the initial vehicle read, reuses that exact response once within its camera cycle and retains strict source checks, fallback and the late refresh. Bounded immutable clock-text parsing also preserves exact receipt values. All254 affected contracts pass; actual camera commands are identical with one fewer HTTP read, and pure history parsing improves90.10% in a source-equivalent component benchmark. Full current Mac/CI and new eight awake/asleep designs remain pending; unchanged native evidence requires exact inventory verification. Independent48 and full B05 remain open. [Evidence and limits](../data/reports/o4_response_holdout_c31_2026_12_18/camera-command-delivery/README.md).
+
+
+## C31 first-applied role/source development audit
+
+`av_stack/activation_experiment.py` supplies an optional development-only initial-role signal child of the original departure manifest. Configure the hash-bound `activation_experiment_path`/`activation_experiment_sha256` pair only in shadow mode with that sole departure parent. The strict manifest binds case, parent, world/surface/domain, common production/native source, initial integer role and source-selected activation window. It delays/cancels the signal; original lateral/speed/clearance/recovery ownership remains. Every candidate is tied to the original feedback source/deadline, and the forecast program begins at actual native first application.
+
+`tools/response_activation_validation.py` exposes read-only `assess_activation(f, manifest, manifest_sha256, parent, parent_sha256, domain)` and `audit_activation_sources(f)`. They rederive signed role/range intervals from original source fields, bind the first actual command receive/copy/physics event, and compare the recorded same-body source with recorder precision/padding. Missing original body epochs are refused. The `response_activation_source` invariant lint routes the same source agreement check. These APIs read JSON/HDF primitives, launch no Unity and load no archived controller snapshots. The response prediction analyzer binds the same verified receipt, case hash and actual first-application program before grading futures. Independent registrations additionally pin this reader and bind the child's requested role to its coverage key.
+
+The complete collector must still establish earliest eligible source selection and all whole-drive gates before issuing qualification. [Checkpoint evidence](../data/reports/o4_response_holdout_c31_2026_12_18/activation-source/README.md).
+
+## C31 qualified native response boundary
+
+For opt-in enabled response prediction, set both `qualification_path` and `qualification_sha256` under `behavior.route_intent.response_prediction`. Pass the same file/hash to the private native player using `AV_RESPONSE_QUALIFICATION` and `AV_RESPONSE_QUALIFICATION_SHA256`. Missing/mismatched/legacy receipts or an unsupported loaded world fail closed. This is mutually exclusive with native development-departure permission. No receipt is produced by the runtime; a genuine independent collector must establish it first.
+
+`behavior.response_evidence.verify_qualification` reads the v2 frozen registration and every registered required/extra case under the original error policy. The existing v1 analysis reader stays distinct from driving permission. The v2 native scope binds loaded source stamp, clock, body/speed enclosures and complete actor/IDM registry. `behavior.response_native_qualification.NativeQualification` checks the current native receipt before the original response-union admission. Both command writers and the async recorder carry the same exact qualification/path provenance. Native retention begins only on actual same-command physics application before its original deadline; reception alone supplies no owner. Complete physical/source grading, private build/probe, actual-role activation, source-frozen independent acquisition and full B05 qualification remain pending. [Implementation evidence](../data/reports/o4_response_holdout_c31_2026_12_18/native-gate/README.md).
+
+
+## C31 registered independent response analysis
+
+`tools.response_holdout_registration.load_registration(path, expected_sha256)` validates a complete prospectively pinned `driver_response_holdout_registration_v1` before any future motion is read. Supply the frozen original policy, all36 required mode/initial-episode-role/trajectory/display keys, every registered extra cell, development case/recording exclusions, exact per-case model/permission/world/domain sources, native operating-probe inputs and source pins. Experimental permission manifests remain in their development-only scope; dataset partition does not grant model authority. The operating probe is source-bound input evidence, not native build or whole-drive qualification.
+
+For independent data, call `tools.response_prediction_validation.analyze(recording, output, case_path, case_sha256=..., registration_path=..., registration_sha256=...)`. The output directory must be new. The analyzer checks the original recorded acquisition timestamp and duration target, actual permission paths/hashes and every producer context. It then applies the existing source/physical-return and original error gates. A bare independent label, foreign producer, reused development recording or missing coverage is rejected. Development cases keep their original API and cannot consume an independent registration. These read-only APIs launch no simulator and load no archived controller snapshots.
+
+The common production identity removes only the five explicit permission hashes; actual case identities are retained separately. No qualification receipt is emitted. Complete acquisition/freeze/receipt, native monitoring, physical/camera/uncertainty/comfort/scoring, error and collector gates remain mandatory before the model can be admitted. Current implementation and limits: [C31 registration checkpoint](../data/reports/o4_response_holdout_c31_2026_12_18/registration/README.md).
+
+## C26 actual-command signal-only development
+
+`tools.response_prediction_validation.analyze` additionally binds a signal-only case's `signal_experiment_sha256` and `signal_program` to the runtime's hashed manifest and every projected forecast. Supply the actual accepted-command origin. Missing,mismatched,changed or unregistered programs are rejected; all three raw branches and every eligible future error remain retained. The program is a known future own-intention policy,not a native traffic script. This API remains read-only and loads no archived controller snapshots. C25 native-probe cases without a program retain their original validation path. Signal-only development results do not qualify ordinary departures,returns or yield-on speed preparation.
+
+
 Single source of truth for what each top-level script does, when to use it, and whether it launches Unity.
+
+Response prediction development uses `behavior.route_intent.response_prediction` with explicit `mode: shadow`, a SHA-bound static simulation domain and legacy `coordination_mode: off`. It does not read native actor preference, response mode/phase or future scripts. All opening/holding/closing branches remain in immutable background artifacts; ordinary and mandatory new departures remain blocked without independent response qualification. The native response-traffic departure prohibition is still present. The default configuration is unchanged.
+
+`tools.response_prediction_validation.analyze(recording, output, case_path, case_sha256=...)` is a read-only Python API and launches no Unity. Supply a new output directory and the prospectively hashed `driver_response_validation_case_v1` file. It verifies the bound track/domain and native world audit, then projects the same predeclared truth branch for every future point after original artifact-hash checks. Every conditional branch stays in the original JSON. It writes the original report/errors plus `response-assessment.json` using the unchanged C23 envelope; it cannot pick a best future fit or grant admission. Native-probe development is distinct from accepted-command holdout evidence. No archived controller pickle is loaded.
+
+
+`tools/lane_change_analysis.py` reads `control/lane_change_target_lane_index` for the logical planner destination in decision events and committed-path replay. `control/target_lane_index` remains the exact target published with the command; it can still name the origin lane when a decision completes after that send. Native transport checks and command-based windows keep this sent target. Historical files without the new field use their original target interpretation; legacy ControlCommand writers default the new field to the sent target. No future-frame destination inference, path/reference tolerance or qualifying gate changes. Original C10 failed records stay failed. This is read-only analysis and launches no Unity.
+
+`python tools/build_actor_motion_kernel.py` explicitly builds the optional exact scalar actor-update/endpoint-validation kernel on macOS or Linux, using the system C compiler and current Python headers. It launches no Unity, camera capture or driving process and installs no dependencies. The runtime never builds it implicitly. Flags disable fast math, contraction and builtin pow/sqrt replacement. The local ignored extension and JSON build manifest must match source, loader, binary and flags before loading. The bounded-model identity binds this backend separately from its existing source set, preserving read-only historical receipt support. Missing extension uses the unchanged Python reference; an enabled compiled qualification cannot be reused for a different backend identity. CI builds it explicitly and requires its exact-parity/safety tests. Freeze the build/manifest with all other inputs before native qualification, and never rebuild during capture.
+
+Exit coordination model development uses an explicit behavior.route_intent.coordination_mode: shadow overlay with yield_behind enabled. Off is the default; active admission is not implemented by this mode. The adapter freezes current production longitudinal/ACC/radar/speed/yield owners, previous sent-command history and supported IDM actors before control. A bounded background process calculates forecasts sampled at the existing confirmation period and execution-state changes. Sampling grants no command/admission authority. Counterfactual commit-now, executed keep/yield and executed commit/continuation have distinct roles; unavailable inputs/errors stay visible.
+
+Preserve each DRIVE.coordination directory beside its DRIVE.h5. It contains immutable input snapshots and complete forecast JSON artifacts; small HDF references carry their hashes, original recording/native frame and completion epoch. Historical completion cannot become a current admission result. The analyzer checks the artifacts and grades at the original source row; keep forecasts are censored at a later observed lane-change transition. The failed synchronous second development candidate is retained and receives no physical/calibration credit; background acquisition still needs its own prospective physical/source checks.
+
+Use python tools/analyze/analyze_coordinated_prediction.py DRIVE.h5 --output NEW_DIRECTORY to compare executed shadow forecasts against later direct native body station/speed and complete simulated actor observations. Counterfactual paths are counted but never scored as an execution that did not occur. Original body times/identities are preserved, model-domain exits/missing future observations are counted separately, and correlated forecast/horizon samples are not independent trials. Output report.json/errors.json are model-development statistics, not admission qualification. The CLI launches no simulator and hashes its source recording before/after reading. Sources and expected cells must be frozen before any native acquisition using the existing private-player/backup protocol.
+
+`python tools/analyze/qualify_exit_motion.py FROZEN_PLAN.json --output NEW_DIRECTORY` uses `tools/coordination_qualification.py` to compare a prospectively fixed future-error policy with independent whole native holdouts. It requires unchanged source/configuration pins, the complete registered cell set, awake/asleep coverage, original recording hashes, physical/source passes, command parity and executed motion phases. Development recordings cannot be reused as holdouts. Every recorded future sample must fit its declared envelope; an unmeasured or failed case cannot pass. This qualifies the bounded model only; opt-in coordinated driving and full release remain separate. The CLI never launches a simulator or changes its plan/recordings. `tools/coordination_replay.py` independently checks native source identity, actual first-control parity, production geometry and common-timeline timing from hash-bound JSON sidecars when grading a coordinated commit. It never unpickles recording artifacts. `off` remains the default; `enabled` requires an exact-source independent model receipt at startup, and unsupported new admission domains retain the existing live owner.
 
 If you are unsure which command to run, start here first.
 
@@ -1284,3 +1444,259 @@ Connected surface exports retain road-boundary paths and separate `visible_nonbo
 Qualification acquisition uses prospective source/asset/model/player hashes, unique scratch recording pools, physical display-event/cadence evidence, and one first attempt per registered cell. Paired feature-off/feature-on captures use the existing `tools/analyze/run_ab_batch.py` analysis and summary helpers with the same no-request physical fork; acquisition uses explicit immutable overlays and a dedicated recording/player path because that CLI currently edits the base configuration and forces the production recording pool. Counterbalance five pairs in each display regime, report every baseline failure, and require all candidate and original 39×2 regression cells to meet their unchanged gates. Keep full camera stride for these replayable source/uncertainty qualifications and preserve failed attempts.
 
 Opt-in exit driving prepares a dedicated `RuntimeGcEpoch` while parked, before the unchanged drive-duration window. It collects once and freezes the existing long-lived model/module graph; reference counting and automatic cyclic collection of new objects remain active. The epoch unfreezes only its own heap after recorder/vehicle shutdown, including error paths. Pre-existing frozen or disabled GC policy and ordinary mainline mode remain unchanged. This is a scheduling repair, not an image, controller, uncertainty or native-deadline change.
+
+
+### Moderate/heavy traffic and `tools/analyze/analyze_exit_traffic.py`
+
+- **Registry:** `tracks/exits/traffic_levels.json` declares the two added levels (12/24 surrounding reactive cars), six fixed development cases, expected outcomes, duration and measured density/reaction requirements. Track YAMLs bind stationary queue release, existing2m/s2 desired-speed ramps and explicitly large130m/140m positive insertion slots. Heavy blocked retains25m spacing. Existing actor IDM parameters, ego gains/speed limits/model and source/safety/scoring gates stay unchanged.
+- **Run:** Use the existing `tools/export_connected_drive.py` with the registered track and mounted-camera surface specification. Launch the exported native manifest and route overlay through `start_av_stack.sh`; requests come from the registry. Use a private app copy and `--skip-unity-build-if-clean`: running this launcher otherwise implies a build, even with `--run-unity-player`. Check the native tree/stamp and actual app hashes before and after; never point development at an archived qualified app. This is the same opt-in connected-exit path, with fixed-lane native IDM actors and explicit simulator traffic assistance. Capture sequentially outside other simulator/test/encoding work; source-pin the assets and inputs before capture.
+- **Grade:** `python tools/analyze/analyze_exit_traffic.py DRIVE.h5 --case moderate_exit --surface EXPORTED/surface.json --regime awake --out-dir /absolute/new-directory`. No native launch. It retains existing physical/source/clock/body/comfort/layer gates and checks measured nearby cars, all-lane presence, actor response and follower braking. Output must be new; exit0PASS / exit2NOT_MET. The native root preparation prefix supplies density; post-handoff actor chart coordinates cannot earn root density credit.
+- **Complete actor recording:** The seven `vehicle/traffic_actor_*` matrices now grow to the largest complete payload instead of truncating at four actors. Historical four-column reads remain supported. `vehicle/traffic_actor_count` records the aligned count;0means explicitly empty and-1means incomplete/unknown. Missing data cannot establish an empty safe scene. The four-lane nearest-traffic table and four-wheel diagnostics retain their existing shapes. No active control owner reads these new recording dimensions.
+- **Limits:** These are targeted traffic-level development checks. Earlier108-case light/controlled qualification does not qualify the new levels, arbitrary cut-ins or faded paint. Detailed scope: `docs/plans/o4-two-traffic-levels-2026-12-09.md`.
+
+
+### Yield behind a target-lane blocker
+
+The opt-in route flag is behavior.route_intent.yield_behind (strict boolean; default false). It requires current complete native actor arrays with stable configured fixed lanes, camera/map own-state and covariance, and root front/side/rear coverage. It supplies a lowering-only final speed constraint; existing ACC, lane-change confirmation, in-time prediction and abort owners retain authority. Future scenario profiles are not planning inputs. Traffic remains simulator assistance.
+
+Register the selected development cases from tracks/exits/yield_cases.json before acquisition, with private-player/backup, checkpoint, source, asset and helper fingerprints. The positive and disabled comparator use identical track bytes and activate the request at400m; target-lane center spacing is45m. Other controls cover the existing25m blocked platoon, accelerating target follower, available-gap exit and no request. Run awake/asleep sequentially, outside tests/analysis/encoding, using explicit build skipping and native-tree/stamp verification. Broad original-road qualification remains separate.
+
+Grade with python tools/analyze/analyze_exit_yield.py DRIVE.h5 --case yield_behind --surface EXPORTED/surface.json --regime awake --out-dir NEW_DIRECTORY. This retains physical/source/clock/model/body/layer/comfort/uncertainty gates from the traffic grader and independently checks initial target-gap rejection, an actual exit_yield speed owner before commitment, measured slowdown, the same selected car ahead and unchanged selected pair at commitment. Exit0PASS / exit2NOT_MET; every attempt is retained. Output is targeted development evidence, not general traffic or road release qualification. Video exports must preserve one continuous source across blockage, slowdown, passage and exit.
+
+
+Yield gap creation supports only current/target fixed-lane IDM actors with the source-bound IDM dynamics matching the forecast owner. Scripted actors, opposite travel or custom unmodeled IDM parameters return an unavailable yield proposal and retain ordinary lane-change/abort behavior. This keeps the accelerating-follower abort control meaningful; avoiding its trigger does not pass its registered abort outcome. Candidate1's two failed controls and all its source bytes remain preserved before candidate2 repeats the same12cells with this narrowed boundary.
+
+
+### Exit decision diagnostics
+
+Explicit exit mode now records an observational decision_diagnostics object inside the existing route_intent_json. It distinguishes navigation admission, mapped permissions, input coverage, current-gap evaluation, minimum speed, maneuver-time evaluation, controller regime, confirmation and dwell. Checks skipped by the actual owner remain not_evaluated. The optional yield proposal's current-gap observation is separate from the lane-change owner's check; unsupported speed proposals do not add a lane-change veto. Whole-maneuver readiness and coupled future-speed/path agreement remain unassessed in this slice. Diagnostic errors are visible unavailable records and cannot modify commands or timers.
+
+Use python tools/analyze/analyze_decision_diagnostics.py DRIVE.h5 --mode recorded --output NEW_DIRECTORY for new recordings. For historical explicit-exit data, --mode reconstruct rebuilds explanations only from recorded decisions/context and leaves unrecorded timer/free-flow inputs unknown. It never steps a planner, reads future profiles or changes a recording. Missing recorded diagnostics require explicit reconstruction; no silent fallback earns fresh-observer credit. Output is report.json plus compressed diagnostics.jsonl.gz. Current-gap/navigation overlap is not proven avoidable delay or an earlier-drive qualification. Output directories must be new.
+
+### Coupled exit reference assessment
+
+Use python tools/analyze/analyze_coupled_exit.py DRIVE.h5 --frames 601 815 --output NEW_DIRECTORY to assess explicit original frame indices. It reads only each selected frame's native clock, camera estimate, complete traffic, recorded yield reference state and static source-bound map/config. It continues the production matching slew on a private owner and combines that proposed reference with the production adjacent-lane path. Timing, whole-interval body clearance, IDM braking demand, road/deadline and lateral acceleration use the same integrated ramp. The existing in-lane ruler/bar stays distinct from full rotated-body containment; the latter does not add a timing veto.
+
+Output report.json is a historical offline counterfactual. The initial actual/reference speed discrepancy is reported. Actor velocities are frozen at the selected frame; a comparison using the old IDM time model explicitly assumes zero filtered lead acceleration and is separate from any actual recorded owner prediction. Future process growth, actual speed tracking, stronger future ACC/stop caps, confirmation and recovery remain unassessed. A conditional reference pass cannot authorize driving, certify an earlier maneuver or measure avoidable delay. No simulator, runtime hook or command writer is invoked. Output directories must be new; source bytes are hashed before/after analysis.
+
+
+### Current driver preferences in exit coordination
+
+The native lane table pairs each nearest leader/follower's current measured gap and speed with that same IDM actor's declared current desired speed. `gtLaneDesiredSpeedSchema=1` requires complete valid paired arrays; scripted/unknown sources retain schema0 and the original follower model. This is explicit simulator assistance, not a sensor estimate of a human driver's intent. New coordinated admission requires schema1 on both the native observation and the production yield observation. Existing braking, clearance, confirmation and uncertainty limits are unchanged.
+
+`tools/lane_traffic_source.py` reads this table from original HDF datasets for independent replay. Claimed new metadata that is incomplete or malformed fails; old/schema0 recordings retain legacy semantics. `tools/exit_yield.py` uses the same recorded source for initial-blockage replay. The yield reference also remains synchronized with stronger normal speed limits, so their release cannot expose an accumulated higher matching reference.
+
+Fresh model plans may require `required_driver_desired_speed_schema: 1`. `tools/coordinated_prediction_validation.py` retains both forecast and original native source tags; `tools/coordination_qualification.py` fails source mismatch on every qualified scored forecast without discarding its future errors or reducing its observation count. Historical plans without this requirement retain their original gates. The model identity now also binds the production yield adapter and native table/state implementation. Historical identities can be decoded explicitly for diagnosis, never loaded for new authority.
+
+Reference ceiling synchronization preserves negative acceleration already directed toward a lower yield target and clears only unapplied positive acceleration. Repeated small normal-cap reductions must not restart the braking ramp at one jerk increment. The existing release acceleration/jerk, source and whole-drive gates remain unchanged.
+
+C21 may decline optional yielding when complete current driver metadata and conservative speed bounds show ordinary progress opening a gap behind ego before the existing preparation budget. It retains ordinary speed ownership and every crossing gate. Fresh plans can set ordinary_gap_control_case_id; the independent qualifier requires actual branch use at distinct qualified source epochs, without removing future errors.
+
+C22 targeted qualification adds external observed anticipatory-gap coverage on both braking controls, while keeping original8-cell future/physical/error/scoring gates and ordinary-progress coverage. The speed proposal may prepare early from current closing-rear projection; all crossing/confirmation/recovery gates remain. Register every case level before acquisition; a missing level is a setup error, never a reason to rerun unchanged native driving.
+
+C23 focused validation:14fresh model cells and18targeted driving cells, awake/asleep, complete before the separately frozen full B05 matrix. Read the C23 outcome for retained failed fixtures and prospective native-time coverage. Native transient witnesses require scored future support from two qualified executed forecasts; no future-error filtering. Keep native acquisition sequential and heavy tests/analysis/encoding outside it. The matched runner reserves duration plus240seconds before the protected01:30–05:30NewYork window. Do not repeat native runs for this documentation-only publication.
+
+
+### Buffered response observations (C27 development)
+
+The existing GET `/api/vehicle/state/latest` own-history request can opt into `include_response_history=true` together with `own_history_after_physics_s`. Its bounded, nonconsuming `_camera_own_sensor_history` then includes only the existing own fields plus `trafficActorStationM`, `trafficActorSpeedMps`, `trafficActorReaction` and `egoAppliedIndicationJson`. Preferred speed, response mode/phase/role, future scripts and ground-truth lane/pose labels are excluded from this historical projection. The default request remains unchanged.
+
+Pre-frame, post-inference and interframe camera paths request these fields only for the response runtime. Each real admitted own sample may feed the passive response tracker using the already-initialized camera estimate at that sample's own epoch, before a newer image is fused. Future images, expired feedback deadlines, malformed clocks/actors and exact domain violations are rejected. Duplicate-body conflicts remain visible to the tracker. No controller, speed planner, qualification or lane owner is stepped by this capture path. The original200ms source-gap limit and camera uncertainty allocations remain unchanged; a real missing interval still becomes unavailable. This path connects existing buffered observations, not synthetic intermediate states.
+
+### C29 controlled-departure development permission
+
+The response prediction validator also accepts a prospectively hashed **development** case with `departure_experiment_sha256` and `source_selection: current_source_selected_departure_or_continuation`. Its runtime must carry that exact experiment and use `path_completion` while changing and `cancel_at_source` for a current-source completed settling path; all three response branches stay in the raw artifact. Before-selection keep forecasts retain source-integrity checks and are marked outside this registered domain. This selector uses the current source's committed flag, never later errors. Existing signal/preparation validation and original error gates remain in force.
+
+A private native player accepts `AV_RESPONSE_DEPARTURE_EXPERIMENT` (manifest path) together with `AV_RESPONSE_DEPARTURE_EXPERIMENT_SHA256`. Both absent preserves ordinary behavior and the unqualified-response lane-change prohibition; either missing or invalid rejects startup. The exact flat manifest binds world/surface/player/model, actor registry, physical operating limits, the single adjacent target and a finite development window. This is not a production enable flag or model qualification. The native every-physics-step monitor only observes motion; any operating-contract violation latches invalid and invalidates the complete capture. Native permission is published/recorded as `responseDepartureExperimentJson` / `vehicle/response_departure_experiment_json`, separate from response-history inputs. Python independently requires current camera/actor sources and complete-horizon clearance; the ordinary planner, confirmation, existing speed/steering writers, deadlines and reachable-return owner remain in use. [Contract, cases and limits](plans/response-departure-c29-2026-12-18.md).
+
+`tools/departure_experiment_validation.py` independently reconstructs the registered C29 intent from its hashed manifest, original camera/native/actor sources and separate attribution. It requires complete recorded startup meta/source_config_json; the filtered meta/runtime_config_json dashboard snapshot is insufficient for exact model identity. Missing full settings, disagreement with resolved recorded response settings or any model/source/world/manifest mutation refuses replay; no current overlay fills historical omissions. The lane-change decision checker recognizes that development intent separately from requested exits; ordinary exit-request, safety, confirmation, path/time and scoring checks remain. A label or passing unqualified forecast cannot replace this replay. No controller payload is deserialized.
+
+C29 metric-road preflight: production trajectory/velocity_profiler.py reads canonical speed_limit (m/s) and speed_limit_mph, segment inheritance and native authoring-order precedence. Read the exact road source when checking profile versus native posted limits; preserve the existing posted-limit backstop and every scoring/model gate.
+
+C29 active-heading scoring: SIGNAL_INTEGRITY_HEADING_SOURCE defaults to active_writer in this draft; trajectory_heading_gate is the historical rollback. tools/drive_summary_core.py resolves the PP heading flag only for the writer it affects. A fully selected nonfallback linear MPC with complete aligned metadata and finite direct heading input bypasses that unused flag; all unproven channels, transitions and PP rows keep it. Original numeric gates and approach population remain. PhilViz scoring_frames, source lint and causal triage/issue detection share this policy; raw legacy PP rates remain report-only. For a scorer-only change, first revalidate a saved recording into a new directory and compare every other layer/hash. Preserve original failed assessments; never modify raw files or deserialize archived controller snapshots. Runtime7001975/model/native55c42e0 are unchanged.
+
+Historical files without trajectory/diag_heading_zero_gate_active return an explicit unsupported/SKIP heading-source lint result. They do not produce a fabricated active-writer result or a lint exception. The compatibility path is covered alongside the original planted-violation regressions.
+
+C29 completed selective design: the original frozen7001975 acquisition plan and player are unchanged. The separately frozen7d13113 grader reassesses the valid first drive and grades the other five fresh cases into new assessment directories, preserving the original metric failure. Full source/raw/case hashes and all numeric gates remain required. The six-case table and source lineage are in data/reports/o4_response_departure_c29_2026_12_18/completed-design. This is development evidence; C30 actual reachable return is next before independent holdouts and response-aware exits.
+
+C30 measured-return source observation: the opt-in response snapshot captures current camera joint state/covariance and native clock for executed departures/returns. Geometry runs only in the existing private worker. Public JSON preserves current motion and nominal-return support with future qualification explicitly false; the small completion reference advertises its presence. `tools/analyze/lint_recording_invariants.py` now includes `measured_return_source`, independently checking original HDF camera/native identity, covariance, source fingerprint and signed sideways speed through hash-verified public artifacts. Archived controller bytes are hashed only; never deserialized. Historical recordings without the marker remain SKIP, unavailable new observations WARN, corrupted source/sign/authority claims FAIL. No speed, steering, lane admission or numeric scoring gate changes.
+
+C30 source-only lint `return_experiment_source` replays a registered development cancellation from the original camera/native/actor row and a prior independently verified applied distance path. It grants no physical-return, model or lane-score credit and never deserializes archived controllers. See [runtime-input scope](../data/reports/o4_response_return_c30_2026_12_18/runtime-input/README.md).
+
+C30 completed selective design evidence lives in `data/reports/o4_response_return_c30_2026_12_18/completed-design`. Its verifier hashes eight unique raw recordings and every declared sidecar, checks both independent source bundles and original launch commands, retains original failed assessments and publishes complete lossless compressed public error/physical JSON. Large command ledgers and raw recordings stay at their manifest paths. This is eight-case development evidence; no independent model or traffic-exit release credit is inferred.
+
+C30 late-purpose continuation auditing binds the original on-time native application to its exact later same-command receipt. A held accepted intention may be observed after the original feedback deadline; this never renews driving authority. Exact original path, session/sequence, target/side, source time and deadline remain required. Late applications, refreshed deadlines, foreign receipts and wrong-side requests fail. Source-bound original failed results remain preserved, and scorer-only regrading is registered separately from acquisition.
+
+C30 `tools/physical_returns.py` independently binds original request/camera/native source, prior applied departure and actual recovery command/indication, rotated native body containment, completed distance and the existing2s settling hold. Lint `physical_purpose_return` rejects labels and partial/unapplied/frozen-body returns; purpose cancellation retains ordinary comfort in `tools/lane_compliance.py`. `tools/response_prediction_validation.py` requires a prospectively hash-bound child and `independently_verified_external_purpose_v1`; the first current recovery source must supply complete12s observations. Later sources cannot rescue it. Generic forecast validation only ends a prior departure domain under the independently proved accepted purpose source; raw packet cutoff labels have no authority. Native qualification remains a separate fresh campaign.
+
+
+### C30 source-order correction (2026-12-18)
+
+The camera-only control-view owner finalizes privileged_lateral_feedback_used=false before planner source capture. Later trace publication records the same marker; no source-reader comparison or numeric gate is relaxed. The first frozen native failure stays retained and cannot qualify the changed source. Run the real camera-writer/source-replay regression witnesses, affected/full Python, isolated timing and golden scoring checks, then exact-head CI before a new selective awake/asleep capture registration. See docs/plans/response-return-c30-2026-12-18.md.
+
+
+### C30 native-body recording source (2026-12-18)
+
+AVStack recording now carries native_body_motion_json from the original raw bridge body pose/velocity/speed/clock/frame after command publication. The historical vehicle/velocity placeholder remains unchanged. Physical return grading requires the explicit native source and same-row metadata agreement; missing or legacy-only motion fails. Run native-body source/actual-recorder round trips, all affected recorder/camera/return checks, full Python, isolated timing, golden scoring and exact-headCI before newly frozen awake/asleep capture. Keep both original failed campaigns and every original numeric gate. See docs/plans/response-return-c30-2026-12-18.md.
+
+
+## C31 response whole-drive collector candidate
+
+`python -m tools.response_holdout_qualification --registration ABS_JSON --registration-sha256 SHA --acquisition ABS_JSON --acquisition-sha256 SHA --output NEW_DIR` executes original physical, source, response-mechanism and prediction graders for every prospectively registered independent whole drive. All36core keys and12coupledkeep keys are required; registered extras cannot replace a missing key and every extra is graded. The collector checks the actual24actor/domain/native/player/source/acquisition inputs before reading futures. A caller's PASS label cannot issue qualification. The v2receiver must accept the exact generated receipt bytes before publication. This is an unfinished candidate: current synthetic/code validation, selective design/capture helper, fresh design drives and frozen independent qualification are pending. Do not invoke it as a substitute for acquisition or claim model/driving qualification from this source checkpoint. See [scope and original evidence](../data/reports/o4_response_holdout_c31_2026_12_18/collector-candidate/README.md).
+
+
+## C31 original-file SSD acquisition candidate
+
+`python -m tools.response_native_capture --registration ABS_JSON --registration-sha256 SHA --acquisition ABS_JSON --acquisition-sha256 SHA --case-id ID` admits one case only after the complete independent source/player/world/execution freeze passes. The prospectively pinned acquisition cells name unique recording_directory and receipt_path outputs; the sole original runtime-named HDF and its sidecars stay at their generated paths. Collection metadata pins an execution JSON with exact overlay/native_manifest/segmentation_checkpoint refs and positive reservation_bytes. The helper sets the original duration metadata, checks whole remaining SSD reservation and both15GiBfloors, excludes protected01:30–05:30America/New_Yorkjobs and competing simulators, audits physical display/remote events, and retains interruption/process evidence. No analysis runs during capture and no archived controller snapshot is deserialized. The collector verifies actual command/environment/display/storage evidence and all original whole-drive graders. This candidate is untested; the selective-design adapter/negative grading and24-actor compiler still precede any fresh design or independent acquisition. [Scope and original collector CI340](../data/reports/o4_response_holdout_c31_2026_12_18/capture-engine-candidate/README.md).
+
+
+## C31 fixed-eight development capture/grading candidate
+
+`python -m tools.response_selective_design run --plan ABS_JSON --plan-sha256 SHA --acquisition ABS_JSON --acquisition-sha256 SHA --case-id ID --output NEW_GRADING_ROOT` validates the separate fixed-eight development registration and real executable/native/world/launch inputs, requires all earlier registered cases to have source-bound PASS reports, and admits one new capture outside protected jobs before original grading. Existing captures/assessments are never overwritten or silently retried. `grade` with the same inputs and a new per-case `--output NEW_CASE_DIR` grades an original capture only; positive cases use the whole-drive graders and explicit actual producer contexts. OFF/no-request gets complete actual inactivity plus ordinary physical/camera/scoring and zero model qualification credit. Public independent registration/qualification remains all36original keys plus extras; an eight-case development plan cannot enter it. `tools.response_design_scenes.compose_design_world` and `export_design_worlds` author the three shared physical source worlds only, retain24constant-base IDM actors and derive the entire root; they neither launch nor freeze a campaign. Actual case/permission/overlay assembly and current code validation remain pending. See [source and CI scope](../data/reports/o4_response_holdout_c31_2026_12_18/selective-design-adapter/README.md).
+
+
+### C31 response design input assembly
+
+`python -m tools.response_design_inputs ledger --root ABS_OLD_RECORDINGS --output NEW_LEDGER_JSON [--previous ABS_LEDGER_JSON]` hashes original historical/development HDFs and reads primitive metadata to exclude prior data and case IDs; it never deserializes controller snapshots. Run the hash scan outside native captures and protected jobs.
+
+`python -m tools.response_design_inputs draft --output NEW_DIRECTORY --prefix UNIQUE_PREFIX --native-directory ABS_NATIVE_PREPARATION --checkpoint ABS_ORIGINAL_CHECKPOINT --ledger ABS_LEDGER_JSON [--source-revision EXACT_SHA --reservation-bytes BYTES]` requires the committed assembler, exact checkpoint and actual private player/probe, then authors the three shared24-actor worlds and eight350s configuration/permission/case/execution chains. Output uses the deliberately rejected `driver_response_selective_design_draft_v1` schema; it is neither an acquisition freeze nor qualification. The off case has no experimental permission. Original artifacts and existing output paths are preserved.
+
+`python -m tools.response_design_inputs freeze --draft ABS_DRAFT_JSON --readiness ABS_READINESS_JSON --plan NEW_PLAN_JSON --acquisition NEW_ACQUISITION_JSON --capture-root ABS_SSD_ROOT` requires original `response_design_code_readiness_v1` evidence: complete unchanged source pins; exact-head terminal CI; original process-bound full Mac Python, isolated timing and scoring/comfort logs; committed original native XML/source evidence with identical native tree. It then runs the actual complete metadata/native/player/world/runtime/execution preflight before publishing new development registration and capture contracts plus a freeze receipt. Retained provisional files contain the exact preflighted bytes. No simulator is launched and no independent qualification is issued. The separately documented selective runner performs each actual capture and stops at the first functional failure. Current scope and original CI342 failure/correction are in [the candidate evidence](../data/reports/o4_response_holdout_c31_2026_12_18/design-inputs-candidate/README.md).
+
+
+### C31 pending indication and SSD metadata correction
+
+`tools.response_native_capture` and `tools.response_holdout_qualification` now share `recording_payloads`, which recognizes only a structurally valid AppleDouble metadata container for an adjacent original runtime-named HDF. Metadata remains in place; extra/hidden real HDFs, invalid/orphan metadata and symlinks still prevent credit. Original failed acquisitions are never rewritten by this correction. `tools.response_design_inputs` prebinds and preflights the existing required recovery external-purpose policy and reports the actual original native test count. `tools.response_selective_design` keeps all original source/body/model/physical gates.
+
+`av_stack.activation_experiment` uses the common `indication_contract.command_fields` path to request `indication_hold_applied` only while an earlier source-bound candidate awaits confirmation and a newer source cannot start a fresh signal. Native handling may retain only an already applied same-session indicator, preserving its original identity/deadline; it cannot apply an unconsumed candidate, start a new target, cross sessions or override explicit cancellation/manual ownership. `tools.response_activation_validation` recognizes only the exact inactive pre-command startup packet before the registered window at low speed, without granting authority or masking later invalid source. The observation decoder and numerical gates are unchanged. Changed native inputs require fresh native tests/build/probe and new source-frozen captures; current original failure,226fresh native and299affected checks are in [pending signal evidence](../data/reports/o4_response_holdout_c31_2026_12_18/pending-signal-hold/README.md).
+
+### C31 complete recorded producer configuration and development routing
+
+`tools.response_holdout_registration.recorded_producer_configuration(f)` requires exactly one original `meta/source_config_json` and dashboard `meta/runtime_config_json`. It returns the full recorded startup configuration after exact response-setting and shared typed model consistency checks; missing settings are never filled from a current overlay. `verify_recording` retains the full canonical configuration hash and matching case/registration schema and data partition.
+
+`tools.response_holdout_qualification.grade_case` and `tools.response_selective_design.grade_off_control` use that complete recorded producer. The development collector calls `tools.response_prediction_validation.analyze` without independent registration arguments only after its outer exact design binding; the independent path still requires the complete separate registration and all actual producer contexts. Off controls audit every row while recognizing only the exact unavailable native startup prefix before the original60s window; no globally permissive decoder or qualification credit is added. Current native/model/controller inputs are unchanged. Preserve the original rejection and treat corrected offline results as diagnostics. See [retained delivery failure and correction](../data/reports/o4_response_holdout_c31_2026_12_18/recorded-producer-reader/README.md).
+
+### C31 exact native road search and matched no-request control
+
+`TrackPath.FindNearestPointIndex` replaces full-road scans with a geometry-only
+index while retaining exact original sample ties and adjacent-segment station
+arithmetic. Public geometry-list mutation invalidates the index. It caches no
+current vehicle observation, road authority or control state. Final native
+tests and actual changed-player build/probe remain required before new drives.
+
+`tools.response_native_capture.launch_environment` sets
+`AV_RESPONSE_NO_REQUEST_CONTROL=1` only for an explicitly frozen
+`design_kind=off_no_request` cell with empty permissions. Inherited AV values
+are cleared; positive cases never inherit this declaration. Native startup
+binds the original root road and authored lane, disallows any other permission
+or signal probe, and installs command/car/reporting locks before traffic is
+spawned. The guard rejects lane changes, indications/holds, chart changes,
+qualification owners, teleports and GT driving before command/deadline
+mutation. No controller tuning, model bound, deadline or scoring threshold
+changes. The OFF world must still match its positive world exactly, every
+actor must remain present, and original absence audits and physical gates
+still apply. Startup guard failure quits instead of silently driving with
+zero actors. See [measured diagnosis and retained failures](../data/reports/o4_response_holdout_c31_2026_12_18/native-delivery-exact-search/README.md).
+
+### C31 original inactive history under the native no-request lock
+
+The explicit response-off control records `egoAppliedIndicationJson` even
+without a signal request. Only that native lock enables inactive-source
+observation in `AppliedLaneIndication.UsePhysics`; CarController still supplies
+the original receive/copy/physics owner and deadline. `EverRequested` remains
+false, target=-1, side=0, events empty. Before the first command, preserve the
+exact unavailable startup default; after it, retain the actual source identity
+through ordinary expiry or manual ownership loss. No signal, deadline renewal
+or model authority is created. Existing positive/default behavior and the
+strict OFF source/absence decoder remain unchanged. Original native-emitted
+packet fixtures are tested by `tests/test_response_no_request_native_interop.py`.
+See [source diagnosis and preserved stopped checks](../data/reports/o4_response_holdout_c31_2026_12_18/off-control-native-history/README.md).
+
+### C31 explicit sampled-station legacy branch
+
+The optimized native nearest-point query still assigns `bestIdx` and returns
+`tp.Distances[bestIdx] / tp.TotalLength` in the sampled branch. The continuous
+branch remains the shared projection. Preserve the unchanged Python source-pin
+contract in `tests/test_gt_station_projection.py` alongside exact native value
+parity; a shared native geometry optimization affects both checks. The original
+7662ac8a Mac failure and corrected evidence are [preserved here](../data/reports/o4_response_holdout_c31_2026_12_18/station-source-contract/README.md).
+
+### C31 canonical OFF physical report binding
+
+`grade_off_control` reads the physical grader's original `physical/report.json`,
+requires exact typed digest agreement with its existing `clean(rawAPI)` output,
+and records `physical_assessment_sha256`. Optional unavailable diagnostic values
+use the same null representation already published by the physical grader.
+Missing/altered/retyped reports fail; original physical/source statuses and all
+gates remain authoritative. Keep strict nonfinite JSON rejection. Positive
+grading already binds physical status/report hash without embedding the raw
+API. Native/model/controller inputs remain unchanged; reuse equal native
+tests/build/probe by exact hashes. See [original regressions and correction](../data/reports/o4_response_holdout_c31_2026_12_18/canonical-physical-report/README.md).
+
+### C31 original recorded-physics duration
+
+Frozen response captures pass `--duration 350 --duration-clock recorded_physics`
+through `start_av_stack.sh` to `AVStack.run`. The recorder binds its duration
+once before any frame, observes only the original queued vehicle clock, and
+publishes `duration_clock_evidence` after its writer drains. The existing
+direct-body parser and fixed first epoch determine progress; malformed,
+unsupported or rewound clocks latch failure, and repeats do not advance it.
+`duration_clock_invalid`/`duration_clock_timeout` never earn duration credit.
+The existing wall watchdog remains bounded; ordinary runs default to `wall`.
+No target, sampling tolerance, acceptance gate or event window is changed.
+Always verify the actual original HDF span; metadata alone cannot qualify it.
+See [preserved duration failure and diagnostics](../data/reports/o4_response_holdout_c31_2026_12_18/recorded-physics-duration/README.md).
+
+
+## C31 native receipt observation contract (2026-12-19)
+
+`av_stack/orchestrator.py --record-native-observations` is opt-in capture only.
+`bridge/client.py` supplies actual decoded vehicle GET receipts to the recorder;
+`data/native_observations.py` defines immutable packet snapshots and the policy,
+and `data/recorder.py` writes their separate channel on its existing writer.
+No images or full camera rows are synthesized, and the default flag is off.
+
+`tools/response_design_inputs.py` pins the observation policy before acquisition.
+`tools/response_native_capture.py` adds the flag only for that actual pinned case.
+`tools/response_holdout_registration.py` rejects unknown policies.
+`tools/response_native_observation_truth.py` validates original write counts,
+clock/receipt order, actual body/actor/monitor/audit data and exact camera-source
+storage, keeping the unchanged camera-body interval and0.2s source bound.
+`tools/coordinated_prediction_validation.py` keeps camera/forecast source indices
+and eligibility/route gates separate from additional independent future truth.
+`tools/response_prediction_validation.py`, `tools/response_holdout_qualification.py`,
+`tools/response_mechanism_validation.py` and `tools/response_selective_design.py`
+require that source-bound reader for declared new-policy cases; legacy cases
+retain their original semantics and cannot gain new receipt-channel credit.
+
+Run affected bridge/recorder/native-truth/prediction/registration/absence checks,
+then required full MacPython, four isolated timing plus existingXPASS,83goldens
+and exact-headCI before fresh selective driving. Unchanged native evidence can
+be reused only by exact input hashes. Full independent48drives remain separately
+frozen/scheduled overnight after selective success; protected01:30–05:30jobs and
+complete SSD reservation/floors remain required. Preserve original failures/raw
+and stop on a functional failure. Never deserialize archived controller inputs.
+
+## C31 native observation compatibility
+
+`tools/response_prediction_validation.py`, `tools/response_holdout_qualification.py` and `tools/response_selective_design.py` pass the optional native truth argument only for a prospectively declared, successfully verified receipt channel. Legacy cases retain their original analyzer/source-audit call signature. A declared new policy never falls back when its channel is missing or invalid. Existing camera, physical, duration and error gates are unchanged. [Retained full-suite failure and correction](../data/reports/o4_response_holdout_c31_2026_12_18/native-observation-legacy-wiring/README.md).
+
+## C31 actual actor initialization observations
+
+The native `TrackWaypointFollower.DesiredSpeedInitialized` observation latches at the existing first profile/dynamics step. `AVBridge` publishes `trafficActorDesiredSpeedInitialized` through the native vehicle state; the Python bridge preserves strict booleans. This field supplies no planner or controller input.
+
+The explicit receipt capture now uses `recorded_vehicle_get_receipts_v2` / `recorded_native_vehicle_receipt_v2`. `tools/response_native_observation_truth.py` requires the original complete flags. It retains actual zero startup state, rejects partial/reset initialization, movement/response/command claims while uninitialized, and requires the real transition before applying the unchanged initialized preference contract. The whole original camera interval, actual body samples, physical monitor and numerical/error/source gates remain. Old v1 recordings cannot receive v2 credit; missing flags never become initialized defaults. Fresh cases must pin v2 before acquisition. [Retained failure and tests](../data/reports/o4_response_holdout_c31_2026_12_18/native-response-initialization/README.md).
+
+## C31 inactive startup command receipts
+
+`tools/response_native_observation_truth.py` validates pre-initialization native indications using the existing exact `inactive_startup_indication` matcher and `decode_indication` protocol parser. Canonical inactive accepted/cancelled or `physics_source_unavailable` rejected commands may have a nonzero sequence before traffic actors first step. They still require the original frame/clock/identity and complete empty signal history; active targets/events remain rejected. Actor initialization flags, measured zero startup state, whole registered interval and all original numerical/physical/camera/source gates remain. This changes only offline reading and grants no command authority. [Original failed drive, tests and diagnostic limits](../data/reports/o4_response_holdout_c31_2026_12_18/inactive-startup-receipts/README.md).
+
+## C31 registered return applicability
+
+The whole-drive collector uses `tools.physical_returns.assess_registered_returns`. Recovery requires exactly one original independently verified physical return, without declined requests. Departure/keep cases require matching original startup/runtime settings without return configuration, complete aligned decision/feedback/native rows and no return request, cancellation or return-path attribution. Their general analyzer still reports SKIP; only the independently verified registered absence proof passes the case-specific gate, with `physical_return_verified:false`. Missing, malformed, foreign or actual-return evidence fails. No original source, physical, prediction, mechanism, comfort or numerical gate is waived. [Original PASS/NOT_MET and offline-only replay](../data/reports/o4_response_holdout_c31_2026_12_18/return-applicability/README.md).
+
+## C31 original native receive history
+
+Explicit `--record-native-observations` now writes policy `recorded_vehicle_get_and_post_history_v3`. Each actual GET retains its original latest state plus complete original17-field native states received by the bridge since the capture cursor, from the existing600-state queue. The bridge neither consumes that queue nor alters the separate camera-own sensor history. The first opted-in GET anchors the capture at its actual latest epoch instead of importing the pre-capture boot queue. Capture-active requests serialize their cursor; requests retain the capture epoch active when sent, and diagnostic history is stripped before returning data to driving code. The same async HDF writer retains count/error/drain evidence. Native physics/model/controller numerics and ordinary uncaptured/default requests are unchanged.
+
+`tools/native_observation_receipts.py` checks original history provenance, full fields, bounds, clocks, source order, duplicate identities and contradictions before `load_native_truth` applies every original source/numeric/initialization/camera-identity/physical-monitor gate. No camera frames, interpolation, source-gap extension or retrospective credit are created. Offline v2 reads remain supported and still fail their original missing intervals; new captures require the prospectively declared v3 policy. Per-case bridge/client runtime logs are retained after acquisition and before the final SSD completion-floor check. [Original failed interval and tests](../data/reports/o4_response_holdout_c31_2026_12_18/native-post-history/README.md).

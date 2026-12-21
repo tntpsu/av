@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Dict, Optional, Sequence, Tuple
 
 G_MPS2 = 9.80665
@@ -63,6 +64,7 @@ def in_lane_fraction(lane_width_m: float, body_width_m: float) -> float:
     return 0.5 * (lo + hi)
 
 
+@lru_cache(maxsize=512, typed=True)
 def _quintic_coeffs(y0: float, v0: float, a0: float, y1: float, L: float) -> Tuple[float, float, float, float, float, float]:
     """y(u) = Σ c_k u^k with y(0)=y0, y'(0)=v0, y''(0)=a0, y(L)=y1, y'(L)=0, y''(L)=0 (derivatives w.r.t. u)."""
     L2, L3, L4, L5 = L * L, L ** 3, L ** 4, L ** 5

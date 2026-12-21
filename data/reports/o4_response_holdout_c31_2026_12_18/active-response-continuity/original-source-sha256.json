@@ -1,0 +1,55 @@
+{
+  "source_revision": "e5bcd05056e0473b2907bbfe58c6b42179dd2c9c",
+  "cases": [
+    {
+      "id": "c31q20261219_awake_behind_recovery",
+      "original_verdict": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-camera-delivery-design-20261219/c31q20261219_awake_behind_recovery/recordings/recording_20261219_230816.h5",
+        "sha256": "e5f35ab40bc6434434ac73e2d57f6946d5aaa94516efcfed3d724e572eb67e2e",
+        "bytes": 1498085362
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-camera-delivery-20261219/c31q20261219_awake_behind_recovery/design-report.json",
+        "sha256": "37b7e54a4fe2d69af70fd5233b131191b263ee377b1a00dbe82c1116e318db75"
+      },
+      "receipt_sha256": "aba016f307d1be93e153277293b52636eb09eec58b893bfd40eeab729508c130"
+    },
+    {
+      "id": "c31q20261219_awake_ahead_departure",
+      "original_verdict": "NOT_MET",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-camera-delivery-design-20261219/c31q20261219_awake_ahead_departure/recordings/recording_20261219_231709.h5",
+        "sha256": "76c567f2048f9df7838b6591738f79ac9827f79c0ede5af0d06d3540694738c9",
+        "bytes": 1491195017
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-camera-delivery-20261219/c31q20261219_awake_ahead_departure/design-report.json",
+        "sha256": "a6be95446ac57a118b01c9b3de2ccbbc2c8d236bea46bff912153a7a808d655e"
+      },
+      "receipt_sha256": "ba4dafd5a0cca573be7a7bcb34c2fe10ed5c2a6544656a1042c303c9fca7b293"
+    }
+  ],
+  "remaining_cases": "SIX_UNRUN",
+  "source_sha256": {
+    "bridge/server.py": "580acf4ec05c301ff6d700976f176f3cf47b13e7a3b15c9507ad95596eae68ca",
+    "bridge/client.py": "718b6e7391926587ddc2ce6e5d5ec58d2e9614baa5585ea044fbf3bd80e4c9e0",
+    "data/native_observations.py": "327e97125f1f72df0c6797984c6c969c017b6123ac6fb80d51b985cad0337a53",
+    "data/recorder.py": "848e083f1095b274fe04f8540c1f8c7a0993534372467f1db89759536627c739",
+    "tools/response_native_observation_truth.py": "d134cd4696755d341169f319e12b331eceba47706f7703fb86353f15aa6e0ea3",
+    "response_prediction_contract.py": "9672a0cfeeed0970960301fab2c3463cd3b86b8528728d6d89ba414ec60cf4df",
+    "tests/test_native_observation_capture.py": "b472d1e98aa55f63702012a871f46a9c59daca1435d38cd0d795f4fd4938c89e",
+    "tests/test_native_observation_truth.py": "21ac8c11f1f8a7617e6b27858e07373ae93bbf34ef8fbe632f41b68e806419ec",
+    "av_stack/orchestrator.py": "8f8598ab76a8238a885de583331d27fe9db0a44f7eb0c6caa900abef949014ee",
+    "av_stack/response_capture.py": "ae4f7de4c9eefabd1042984f659e7571008d734f99b17e4149167f351dec6980",
+    "av_stack/response_prediction.py": "fe15c454d90c674257f4a0ef92e5971f8f4faa328f66db6875e0d6e8bc461925",
+    "behavior/response_observation.py": "208713c1e16fb68db149aad32ce17a9b7c9b866007b9d229559f81f360bd6687",
+    "behavior/response_hypotheses.py": "2dee992ebc466db19848e8e7be095bdf453b19ad8d9919e3a6265612245a68fb",
+    "behavior/driver_response_model.py": "2b86a5073d54743402f466451528de9a5fbae2ddf9302f084babc88febcf7d11",
+    "behavior/coordination_evidence.py": "e2efc71b7eb648d9a1449d547a7092ad3d842b2709bbd9fe7d61653e3bb8e23e",
+    "tests/test_response_history_capture.py": "aef460e5ffe1f76fb54b13f6ef945cc3b8cd1a59afd5d206cf0a11acc44c1476"
+  },
+  "original_results_preserved": true,
+  "archived_controller_pickles_loaded": false,
+  "driving_release_complete": false
+}

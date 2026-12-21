@@ -1,0 +1,10 @@
+{
+  "status": "EVIDENCE_PACKAGED_EXACT_HEAD_CI_PENDING",
+  "executable_changes": false,
+  "runtime_head": "1ab4b929ebeb08d0d00650c66a02eb380aa0c427",
+  "grader_head": "ec4a9e8086d9803c706bfec29f8bf9e5dac2ae28",
+  "publication_parent": "ec4a9e8086d9803c706bfec29f8bf9e5dac2ae28",
+  "raw_data_removed": false,
+  "independent_qualification": false,
+  "full_B05_complete": false
+}

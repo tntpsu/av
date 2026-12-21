@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "purpose": "Required local checks; no C11 native credit yet",
+  "full_python": {
+    "passed": 7773,
+    "skipped": 16,
+    "xfail": 8
+  },
+  "affected_passed": 46,
+  "new_recording_regressions": 9,
+  "isolated_timing": {
+    "passed": 4,
+    "existing_xpass": 1
+  },
+  "scoring_comfort_passed": 66,
+  "storage_guards_passed": 5,
+  "ssd_hdf_roundtrip_bytes": 8390656,
+  "native": {
+    "reused_passes": 49,
+    "all_129_dependencies_equal": true,
+    "independent_app_files": 189
+  },
+  "backend_copied_without_rebuild": true,
+  "source_sha256": {
+    "av_stack/orchestrator.py": "6d4048d485288985d173bb0870e26f7690938c81b79bc50ec408a3dc16f81575",
+    "data/formats/data_format.py": "f179fd627a4704cdf81932a1d731a1befa4c0ecde1dc1c1a0649b4b12e90c721",
+    "data/recorder.py": "3aa5af72fdaa2bb231e26badb8a8226de9173f805a8b06044a91ae01cb26dda2",
+    "tools/lane_change_analysis.py": "5e07ddb66e9f8940ce5711e70e4552da5c9dd603a578ffe34e7ba39ecdf12a44",
+    "tests/test_lane_change_decision_target.py": "dc177debbd60c9e1d57a1add6b084853dc22fef0785ba1e6165e309e50a59fb6"
+  },
+  "logs": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/baseline-recording-failure.log",
+      "original_sha256": "868f6e2e322e030a3672d03087850e7601cb5043b9af81eee292da226e50df3d",
+      "published": "recording-before.log",
+      "published_sha256": "dbbab49a0fe85826d43eaffda74824c5fe838f5503c036db4958b9bdfd0cdc31",
+      "transformation": "Trim trailing line/EOF whitespace only in publication copy; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/affected-r2.log",
+      "original_sha256": "d0cf1b2f4a5c26296a97871d1fca5d4e75f6f158d0c3dc8639741be476b7ef2b",
+      "published": "affected.log",
+      "published_sha256": "d0cf1b2f4a5c26296a97871d1fca5d4e75f6f158d0c3dc8639741be476b7ef2b",
+      "transformation": "Trim trailing line/EOF whitespace only in publication copy; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/full-python-r1.log",
+      "original_sha256": "971641f1ac0a75e53917f800ae03a21517d33daf1ee8c4e58905da5ecfac6065",
+      "published": "full-python.log",
+      "published_sha256": "971641f1ac0a75e53917f800ae03a21517d33daf1ee8c4e58905da5ecfac6065",
+      "transformation": "Trim trailing line/EOF whitespace only in publication copy; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/isolated-timing-r1.log",
+      "original_sha256": "dc20f7518f02355aed348f904494f5f1fab96da72f9fb78a6b50ef60e7ca78ce",
+      "published": "isolated-timing.log",
+      "published_sha256": "dc20f7518f02355aed348f904494f5f1fab96da72f9fb78a6b50ef60e7ca78ce",
+      "transformation": "Trim trailing line/EOF whitespace only in publication copy; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/scoring-comfort-r1.log",
+      "original_sha256": "d0f2f7e58c0bc23281d4001874d19e758c8fdd026c24ddd7cd95c9efeacb7cd2",
+      "published": "scoring-comfort.log",
+      "published_sha256": "d0f2f7e58c0bc23281d4001874d19e758c8fdd026c24ddd7cd95c9efeacb7cd2",
+      "transformation": "Trim trailing line/EOF whitespace only in publication copy; original retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/storage-guard-tests-20261213.log",
+      "original_sha256": "ef0e7ef49e71fa999842be0cb8d22ec1058d3a384ed5c0a2ec6efb8f434975ac",
+      "published": "storage-guards.log",
+      "published_sha256": "ef0e7ef49e71fa999842be0cb8d22ec1058d3a384ed5c0a2ec6efb8f434975ac",
+      "transformation": "Trim trailing line/EOF whitespace only in publication copy; original retained"
+    }
+  ],
+  "source_native_status": "PENDING",
+  "model_status": "PENDING",
+  "enabled_status": "UNRUN",
+  "production_promoted": false,
+  "preserved_failure": {
+    "candidate": 10,
+    "physical_exit": true,
+    "camera_availability_percent": 99.50074887668498,
+    "raw_sha256": "79a566b192959952b654efef01796e5da32b71aef9b06789970a08d7aee2e95b",
+    "original_status": "NOT_MET"
+  }
+}

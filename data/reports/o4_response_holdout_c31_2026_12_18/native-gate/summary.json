@@ -1,0 +1,225 @@
+{
+  "status": "NATIVE_QUALIFICATION_GATE_CODE_CHECKPOINT_PASS",
+  "base_commit": "8aa4df1524871230bc398e810b8cb5ba31f41188",
+  "fresh_native_passed": 219,
+  "native_skipped": 0,
+  "new_native_gate_cases": 50,
+  "final_python_passed": 8848,
+  "existing_skipped": 16,
+  "expected_failures": 8,
+  "isolated_timing_passed": 4,
+  "existing_timing_xpass": 1,
+  "golden_passed": 83,
+  "earlier_affected_passed": 190,
+  "native_attempts": [
+    {
+      "attempt": 2,
+      "id": "2",
+      "testcasecount": "210",
+      "result": "Passed",
+      "total": "210",
+      "passed": "210",
+      "failed": "0",
+      "inconclusive": "0",
+      "skipped": "0",
+      "asserts": "0",
+      "engine-version": "3.5.0.0",
+      "clr-version": "4.0.30319.42000",
+      "start-time": "2026-12-19 04:49:55Z",
+      "end-time": "2026-12-19 04:49:55Z",
+      "duration": "0.3671984"
+    },
+    {
+      "attempt": 3,
+      "id": "2",
+      "testcasecount": "211",
+      "result": "Passed",
+      "total": "211",
+      "passed": "211",
+      "failed": "0",
+      "inconclusive": "0",
+      "skipped": "0",
+      "asserts": "0",
+      "engine-version": "3.5.0.0",
+      "clr-version": "4.0.30319.42000",
+      "start-time": "2026-12-19 04:56:51Z",
+      "end-time": "2026-12-19 04:56:52Z",
+      "duration": "0.614377"
+    },
+    {
+      "attempt": 4,
+      "id": "2",
+      "testcasecount": "1",
+      "result": "Failed(Child)",
+      "total": "1",
+      "passed": "0",
+      "failed": "1",
+      "inconclusive": "0",
+      "skipped": "0",
+      "asserts": "0",
+      "engine-version": "3.5.0.0",
+      "clr-version": "4.0.30319.42000",
+      "start-time": "2026-12-19 05:05:03Z",
+      "end-time": "2026-12-19 05:05:03Z",
+      "duration": "0.1710581"
+    },
+    {
+      "attempt": 5,
+      "id": "2",
+      "testcasecount": "219",
+      "result": "Passed",
+      "total": "219",
+      "passed": "219",
+      "failed": "0",
+      "inconclusive": "0",
+      "skipped": "0",
+      "asserts": "0",
+      "engine-version": "3.5.0.0",
+      "clr-version": "4.0.30319.42000",
+      "start-time": "2026-12-19 05:07:52Z",
+      "end-time": "2026-12-19 05:07:53Z",
+      "duration": "1.0451579"
+    }
+  ],
+  "logs": [
+    {
+      "path": "existing-contracts-r1.log.gz",
+      "original_sha256": "a0b26f87d89a37b2b52b172150ef3a9e8744c1b241d25e0cc51f6d8ae9551e44",
+      "original_bytes": 1763,
+      "result": "======================= 107 passed, 2 warnings in 8.44s ========================"
+    },
+    {
+      "path": "native-contract-r1.log.gz",
+      "original_sha256": "07b9e621b9b8848ca06ba39feccadbbf5a109fde4a3e1252e151d3293d0b555a",
+      "original_bytes": 1053,
+      "result": "======================== 48 passed, 1 warning in 7.42s ========================="
+    },
+    {
+      "path": "runtime-contract-r1.log.gz",
+      "original_sha256": "7b0b95c1a71a5847eb085cbc07e0951edc0eaf3e6993b8c2fc7f250ec1c93419",
+      "original_bytes": 1636,
+      "result": "======================= 93 passed, 2 warnings in 12.21s ========================"
+    },
+    {
+      "path": "affected-r1.log.gz",
+      "original_sha256": "12b0babe0a53a0991d74749bbc1d5fff24bdf4d72856f3159f4cd25ade207bf6",
+      "original_bytes": 3044,
+      "result": "======================= 190 passed, 5 warnings in 19.87s ======================="
+    },
+    {
+      "path": "full-r1.log.gz",
+      "original_sha256": "2db36599a7a278ef4707c1dfa7b5196643e2691299cc2d519db5c8f7581eba8c",
+      "original_bytes": 91377,
+      "result": "=== 8848 passed, 16 skipped, 8 xfailed, 152229 warnings in 329.70s (0:05:29) ==="
+    },
+    {
+      "path": "full-r2.log.gz",
+      "original_sha256": "bd092c100a438dc1e76389e2b1b872023356ce7b90505f95df88210db9f0db9e",
+      "original_bytes": 91377,
+      "result": "=== 8848 passed, 16 skipped, 8 xfailed, 152229 warnings in 327.72s (0:05:27) ==="
+    },
+    {
+      "path": "timing-r1.log.gz",
+      "original_sha256": "77a8a85bb91353582da794561ee1a6e0d4efc038e3f5e5ff1bdb015e0da41900",
+      "original_bytes": 903,
+      "result": "========= 4 passed, 8872 deselected, 1 xpassed, 174 warnings in 4.47s =========="
+    },
+    {
+      "path": "golden-r1.log.gz",
+      "original_sha256": "b8c301be228d7b6072b0e738a757d5f1e5480046e854704c4bea95ce726016aa",
+      "original_bytes": 1457,
+      "result": "======================= 83 passed, 42 warnings in 19.02s ======================="
+    },
+    {
+      "path": "native-tests-r2.xml.gz",
+      "original_sha256": "61581fefb5e71d79c173ecf3c4ff94742d21a1cf7cacd020a352b43c1806e1ff",
+      "original_bytes": 162670
+    },
+    {
+      "path": "native-tests-r2.log.gz",
+      "original_sha256": "9dd1550327a4751bce420b5c33e3d769a4f8833d66b5eca2fcad94bbe25af631",
+      "original_bytes": 3717908
+    },
+    {
+      "path": "native-tests-r3.xml.gz",
+      "original_sha256": "e51ef0ee36bbc8a315c70a58750251c43cf709fe3eb97ec5ed464a2d792a9534",
+      "original_bytes": 163302
+    },
+    {
+      "path": "native-tests-r3.log.gz",
+      "original_sha256": "eec1df09670764461799adb21620ae8eb087cb101fa77eda77cb7cc5acfaaa19",
+      "original_bytes": 693532
+    },
+    {
+      "path": "native-tests-r4-execution-negative.xml.gz",
+      "original_sha256": "2d6ba0a8db50ac702be5254f6f35871cf199ccde68e49c8ec4a9818d87f84270",
+      "original_bytes": 3479
+    },
+    {
+      "path": "native-tests-r4-execution-negative.log.gz",
+      "original_sha256": "9a315ddf80f33fa24ed2e897a7d501a25cddbe520d48a5e86590feb7ea5de501",
+      "original_bytes": 63150
+    },
+    {
+      "path": "native-tests-r5.xml.gz",
+      "original_sha256": "1f6d3c381766223f1fc83754663bfbaec3004075dd4a244e6058fd2f66812695",
+      "original_bytes": 169149
+    },
+    {
+      "path": "native-tests-r5.log.gz",
+      "original_sha256": "83a517e7dcd5514b60219e32188cf1bc90a00dcc6d9ef74ed77083cf5636a130",
+      "original_bytes": 683338
+    },
+    {
+      "path": "native-tests-r1.log.gz",
+      "original_sha256": "0ca35eec577517831376f7c05cc17dd254af1884db4a634e270fc0022e6d4053",
+      "original_bytes": 439406
+    },
+    {
+      "path": "native-tests-r1-failing-fixture.cs.gz",
+      "original_sha256": "a9988bbf9f1d384d47125341b787cebb76ca5b960d8e1492175798e2a8da57af",
+      "original_bytes": 12080
+    },
+    {
+      "path": "native-tests-r4-execution-negative-source.cs.gz",
+      "original_sha256": "25a33cf42effdd91da6d319f94e9e7ccdfb55709581e75f71e790f42aca41862",
+      "original_bytes": 12752
+    }
+  ],
+  "source_sha256": {
+    "av_stack/orchestrator.py": "a7bfa9851b2c58da2d56e2228072d673f19d1a5084504dab1cc894f7cecb043d",
+    "av_stack/response_prediction.py": "027cc3b41c23fd7f2c2f1a0877b0550d5236f7f04aa51e58457101c3706b1eda",
+    "behavior/coordination_evidence.py": "625ba27e5f3e500884734e382e3e51921af3ce0a77f9b4aade6e28af6268e97e",
+    "behavior/response_evidence.py": "9a6fca1d1806b97a3c043e8414c083e06e224ed8fa9c7fc31a24a06e3c132611",
+    "behavior/response_native_qualification.py": "40bb16f08d3090c6cb2c9ec01c114dfbe93747c2945018976144563c215568b6",
+    "bridge/client.py": "ef7fc5ff8778bcfc76fa3b1ecd60b5f193091ae58b45c1fc0ffca42b3729bc09",
+    "bridge/server.py": "6b02ed62c874a817b0736ab6c7f85aec828df5ca8d079d525ae0734e8ad87fb5",
+    "data/formats/data_format.py": "b63bda921e0d3befcc1c40445ac32f5937f789673543bc06b9248bff1630cdfe",
+    "data/recorder.py": "6e4e4869323217b1657d00d67424ac3eed0535ea50c22f7334496bb72283106c",
+    "response_prediction_contract.py": "e6a49c24bbd88238a9324e26780c69453bb6a47f4fa0f768ecd0b99671acd859",
+    "tests/test_response_native_qualification.py": "19c12f921969e4c49683da8e723bb6657eb3a6d650b9a995fe0961e018538c2a",
+    "tests/test_response_runtime.py": "4b4798bc287e1b7d5e7d55ecaedfb2a42bd6caf653a4ad982927cbcbbb54b1e0",
+    "unity/AVSimulation/Assets/Editor/Tests/ResponseQualificationTests.cs": "f0ccfbdf7c5038f1254776a926b59c6527c958a0a82f169eaa2516dc3c014f67",
+    "unity/AVSimulation/Assets/Editor/Tests/ResponseQualificationTests.cs.meta": "4bbfcab9f8260b7ca128b40a2983af9a4c4d7f870481ce87aff0cef70c44db84",
+    "unity/AVSimulation/Assets/Scripts/AVBridge.cs": "2608494f5ca1a75d22e6785fbbad8dfcdc11d95c56fa964b56af10953e410075",
+    "unity/AVSimulation/Assets/Scripts/CarController.cs": "253ca178256cb39b7fa8a11aaa86a42d112588c7d8e5bb206c2243ac8cff1790",
+    "unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs": "1b4179002281e8fb3d6a218421363f54544197e76e2cb8b8a0a884ad3519a806",
+    "unity/AVSimulation/Assets/Scripts/ResponseQualification.cs": "01c94f241f9a07cbc85cf2f384d1940c5958c13f18d93af76010ed2707ac5228",
+    "unity/AVSimulation/Assets/Scripts/ResponseQualification.cs.meta": "0cbc85768027ff94e1aa58967b843f198e66e26bb469eac19dfb6230eeb46b46"
+  },
+  "qualification_issued": false,
+  "independent_model_qualified": false,
+  "private_native_player_built": false,
+  "after_load_operating_probe_verified": false,
+  "fresh_drives": 0,
+  "traffic_exit_complete": false,
+  "b05_complete": false,
+  "exact_head_ci": "PENDING",
+  "limitations": [
+    "Only synthetic test receipts; no data qualification is emitted.",
+    "Native EditMode checks are not a private-player after-load probe or driving validation.",
+    "Actual first-episode role activation, scene/acquisition compiler and full independent collector remain pending.",
+    "The intended 24-actor registry must be used before freezing the 48 proposed independent cases.",
+    "Existing camera/map/GNSS/simulated own-sensor and GT traffic assistance remains explicit."
+  ]
+}
