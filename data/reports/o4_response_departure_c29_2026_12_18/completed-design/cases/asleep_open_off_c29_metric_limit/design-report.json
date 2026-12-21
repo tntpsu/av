@@ -1,0 +1,149 @@
+{
+  "status": "PASS",
+  "original_physical_status": "PASS",
+  "original_physical_failures": [],
+  "model": {
+    "schema": "driver_response_prediction_assessment_v1",
+    "status": "PASS",
+    "case": {
+      "schema": "driver_response_validation_case_v1",
+      "partition": "development",
+      "id": "c29_metric_limit_open_off",
+      "truth_branch": "open",
+      "signal_origin": "accepted_command",
+      "track_sha256": "036e4c5fe59d5c5ee076ce185cdf4f2fd27c74eb31095f11dfd68afb3c4c06db",
+      "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+      "duration_s": 210,
+      "source_selection": "current_applied_indication_or_evolving_response_episode",
+      "signal_experiment_sha256": "0a1ecd1e4a72e1cc19ea64ba5f4a6927d12dea52b1d24a1cd8baa8a81968b855",
+      "signal_program": {
+        "lane_count": 3,
+        "physical_lane": 1,
+        "target_lane": 2,
+        "events": [
+          [
+            60.0,
+            2
+          ],
+          [
+            70.0,
+            -1
+          ],
+          [
+            80.0,
+            2
+          ],
+          [
+            195.0,
+            -1
+          ]
+        ],
+        "end_time_s": 210.0
+      }
+    },
+    "prospective_case_sha256": "f4c4aa41c8456a82e4824e95f870e70da6ff0e3bd55162ead0cd7f3153c221a8",
+    "recording_sha256": "1b2ac058993e523ba9fe20c4b6893304d732047e455f4fde0ece602d157a85e2",
+    "policy": {
+      "horizon_s": 12,
+      "own_station_m": 0.1,
+      "own_station_rate_mps": 0.4,
+      "own_station_accel_mps2": 0,
+      "own_speed_mps": 1.2,
+      "own_speed_rate_mps2": 0,
+      "actor_station_m": 1,
+      "actor_station_rate_mps": 0.05,
+      "actor_station_accel_mps2": 0,
+      "actor_speed_mps": 0.15,
+      "actor_speed_rate_mps2": 0.01
+    },
+    "scored_future_points": 30480,
+    "envelope_violations": 0,
+    "violations": [],
+    "truth_branch_policy": "One prebound branch for every future point; other branches retained in original hashed artifacts",
+    "command_authority": false,
+    "qualified_for_admission": false
+  },
+  "signal": {
+    "status": "PASS",
+    "failures": [],
+    "actual_transitions": [
+      {
+        "seq": 1,
+        "target_lane": 2,
+        "planned_time_s": 60.0,
+        "applied_time_s": 60.099978706065755,
+        "latency_s": 0.09997870606575532,
+        "session": "2e55f44b9e494c11ab8c7d94e2a5b3ac",
+        "command_seq": 1501
+      },
+      {
+        "seq": 2,
+        "target_lane": -1,
+        "planned_time_s": 70.0,
+        "applied_time_s": 70.09997516298186,
+        "latency_s": 0.09997516298186326,
+        "session": "2e55f44b9e494c11ab8c7d94e2a5b3ac",
+        "command_seq": 1752
+      },
+      {
+        "seq": 3,
+        "target_lane": 2,
+        "planned_time_s": 80.0,
+        "applied_time_s": 80.11997161281178,
+        "latency_s": 0.11997161281178137,
+        "session": "2e55f44b9e494c11ab8c7d94e2a5b3ac",
+        "command_seq": 2006
+      },
+      {
+        "seq": 4,
+        "target_lane": -1,
+        "planned_time_s": 195.0,
+        "applied_time_s": 195.09993087443308,
+        "latency_s": 0.09993087443308468,
+        "session": "2e55f44b9e494c11ab8c7d94e2a5b3ac",
+        "command_seq": 4922
+      }
+    ],
+    "deadline_binding": "Original command-clock validation plus exact native receive/copy/physics/application deadline equality;actual application must also be within published deadline",
+    "native_probe": false,
+    "startup_unavailable_receipt_rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "common_command_identities_verified": true
+  },
+  "mechanism": {
+    "status": "PASS",
+    "failures": [],
+    "commits": [],
+    "completion_frame": null,
+    "native_commit_identities": [],
+    "native_max_samples": 0,
+    "startup_unavailable_receipt_rows": [],
+    "scored_response_phases": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "monitored_operating_assumption_not_general_plant_proof": true,
+    "independent_qualification_credit": false,
+    "native_private_truth_used_for_audit_only": true,
+    "new_exit_authority": false
+  },
+  "recording_sha256": "1b2ac058993e523ba9fe20c4b6893304d732047e455f4fde0ece602d157a85e2",
+  "purpose": "selective_controlled_departure_response_prediction_design",
+  "new_exit_authority": false,
+  "independent_qualification_credit": false,
+  "qualifying_full_milestone": false,
+  "grading_provenance": {
+    "runtime_head": "70019757ac137c27b7d546ec8771d993be9bff7d",
+    "original_acquisition_plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-metric-limit-20261218/artifacts/departure-design/plan.json",
+    "original_assessment_preserved": true,
+    "grader_head": "7d13113e84304443301ea5311eeef03b5b0b26bb"
+  }
+}

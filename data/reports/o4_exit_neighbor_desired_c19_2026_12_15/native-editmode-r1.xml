@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="55" result="Passed" total="55" passed="55" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.1391618">
+  <test-suite type="TestSuite" id="1000" name="AVSimulation" fullname="AVSimulation" runstate="Runnable" testcasecount="55" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.139162" total="55" passed="55" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1070" name="Assembly-CSharp-Editor.dll" fullname="/Users/philtullai/.codex/worktrees/exit-neighbor-desired-c19-20261215/av/unity/AVSimulation/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="55" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.135160" total="55" passed="55" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="64011" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="CameraFeedbackDeadlineTests" fullname="CameraFeedbackDeadlineTests" classname="CameraFeedbackDeadlineTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.015166" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1004" name="ExpirationIsDistinctFromFreshPhysicsAttribution" fullname="CameraFeedbackDeadlineTests.ExpirationIsDistinctFromFreshPhysicsAttribution" methodname="ExpirationIsDistinctFromFreshPhysicsAttribution" classname="CameraFeedbackDeadlineTests" runstate="Runnable" seed="267238974" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.007252" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1003" name="LegacyInputAndValidBoundaryRemainUnchanged" fullname="CameraFeedbackDeadlineTests.LegacyInputAndValidBoundaryRemainUnchanged" methodname="LegacyInputAndValidBoundaryRemainUnchanged" classname="CameraFeedbackDeadlineTests" runstate="Runnable" seed="308492519" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000354" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1002" name="RepeatedHeldAbsoluteDeadlineCannotRenewExpiredCameraInput" fullname="CameraFeedbackDeadlineTests.RepeatedHeldAbsoluteDeadlineCannotRenewExpiredCameraInput" methodname="RepeatedHeldAbsoluteDeadlineCannotRenewExpiredCameraInput" classname="CameraFeedbackDeadlineTests" runstate="Runnable" seed="1441664852" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000358" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1005" name="ConnectedRoadRuntimeTests" fullname="ConnectedRoadRuntimeTests" classname="ConnectedRoadRuntimeTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.063730" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1008" name="BranchActorsUseCurrentFootprintWithoutRootLaneOrdinalOrClampedOffRoadMembership" fullname="ConnectedRoadRuntimeTests.BranchActorsUseCurrentFootprintWithoutRootLaneOrdinalOrClampedOffRoadMembership" methodname="BranchActorsUseCurrentFootprintWithoutRootLaneOrdinalOrClampedOffRoadMembership" classname="ConnectedRoadRuntimeTests" runstate="Runnable" seed="2083083445" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.047910" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[RoadGenerator: track scale=(1.00, 1.00, 1.00) sampleSpacing=1.00 arcRadii=[none]
+TrackBuilder: Loop gap is 30.00m (spacing=1.00). Segments do not close; no straight connector will be added.
+TrackBuilder: Bounds min=(0.00, 0.00, 0.00) max=(0.00, 0.00, 30.00) length=30.0m
+TrackBuilder: Speed limits min=0.00 max=0.00 (m/s)
+Track config: offset=(0.00, 0.00, 0.00), firstPoint=(0.00, 0.00, 0.00), secondPoint=(0.00, 0.00, 1.00)
+Track road generated: connected_test, length=30.0m, points=31
+CONNECTED_ROAD_INSTALLED trackSha=9d4fcbbc99f1406095fb511fb4ab6fedc180981e97d624fdb4377fa8e0bdb598 geometrySha=48ea5b5428639b9612bd26f7b710d515c6ca7042d7ecfbdd538784bbb9c5ebcc surfaceSha=cc0db6b8edec086ee54034e7c0e29123e527d8819ea5d26592cbfe771f8a66ce physicsTime=0.17999993622448979
+CONNECTED_REPORTING_CHART road=exit physicsTime=0.17999993622448979 bodyReset=false
+]]></output>
+        </test-case>
+        <test-case id="1006" name="DisabledLeavesRenderingPhysicsAndPathUnchanged" fullname="ConnectedRoadRuntimeTests.DisabledLeavesRenderingPhysicsAndPathUnchanged" methodname="DisabledLeavesRenderingPhysicsAndPathUnchanged" classname="ConnectedRoadRuntimeTests" runstate="Runnable" seed="136220736" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.002523" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[RoadGenerator: track scale=(1.00, 1.00, 1.00) sampleSpacing=1.00 arcRadii=[none]
+TrackBuilder: Loop gap is 30.00m (spacing=1.00). Segments do not close; no straight connector will be added.
+TrackBuilder: Bounds min=(0.00, 0.00, 0.00) max=(0.00, 0.00, 30.00) length=30.0m
+TrackBuilder: Speed limits min=0.00 max=0.00 (m/s)
+Track config: offset=(0.00, 0.00, 0.00), firstPoint=(0.00, 0.00, 0.00), secondPoint=(0.00, 0.00, 1.00)
+Track road generated: connected_test, length=30.0m, points=31
+]]></output>
+        </test-case>
+        <test-case id="1007" name="PhysicalUnionReplacesOldColliderAndReportingTransitionNeverMovesBody" fullname="ConnectedRoadRuntimeTests.PhysicalUnionReplacesOldColliderAndReportingTransitionNeverMovesBody" methodname="PhysicalUnionReplacesOldColliderAndReportingTransitionNeverMovesBody" classname="ConnectedRoadRuntimeTests" runstate="Runnable" seed="1240580438" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.006789" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[RoadGenerator: track scale=(1.00, 1.00, 1.00) sampleSpacing=1.00 arcRadii=[none]
+TrackBuilder: Loop gap is 30.00m (spacing=1.00). Segments do not close; no straight connector will be added.
+TrackBuilder: Bounds min=(0.00, 0.00, 0.00) max=(0.00, 0.00, 30.00) length=30.0m
+TrackBuilder: Speed limits min=0.00 max=0.00 (m/s)
+Track config: offset=(0.00, 0.00, 0.00), firstPoint=(0.00, 0.00, 0.00), secondPoint=(0.00, 0.00, 1.00)
+Track road generated: connected_test, length=30.0m, points=31
+CONNECTED_ROAD_INSTALLED trackSha=9d4fcbbc99f1406095fb511fb4ab6fedc180981e97d624fdb4377fa8e0bdb598 geometrySha=48ea5b5428639b9612bd26f7b710d515c6ca7042d7ecfbdd538784bbb9c5ebcc surfaceSha=cc0db6b8edec086ee54034e7c0e29123e527d8819ea5d26592cbfe771f8a66ce physicsTime=0.17999993622448979
+CONNECTED_REPORTING_CHART road=exit physicsTime=0.17999993622448979 bodyReset=false
+]]></output>
+        </test-case>
+        <test-case id="1009" name="ScriptedActorReportsItsFiniteEndpointStopAsZeroTargetSpeed" fullname="ConnectedRoadRuntimeTests.ScriptedActorReportsItsFiniteEndpointStopAsZeroTargetSpeed" methodname="ScriptedActorReportsItsFiniteEndpointStopAsZeroTargetSpeed" classname="ConnectedRoadRuntimeTests" runstate="Runnable" seed="1985514515" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.001399" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1010" name="WrongPinsRejectBeforeHidingRootOrDisablingPhysics" fullname="ConnectedRoadRuntimeTests.WrongPinsRejectBeforeHidingRootOrDisablingPhysics" methodname="WrongPinsRejectBeforeHidingRootOrDisablingPhysics" classname="ConnectedRoadRuntimeTests" runstate="Runnable" seed="1367019442" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.002828" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[RoadGenerator: track scale=(1.00, 1.00, 1.00) sampleSpacing=1.00 arcRadii=[none]
+TrackBuilder: Loop gap is 30.00m (spacing=1.00). Segments do not close; no straight connector will be added.
+TrackBuilder: Bounds min=(0.00, 0.00, 0.00) max=(0.00, 0.00, 30.00) length=30.0m
+TrackBuilder: Speed limits min=0.00 max=0.00 (m/s)
+Track config: offset=(0.00, 0.00, 0.00), firstPoint=(0.00, 0.00, 0.00), secondPoint=(0.00, 0.00, 1.00)
+Track road generated: connected_test, length=30.0m, points=31
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1011" name="ControlCommandTraceTests" fullname="ControlCommandTraceTests" classname="ControlCommandTraceTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.003518" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1016" name="BoundedJournalExposesItsDroppedSequencePrefix" fullname="ControlCommandTraceTests.BoundedJournalExposesItsDroppedSequencePrefix" methodname="BoundedJournalExposesItsDroppedSequencePrefix" classname="ControlCommandTraceTests" runstate="Runnable" seed="146891911" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000482" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1018" name="ExpiredCauseSurvivesEarlierStaleSuppressionWithoutBecomingFresh" fullname="ControlCommandTraceTests.ExpiredCauseSurvivesEarlierStaleSuppressionWithoutBecomingFresh" methodname="ExpiredCauseSurvivesEarlierStaleSuppressionWithoutBecomingFresh" classname="ControlCommandTraceTests" runstate="Runnable" seed="290269674" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000161" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1012" name="HeldCommandDoesNotRefreshItsFirstApplicationEpoch" fullname="ControlCommandTraceTests.HeldCommandDoesNotRefreshItsFirstApplicationEpoch" methodname="HeldCommandDoesNotRefreshItsFirstApplicationEpoch" classname="ControlCommandTraceTests" runstate="Runnable" seed="833427833" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000111" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1015" name="MissingIdentityManualAndStaleFallbackStayUnavailable" fullname="ControlCommandTraceTests.MissingIdentityManualAndStaleFallbackStayUnavailable" methodname="MissingIdentityManualAndStaleFallbackStayUnavailable" classname="ControlCommandTraceTests" runstate="Runnable" seed="1254175031" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000153" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1019" name="NewCopiedCommandRestoresAvailabilityAfterSuppression" fullname="ControlCommandTraceTests.NewCopiedCommandRestoresAvailabilityAfterSuppression" methodname="NewCopiedCommandRestoresAvailabilityAfterSuppression" classname="ControlCommandTraceTests" runstate="Runnable" seed="1826497345" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000152" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1013" name="ReceiveAfterUpdateDoesNotRelabelAnOlderPhysicsInput" fullname="ControlCommandTraceTests.ReceiveAfterUpdateDoesNotRelabelAnOlderPhysicsInput" methodname="ReceiveAfterUpdateDoesNotRelabelAnOlderPhysicsInput" classname="ControlCommandTraceTests" runstate="Runnable" seed="416210852" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000117" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1017" name="ReusingIdentityWithDifferentControlsIsVisible" fullname="ControlCommandTraceTests.ReusingIdentityWithDifferentControlsIsVisible" methodname="ReusingIdentityWithDifferentControlsIsVisible" classname="ControlCommandTraceTests" runstate="Runnable" seed="662248756" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000065" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1014" name="SupersededBeforeUpdateIsNotReportedAsPhysicsApplied" fullname="ControlCommandTraceTests.SupersededBeforeUpdateIsNotReportedAsPhysicsApplied" methodname="SupersededBeforeUpdateIsNotReportedAsPhysicsApplied" classname="ControlCommandTraceTests" runstate="Runnable" seed="1745529083" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000081" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1020" name="GroundTruthReporterTests" fullname="GroundTruthReporterTests" classname="GroundTruthReporterTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.003967" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1026" name="DisplacementKeepsExistingClosedPathWrapSemantics" fullname="GroundTruthReporterTests.DisplacementKeepsExistingClosedPathWrapSemantics" methodname="DisplacementKeepsExistingClosedPathWrapSemantics" classname="GroundTruthReporterTests" runstate="Runnable" seed="328318680" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.001142" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1027" name="GetLaneCenterPosition_OffsetsRightAndLeft" fullname="GroundTruthReporterTests.GetLaneCenterPosition_OffsetsRightAndLeft" methodname="GetLaneCenterPosition_OffsetsRightAndLeft" classname="GroundTruthReporterTests" runstate="Runnable" seed="1178264450" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000299" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1025" name="LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments" fullname="GroundTruthReporterTests.LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments" classname="GroundTruthReporterTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.001481" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1022" name="LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments(0.1f,0.2f)" fullname="GroundTruthReporterTests.LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments(0.1f,0.2f)" methodname="LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments" classname="GroundTruthReporterTests" runstate="Runnable" seed="72653065" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000443" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1023" name="LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments(0.9f,1.1f)" fullname="GroundTruthReporterTests.LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments(0.9f,1.1f)" methodname="LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments" classname="GroundTruthReporterTests" runstate="Runnable" seed="380398830" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000188" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1024" name="LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments(1.5f,1.7f)" fullname="GroundTruthReporterTests.LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments(1.5f,1.7f)" methodname="LocalDisplacementIsTranslationInvariantWithinAndAcrossSegments" classname="GroundTruthReporterTests" runstate="Runnable" seed="1938469701" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000037" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1021" name="ShortDisplacementPreservesSubMillimetreMotionAtLargeWorldCoordinates" fullname="GroundTruthReporterTests.ShortDisplacementPreservesSubMillimetreMotionAtLargeWorldCoordinates" methodname="ShortDisplacementPreservesSubMillimetreMotionAtLargeWorldCoordinates" classname="GroundTruthReporterTests" runstate="Runnable" seed="1164674148" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000188" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1028" name="JunctionMountedCameraTests" fullname="JunctionMountedCameraTests" classname="JunctionMountedCameraTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.003188" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1029" name="ActualRuntimeOpticsOverrideBareCameraWithoutChangingScreenFlag" fullname="JunctionMountedCameraTests.ActualRuntimeOpticsOverrideBareCameraWithoutChangingScreenFlag" methodname="ActualRuntimeOpticsOverrideBareCameraWithoutChangingScreenFlag" classname="JunctionMountedCameraTests" runstate="Runnable" seed="2071335699" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.001174" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1030" name="ChangedProducerSourceNeverValidates" fullname="JunctionMountedCameraTests.ChangedProducerSourceNeverValidates" methodname="ChangedProducerSourceNeverValidates" classname="JunctionMountedCameraTests" runstate="Runnable" seed="1573003845" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.001177" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1031" name="SourceManifestRequiresExactUnityVersionAndPins" fullname="JunctionMountedCameraTests.SourceManifestRequiresExactUnityVersionAndPins" methodname="SourceManifestRequiresExactUnityVersionAndPins" classname="JunctionMountedCameraTests" runstate="Runnable" seed="23944675" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000195" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1032" name="JunctionShadowSurfaceTests" fullname="JunctionShadowSurfaceTests" classname="JunctionShadowSurfaceTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.020142" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1033" name="NoRequestedManifestLeavesExistingGeometryAlone" fullname="JunctionShadowSurfaceTests.NoRequestedManifestLeavesExistingGeometryAlone" methodname="NoRequestedManifestLeavesExistingGeometryAlone" classname="JunctionShadowSurfaceTests" runstate="Runnable" seed="2023904594" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.007388" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[RoadGenerator: track scale=(1.00, 1.00, 1.00) sampleSpacing=1.00 arcRadii=[none]
+TrackBuilder: Loop gap is 30.00m (spacing=1.00). Segments do not close; no straight connector will be added.
+TrackBuilder: Bounds min=(0.00, 0.00, 0.00) max=(0.00, 0.00, 30.00) length=30.0m
+TrackBuilder: Speed limits min=0.00 max=0.00 (m/s)
+Track config: offset=(0.00, 0.00, 0.00), firstPoint=(0.00, 0.00, 0.00), secondPoint=(0.00, 0.00, 1.00)
+Track road generated: shadow_test, length=30.0m, points=31
+]]></output>
+        </test-case>
+        <test-case id="1034" name="SourceBoundPreviewPreservesPilotColliderAndAddsNoBranchCollider" fullname="JunctionShadowSurfaceTests.SourceBoundPreviewPreservesPilotColliderAndAddsNoBranchCollider" methodname="SourceBoundPreviewPreservesPilotColliderAndAddsNoBranchCollider" classname="JunctionShadowSurfaceTests" runstate="Runnable" seed="30327010" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.006958" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[RoadGenerator: track scale=(1.00, 1.00, 1.00) sampleSpacing=1.00 arcRadii=[none]
+TrackBuilder: Loop gap is 30.00m (spacing=1.00). Segments do not close; no straight connector will be added.
+TrackBuilder: Bounds min=(0.00, 0.00, 0.00) max=(0.00, 0.00, 30.00) length=30.0m
+TrackBuilder: Speed limits min=0.00 max=0.00 (m/s)
+Track config: offset=(0.00, 0.00, 0.00), firstPoint=(0.00, 0.00, 0.00), secondPoint=(0.00, 0.00, 1.00)
+Track road generated: shadow_test, length=30.0m, points=31
+JUNCTION_SHADOW_INSTALLED physicsTime=0.23999991496598638 surfaceSha=6b822c3402c36710964316727a57a01a3ab67930e82ef573604bfae4442ca994 source=mainline_collider_pilot branchControl=false
+]]></output>
+        </test-case>
+        <test-case id="1035" name="WrongActualTrackRejectsBeforeHidingNativePaint" fullname="JunctionShadowSurfaceTests.WrongActualTrackRejectsBeforeHidingNativePaint" methodname="WrongActualTrackRejectsBeforeHidingNativePaint" classname="JunctionShadowSurfaceTests" runstate="Runnable" seed="731493556" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.004641" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[RoadGenerator: track scale=(1.00, 1.00, 1.00) sampleSpacing=1.00 arcRadii=[none]
+TrackBuilder: Loop gap is 30.00m (spacing=1.00). Segments do not close; no straight connector will be added.
+TrackBuilder: Bounds min=(0.00, 0.00, 0.00) max=(0.00, 0.00, 30.00) length=30.0m
+TrackBuilder: Speed limits min=0.00 max=0.00 (m/s)
+Track config: offset=(0.00, 0.00, 0.00), firstPoint=(0.00, 0.00, 0.00), secondPoint=(0.00, 0.00, 1.00)
+Track road generated: shadow_test, length=30.0m, points=31
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1036" name="LaneTrafficTableTests" fullname="LaneTrafficTableTests" classname="LaneTrafficTableTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.002494" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1037" name="ClosestLeaderKeepsItsOwnSpeedAndDesiredSpeed" fullname="LaneTrafficTableTests.ClosestLeaderKeepsItsOwnSpeedAndDesiredSpeed" methodname="ClosestLeaderKeepsItsOwnSpeedAndDesiredSpeed" classname="LaneTrafficTableTests" runstate="Runnable" seed="310377569" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000421" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1038" name="CurrentRearSpeedAndDriverPreferenceAreDistinctAndPaired" fullname="LaneTrafficTableTests.CurrentRearSpeedAndDriverPreferenceAreDistinctAndPaired" methodname="CurrentRearSpeedAndDriverPreferenceAreDistinctAndPaired" classname="LaneTrafficTableTests" runstate="Runnable" seed="1424909004" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000157" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1039" name="EmptyLanesUseUnknownSentinelAndZeroPreferenceIsObserved" fullname="LaneTrafficTableTests.EmptyLanesUseUnknownSentinelAndZeroPreferenceIsObserved" methodname="EmptyLanesUseUnknownSentinelAndZeroPreferenceIsObserved" classname="LaneTrafficTableTests" runstate="Runnable" seed="730335107" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000157" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1040" name="UnsupportedPreferenceRetainsMeasuredTrafficAndLegacySchema" fullname="LaneTrafficTableTests.UnsupportedPreferenceRetainsMeasuredTrafficAndLegacySchema" methodname="UnsupportedPreferenceRetainsMeasuredTrafficAndLegacySchema" classname="LaneTrafficTableTests" runstate="Runnable" seed="1406693450" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000109" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1041" name="RoadJunctionSurfaceTests" fullname="RoadJunctionSurfaceTests" classname="RoadJunctionSurfaceTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.005864" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1052" name="InvalidMeshOrSourceIsRejected" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.003652" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1043" name="InvalidMeshOrSourceIsRejected(&quot;schema&quot;)" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected(&quot;schema&quot;)" methodname="InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="1416334479" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000553" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1044" name="InvalidMeshOrSourceIsRejected(&quot;authority&quot;)" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected(&quot;authority&quot;)" methodname="InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="1522763400" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000143" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1045" name="InvalidMeshOrSourceIsRejected(&quot;qualified&quot;)" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected(&quot;qualified&quot;)" methodname="InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="1466137486" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000067" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1046" name="InvalidMeshOrSourceIsRejected(&quot;index&quot;)" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected(&quot;index&quot;)" methodname="InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="122323464" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000097" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1047" name="InvalidMeshOrSourceIsRejected(&quot;winding&quot;)" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected(&quot;winding&quot;)" methodname="InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="955659064" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000403" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1048" name="InvalidMeshOrSourceIsRejected(&quot;area&quot;)" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected(&quot;area&quot;)" methodname="InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="406886450" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000137" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1049" name="InvalidMeshOrSourceIsRejected(&quot;kind&quot;)" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected(&quot;kind&quot;)" methodname="InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="1513705318" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000114" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1050" name="InvalidMeshOrSourceIsRejected(&quot;track&quot;)" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected(&quot;track&quot;)" methodname="InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="252955253" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000259" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1051" name="InvalidMeshOrSourceIsRejected(&quot;spec&quot;)" fullname="RoadJunctionSurfaceTests.InvalidMeshOrSourceIsRejected(&quot;spec&quot;)" methodname="InvalidMeshOrSourceIsRejected" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="295220722" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000151" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1053" name="PreviewCreatesNoColliderOrController" fullname="RoadJunctionSurfaceTests.PreviewCreatesNoColliderOrController" methodname="PreviewCreatesNoColliderOrController" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="1336489919" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000441" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1042" name="SurfaceIsReadOnlyAndHasNoDrivingAuthority" fullname="RoadJunctionSurfaceTests.SurfaceIsReadOnlyAndHasNoDrivingAuthority" methodname="SurfaceIsReadOnlyAndHasNoDrivingAuthority" classname="RoadJunctionSurfaceTests" runstate="Runnable" seed="2084235938" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000609" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1054" name="RoadNetworkGeometryTests" fullname="RoadNetworkGeometryTests" classname="RoadNetworkGeometryTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.009839" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1061" name="InvalidGeometryOrSourceNeverLoads" fullname="RoadNetworkGeometryTests.InvalidGeometryOrSourceNeverLoads" classname="RoadNetworkGeometryTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.004042" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1056" name="InvalidGeometryOrSourceNeverLoads(&quot;schema&quot;)" fullname="RoadNetworkGeometryTests.InvalidGeometryOrSourceNeverLoads(&quot;schema&quot;)" methodname="InvalidGeometryOrSourceNeverLoads" classname="RoadNetworkGeometryTests" runstate="Runnable" seed="246610344" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000432" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1057" name="InvalidGeometryOrSourceNeverLoads(&quot;authority&quot;)" fullname="RoadNetworkGeometryTests.InvalidGeometryOrSourceNeverLoads(&quot;authority&quot;)" methodname="InvalidGeometryOrSourceNeverLoads" classname="RoadNetworkGeometryTests" runstate="Runnable" seed="530723650" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000169" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1058" name="InvalidGeometryOrSourceNeverLoads(&quot;plan&quot;)" fullname="RoadNetworkGeometryTests.InvalidGeometryOrSourceNeverLoads(&quot;plan&quot;)" methodname="InvalidGeometryOrSourceNeverLoads" classname="RoadNetworkGeometryTests" runstate="Runnable" seed="118272761" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000392" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1059" name="InvalidGeometryOrSourceNeverLoads(&quot;surface&quot;)" fullname="RoadNetworkGeometryTests.InvalidGeometryOrSourceNeverLoads(&quot;surface&quot;)" methodname="InvalidGeometryOrSourceNeverLoads" classname="RoadNetworkGeometryTests" runstate="Runnable" seed="1129711916" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000200" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1060" name="InvalidGeometryOrSourceNeverLoads(&quot;source&quot;)" fullname="RoadNetworkGeometryTests.InvalidGeometryOrSourceNeverLoads(&quot;source&quot;)" methodname="InvalidGeometryOrSourceNeverLoads" classname="RoadNetworkGeometryTests" runstate="Runnable" seed="657078639" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000269" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1055" name="OpenEndpointDoesNotWrapAndRoadsAreReadOnly" fullname="RoadNetworkGeometryTests.OpenEndpointDoesNotWrapAndRoadsAreReadOnly" methodname="OpenEndpointDoesNotWrapAndRoadsAreReadOnly" classname="RoadNetworkGeometryTests" runstate="Runnable" seed="1339097594" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000852" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1062" name="PythonExportHasTheSameUnityWorldAxesAndConnectedLaneOrigin" fullname="RoadNetworkGeometryTests.PythonExportHasTheSameUnityWorldAxesAndConnectedLaneOrigin" methodname="PythonExportHasTheSameUnityWorldAxesAndConnectedLaneOrigin" classname="RoadNetworkGeometryTests" runstate="Runnable" seed="95555270" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.003594" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1063" name="RouteTopologyMetadataTests" fullname="RouteTopologyMetadataTests" classname="RouteTopologyMetadataTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.004773" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1068" name="CommentsAndBlankLinesInsideMetadataDoNotEndTheNamespace" fullname="RouteTopologyMetadataTests.CommentsAndBlankLinesInsideMetadataDoNotEndTheNamespace" methodname="CommentsAndBlankLinesInsideMetadataDoNotEndTheNamespace" classname="RouteTopologyMetadataTests" runstate="Runnable" seed="280832838" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000320" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1067" name="MetadataPositionCannotChangeRenderedRoot" fullname="RouteTopologyMetadataTests.MetadataPositionCannotChangeRenderedRoot" classname="RouteTopologyMetadataTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.001912" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1064" name="MetadataPositionCannotChangeRenderedRoot(0)" fullname="RouteTopologyMetadataTests.MetadataPositionCannotChangeRenderedRoot(0)" methodname="MetadataPositionCannotChangeRenderedRoot" classname="RouteTopologyMetadataTests" runstate="Runnable" seed="636202316" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000527" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1065" name="MetadataPositionCannotChangeRenderedRoot(1)" fullname="RouteTopologyMetadataTests.MetadataPositionCannotChangeRenderedRoot(1)" methodname="MetadataPositionCannotChangeRenderedRoot" classname="RouteTopologyMetadataTests" runstate="Runnable" seed="1742006516" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000434" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1066" name="MetadataPositionCannotChangeRenderedRoot(2)" fullname="RouteTopologyMetadataTests.MetadataPositionCannotChangeRenderedRoot(2)" methodname="MetadataPositionCannotChangeRenderedRoot" classname="RouteTopologyMetadataTests" runstate="Runnable" seed="1440995136" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.000384" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1069" name="RootPlacementFollowingTopologyIsNotConsumedByLastSegment" fullname="RouteTopologyMetadataTests.RootPlacementFollowingTopologyIsNotConsumedByLastSegment" methodname="RootPlacementFollowingTopologyIsNotConsumedByLastSegment" classname="RouteTopologyMetadataTests" runstate="Runnable" seed="261810668" result="Passed" start-time="2026-12-16 00:20:53Z" end-time="2026-12-16 00:20:53Z" duration="0.001613" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[TrackBuilder: Bounds min=(20.00, 3.00, -18.00) max=(718.77, 3.00, 1020.61) length=1261.8m
+TrackBuilder: Speed limits min=15.00 max=15.00 (m/s)
+Saving results to: /Users/philtullai/Library/Application Support/DefaultCompany/AVSimulation/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

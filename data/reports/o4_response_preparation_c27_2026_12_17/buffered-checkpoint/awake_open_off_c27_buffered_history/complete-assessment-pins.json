@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/design-report.json",
+    "sha256": "b47c6c9954077bf1f94d9e6abe8a1202495cc1f55596eba29f43e20bdba30411",
+    "bytes": 4696
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/physical-assessment/cadence.json",
+    "sha256": "72153e16451ff8142457de2c0e15e798afe74c12a9ed6de5bc81f33fc34eee4b",
+    "bytes": 485
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/physical-assessment/command-clock.json",
+    "sha256": "cb5039cdbd630a74c7f69397b216f99c76ce944eb296390853fc646c7da9d83e",
+    "bytes": 12662699
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/physical-assessment/lint.json",
+    "sha256": "591d797cc9ada05256d96293bc87e86c1666e4586dd90e10918421548e68788a",
+    "bytes": 58433
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/physical-assessment/physical.json",
+    "sha256": "1bbf064025006bf8b284d2779754f0384dd0fa9c3bdb85c8e8c6e7a1282b7fef",
+    "bytes": 405468
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/physical-assessment/report.json",
+    "sha256": "abbc29b779c430ffce2eb6092d3086d843ec975cb02bf4bb236b07f560897f09",
+    "bytes": 8024
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/physical-assessment/summary.json",
+    "sha256": "4cdb196b30cd66d2fadb73081ae6555d5079083a6f54e35976daea6df4befe62",
+    "bytes": 262815
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/prediction-assessment/errors.json",
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "bytes": 3
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/prediction-assessment/report.json",
+    "sha256": "0daab9b483c0ea0e253959f1ff7aa3b10298fc61f81a88482ac3e7d82f2ade0b",
+    "bytes": 2103
+  },
+  {
+    "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/prediction-assessment/response-assessment.json",
+    "sha256": "8e99fec474ef6bed4eb4138091b5324f84d1ae385ae9ed8aee3e41987c552405",
+    "bytes": 1834
+  }
+]

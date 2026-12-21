@@ -1,0 +1,10 @@
+{
+  "mode": "enabled",
+  "scope": "targeted design; not full release",
+  "commit_frame": 760,
+  "commit_station_m": 535.4712085257171,
+  "commit_time_s": 37.5799866850907,
+  "navigation_distance_m": 164.5287914742829,
+  "old_preparation_distance_m": 157.76562657973864,
+  "continuous_ready_before_commit_s": 1.059999624433111
+}

@@ -1,0 +1,8 @@
+{
+  "status": "PUBLICATION_CHECK_FILE_SELECTION_ERROR",
+  "error": "UnicodeDecodeError: utf-8 could not decode binary AppleDouble filesystem companions named ._*.json",
+  "runtime_or_driving_failure": false,
+  "original_evidence_changed": false,
+  "correction": "Exclude binary filesystem companions from readable Git package; preserve their original paths and hashes in full artifact manifest",
+  "excluded_companions": 88
+}

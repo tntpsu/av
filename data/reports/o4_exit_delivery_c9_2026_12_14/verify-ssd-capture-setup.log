@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/verify_ssd_capture_setup.py", line 15, in <module>
+    probe.mkdir(exist_ok=False)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/KINGSTON/AV/captures/exit-delivery-c9-20261214/storage-setup-probe-20261213'

@@ -1,0 +1,45 @@
+{
+  "source_revision": "3bc09aa071d492c5e0668cf2e041e0e05695b0bc",
+  "cases": [
+    {
+      "id": "c31t20261220_awake_behind_recovery",
+      "original_verdict": "NOT_MET",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-off-root-command-design-20261220/c31t20261220_awake_behind_recovery/recordings/recording_20261220_102727.h5",
+        "sha256": "cdbac020a5922874a03e14aec4cdedcf648666f1fdbd04b0a92c9512c767049b",
+        "bytes": 1513897027
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-off-root-command-20261220/c31t20261220_awake_behind_recovery/design-report.json",
+        "sha256": "495cf2fbd50d8d8e381dad85b74e9695a0900ddb82c930248b016bb736031833"
+      },
+      "receipt_sha256": "17798fb0ad1f6cba1c372a2125aea3712eee312aac07f5fdc749d726bc2591e3"
+    }
+  ],
+  "remaining_cases": "SEVEN_UNRUN",
+  "source_sha256": {
+    "av_stack/exit_route.py": "3afe7a7da2768c5250bdb0324f9bec59d0f4ef57963e668ab716b7864d499de6",
+    "tests/test_exit_runtime.py": "2586bac7ab212b38e33029c75d4fbf8ff00ae0d486f9ffde7d1bda3e20044371",
+    "tests/test_bridge_client_control_command.py": "b4ea85566a0018532bdf601e67d4b32c68966d17b3f6829dfaaad8384939b978",
+    "unity/AVSimulation/Assets/Scripts/ResponseNoRequestControl.cs": "ca43f03daac62c7cf6f2afec721ddb72d303361a986684cda9e5e94120ca5df4",
+    "bridge/server.py": "580acf4ec05c301ff6d700976f176f3cf47b13e7a3b15c9507ad95596eae68ca",
+    "bridge/client.py": "17dbcbece6d6193f2a06a4796f8ade06bb471e107128421ab83fd3ec5221c75e",
+    "data/native_observations.py": "327e97125f1f72df0c6797984c6c969c017b6123ac6fb80d51b985cad0337a53",
+    "data/recorder.py": "848e083f1095b274fe04f8540c1f8c7a0993534372467f1db89759536627c739",
+    "tools/response_native_observation_truth.py": "d134cd4696755d341169f319e12b331eceba47706f7703fb86353f15aa6e0ea3",
+    "response_prediction_contract.py": "9672a0cfeeed0970960301fab2c3463cd3b86b8528728d6d89ba414ec60cf4df",
+    "tests/test_native_observation_capture.py": "b472d1e98aa55f63702012a871f46a9c59daca1435d38cd0d795f4fd4938c89e",
+    "tests/test_native_observation_truth.py": "21ac8c11f1f8a7617e6b27858e07373ae93bbf34ef8fbe632f41b68e806419ec",
+    "av_stack/orchestrator.py": "8f8598ab76a8238a885de583331d27fe9db0a44f7eb0c6caa900abef949014ee",
+    "av_stack/response_capture.py": "56212937f1d871b8aa4a43863f1ba422855b54612063f9a298aa276e1fdc4284",
+    "av_stack/response_prediction.py": "c15a5f092a16e40a0b79edfc98677ff60c9b54b94a144e9b49928d56c691ba5f",
+    "behavior/response_observation.py": "304493126ed329f87a429fd272eca99b3d3a628e49698e4802bedd75bdcce078",
+    "behavior/response_hypotheses.py": "8fed7930928b495f6b81e17430475c256e9b4c02544d4936722bb36657a76cd7",
+    "behavior/driver_response_model.py": "9cd1d49654647ac7fa069061e7310560c434ddd03a363c27c03a9eacfd47e894",
+    "behavior/coordination_evidence.py": "e2efc71b7eb648d9a1449d547a7092ad3d842b2709bbd9fe7d61653e3bb8e23e",
+    "tests/test_response_history_capture.py": "aef460e5ffe1f76fb54b13f6ef945cc3b8cd1a59afd5d206cf0a11acc44c1476"
+  },
+  "original_results_preserved": true,
+  "archived_controller_pickles_loaded": false,
+  "driving_release_complete": false
+}
