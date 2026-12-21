@@ -2,6 +2,13 @@
 
 ## C31 independent input freeze and persistent overnight acquisition
 
+The public original capture CLI requires `--case-id`. The overnight executor uses
+`capture_command` and a regression test runs the actual original argument parser,
+stopping before acquisition. The original sourceec88 job used `--cell-id` and
+retains its argument-parser exit2/STOP with no capture or independent credit.
+Corrected source requires its own code readiness and new acquisition freeze; never
+rewrite or silently restart the original frozen campaign.
+
 `python -m tools.response_independent_inputs draft` requires a new output, the
 original world manifest, native preflight and nominal feasibility receipts, base
 plan, native directory, checkpoint and fresh exclusion ledger. Source must be

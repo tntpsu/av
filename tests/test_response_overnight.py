@@ -10,6 +10,29 @@ from tools import response_overnight as runner
 from tools.response_design_inputs import sha
 
 
+@pytest.mark.parametrize('legacy_wrong_flag',[False,True])
+def test_capture_command_reaches_real_cli_parser_before_any_acquisition(monkeypatch,legacy_wrong_flag):
+    import argparse,runpy,sys
+    command=runner.capture_command('/synthetic/registration.json','a'*64,
+        '/synthetic/acquisition.json','b'*64,'synthetic_case')
+    if legacy_wrong_flag:command[command.index('--case-id')]='--cell-id'
+    monkeypatch.setattr(sys,'argv',command[2:])
+    original=argparse.ArgumentParser.parse_args;seen={}
+    class ParsedWithoutAcquisition(Exception):pass
+    def stop_after_real_parse(parser,*args,**kwargs):
+        parsed=original(parser,*args,**kwargs);seen.update(vars(parsed))
+        raise ParsedWithoutAcquisition
+    monkeypatch.setattr(argparse.ArgumentParser,'parse_args',stop_after_real_parse)
+    expected=SystemExit if legacy_wrong_flag else ParsedWithoutAcquisition
+    with pytest.warns(RuntimeWarning,match='found in sys.modules'),pytest.raises(expected) as stopped:
+        runpy.run_module('tools.response_native_capture',run_name='__main__')
+    if legacy_wrong_flag:
+        assert stopped.value.code==2 and not seen
+    else:
+        assert seen==dict(registration='/synthetic/registration.json',registration_sha256='a'*64,
+            acquisition='/synthetic/acquisition.json',acquisition_sha256='b'*64,case_id='synthetic_case')
+
+
 @pytest.mark.parametrize('clock,expected',[
     ('2026-12-20T19:59:00-05:00',False),('2026-12-20T20:00:00-05:00',True),
     ('2026-12-21T00:54:00-05:00',True),('2026-12-21T00:55:00-05:00',False),

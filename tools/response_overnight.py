@@ -174,6 +174,13 @@ def run_owned(command,log,timeout):
             if p.poll() is None or group_alive(p):stop_owned(p)
 
 
+def capture_command(plan_path,plan_sha,acquisition_path,acquisition_sha,case_id):
+    """Use the actual original capture entrypoint's public case-id argument."""
+    return [sys.executable,'-m','tools.response_native_capture','--registration',str(plan_path),
+        '--registration-sha256',plan_sha,'--acquisition',str(acquisition_path),
+        '--acquisition-sha256',acquisition_sha,'--case-id',case_id]
+
+
 def verify_completed(record,cell,entry,plan,plan_sha,acquisition,acquisition_sha):
     from tools.response_holdout_qualification import verify_acquisition,original_recording
     receipt=verify_acquisition(cell,entry,acquisition,plan,plan_sha,acquisition_sha)
@@ -242,8 +249,7 @@ def run_campaign(campaign_path,campaign_sha):
                         require_space(storage_snapshot(Path(campaign['capture_root'])),budget)
                         if not capture_window(local_now(),campaign['capture_cutoff_hour'],1900):continue
                         event(out,'CAPTURING',case_id=cell['id'],regime=cell['regime'])
-                        command=[sys.executable,'-m','tools.response_native_capture','--registration',str(plan_path),'--registration-sha256',plan_sha,
-                            '--acquisition',str(a_path),'--acquisition-sha256',a_sha,'--cell-id',cell['id']]
+                        command=capture_command(plan_path,plan_sha,a_path,a_sha,cell['id'])
                         run_owned(command,out/(cell['id']+'-capture.log'),900)
                         event(out,'GRADING',case_id=cell['id'])
                         command=[sys.executable,'-m','tools.response_overnight','grade','--plan',str(plan_path),'--plan-sha',plan_sha,

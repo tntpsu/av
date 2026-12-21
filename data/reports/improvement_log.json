@@ -4546,5 +4546,20 @@
     "prevention": "Freeze only after complete actual Mac/original exact-head CI, reserve complete SSD output and existing nightly windows, verify resume bindings and halt on first failure without capture retries.",
     "detection_method": "Original non-driving Unity parser/response probe, fresh scalar component diagnostics, actual permission-owner loading and negative schedule/source/CI/resume contracts.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-20",
+    "commit_summary": "Fix overnight capture argument and test the real parser boundary",
+    "issue": "Successful code checks and a mocked dry run did not detect --cell-id versus the public --case-id argument; the first launch exited2 before any drive.",
+    "deduction_eliminated": "Readiness only:74affected contracts pass. Original8 retained;0/48independent drives and B05 remain unqualified.",
+    "tracks_affected": [
+      "C31 independent48 / collector startup"
+    ],
+    "root_cause": "The orchestration dry run replaced subprocess execution and never exercised the public argument parser.",
+    "process_stage": "validation",
+    "process_sub": "validation/acquisition-entrypoint",
+    "prevention": "Centralize the actual command and execute the real parser before acquisition in positive and wrong-flag regressions; preserve stopped campaign and require new exact-source readiness/freeze.",
+    "detection_method": "Original launch usage/error log; actual parser integration regression plus existing acquisition guards.",
+    "detection_delay_iterations": 1
   }
 ]
