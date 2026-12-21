@@ -1,5 +1,31 @@
 # Script Runbook
 
+## C31 responsive unattended launch and sleeping startup
+
+`tools.response_launch_agent.build_agent` creates the complete immutable
+`ProcessType=Interactive` LaunchAgent. The campaign must bind `launch_service`
+with its exact `label`, installed `plist_path` and `output_root`. The executor
+checks the actual installed arguments/environment and current launchd PID/class
+before freezing and before each capture. Do not run the independent executor
+from a background/Standard job or bypass the service check from a terminal.
+
+For asleep captures, the original launcher receives
+`--capture-display-startup-receipt /absolute/new/display-startup.json`.
+`tools/response_display_bootstrap.py` finishes display wake before player launch,
+waits for two advancing fresh native front frames, sleeps all online displays,
+and writes original power/startup witnesses synchronously before controller and
+recorder startup. The original full350 s drive follows that marker. Its original
+HDF recording and first input clocks must follow the marker; startup wake history
+is retained separately. No active controller frames are omitted. Missing/invalid
+witnesses, capture-time wakes, remote interactions or stale camera remain failures.
+
+Independent input `draft --case-prefix PREFIX` binds new IDs while reusing the
+same world assets and all48 coverage keys. Extend the development ledger with
+every inspected failed/diagnostic raw before drafting. Never silently reuse a
+now-development case ID, remove the old STOP, or grant the120 s A/B/A clips any
+screen-off/full-road/independent credit. See
+[launch diagnosis](../data/reports/o4_response_holdout_c31_2026_12_18/unattended-launch-profile/README.md).
+
 ## C31 independent input freeze and persistent overnight acquisition
 
 The public original capture CLI requires `--case-id`. The overnight executor uses

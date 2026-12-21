@@ -26,7 +26,7 @@ def test_real_service_contract_verifies_interactive_current_worker(tmp_path,monk
 
 
 @pytest.mark.parametrize('state',['pid = 999999\nspawn type = interactive (4)',
-    f'pid = {os.getpid()}\nspawn type = daemon (3)','state = not running'])
+    f'pid = {os.getpid()}\nspawn type = daemon (3)','state = not running'],ids=['other-worker','background-worker','not-running'])
 def test_worker_cannot_claim_another_or_background_service(tmp_path,monkeypatch,state):
     home=tmp_path/'home';folder=home/'Library/LaunchAgents';folder.mkdir(parents=True);monkeypatch.setattr(Path,'home',classmethod(lambda cls:home))
     label='com.philtullai.av-test-capture';p=folder/(label+'.plist');campaign=tmp_path/'campaign.json'
