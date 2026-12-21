@@ -82,6 +82,11 @@ def host_ready(regime=None):
     lines=subprocess.check_output(['ps','-axo','pid=,command='],text=True).splitlines()
     if any('/av/tools/nightly/' in line or re.search(r'\bpython[^ ]* .* -m pytest\b',line) for line in lines):return False
     if regime=='asleep' and active_remote(subprocess.check_output(['pmset','-g','assertions'],text=True)):return False
+    if regime=='awake':
+        from tools.response_display_bootstrap import current_console_session
+        try:
+            if current_console_session()['locked']:return False
+        except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):return False
     return True
 
 

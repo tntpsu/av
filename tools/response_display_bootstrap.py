@@ -5,10 +5,34 @@ an already running controller are discarded, and no physics/source gate changes.
 """
 from datetime import datetime,timezone
 from pathlib import Path
-import argparse,ctypes,hashlib,json,math,os,subprocess,sys,time
+import argparse,ctypes,hashlib,json,math,os,plistlib,subprocess,sys,time
 from urllib.request import urlopen
 from urllib.error import URLError
 from zoneinfo import ZoneInfo
+
+
+def console_session(registry,uid):
+    """Read only the current console user's lock flag, never identity text."""
+    rows=[]
+    def visit(value):
+        if type(value) is dict:
+            if value.get('kCGSSessionOnConsoleKey') is True and value.get('kCGSSessionUserIDKey')==uid:
+                rows.append(value)
+            for child in value.values():visit(child)
+        elif type(value) is list:
+            for child in value:visit(child)
+    visit(registry)
+    if len(rows)!=1 or type(rows[0].get('CGSSessionScreenIsLocked')) is not bool:
+        raise ValueError('Original current console session lock state unavailable')
+    return dict(schema='macos_console_session_v1',user_id=uid,on_console=True,
+        locked=rows[0]['CGSSessionScreenIsLocked'],source='ioreg Root IOConsoleUsers',
+        observed_at=datetime.now(timezone.utc).isoformat())
+
+
+def current_console_session():
+    if sys.platform!='darwin':raise RuntimeError('Actual macOS console session required')
+    raw=subprocess.check_output(['/usr/sbin/ioreg','-n','Root','-d','1','-a'],timeout=5)
+    return console_session(plistlib.loads(raw),os.getuid())
 
 
 def display_state():

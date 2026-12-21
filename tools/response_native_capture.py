@@ -231,6 +231,11 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     if not fits_window(now(),duration+600):raise RuntimeError('Complete acquisition would overlap protected01:30–05:30jobs')
     check_pins(pins);exclusive_host()
     if not (ROOT/'venv/.deps_installed').is_file():raise RuntimeError('Dependencies must already be installed before capture')
+    console=None
+    if cell['regime']=='awake':
+        from tools.response_display_bootstrap import current_console_session
+        console=current_console_session()
+        if console['locked']:raise RuntimeError('Awake acquisition waits for the user to unlock the Mac; display power alone is insufficient')
     if cell['regime']=='asleep' and active_remote(subprocess.check_output(['pmset','-g','assertions'],text=True)):
         raise RuntimeError('Asleep acquisition waits for the active remote/display connection to disconnect')
     root=Path(acquisition['capture_root']);snapshot=storage_snapshot(root)
@@ -240,6 +245,7 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     pool=Path(entry['recording_directory']);out=Path(entry['receipt_path']).parent
     if out==root or pool.parent!=out:raise ValueError('Each acquisition needs its own fresh output with adjacent original recording folder')
     out.mkdir(parents=True,exist_ok=False);pool.mkdir(exist_ok=False)
+    if console is not None:write(out/'console-session-before.json',console)
     control=Path(control);control.mkdir(parents=True,exist_ok=True)
     command=launch_command(registration,cell,entry,execution,duration);env,public=launch_environment(cell,execution,duration,command)
     write(out/'command.json',command);write(out/'environment.json',public)

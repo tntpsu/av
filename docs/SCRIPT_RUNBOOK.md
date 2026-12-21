@@ -2,6 +2,16 @@
 
 ## C31 responsive unattended launch and sleeping startup
 
+An awake capture requires the actual console session to be unlocked. Merely
+powering the display on can leave loginwindow active and rendering free-running.
+The overnight worker waits on the current console user's public IORegistry lock
+flag; unavailable/ambiguous state also waits. Direct capture independently checks
+before creating any attempt and saves `console-session-before.json` for an
+admitted awake run. It never unlocks the Mac or changes security settings.
+Asleep acquisition can run with a locked session. All original render-state and
+power-event gates remain. A failed original awake raw is never relabeled asleep.
+See [original failed drive and diagnosis](../data/reports/o4_response_holdout_c31_2026_12_18/awake-session-admission/README.md).
+
 `tools.response_launch_agent.build_agent` creates the complete immutable
 `ProcessType=Interactive` LaunchAgent. The campaign must bind `launch_service`
 with its exact `label`, installed `plist_path` and `output_root`. The executor
