@@ -1,0 +1,34 @@
+{
+  "all_pass": true,
+  "results": [
+    {
+      "cell": "awake_moderate_exit",
+      "native_target_follower_seconds": 12.079995719954645,
+      "recorded_target_follower_braking_seconds": 10.919996130952377,
+      "min_target_follower_accel_mps2": -0.410681813955307,
+      "pass": true
+    },
+    {
+      "cell": "awake_heavy_exit",
+      "native_target_follower_seconds": 12.17999568452381,
+      "recorded_target_follower_braking_seconds": 1.1999995748299312,
+      "min_target_follower_accel_mps2": -0.3115122616291046,
+      "pass": true
+    },
+    {
+      "cell": "asleep_moderate_exit",
+      "native_target_follower_seconds": 12.179995684523806,
+      "recorded_target_follower_braking_seconds": 11.179996038832204,
+      "min_target_follower_accel_mps2": -0.3791314959526062,
+      "pass": true
+    },
+    {
+      "cell": "asleep_heavy_exit",
+      "native_target_follower_seconds": 12.099995712868477,
+      "recorded_target_follower_braking_seconds": 1.1799995819160998,
+      "min_target_follower_accel_mps2": -0.2950524091720581,
+      "pass": true
+    }
+  ],
+  "method": "Supplemental retrospective native root audit: configured exit-lane2 actor, reactionIDM, native ego leader, independent lateral body/lane overlap, original physics elapsed time; braking<-0.05m/s2 and desired-speed deficit>=0.25m/s for>=0.5s."
+}

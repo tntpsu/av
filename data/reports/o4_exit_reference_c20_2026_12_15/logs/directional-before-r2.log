@@ -1,0 +1,40 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target[0-0.005] _
+tests/test_directional_reference_sync.py:30: in test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target
+    assert r['cap_accel_mps2']==pytest.approx(-p.accel)
+E   assert -0.03499999999999995 == -0.6 ± 6.0e-07
+E
+E     comparison failed
+E     Obtained: -0.03499999999999995
+E     Expected: -0.6 ± 6.0e-07
+_ test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target[0-0.015] _
+tests/test_directional_reference_sync.py:30: in test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target
+    assert r['cap_accel_mps2']==pytest.approx(-p.accel)
+E   assert -0.03499999999999995 == -0.6 ± 6.0e-07
+E
+E     comparison failed
+E     Obtained: -0.03499999999999995
+E     Expected: -0.6 ± 6.0e-07
+_ test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target[1-0.005] _
+tests/test_directional_reference_sync.py:30: in test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target
+    assert r['cap_accel_mps2']==pytest.approx(-p.accel)
+E   assert -0.03499999999999995 == -0.6 ± 6.0e-07
+E
+E     comparison failed
+E     Obtained: -0.03499999999999995
+E     Expected: -0.6 ± 6.0e-07
+_ test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target[1-0.015] _
+tests/test_directional_reference_sync.py:30: in test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target
+    assert r['cap_accel_mps2']==pytest.approx(-p.accel)
+E   assert -0.03499999999999995 == -0.6 ± 6.0e-07
+E
+E     comparison failed
+E     Obtained: -0.03499999999999995
+E     Expected: -0.6 ± 6.0e-07
+=========================== short test summary info ============================
+FAILED tests/test_directional_reference_sync.py::test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target[0-0.005]
+FAILED tests/test_directional_reference_sync.py::test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target[0-0.015]
+FAILED tests/test_directional_reference_sync.py::test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target[1-0.005]
+FAILED tests/test_directional_reference_sync.py::test_falling_normal_limit_preserves_progress_toward_the_lower_yield_target[1-0.015]
+4 failed in 1.03s
