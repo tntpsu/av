@@ -1,0 +1,7 @@
+{
+  "source_revision": "df4a290f7355dfde128f41ef0913e0b149eee0e4",
+  "path": "av_stack/orchestrator.py",
+  "sha256": "e417c135d3d14830e22c29ee46496a16620e12bd98e6bcee99824b4f7612c4bc",
+  "matched_original_registration": true,
+  "extraction": "git show original verified parent after worktree edits; no prior source reconstructed"
+}

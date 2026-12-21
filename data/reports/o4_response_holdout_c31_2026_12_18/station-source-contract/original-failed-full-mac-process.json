@@ -1,0 +1,26 @@
+{
+  "command": [
+    "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/venv/bin/python",
+    "-m",
+    "pytest",
+    "tests",
+    "-n",
+    "4",
+    "--dist",
+    "loadfile",
+    "-m",
+    "not solve_timing",
+    "-q",
+    "--color=no"
+  ],
+  "pid": 41715,
+  "started_at": "2026-12-19T19:16:25.808330+00:00",
+  "finished_at": "2026-12-19T19:22:34.051437+00:00",
+  "exit_code": 1,
+  "platform": "darwin",
+  "source_revision": "7662ac8a14782cf7863c3a453fa69c8a8bd1424e",
+  "log": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-mac-required-off-history-20261219-r1/full_python.log",
+    "sha256": "c71bcf264c0a3c16e1070118a1586f6bf8c2bdc3e764e4fa3dfd95f7aa2009ff"
+  }
+}

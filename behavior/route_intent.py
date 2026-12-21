@@ -54,6 +54,30 @@ class RouteObservation:
     execution_state: str | None = None
 
 
+def preparation_budget(observation, section, sequence, cfg):
+    speed = max(observation.speed_mps, observation.design_speed_mps, .5)
+    distance = 0.0
+    layout = section.layout(observation.station_m)
+    for origin, target in zip(sequence, sequence[1:]):
+        # The existing minimum-jerk/remaining-road-budget owner sizes every
+        # adjacent move. Route intent does not introduce steering gains.
+        width = abs(layout[target][0] - layout[origin][0])
+        duration, _ = change_duration_s(cfg, width, speed, observation.kappa_horizon)
+        if not math.isfinite(duration) or duration > cfg.max_duration_s:
+            return None
+        distance += speed * (duration + cfg.confirm_s + cfg.min_dwell_s)
+    deceleration = number(cfg.idm.comfortable_decel_mps2, "IDM comfortable deceleration", minimum=0)
+    if deceleration <= 0:
+        raise ValueError("Holding model requires positive deceleration")
+    holding = speed * speed / (2 * deceleration)
+    if not math.isfinite(distance + holding):
+        return None
+    return dict(lane_sequence=list(sequence), required_changes=len(sequence) - 1,
+                lane_sequence_distance_m=distance, holding_distance_m=holding,
+                preparation_distance_m=distance + holding,
+                holding_model="idm_comfortable_deceleration", design_speed_mps=speed)
+
+
 class PassiveRouteIntent:
     def __init__(self, topology: RoadTopology, connection_id: str, lane_change: LaneChangeConfig,
                  *, max_input_age_s: float):
@@ -80,27 +104,7 @@ class PassiveRouteIntent:
                     state="unavailable", reason=str(reason), source_available=False)
 
     def _preparation(self, observation, section, sequence):
-        speed = max(observation.speed_mps, observation.design_speed_mps, .5)
-        distance = 0.0
-        layout = section.layout(observation.station_m)
-        for origin, target in zip(sequence, sequence[1:]):
-            # The existing minimum-jerk/remaining-road-budget owner sizes every
-            # adjacent move. Route intent does not introduce steering gains.
-            width = abs(layout[target][0] - layout[origin][0])
-            duration, _ = change_duration_s(self.cfg, width, speed, observation.kappa_horizon)
-            if not math.isfinite(duration) or duration > self.cfg.max_duration_s:
-                return None
-            distance += speed * (duration + self.cfg.confirm_s + self.cfg.min_dwell_s)
-        deceleration = number(self.cfg.idm.comfortable_decel_mps2, "IDM comfortable deceleration", minimum=0)
-        if deceleration <= 0:
-            raise ValueError("Holding model requires positive deceleration")
-        holding = speed * speed / (2 * deceleration)
-        if not math.isfinite(distance + holding):
-            return None
-        return dict(lane_sequence=list(sequence), required_changes=len(sequence) - 1,
-                    lane_sequence_distance_m=distance, holding_distance_m=holding,
-                    preparation_distance_m=distance + holding,
-                    holding_model="idm_comfortable_deceleration", design_speed_mps=speed)
+        return preparation_budget(observation,section,sequence,self.cfg)
 
     def step(self, observation: RouteObservation):
         obs, connection = observation, self.connection

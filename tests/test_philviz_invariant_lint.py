@@ -2001,3 +2001,12 @@ class TestSelectedCameraCaptureClock:
         fields = self.fields()
         fields['camera/capture_clock_valid'][1] = 0
         assert il.check_selected_camera_capture_clock(fields)['severity'] == 'WARN'
+
+
+def test_initial_response_role_lint_is_registered_and_skips_legacy_recordings(tmp_path):
+    from tools.debug_visualizer.backend.invariant_lint import CHECKS,check_response_activation_source
+    assert check_response_activation_source in CHECKS
+    path=tmp_path/'no-initial-role-child.h5'
+    with h5py.File(path,'w') as f:
+        f['meta/runtime_config_json']=[json.dumps(dict(behavior=dict(route_intent=dict(response_prediction=dict(mode='off')))))]
+        assert check_response_activation_source(f)['severity']=='SKIP'

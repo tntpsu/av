@@ -793,3 +793,20 @@ def test_vehicle_state_model_carries_unity_max_steer_at_speed():
     with_field = srv.VehicleState(**base, maxSteerAtSpeedDeg=23.8).model_dump()
     assert with_field["maxSteerAtSpeedDeg"] == 23.8
     assert srv.VehicleState(**base).model_dump()["maxSteerAtSpeedDeg"] is None   # older player → mirror fallback
+
+
+
+def test_native_desired_speed_readiness_survives_actual_post_get_without_numeric_coercion(_reset_sync_globals):
+    from pydantic import ValidationError
+    async def run():
+        value=_vehicle_state(120,2.).model_dump();value['trafficActorDesiredSpeedInitialized']=[False,True]
+        await srv.receive_vehicle_state(srv.VehicleState(**value))
+        observed=await srv.get_latest_vehicle_state()
+        assert observed['trafficActorDesiredSpeedInitialized']==[False,True]
+        assert all(type(v) is bool for v in observed['trafficActorDesiredSpeedInitialized'])
+        for bad in ([0,1],['false','true'],[None]):
+            value['trafficActorDesiredSpeedInitialized']=bad
+            with pytest.raises(ValidationError):srv.VehicleState(**value)
+        value.pop('trafficActorDesiredSpeedInitialized')
+        assert srv.VehicleState(**value).trafficActorDesiredSpeedInitialized==[]
+    asyncio.run(run())
