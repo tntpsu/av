@@ -4531,5 +4531,20 @@
     "prevention": "Preserve all coverage and actor identities, use existing static map limits and current IDM, source-check the diagnostic against a known physical reference, reject ID overlap and retain explicit no-qualification flags.",
     "detection_method": "Independent world/geometry/source negative tests and fresh-owner nominal component diagnostics; original prototypes retained.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-20",
+    "commit_summary": "Prepare complete independent input chains and a CI-gated persistent overnight collector",
+    "issue": "World assets alone do not provide source-bound case permissions, fresh development exclusions, exact-head readiness or a persistent overnight executor.",
+    "deduction_eliminated": "Preparation only:24native and nominal worlds pass,1483development hashes refreshed,182focused contracts pass. Full new source Mac/CI, independent48 and B05 remain open.",
+    "tracks_affected": [
+      "C31 independent36core+12coupled / preparation only"
+    ],
+    "root_cause": "Separate world authoring from admitted acquisition; preserve sampled native geometry, original maneuver clearance and every prior development recording.",
+    "process_stage": "validation",
+    "process_sub": "validation/acquisition-readiness",
+    "prevention": "Freeze only after complete actual Mac/original exact-head CI, reserve complete SSD output and existing nightly windows, verify resume bindings and halt on first failure without capture retries.",
+    "detection_method": "Original non-driving Unity parser/response probe, fresh scalar component diagnostics, actual permission-owner loading and negative schedule/source/CI/resume contracts.",
+    "detection_delay_iterations": 0
   }
 ]

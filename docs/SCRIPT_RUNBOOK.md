@@ -1,5 +1,39 @@
 # Script Runbook
 
+## C31 independent input freeze and persistent overnight acquisition
+
+`python -m tools.response_independent_inputs draft` requires a new output, the
+original world manifest, native preflight and nominal feasibility receipts, base
+plan, native directory, checkpoint and fresh exclusion ledger. Source must be
+committed and clean. Output is a rejected draft with all48 actual case/permission/
+overlay chains; generation grants no qualification. `freeze` additionally requires
+actual original complete Mac readiness and exact-head terminal CI. It validates
+all original independent/collection/execution contracts and192GiB output budget
+plus15GiB live floors before publishing usable registration bytes.
+
+`python -m tools.response_mac_readiness --head HEAD --output NEW` runs complete
+Python, isolated timing and scoring/comfort/golden groups on the actual Mac,
+retaining process/log evidence. It does not launch driving or substitute Linux CI.
+
+`python -m tools.response_overnight run --campaign PATH --campaign-sha256 SHA`
+is the local LaunchAgent entrypoint, not a reminder. Its immutable campaign binds
+the committed checkout, draft, actual Mac checks and explicit SSD/control outputs.
+It waits for the original exact-head CI and verifies complete logs and the actual
+tested full Git tree, then freezes the inputs. Captures run20:00–08:00 New York,
+reserving full capture and grading time outside01:30–05:30. The existing nightly
+job lock is shared and never cleared/displaced. Each actual drive is immediately
+graded through the original grader. A failure, unexplained interruption, source
+change or unacknowledged original attempt writes STOP.json and ends the worker;
+there is no unchanged automatic driving retry. Passing original bindings are
+rechecked on resume. Existing scheduled jobs are unchanged. Pending work survives
+the morning cutoff and continues the next evening. Final original48-case grading
+and receiver verification are required before a model receipt; B05 remains open.
+
+`tools.response_native_input_probe` is isolated non-driving Unity input/pure
+mechanism evidence. `tools.response_independent_feasibility` is nominal component
+opportunity evidence; neither supplies camera/actual maneuver or driving credit.
+See [preflight evidence](../data/reports/o4_response_holdout_c31_2026_12_18/independent-acquisition-preflight/README.md).
+
 ## C31 prospective independent world assets
 
 The eight targeted awake/asleep drives and publicationCI364 pass. The earlier
