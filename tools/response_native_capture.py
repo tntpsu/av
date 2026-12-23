@@ -193,6 +193,39 @@ def power(out,label):
         (out/(name+'-'+label+'.txt')).write_text(subprocess.check_output(cmd,text=True))
 
 
+def awake_console_observation():
+    """Retain actual session evidence; display power is not proof of unlock."""
+    from tools.response_display_bootstrap import current_console_session
+    observation=dict(observed_at=now().isoformat(),session=None,failure=None)
+    try:
+        observation['session']=current_console_session()
+        if observation['session']['locked'] is not False:
+            observation['failure']='console_session_locked'
+    except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as error:
+        observation['failure']='console_session_unavailable:'+str(error)
+    return observation
+
+
+def monitor_owned_capture(proc,root,device,duration,started,interruptions,console_samples=None):
+    """Stop on the first original acquisition failure; never restart a drive."""
+    reason=None
+    while proc.poll() is None:
+        try:require_space(storage_snapshot(root,device))
+        except (OSError,ValueError,subprocess.SubprocessError) as error:reason='storage_unavailable:'+str(error)
+        if console_samples is not None:
+            observation=awake_console_observation();console_samples.append(observation)
+            reason=reason or observation['failure']
+        if interruptions:reason=reason or 'interrupted'
+        if time.monotonic()-started>duration+300:reason=reason or 'launch_timeout'
+        if reason:stop_owned(proc);break
+        time.sleep(1)
+    # Cover the final polling interval too, before acquisition's finish epoch.
+    if console_samples is not None and reason is None:
+        observation=awake_console_observation();console_samples.append(observation)
+        reason=observation['failure']
+    return reason
+
+
 def display_events(text,start,end):
     wakes=[];interactions=[]
     for line in text.splitlines():
@@ -257,18 +290,13 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     power(out,'bootstrap' if cell['regime']=='asleep' else 'before')
     launcher_start=now();start=launcher_start;monotonic_start=time.monotonic();proc=None;reason=None;interruptions=[]
     startup_failure=None;startup=None;startup_ref=None
+    console_samples=[] if cell['regime']=='awake' else None
     previous={sig:signal.signal(sig,lambda signum,frame:interruptions.append(signum)) for sig in (signal.SIGINT,signal.SIGTERM)}
     try:
         with (out/'launch.log').open('x') as log:
             exclusive_host()
             proc=subprocess.Popen(command,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
-            while proc.poll() is None:
-                try:require_space(storage_snapshot(root,snapshot['device']))
-                except (OSError,ValueError,subprocess.SubprocessError) as error:reason='storage_unavailable:'+str(error)
-                if interruptions:reason='interrupted'
-                if time.monotonic()-monotonic_start>duration+300:reason='launch_timeout'
-                if reason:stop_owned(proc);break
-                time.sleep(1)
+            reason=monitor_owned_capture(proc,root,snapshot['device'],duration,monotonic_start,interruptions,console_samples)
     finally:
         if proc is not None and (proc.poll() is None or group_alive(proc)):
             if proc.poll() is not None and reason is None:reason='owned_children_outlived_launcher'
@@ -347,6 +375,10 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     if cell['regime']=='asleep':
         receipt.update(display_startup=startup_ref,startup_display_events=ref(out/'startup-display-events.json'),
             launcher_started_at=launcher_start.isoformat())
+    if console_samples is not None:
+        write(out/'console-session-monitor.json',dict(schema='awake_console_acquisition_monitor_v1',
+            initial_session=console,observations=console_samples,qualification_issued=False))
+        receipt['console_session_monitor']=ref(out/'console-session-monitor.json')
     if len(records)==1:original_recording(entry,receipt)
     write(entry['receipt_path'],receipt)
     print(json.dumps(dict(case_id=cell_id,acquisition_valid=not failures,failures=failures)),flush=True)
