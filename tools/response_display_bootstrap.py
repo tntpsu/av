@@ -12,20 +12,38 @@ from zoneinfo import ZoneInfo
 
 
 def console_session(registry,uid):
-    """Read only the current console user's lock flag, never identity text."""
+    """Use explicit lock evidence bound to the current logged-in console user.
+
+    macOS can omit the per-session marker after unlock. The explicit Root
+    IOConsoleLocked boolean is usable with a completed, unique current login;
+    absence alone is never interpreted as unlocked. Either true marker denies
+    awake admission, including screen-saver/password-grace transitions.
+    """
+    missing=object()
     rows=[]
     def visit(value):
         if type(value) is dict:
-            if value.get('kCGSSessionOnConsoleKey') is True and value.get('kCGSSessionUserIDKey')==uid:
-                rows.append(value)
+            users=value.get('IOConsoleUsers')
+            if type(users) is list:
+                console=[r for r in users if type(r) is dict and r.get('kCGSSessionOnConsoleKey') is True]
+                for row in console:
+                    if row.get('kCGSSessionUserIDKey')==uid:
+                        rows.append((row,value.get('IOConsoleLocked',missing),len(console)))
             for child in value.values():visit(child)
         elif type(value) is list:
             for child in value:visit(child)
     visit(registry)
-    if len(rows)!=1 or type(rows[0].get('CGSSessionScreenIsLocked')) is not bool:
+    if len(rows)!=1 or rows[0][2]!=1:
         raise ValueError('Original current console session lock state unavailable')
+    row,root,_=rows[0];session=row.get('CGSSessionScreenIsLocked',missing)
+    if (any(v is not missing and type(v) is not bool for v in (root,session))
+            or root is missing and session is missing
+            or session is missing and row.get('kCGSessionLoginDoneKey') is not True):
+        raise ValueError('Original current console session lock state unavailable')
+    locked=any(v is True for v in (session,root))
+    source='ioreg Root IOConsoleUsers' if root is missing else 'ioreg Root IOConsoleLocked + current IOConsoleUsers'
     return dict(schema='macos_console_session_v1',user_id=uid,on_console=True,
-        locked=rows[0]['CGSSessionScreenIsLocked'],source='ioreg Root IOConsoleUsers',
+        locked=locked,source=source,
         observed_at=datetime.now(timezone.utc).isoformat())
 
 

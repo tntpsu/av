@@ -62,6 +62,13 @@ now-development case ID, remove the old STOP, or grant the120 s A/B/A clips any
 screen-off/full-road/independent credit. See
 [launch diagnosis](../data/reports/o4_response_holdout_c31_2026_12_18/unattended-launch-profile/README.md).
 
+When macOS omits the per-session lock marker after unlock, admit only an explicit
+boolean Root IOConsoleLocked bound to the unique current on-console UID with
+a completed login. Missing/malformed state still waits, and either true lock
+marker denies awake capture, including screen-saver grace states. Never infer
+unlocked from absence alone. A changed parser requires its checked source and
+prospectively registered acquisition; retain the old idle-job interruption.
+
 ## C31 independent input freeze and persistent overnight acquisition
 
 The public original capture CLI requires `--case-id`. The overnight executor uses

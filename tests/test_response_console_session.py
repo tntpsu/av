@@ -58,3 +58,37 @@ def test_direct_capture_rejects_locked_session_before_creating_attempt(monkeypat
     with pytest.raises(RuntimeError,match='unlock the Mac'):
         capture.capture_case(plan,'a'*64,dict(cells=[entry]),'b'*64,'case',tmp_path/'control')
     assert not out.exists()
+
+
+@pytest.mark.parametrize('locked',[False,True])
+@pytest.mark.parametrize('wrapped',[False,True])
+def test_explicit_root_flag_with_completed_unique_console_login(locked,wrapped):
+    session=dict(kCGSSessionOnConsoleKey=True,kCGSSessionUserIDKey=501,kCGSessionLoginDoneKey=True)
+    root=dict(IOConsoleLocked=locked,IOConsoleUsers=[session])
+    value=display.console_session([root] if wrapped else root,501)
+    assert value['locked'] is locked
+    assert 'IOConsoleLocked' in value['source']
+
+
+@pytest.mark.parametrize('root,session',[(False,True),(True,False),(True,True),(False,False)])
+def test_either_explicit_lock_marker_denies_awake_admission(root,session):
+    value=display.console_session(dict(IOConsoleLocked=root,IOConsoleUsers=[row(session)]),501)
+    assert value['locked'] is (root or session)
+
+
+@pytest.mark.parametrize('fault',['no_login_done','unfinished_login','non_boolean_login','wrong_user','off_console',
+    'other_console_user','malformed_root','malformed_session','unrelated_root','no_user_collection'])
+def test_root_fallback_never_infers_unlocked_from_missing_or_ambiguous_evidence(fault):
+    session=dict(kCGSSessionOnConsoleKey=True,kCGSSessionUserIDKey=501,kCGSessionLoginDoneKey=True)
+    root=dict(IOConsoleLocked=False,IOConsoleUsers=[session])
+    if fault=='no_login_done':session.pop('kCGSessionLoginDoneKey')
+    elif fault=='unfinished_login':session['kCGSessionLoginDoneKey']=False
+    elif fault=='non_boolean_login':session['kCGSessionLoginDoneKey']=1
+    elif fault=='wrong_user':session['kCGSSessionUserIDKey']=502
+    elif fault=='off_console':session['kCGSSessionOnConsoleKey']=False
+    elif fault=='other_console_user':root['IOConsoleUsers'].append(dict(session,kCGSSessionUserIDKey=502))
+    elif fault=='malformed_root':root['IOConsoleLocked']=0
+    elif fault=='malformed_session':session['CGSSessionScreenIsLocked']=0
+    elif fault=='unrelated_root':root=dict(IOConsoleLocked=False,IORegistryEntryChildren=[dict(IOConsoleUsers=[session])])
+    else:root=dict(IOConsoleLocked=False,unrelated=session)
+    with pytest.raises(ValueError,match='console session'):display.console_session(root,501)
