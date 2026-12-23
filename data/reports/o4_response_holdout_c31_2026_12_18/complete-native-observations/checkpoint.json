@@ -1,0 +1,30 @@
+{
+  "status": "IMPLEMENTED_AFFECTED_CHECKS_PASS_FULL_CHECKS_AND_FRESH_DESIGNS_PENDING",
+  "prior_source": "541bdf940b788b47d5b25a7a3d2d1f59334f3d44",
+  "original_raw": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-recorded-duration-design-20261219/c31k20261219_awake_behind_recovery/recordings/recording_20261219_162259.h5",
+    "sha256": "1305e182b5815a3263c5f867b9ca929f05bef3a374ff965802ec9c1964c01af0",
+    "bytes": 1107122043
+  },
+  "original_grade": "NOT_MET",
+  "original_failures": [
+    "prediction:first_current_recovery_source_lacks_complete_12s_future",
+    "mechanism:original_native_source_gap_exceeded"
+  ],
+  "original_physics_span_s": 350.0198759849773,
+  "original_camera_row_gap_s": 0.21999992205212493,
+  "actual_interframe_clock_s": 293.69989593962583,
+  "diagnostic_clock_union_maximum_gap_s": 0.1799999362244762,
+  "missing_interframe_full_state": true,
+  "original_camera_availability_pct": 99.89751473225724,
+  "original_future_comparisons": 46962,
+  "original_envelope_violations": 0,
+  "other_seven_unrun": true,
+  "affected_passed": 376,
+  "full_mac": "PENDING",
+  "exact_head_ci": "PENDING",
+  "fresh_designs": "PENDING",
+  "native_tests_reused": 270,
+  "model_qualification_issued": false,
+  "full_exit_goal_complete": false
+}

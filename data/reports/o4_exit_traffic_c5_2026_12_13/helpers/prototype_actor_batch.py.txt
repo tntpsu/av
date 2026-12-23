@@ -1,0 +1,55 @@
+from pathlib import Path
+import sys,json,pickle,hashlib,math,time,statistics
+import numpy as np
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'))
+from control.acc_controller import idm_acceleration
+from behavior.coordinated_prediction import YieldActor,lane_center_offset
+import behavior.coordinated_prediction as m
+from behavior.coordinated_options import evaluate
+from behavior.coordinated_assessment import ErrorEnvelope
+
+def batch(p,v,v0,gap,dv):
+ v=np.asarray(v,dtype=np.float64);v0=np.maximum(np.asarray(v0,dtype=np.float64),1e-6);gap=np.maximum(np.asarray(gap,dtype=np.float64),1e-3);dv=np.asarray(dv,dtype=np.float64)
+ sqrt_ab=math.sqrt(p.max_accel_mps2*p.comfortable_decel_mps2)
+ sstar=p.min_gap_m+np.maximum(0.,v*p.time_headway_s+v*dv/(2.*sqrt_ab))
+ rv=np.float_power(v/v0,4);rs=np.float_power(sstar/gap,2)
+ return np.maximum(-4.*p.comfortable_decel_mps2,np.minimum(p.max_accel_mps2,p.max_accel_mps2*(1.-rv-rs)))
+
+def actor_step(actors,station,speed,offset,obs,cfg,dt):
+ rows={lane:[] for lane in range(obs.lane_count)}
+ for a in actors:rows[a.lane].append(a)
+ leaders={}
+ for lane,unordered in rows.items():
+  ordered=sorted(unordered,key=lambda a:a.station_m)
+  ego_present=abs(offset-lane_center_offset(lane,obs.lane_count,obs.lane_width_m))<obs.lane_width_m/2+.95
+  for i,a in enumerate(ordered):
+   leader=ordered[i+1] if i+1<len(ordered) else None
+   gap=math.inf if leader is None else leader.station_m-a.station_m
+   lv=0. if leader is None else leader.speed_mps
+   if ego_present and 0<station-a.station_m<gap:gap,lv=station-a.station_m,speed
+   leaders[a.id]=(gap,lv)
+ gaps=[];dvs=[]
+ for a in actors:
+  gap,lv=leaders[a.id];gaps.append(1e6 if not math.isfinite(gap) else max(0,gap-4.43));dvs.append(a.speed_mps-lv if math.isfinite(gap) else 0.)
+ ds=batch(cfg.idm,[a.speed_mps for a in actors],[a.desired_speed_mps for a in actors],gaps,dvs)
+ demands=tuple(float(d) for d in ds)
+ result=[]
+ for a,d in zip(actors,demands):
+  velocity=max(0.,a.speed_mps+d*dt)
+  result.append(YieldActor(a.id,a.lane,a.station_m+velocity*dt,velocity,a.desired_speed_mps,True))
+ return tuple(result),demands
+
+def main():
+ r=json.load(open(D/'artifacts/admission-traffic-exit-c5/awake_enabled/receipt.json'))['recordings'][0];d=json.load(open(D/'enabled-diagnosis.json'));ref=d['commit']['reference'];p=Path(r['path']).parent/ref['input_relative_path'];blob=p.read_bytes();assert hashlib.sha256(blob).hexdigest()==ref['input_sha256'];j=pickle.loads(blob);q=json.load(open(D/'artifacts/holdout-traffic-exit-c5/independent-qualification/qualification.json'));kw=dict(envelope=ErrorEnvelope(**q['policy']),**j['assessment_context'])
+ rng=np.random.default_rng(128);x=[rng.uniform(0,50,100000),rng.uniform(.001,50,100000),rng.uniform(0,1000,100000),rng.uniform(-50,50,100000)]
+ scalar=np.asarray([idm_acceleration(j['owners']['lane_cfg'].idm,*a) for a in zip(*x)]);b=batch(j['owners']['lane_cfg'].idm,*x);different=np.flatnonzero(b!=scalar)
+ print('Random scalar exact equality',len(different),'of',len(scalar), 'maxabs',np.max(abs(b-scalar)))
+ if len(different):
+  print('First mismatches',[(int(i),float(b[i]),float(scalar[i])) for i in different[:5]]);return
+ original=m.actor_step;old=[];new=[];expected=evaluate(j,**kw)
+ for _ in range(5):
+  m.actor_step=original;t=time.perf_counter();a=evaluate(j,**kw,skip_blocked_recovery=True);old.append(1000*(time.perf_counter()-t));m.actor_step=actor_step;t=time.perf_counter();b=evaluate(j,**kw,skip_blocked_recovery=True);new.append(1000*(time.perf_counter()-t));assert a==b
+ m.actor_step=original
+ out=dict(scope='Offline prototype only',status='PASS',random_idm_exact=100000,full_saved_input_equal=True,old_ms=old,new_ms=new,old_median_ms=statistics.median(old),new_median_ms=statistics.median(new))
+ (D/'actor-batch-prototype.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))
+if __name__=='__main__':main()

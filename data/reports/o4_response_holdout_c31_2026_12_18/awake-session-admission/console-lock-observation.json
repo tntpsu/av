@@ -1,0 +1,13 @@
+{
+  "schema": "original_console_lock_observation_v1",
+  "observed_at": "2026-12-21T21:54:27.013110+00:00",
+  "rows": [
+    {
+      "kCGSSessionUserIDKey": 501,
+      "CGSSessionScreenIsLocked": true,
+      "CGSSessionScreenLockedTime": 1797832520
+    }
+  ],
+  "source": "public ioreg Root IOConsoleUsers",
+  "original_registry_identity_text_retained": false
+}

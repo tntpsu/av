@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "requested_commit": "dc407640ccfa8d3ce3e43661d3fe90cbb5e78830",
+  "event": "pull_request",
+  "run_id": 49453479910,
+  "job_id": 152232508151,
+  "url": "https://github.com/tntpsu/av/actions/runs/49453479910",
+  "new_admission_allowed": true,
+  "reason": "Actual runtimeCI285 completed success for dc40764; all six independent model checks PASS. First enabled awake trial permitted; stop on failure.",
+  "actual_conclusion": "success"
+}
