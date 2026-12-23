@@ -1,6 +1,6 @@
 # Exit coordination — bounded implementation and acceptance contract
 
-Status: ACTIVE. C12 runtime dd5b6cc (draft PR27) passes targeted supported traffic exits and matched awake/asleep controls. Broader causal/control and full release qualification remain open before on-ramps; preserve all earlier sources and failures. Behavior IDs B04/B05 and shared capabilities are indexed in [the capability roadmap](../agent/capability_roadmap.md).
+Status: ACTIVE. Earlier C12/C23 supported exit/control baselines remain source-scoped. Current C31 response integration requires the queued four fresh awake/asleep checks, independent 48-drive qualification and real matching receipt, then current traffic exits and all remaining causal/preparation and full release gates. New compatible world inputs preserve the old 118-cell inventory and original gates; input authoring grants no driving credit. See [the current completion checkpoint](../../data/reports/o4_response_exit_inputs_2026_12_22/README.md) and [capability roadmap](../agent/capability_roadmap.md).
 
 ## End condition
 

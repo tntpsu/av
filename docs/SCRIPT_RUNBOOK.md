@@ -1,5 +1,22 @@
 # Script Runbook
 
+## C31 response-aware exit world preparation
+
+`python -m tools.response_exit_scenes` requires the checked `--base-plan`, exact
+`--base-sha256`, frozen `--base-runtime`, `--template`, `--surface-specification`,
+new `--output` and unique `--prefix`. It verifies the original source-bound base
+registration and authors three physical opening/holding/closing worlds matching
+its24actor constant-base registry, response/IDM bounds and13mps straight-root
+domain. The original exit fixtures and speed limits remain unchanged.
+
+Output is explicitly `WORLD_ASSETS_ONLY`, with no-request staging overlays and
+no qualification, enabled config, acquisition or launch. Initial nearby counts
+and geometry do not prove moving density, blockage, passage or a physical exit.
+Use the genuine matching independent receipt and native/runtime preflight before
+registering enabled exit drives. Preserve all118 original release/comparison
+cells and the remaining causal/preparation families. See
+[input evidence and limits](../data/reports/o4_response_exit_inputs_2026_12_22/README.md).
+
 ## C31 responsive unattended launch and sleeping startup
 
 An awake capture requires the actual console session to be unlocked. Merely

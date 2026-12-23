@@ -1,0 +1,160 @@
+{
+  "schema": "prospective_response_exit_world_assets_v1",
+  "status": "WORLD_ASSETS_ONLY",
+  "created_at": "2026-12-23T03:49:57.395832+00:00",
+  "worlds": {
+    "open": {
+      "track": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/c31exit20261222_open.yml",
+        "sha256": "67c4fc018814567edfa1db558b14757fcb1ebff5e1b7790d8511aa9bcc0bd7c2"
+      },
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/open-assets/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/open-assets/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/c31exit20261222_open.yml",
+        "track_sha256": "67c4fc018814567edfa1db558b14757fcb1ebff5e1b7790d8511aa9bcc0bd7c2",
+        "surface_sha256": "d138aec8fb0dd180b696528cc4c92258c934b18f5797588f2726a30deb1f13ad",
+        "geometry_sha256": "6ef73410d8273be42de0713c35024c049a4e0528771a46938aea05f14351722d",
+        "physical_exit_qualified": false
+      },
+      "readiness": {
+        "schema": "response_exit_world_readiness_v1",
+        "status": "PROSPECTIVE_INPUTS_ONLY",
+        "duration_s": 120.0,
+        "root_length_m": 3100.0,
+        "required_open_root_length_m": 2995.075205821484,
+        "minimum_initial_same_lane_body_gap_m": 20.0,
+        "initial_nearby_actor_count": 12,
+        "blocker_actor_id": "traffic/20",
+        "blocker_initial_station_m": 1000.0,
+        "own_initial_station_m": 1000.0,
+        "exit_station_m": 1500.0,
+        "original_approach_distance_m": 500,
+        "original_no_cross_length_m": 100,
+        "compatibility": {
+          "status": "COMPATIBLE_INPUTS_ONLY",
+          "failures": [],
+          "native_parse_verified": false,
+          "model_qualification_issued": false
+        },
+        "actual_initial_blocking_verified": false,
+        "moving_traffic_density_verified": false,
+        "same_blocker_passage_verified": false,
+        "actual_exit_verified": false,
+        "camera_and_native_feasibility_proven": false,
+        "model_qualification_issued": false,
+        "driving_release_complete": false
+      }
+    },
+    "hold": {
+      "track": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/c31exit20261222_hold.yml",
+        "sha256": "bb2e0708218e0b5698b3d14441eab00f2261acf5fc979679737ba8e5cf0653f1"
+      },
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/hold-assets/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/hold-assets/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/c31exit20261222_hold.yml",
+        "track_sha256": "bb2e0708218e0b5698b3d14441eab00f2261acf5fc979679737ba8e5cf0653f1",
+        "surface_sha256": "ad9cee53d9ab3621f82a83d142c79f207195507d0d68ff7483b45eb6e4c08b8d",
+        "geometry_sha256": "e1b0513124220dca7be91aa3955a30f8399e4c4a390bea024feca8a3b3f7111c",
+        "physical_exit_qualified": false
+      },
+      "readiness": {
+        "schema": "response_exit_world_readiness_v1",
+        "status": "PROSPECTIVE_INPUTS_ONLY",
+        "duration_s": 120.0,
+        "root_length_m": 3100.0,
+        "required_open_root_length_m": 2995.075205821484,
+        "minimum_initial_same_lane_body_gap_m": 20.0,
+        "initial_nearby_actor_count": 12,
+        "blocker_actor_id": "traffic/20",
+        "blocker_initial_station_m": 1000.0,
+        "own_initial_station_m": 1000.0,
+        "exit_station_m": 1500.0,
+        "original_approach_distance_m": 500,
+        "original_no_cross_length_m": 100,
+        "compatibility": {
+          "status": "COMPATIBLE_INPUTS_ONLY",
+          "failures": [],
+          "native_parse_verified": false,
+          "model_qualification_issued": false
+        },
+        "actual_initial_blocking_verified": false,
+        "moving_traffic_density_verified": false,
+        "same_blocker_passage_verified": false,
+        "actual_exit_verified": false,
+        "camera_and_native_feasibility_proven": false,
+        "model_qualification_issued": false,
+        "driving_release_complete": false
+      }
+    },
+    "close": {
+      "track": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/c31exit20261222_close.yml",
+        "sha256": "f21e9097f91dbfc18f56d1c270eeb8e9ed4f1b208933ab26ffacde3121622192"
+      },
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/close-assets/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/close-assets/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/c31exit20261222_close.yml",
+        "track_sha256": "f21e9097f91dbfc18f56d1c270eeb8e9ed4f1b208933ab26ffacde3121622192",
+        "surface_sha256": "659a3353b8d09c2b4bb89b31fa33c029a2fec08b878b79e889d02d5d709c4df5",
+        "geometry_sha256": "54cdc64d71f9349e7f65e5444fc339c755dfc540c07c56c46ed70af150e0fe07",
+        "physical_exit_qualified": false
+      },
+      "readiness": {
+        "schema": "response_exit_world_readiness_v1",
+        "status": "PROSPECTIVE_INPUTS_ONLY",
+        "duration_s": 120.0,
+        "root_length_m": 3100.0,
+        "required_open_root_length_m": 2995.075205821484,
+        "minimum_initial_same_lane_body_gap_m": 20.0,
+        "initial_nearby_actor_count": 12,
+        "blocker_actor_id": "traffic/20",
+        "blocker_initial_station_m": 1000.0,
+        "own_initial_station_m": 1000.0,
+        "exit_station_m": 1500.0,
+        "original_approach_distance_m": 500,
+        "original_no_cross_length_m": 100,
+        "compatibility": {
+          "status": "COMPATIBLE_INPUTS_ONLY",
+          "failures": [],
+          "native_parse_verified": false,
+          "model_qualification_issued": false
+        },
+        "actual_initial_blocking_verified": false,
+        "moving_traffic_density_verified": false,
+        "same_blocker_passage_verified": false,
+        "actual_exit_verified": false,
+        "camera_and_native_feasibility_proven": false,
+        "model_qualification_issued": false,
+        "driving_release_complete": false
+      }
+    }
+  },
+  "authoring_source": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-inputs-20261222/repo/tools/response_exit_scenes.py",
+    "sha256": "716c64e082fc65540eeea31c7b5985ca632d39fc4183bc206e301d5b0df77c5a"
+  },
+  "template": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-inputs-20261222/repo/tests/fixtures/response_signal_keep.yml",
+    "sha256": "788ed1c8ba9456f4c3b521c913c5ce391a8cada8bc5dd1a6a1ba90f5b379e99e"
+  },
+  "surface_specification": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-inputs-20261222/repo/tests/fixtures/o4_junction_mounted_surface_spec.yml",
+    "sha256": "0f105ca771d34874c6abde2c3f3d1bf20aa79037965b0dbd1a07f08f0bbff1e6"
+  },
+  "base_registration": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-session-focused-inputs-20261221-r1/registration.json",
+    "sha256": "d9851bee0568b6f32d938dba2f1f86702b62d96c87c0e6817fef52c3c775ad46"
+  },
+  "intended_supported_domain": "C31 straight flat root;24constant-base9 IDM actors;one traffic/20 responder;native own limit13mps",
+  "historical_exit_fixtures_modified": false,
+  "staging_overlays_request_exit": false,
+  "enabled_runtime_config_assembled": false,
+  "matching_qualification_required": true,
+  "capture_started": false,
+  "qualification_issued": false,
+  "driving_release_complete": false
+}
