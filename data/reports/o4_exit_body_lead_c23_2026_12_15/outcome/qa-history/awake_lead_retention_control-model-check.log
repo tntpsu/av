@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/check_model_cell.py", line 53, in <module>
+    checks['native_occupied_old_lane_lead_retained']=from_recording(receipt['recordings'][0]['path'],report,frames)['pass_coverage']
+                                                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/body_lead_coverage.py", line 30, in from_recording
+    assert center==0. and width==3.6
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,40 @@
+{
+  "schema": "prospective_independent_world_preparation_v1",
+  "status": "AUTHORING_CODE_AND_NOMINAL_COMPONENTS_ONLY",
+  "coverage_keys": 48,
+  "core_keys": 36,
+  "coupled_keys": 12,
+  "physical_world_templates": 24,
+  "final_nominal_coupled_combinations": 6,
+  "minimum_actor_following_s": 43.36000000000118,
+  "minimum_nominal_body_gap_m": 13.292090883713009,
+  "minimum_active_ego_speed_span_mps": 5.526640612943344,
+  "corrected_diagnostic_source_refs": {
+    "r4": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-scene-feasibility-sources-20261220/sampled-station-diagnostic.py",
+      "sha256": "833c213678f68fdad204958f1ad893aeb869f3ebc5c20af744b1ac181c730026"
+    },
+    "r5": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-scene-feasibility-sources-20261220/sampled-station-diagnostic.py",
+      "sha256": "833c213678f68fdad204958f1ad893aeb869f3ebc5c20af744b1ac181c730026"
+    },
+    "r6": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-scene-feasibility-sources-20261220/posted-increase-diagnostic.py",
+      "sha256": "f60238c7b17abfe3988d693c280d873c1bd1425208480439b3289eb39b58b2ae"
+    },
+    "r7": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/independent_scene_diagnostic.py",
+      "sha256": "c2088a12b3ac0ba80b59ea86173ddd46e5bbead9a47822bd7f12c929ae700356"
+    }
+  },
+  "earlier_continuous_prototypes_not_accepted": true,
+  "source_model_and_native_unchanged": true,
+  "targeted_checks": 153,
+  "broader_preliminary_checks": 337,
+  "world_assets_exported": false,
+  "validation_permissions_assembled": false,
+  "acquisition_frozen": false,
+  "capture_started": false,
+  "model_qualification_issued": false,
+  "driving_release_complete": false
+}

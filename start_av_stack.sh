@@ -43,6 +43,7 @@ BUILD_UNITY_PLAYER=false
 RUN_UNITY_PLAYER=false
 UNITY_BUILD_PATH=""
 UNITY_CLI_PATH=""
+UNITY_RENDER_CLOCK=""
 SKIP_UNITY_BUILD_IF_CLEAN=false
 NO_RUN_UNITY_PLAYER=false
 OPEN_BUILT_APP=false
@@ -58,6 +59,7 @@ GT_EGO_STATION_CONTINUOUS=""
 SPAWN_AT_RIDE_HEIGHT="true"
 TRAFFIC_VEHICLE_TYPED_VISUALS="true"
 CAMERA_STRIDE=""
+CAPTURE_DISPLAY_STARTUP_RECEIPT=""
 MIN_FREE_GB="${AV_MIN_FREE_GB:-15}"
 
 usage() {
@@ -72,9 +74,11 @@ usage() {
     echo "  --no-run-unity-player  Do not auto-launch built player (build + stack only)"
     echo "  --open-built-app       After build, open the .app with macOS open(1) (not exec path)"
     echo "  --unity-build-path     Output path for Unity player (default: unity/AVSimulation/mybuild.app)"
+    echo "  --render-clock         Native render timing: software or display (default: software)"
     echo "  --unity-path           Path to Unity executable for CLI builds"
     echo "  --skip-unity-build-if-clean  Skip Unity build when no changes are detected"
     echo "  --keep-unity-open      Do not quit Unity when the run ends"
+    echo "  --capture-display-startup-receipt PATH  Prepare sleeping displays before controller/recording startup"
     echo "  --track-yaml           Path to track YAML for Unity runtime"
     echo "  --arc-radius           Override all arc radii and use a temp track"
     echo "  --start-t              Start position (0-1) along track"
@@ -174,6 +178,26 @@ while [[ $# -gt 0 ]]; do
             ;;
         --unity-build-path)
             UNITY_BUILD_PATH="$2"
+            shift 2
+            ;;
+        --render-clock)
+            if [ -n "$UNITY_RENDER_CLOCK" ] || { [ "${2:-}" != "software" ] && [ "${2:-}" != "display" ]; }; then
+                echo "Exactly one --render-clock software|display value is required" >&2
+                exit 2
+            fi
+            UNITY_RENDER_CLOCK="$2"
+            shift 2
+            ;;
+        --render-clock=*)
+            echo "Exactly one --render-clock software|display value is required" >&2
+            exit 2
+            ;;
+        --capture-display-startup-receipt)
+            if [ -z "${2:-}" ] || [[ "$2" != /* ]]; then
+                echo "An absolute capture display startup receipt path is required" >&2
+                exit 2
+            fi
+            CAPTURE_DISPLAY_STARTUP_RECEIPT="$2"
             shift 2
             ;;
         --unity-path)
@@ -476,6 +500,9 @@ echo ""
 # Unity player CLI args (needed before build when using --open-built-app).
 UNITY_PLAYER_PID=""
 UNITY_PLAYER_ARGS=()
+if [ -n "$UNITY_RENDER_CLOCK" ]; then
+    UNITY_PLAYER_ARGS+=("--render-clock" "$UNITY_RENDER_CLOCK")
+fi
 
 if [ -n "$TRACK_YAML_PATH" ]; then
     if [[ "$TRACK_YAML_PATH" != /* ]]; then
@@ -595,7 +622,16 @@ launch_unity_player() {
 if [ "$RUN_UNITY_PLAYER" = true ]; then
     LAUNCH_UNITY=false
     UNITY_AUTO_PLAY=false
+    if [ -n "$CAPTURE_DISPLAY_STARTUP_RECEIPT" ]; then
+        "$VENV_PATH/bin/python" "$SCRIPT_DIR/tools/response_display_bootstrap.py" --wake \
+            --receipt "${CAPTURE_DISPLAY_STARTUP_RECEIPT}.awake.json" || exit $?
+    fi
     launch_unity_player "$UNITY_BUILD_PATH"
+    if [ -n "$CAPTURE_DISPLAY_STARTUP_RECEIPT" ]; then
+        "$VENV_PATH/bin/python" "$SCRIPT_DIR/tools/response_display_bootstrap.py" \
+            --player-pid "$UNITY_PLAYER_PID" --bridge-url "$BRIDGE_URL" \
+            --receipt "$CAPTURE_DISPLAY_STARTUP_RECEIPT" || exit $?
+    fi
     echo ""
 fi
 

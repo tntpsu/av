@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "scope": "Offline scheduling prototype only; no native/driving/qualification credit",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c3-20261213/enabled-exit-20261213-c3/awake_enabled/recordings/recording_20261213_194810.h5",
+    "sha256": "065c275b500651773c98b3f73f4bb0597241cfde345873a7d2620df7374b3c61"
+  },
+  "cases": [
+    {
+      "frame": 722,
+      "serial_ms": [
+        87.44883351027966,
+        88.94091751426458,
+        88.83466571569443
+      ],
+      "parallel_ms": [
+        47.586167231202126,
+        47.12866526097059,
+        47.28804249316454
+      ],
+      "all_results_identical": true,
+      "matching_exact_input_and_epoch": true
+    },
+    {
+      "frame": 732,
+      "serial_ms": [
+        87.54987455904484,
+        90.03974962979555,
+        89.3768323585391
+      ],
+      "parallel_ms": [
+        46.97687458246946,
+        46.97037488222122,
+        47.16658219695091
+      ],
+      "all_results_identical": true,
+      "matching_exact_input_and_epoch": true
+    },
+    {
+      "frame": 743,
+      "serial_ms": [
+        100.1358749344945,
+        89.25145957618952,
+        88.98487500846386
+      ],
+      "parallel_ms": [
+        46.78633343428373,
+        46.63250036537647,
+        46.523249708116055
+      ],
+      "all_results_identical": true,
+      "matching_exact_input_and_epoch": true
+    },
+    {
+      "frame": 751,
+      "serial_ms": [
+        87.70620822906494,
+        88.20258267223835,
+        90.8036669716239
+      ],
+      "parallel_ms": [
+        46.94900009781122,
+        47.96887468546629,
+        47.72616643458605
+      ],
+      "all_results_identical": true,
+      "matching_exact_input_and_epoch": true
+    }
+  ],
+  "serial_median_ms": 88.96289626136422,
+  "parallel_median_ms": 47.05276992172003,
+  "all_current_input_and_epoch_bound": true,
+  "remaining": "Bounded production worker, timeout/stale/fault/closure tests and fresh source qualification required"
+}
