@@ -1,0 +1,121 @@
+{
+  "status": "FIRST_APPLIED_ROLE_SOURCE_CODE_CHECKPOINT_PASS",
+  "base_commit": "9e2e297143a4d7350c434f9ff21d7fa99faf0aa5",
+  "final_python_passed": 8956,
+  "existing_skipped": 16,
+  "expected_failures": 8,
+  "new_python_checks": 108,
+  "final_affected_passed": 108,
+  "earlier_affected_passed": 418,
+  "real_forecast_integration_passed": 2,
+  "isolated_timing_passed": 4,
+  "existing_timing_xpass": 1,
+  "golden_passed": 83,
+  "logs": [
+    {
+      "path": "forecast-r4.log.gz",
+      "original_sha256": "617f5dac87c91734b87e88650dc13a9452f111e42afc8c0dc335e0585e5ecd16",
+      "compressed_sha256": "5df7eafde3beac7cb8a2deab4faf6f542f864a5dc24291562c3edf9cc277d026"
+    },
+    {
+      "path": "forecast-r5.log.gz",
+      "original_sha256": "3f394c137cb859011e9db579b2b486e6057e89f47b642406d2298a3b3bd916bf",
+      "compressed_sha256": "a08c0b23e9e7218652141a9a0949efe216ad420651ecd10e1729518dd7999e8b"
+    },
+    {
+      "path": "full-r1.log.gz",
+      "original_sha256": "2854bdb34642a049453a1f48ee04f7f74f8c1cab973cce6f6ce774e51b9ce06b",
+      "compressed_sha256": "7644c05dd8737a18078656cf97b3a8fe610ce709324f80034fe7050656bd0ae9"
+    },
+    {
+      "path": "golden-r1.log.gz",
+      "original_sha256": "f9761ab7b5b08cbad3fb561cd28272622b9c345c1d75d7f1b55e823f02e772a7",
+      "compressed_sha256": "4aa35ab3c12ef2f24765df96a5e76ea6f151d6f1a70bf1b3543ca7573a45616a"
+    },
+    {
+      "path": "targeted-r1.log.gz",
+      "original_sha256": "05cc518d8df6e92dfd6cf14e08b5348860edf064e569a3d121fe5692a4d3cfe5",
+      "compressed_sha256": "a83acc5bece7ce4e0c47af1c0f5e72e3cc4db49ad2935b9bc2091e8d00358c6d"
+    },
+    {
+      "path": "targeted-r2.log.gz",
+      "original_sha256": "77b74aa28bdc842dd1b0abff3ae37a30f2bb4c6fed5b3db6546cfb755f2a3180",
+      "compressed_sha256": "7d22898f08dd4a4fdd3d6eddebc58db5945aa62c80fa2472e2b1f7353fb45781"
+    },
+    {
+      "path": "targeted-r3.log.gz",
+      "original_sha256": "9a30fcf3da14a4d97468f36f840b53f4d7ab9ef90d4506b60cb333657a2d0cd8",
+      "compressed_sha256": "a4b96bdeb0131b86816c6674d0e8d55630277f24f4395c391099a9e1af510e35"
+    },
+    {
+      "path": "targeted-r6.log.gz",
+      "original_sha256": "82a29ec2cf95c60bcf9bfb29a020dc3f738ed98a041498c6b3c9aecfe2dfd207",
+      "compressed_sha256": "170dd4ffb78da10cc5e5432a354b094d424b641ff28954d0c64d02b116dbd9b6"
+    },
+    {
+      "path": "targeted-r7.log.gz",
+      "original_sha256": "a3b80ea027e5cc096a105ca44c78d302401df7e41fe7ae95e0b4f46f527766d2",
+      "compressed_sha256": "f3ca14aa789c88628e3b62326cd6457be5d52ebd4f341c03ee514828d70c616f"
+    },
+    {
+      "path": "timing-r1.log.gz",
+      "original_sha256": "2c6541e9aa06bdd13d3c74e8899af0505f22796a7a65f0dda87dcb090f8e5e8c",
+      "compressed_sha256": "88bf7baf29e00e3769210c43fbc29e2f42229a7f30c07188d878fc6e949f4a4b"
+    }
+  ],
+  "source_sha256": {
+    "av_stack/activation_experiment.py": "603e480db427a346170b0695776d19ef47ad6d868f8466fc106fffdd75bbbb9e",
+    "av_stack/departure_experiment.py": "f489af2733314cceeccc4127409fdba41d29c7b4aafba8868f6a8fc7d56b0b38",
+    "av_stack/orchestrator.py": "1a9042a204668f0b2b6cd6a96c854c4ce682b86f227709fc3cc7c5e4d66b1fd9",
+    "av_stack/response_prediction.py": "fe15c454d90c674257f4a0ef92e5971f8f4faa328f66db6875e0d6e8bc461925",
+    "behavior/coordination_evidence.py": "01884cba5da10c7164320f5b1a00ad7c6194b7d03d7cc9b7005573cb5eb0a967",
+    "indication_contract.py": "81ab4f64041074d543f382e32ccd6d2f5f76f3a65804f2f7838575f3188a373a",
+    "response_prediction_contract.py": "9672a0cfeeed0970960301fab2c3463cd3b86b8528728d6d89ba414ec60cf4df",
+    "tests/test_activation_experiment.py": "48e80cc722610ce90b0a9c96299ced60e3efc2be0fe4ad397bfcb2932c71faae",
+    "tests/test_activation_registration.py": "5b397632db3ad7a3ab287c86173df8715e59696c2c1e83bb142dcac63e4b007e",
+    "tests/test_philviz_invariant_lint.py": "557aa3294795f7341d25dbf6749db71fa0863dcd9377371be61348eddc097b3c",
+    "tools/debug_visualizer/backend/invariant_lint.py": "31b9778fb206fc83f831b168e4cb110a31301d7e1af1a1bf215bac5542735420",
+    "tools/response_activation_validation.py": "561ff1d3abbb7a3cde1c06f35cede056fb06c080706494bc355cefa1a74c24f8",
+    "tools/response_holdout_registration.py": "6a6f66242a590bba6d2a5df0ff116da6f791ee8d20d08d64df3a086068341cfa",
+    "tools/response_prediction_validation.py": "b024748c92980c3cf9536fdfbf754da025b0a318d93d2dec5099ad7a9cc62b82"
+  },
+  "native_source_comparison": {
+    "native_source_unchanged_from": "9e2e297143a4d7350c434f9ff21d7fa99faf0aa5",
+    "changed_native_inputs": [],
+    "fresh_native_tests": 0,
+    "prior_native_gate_tests": 219,
+    "prior_evidence": "../native-gate/summary.json",
+    "private_player_built": false,
+    "after_load_probe_verified": false
+  },
+  "original_failure_attempts_preserved": [
+    "R1: wrong range-field reference and missing-source exception,28fail/204pass",
+    "R2: incomplete whole-drive startup fixture,1fail/81pass",
+    "R4: history/default-mode integration fixture mistakes,2fail",
+    "R6: lint finding assertions used the wrong result key; original log/source retained"
+  ],
+  "qualification_issued": false,
+  "independent_model_qualified": false,
+  "fresh_drives": 0,
+  "traffic_exit_complete": false,
+  "b05_complete": false,
+  "exact_head_ci": "PENDING_AFTER_COMMIT",
+  "limitations": [
+    "Complete collector, independent earliest-eligible source scan and all whole-drive physical/camera/uncertainty/comfort/scoring/response gates remain pending.",
+    "Actual 24-actor scene/acquisition compiler, private native build/13mps after-load probe, eight selective drives and a separately frozen independent matrix remain pending.",
+    "First-source audit requires original same-body recording evidence and rejects missing source epochs.",
+    "Complete simulator GT actor kinematics and assisted own map station; no real rear/side sensor qualification.",
+    "No on-ramp work, model/default promotion, merge or B05 completion."
+  ],
+  "publication_packaging_correction": {
+    "original_pushed_commit": "4bf3992f0738b3f5e5aa52c1892637a6dc6c330b",
+    "original_patch_path": "r1-original.diff.gz",
+    "original_patch_sha256": "d8eff4c9ff56bc52f6715c9fb2ed70999905b06d42119a2d4e84a8f2fd368842",
+    "compressed_sha256": "3d9942b7d677d28629811ae3cdff4382cdb6ac662dca63c054c638bd2b1b9930",
+    "original_check_log_path": "publication-check-original.log.gz",
+    "original_check_log_sha256": "1cded17c3ffef276b6dea044f3c5e7d0a77e768ccc760c5b67aa9c5f71e995ef",
+    "decoded_patch_bytes_verified_identical": true,
+    "executable_test_hashes_unchanged": true,
+    "reason": "The shell continued after a final whitespace assertion. Whitespace was confined to preserved original diff context. The original patch is now losslessly compressed, and publication checks are enforced before commit/push."
+  }
+}

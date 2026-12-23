@@ -1,0 +1,7 @@
+# Ordinary lifecycle callbacks before passive continuation
+
+Source5b7b2f13 passes9544Mac Python, four isolated timing plus the existing XPASS and83goldens. No native drives were launched. Five added regressions nevertheless fail: a camera-unavailable scalar callback before initialization, before activation, after cancellation or during an indication change calls the active-only history operation and latches an error. Original failed outputs and the complete original source/checks remain retained; they do not qualify this version.
+
+The corrected producer validates its actual scalar/native receipt, then attempts active continuation only when a witnessed active episode exists and the accepted indication is unchanged. Unsupported ordinary callbacks return unavailable without changing history. A later fresh qualified camera uses the original initialization/event/activation rules. This is not recovery of a latched error or relaxation of the0.2s genuine-history gap: actual gaps, contradictions and unobserved activations retain their original failures. The low-level active-continuation operation remains strict.
+
+All405 affected checks pass, including the five retained regressions, complete existing camera/history negatives, timer parity and real producer/native interop. Full required checks and exact-head CI must be rerun for the corrected commit. Native inputs/player are unchanged; no capture, merge, default promotion or B05 completion is claimed.

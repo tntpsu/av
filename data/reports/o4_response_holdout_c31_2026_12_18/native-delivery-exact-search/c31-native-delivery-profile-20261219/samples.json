@@ -1,0 +1,70 @@
+[
+  {
+    "label": "native",
+    "target_pid": 5879,
+    "launcher_wall_offset_s": 20.759396041743457,
+    "command": [
+      "/usr/bin/sample",
+      "5879",
+      "5",
+      "5",
+      "-mayDie",
+      "-file",
+      "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/native-at-20s.sample.txt"
+    ],
+    "output": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/native-at-20s.sample.txt",
+    "log": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/native-at-20s.sample.log",
+    "exit_code": 0
+  },
+  {
+    "label": "python",
+    "target_pid": 5880,
+    "launcher_wall_offset_s": 20.759396041743457,
+    "command": [
+      "/usr/bin/sample",
+      "5880",
+      "5",
+      "5",
+      "-mayDie",
+      "-file",
+      "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/python-at-20s.sample.txt"
+    ],
+    "output": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/python-at-20s.sample.txt",
+    "log": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/python-at-20s.sample.log",
+    "exit_code": 0
+  },
+  {
+    "label": "native",
+    "target_pid": 5879,
+    "launcher_wall_offset_s": 100.27124337479472,
+    "command": [
+      "/usr/bin/sample",
+      "5879",
+      "5",
+      "5",
+      "-mayDie",
+      "-file",
+      "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/native-at-100s.sample.txt"
+    ],
+    "output": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/native-at-100s.sample.txt",
+    "log": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/native-at-100s.sample.log",
+    "exit_code": 0
+  },
+  {
+    "label": "python",
+    "target_pid": 5880,
+    "launcher_wall_offset_s": 100.27124337479472,
+    "command": [
+      "/usr/bin/sample",
+      "5880",
+      "5",
+      "5",
+      "-mayDie",
+      "-file",
+      "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/python-at-100s.sample.txt"
+    ],
+    "output": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/python-at-100s.sample.txt",
+    "log": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/python-at-100s.sample.log",
+    "exit_code": 0
+  }
+]
