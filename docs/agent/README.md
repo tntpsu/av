@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-20 — continuity lifecycle correction. Previous: 2026-12-19 — active response continuity.
+**Last updated:** 2026-12-23 — current-speed exit priority and separate B12 speed milestone. Previous: 2026-12-20 — continuity lifecycle correction.
+
+**User milestone decision (2026-12-23):** Finish B05 coordinated exits at the existing speeds. Higher-speed highway driving is the separate planned **B12** milestone; it is not part of the current exit finish line. The current C31 laboratory bounds own speed at 13 m/s (about 29 mph); recent computation/render improvements do not qualify a larger driving-speed envelope. B06 on-ramps retains the previously agreed next position. [B12 scope and completion criteria](../plans/higher-speed-highway-2026-12-23.md).
 
 **C31 continuity lifecycle correction (2026-12-20):** The first continuity candidate5b7b2f13 passes9544Mac/4timing plus existing XPASS/83goldens, but five added startup/inactive/indication-change regressions fail before any capture. The producer now attempts passive continuation only for a witnessed active episode and unchanged accepted indication; other unavailable callbacks leave history untouched for the original fresh-camera rules. All405 affected checks pass; genuine gaps/contradictions/unobserved activations still fail. Original failure outputs/source are retained. Corrected full Mac/CI and eight new awake/asleep designs remain pending; native evidence requires exact reuse verification. Independent48 and B05 remain open. [Evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/active-response-continuity/startup-lifecycle/README.md).
 
