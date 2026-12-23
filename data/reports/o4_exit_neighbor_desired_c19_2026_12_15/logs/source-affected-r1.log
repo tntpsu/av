@@ -1,0 +1,43 @@
+............................F............F.............................. [ 69%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+_____ test_complete_candidate_can_prepare_before_the_old_navigation_window _____
+tests/test_coordinated_admission.py:77: in test_complete_candidate_can_prepare_before_the_old_navigation_window
+    assert runtime.assessment["result"] == "pass", runtime.assessment
+E   AssertionError: {'command_authority': False, 'model_qualification_sha256': None, 'reason': 'current_driver_preferences_unavailable', 'result': 'unavailable', ...}
+E   assert 'unavailable' == 'pass'
+E
+E     - pass
+E     + unavailable
+______ test_supported_infeasibility_remains_a_veto_after_navigation_opens ______
+tests/test_coordinated_admission.py:171: in test_supported_infeasibility_remains_a_veto_after_navigation_opens
+    assert runtime.assessment["result"] == "blocked"
+E   AssertionError: assert 'unavailable' == 'blocked'
+E
+E     - blocked
+E     + unavailable
+=============================== warnings summary ===============================
+tests/test_lane_neighbor_desired_speed.py::test_recorder_preserves_new_metadata_and_distinguishes_legacy
+  /Users/philtullai/.codex/worktrees/exit-neighbor-desired-c19-20261215/av/data/recorder.py:124: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "recorded_at_utc": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:290: DeprecationWarning: "polish" is deprecated. Please use "polishing" instead.
+    warnings.warn(
+
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:290: DeprecationWarning: "warm_start" is deprecated. Please use "warm_starting" instead.
+    warnings.warn(
+
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:405: PendingDeprecationWarning: The default value of raise_error will change to True in the future.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_coordinated_admission.py::test_complete_candidate_can_prepare_before_the_old_navigation_window
+FAILED tests/test_coordinated_admission.py::test_supported_infeasibility_remains_a_veto_after_navigation_opens
+2 failed, 102 passed, 7 warnings in 19.88s

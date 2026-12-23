@@ -1,0 +1,26 @@
+from pathlib import Path
+import sys,json,pickle,hashlib,time,statistics,ast,inspect,textwrap
+import numpy as np
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'))
+from behavior.coordinated_options import evaluate
+from behavior.coordinated_assessment import ErrorEnvelope
+from control.pid_controller import LongitudinalController
+import behavior.coordinated_prediction as m
+
+class DirectScalarClip(ast.NodeTransformer):
+ def visit_Call(self,node):
+  self.generic_visit(node)
+  if isinstance(node.func,ast.Attribute) and isinstance(node.func.value,ast.Name) and node.func.value.id=='np' and node.func.attr=='clip' and len(node.args)==3 and not node.keywords:
+   return ast.copy_location(ast.Call(func=ast.Attribute(value=ast.Call(func=ast.Attribute(value=ast.Name(id='np',ctx=ast.Load()),attr='float64',ctx=ast.Load()),args=[node.args[0]],keywords=[]),attr='clip',ctx=ast.Load()),args=node.args[1:],keywords=[]),node)
+  return node
+
+def main():
+ r=json.load(open(D/'artifacts/admission-traffic-exit-c5/awake_enabled/receipt.json'))['recordings'][0];d=json.load(open(D/'enabled-diagnosis.json'));ref=d['commit']['reference'];p=Path(r['path']).parent/ref['input_relative_path'];blob=p.read_bytes();assert hashlib.sha256(blob).hexdigest()==ref['input_sha256'];j=pickle.loads(blob);q=json.load(open(D/'artifacts/holdout-traffic-exit-c5/independent-qualification/qualification.json'));kw=dict(envelope=ErrorEnvelope(**q['policy']),**j['assessment_context'])
+ original=LongitudinalController.compute_control;tree=DirectScalarClip().visit(ast.parse(textwrap.dedent(inspect.getsource(original))));ast.fix_missing_locations(tree);ns={};exec(compile(tree,'<offline scalar dispatch prototype>','exec'),original.__globals__,ns);fast=ns['compute_control']
+ old=[];new=[]
+ for _ in range(7):
+  LongitudinalController.compute_control=original;t=time.perf_counter();a=evaluate(j,**kw,skip_blocked_recovery=True);old.append(1000*(time.perf_counter()-t));LongitudinalController.compute_control=fast;t=time.perf_counter();b=evaluate(j,**kw,skip_blocked_recovery=True);new.append(1000*(time.perf_counter()-t));assert a==b
+ LongitudinalController.compute_control=original
+ out=dict(scope='Offline dispatch prototype only; no installed patch or native credit',status='PASS',full_saved_input_equal=True,old_ms=old,new_ms=new,old_median_ms=statistics.median(old),new_median_ms=statistics.median(new))
+ (D/'direct-clip-prototype.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))
+if __name__=='__main__':main()

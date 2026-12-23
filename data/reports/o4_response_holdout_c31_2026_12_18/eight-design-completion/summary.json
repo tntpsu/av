@@ -1,0 +1,161 @@
+{
+  "schema": "response_eight_design_completion_publication_v1",
+  "created_at": "2026-12-20T18:52:45.081393+00:00",
+  "status": "ALL_EIGHT_DESIGN_PASS",
+  "runtime_source_revision": "70e38c41d782c7b782947c551cb2cf31cc412828",
+  "analysis_source_revision": "48d58d377dec4b9fdec15ecc990bbb7c811725c9",
+  "cases": [
+    {
+      "id": "c31v20261220_awake_behind_recovery",
+      "accepted_status": "PASS",
+      "accepted_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-active-receipt-20261220/c31v20261220_awake_behind_recovery/design-report.json",
+        "sha256": "9556b4dfcce3e7908ac461ea3bb7ad89e98a3441d988014f88c371819cd32419"
+      },
+      "scorer_only_revalidation": false,
+      "original_status": "PASS",
+      "scored_future_points": 46975,
+      "envelope_violations": 0,
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-active-receipt-design-20261220/c31v20261220_awake_behind_recovery/recordings/recording_20261220_115732.h5",
+        "sha256": "05e48f3e0093fd29a3c31493d5b86a543852ac69ef2d73f6663b512d5dd0c891",
+        "bytes": 1528632372
+      },
+      "acquisition_sha256": "4c3c18ca3cea2c0aa275a11ad70a1cf8ec429c1957ced37c3917c5ae6abb0c43"
+    },
+    {
+      "id": "c31v20261220_awake_ahead_departure",
+      "accepted_status": "PASS",
+      "accepted_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-active-receipt-20261220/c31v20261220_awake_ahead_departure/design-report.json",
+        "sha256": "093d5c55ee3776ad3249dab97796ba536e478459333b4615bbbbef779a5f6638"
+      },
+      "scorer_only_revalidation": false,
+      "original_status": "PASS",
+      "scored_future_points": 50066,
+      "envelope_violations": 0,
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-active-receipt-design-20261220/c31v20261220_awake_ahead_departure/recordings/recording_20261220_120631.h5",
+        "sha256": "7b7fb8b5dabff78dc93ff008de3f3a2e134170948c5ea14efac5c89241417dbf",
+        "bytes": 1516894798
+      },
+      "acquisition_sha256": "f84bb8672fa602acc61943aa51447abde7232470cb2325aad7f60b8816859416"
+    },
+    {
+      "id": "c31v20261220_awake_coupled_keep",
+      "accepted_status": "PASS",
+      "accepted_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-active-receipt-20261220/c31v20261220_awake_coupled_keep/design-report.json",
+        "sha256": "bbd0e0520a36f4b94802c711c55164bf4523768394f7f07df56c07686931edaf"
+      },
+      "scorer_only_revalidation": false,
+      "original_status": "PASS",
+      "scored_future_points": 62094,
+      "envelope_violations": 0,
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-active-receipt-design-20261220/c31v20261220_awake_coupled_keep/recordings/recording_20261220_121456.h5",
+        "sha256": "692b3db43f9e50bcf1f7cad588b90eff34b7c13e44b932ade14522316fece6d7",
+        "bytes": 1464229290
+      },
+      "acquisition_sha256": "08d2fcc25450c55cf98d8ab3c2ae83ce85bded3d391c2b68295f31a51c1d7dfb"
+    },
+    {
+      "id": "c31v20261220_awake_off_no_request",
+      "accepted_status": "PASS",
+      "accepted_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-off-startup-revalidation-20261220/awake/revalidation-report.json",
+        "sha256": "9452c16d019e9d020f4ed2e43f0dd939e0f8a64c26fa21207b276650c1d4118b"
+      },
+      "scorer_only_revalidation": true,
+      "original_status": "NOT_MET",
+      "scored_future_points": 0,
+      "envelope_violations": 0,
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-active-receipt-design-20261220/c31v20261220_awake_off_no_request/recordings/recording_20261220_122309.h5",
+        "sha256": "31878d25d78e983bc6595f9686869212c16e19c4b92293537eeac3563e134aba",
+        "bytes": 1467074116
+      },
+      "acquisition_sha256": "05208f3807e8f0904c986f57b7ca3ec6930ba35d90b17025c79d0eb3c0dc3509"
+    },
+    {
+      "id": "c31v20261220_asleep_behind_recovery",
+      "accepted_status": "PASS",
+      "accepted_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-scorer-resume-20261220/c31v20261220_asleep_behind_recovery/design-report.json",
+        "sha256": "c864df6fc8853d2ec9ad3c17b887aa0becf813eb3556df81b3bcc4d519bce72a"
+      },
+      "scorer_only_revalidation": false,
+      "original_status": "PASS",
+      "scored_future_points": 46973,
+      "envelope_violations": 0,
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-active-receipt-design-20261220/c31v20261220_asleep_behind_recovery/recordings/recording_20261220_131540.h5",
+        "sha256": "ced74d778565bef21243b79e9c9189a81d838848513442a47e15e80710fa8c57",
+        "bytes": 1624864233
+      },
+      "acquisition_sha256": "7173e32640bdd86d75487f239fb356f6ef40ac8ad30de28cb7e21ba0a5dd8689"
+    },
+    {
+      "id": "c31v20261220_asleep_ahead_departure",
+      "accepted_status": "PASS",
+      "accepted_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-scorer-resume-20261220/c31v20261220_asleep_ahead_departure/design-report.json",
+        "sha256": "414d9004bf6049f9ea3c7a0355974aa236d9d7ad3d6b0037b403b707a2a9b508"
+      },
+      "scorer_only_revalidation": false,
+      "original_status": "PASS",
+      "scored_future_points": 50109,
+      "envelope_violations": 0,
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-active-receipt-design-20261220/c31v20261220_asleep_ahead_departure/recordings/recording_20261220_132445.h5",
+        "sha256": "6ae72b6eb9080ff0e6112878020112ad6069fb3695b1171fa132a7999e34691c",
+        "bytes": 1591363381
+      },
+      "acquisition_sha256": "9d2462b70df39319acac6ba37895dd3ab9ec317a405a728ec93a7bb8dfbc2be0"
+    },
+    {
+      "id": "c31v20261220_asleep_coupled_keep",
+      "accepted_status": "PASS",
+      "accepted_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-scorer-resume-20261220/c31v20261220_asleep_coupled_keep/design-report.json",
+        "sha256": "9024b46b838b2f75a916a56e77f7fe8179c5e348c152fe8b15197a347c15f097"
+      },
+      "scorer_only_revalidation": false,
+      "original_status": "PASS",
+      "scored_future_points": 62400,
+      "envelope_violations": 0,
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-active-receipt-design-20261220/c31v20261220_asleep_coupled_keep/recordings/recording_20261220_133318.h5",
+        "sha256": "1a06ca189e2f2cbe3cb9d3a85da50a32a7f68723f0d6ad6003ea90bf5ee68e19",
+        "bytes": 1503329274
+      },
+      "acquisition_sha256": "f795b0253a61147ff77cc8ae018695ae12a8d1982d447b513d125173a77a3295"
+    },
+    {
+      "id": "c31v20261220_asleep_off_no_request",
+      "accepted_status": "PASS",
+      "accepted_report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-scorer-resume-20261220/c31v20261220_asleep_off_no_request/startup-revalidation/revalidation-report.json",
+        "sha256": "242bfa4b35542f63ce56558f483f36f43789e63e67bc25c413dfdac2f8031f16"
+      },
+      "scorer_only_revalidation": true,
+      "original_status": "NOT_MET",
+      "scored_future_points": 0,
+      "envelope_violations": 0,
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-active-receipt-design-20261220/c31v20261220_asleep_off_no_request/recordings/recording_20261220_134132.h5",
+        "sha256": "0a1173d2584e830258b73aacaff378abfa01feb791b042090186c1cd4c2c8965",
+        "bytes": 1555841539
+      },
+      "acquisition_sha256": "8e50f17de63f6a008db115735eb99ec91b62863fa00914d1ebb22c33ed21ff99"
+    }
+  ],
+  "scored_future_points": 318617,
+  "envelope_violations": 0,
+  "originals_preserved": true,
+  "archived_controller_pickles_deserialized": false,
+  "independent_qualification_credit": false,
+  "model_qualification_issued": false,
+  "driving_release_complete": false,
+  "remaining": "Independent 36+12 qualification and matching receipt, then targeted response-aware traffic exits and remaining B05 gates."
+}

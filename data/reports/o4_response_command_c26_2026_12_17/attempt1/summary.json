@@ -1,0 +1,22 @@
+{
+  "status": "ORIGINAL_MODEL_NOT_MET",
+  "runtime_head": "e3c877f4c57388cf7c843a064f8a1e94a57c8583",
+  "runtime_ci": 311,
+  "capture_valid": true,
+  "physical_status": "PASS",
+  "model_status": "NOT_MET",
+  "scored_future_points": 26640,
+  "envelope_violations": 17434,
+  "signal_audit_status": "ORIGINAL_GRADER_CRASH_ON_EMPTY_STARTUP_RECEIPT",
+  "native_transitions": 160,
+  "planned_transitions": 4,
+  "original_forecast_report": "/Volumes/KINGSTON/AV/captures/response-command-c26-20261217/signal-design/awake_open_behind_c26/prediction-assessment/response-assessment.json",
+  "original_forecast_report_sha256": "42985adee7d74611c309dac51d41cda8bffb91bca889fb14716b97b47f54e0da",
+  "original_errors_path": "/Volumes/KINGSTON/AV/captures/response-command-c26-20261217/signal-design/awake_open_behind_c26/prediction-assessment/errors.json",
+  "original_errors_sha256": "8da03a222ac247870ecd63fc41bbbf16bc2589a1efe4e425265c864ea8f70f18",
+  "original_grader_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-20261217/awake_open_behind_c26-grade.log",
+  "source_bundle": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-20261217/artifacts/signal-design/frozen-source-bundle",
+  "remaining_original_cells": "5UNRUN",
+  "new_exit_authority": false,
+  "driving_release_complete": false
+}

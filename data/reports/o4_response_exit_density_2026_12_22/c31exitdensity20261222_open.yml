@@ -1,0 +1,518 @@
+name: response_exit_staging_open
+lanes: 3
+lane_width_m: 3.6
+road_width: 10.8
+ego_lane: 1
+lane_change_permitted: true
+loop: false
+start_distance: 1000.0
+speed_limit: 13.0
+segments:
+- type: straight
+  length: 3100.0
+route_topology:
+  schema_version: road_topology_v1
+  root_road_id: main
+  roads:
+    main:
+      sections:
+      - id: main_section
+        start_m: 0.0
+        end_m: 3100.0
+        left_edge_m: -5.4
+        lanes:
+        - id: main/lane/0
+          width_m: 3.6
+        - id: main/lane/1
+          width_m: 3.6
+        - id: main/lane/2
+          width_m: 3.6
+        boundary_ids:
+        - main/b0
+        - main/b1
+        - main/b2
+        - main/b3
+        crossable_boundary_ids:
+        - main/b1
+        - main/b2
+    exit:
+      segments:
+      - type: straight
+        length: 30
+      - type: arc
+        radius: 500
+        angle_deg: 25
+        direction: right
+      - type: straight
+        length: 1.8338435007088094
+      sections:
+      - id: exit_section
+        start_m: 0
+        end_m: 250
+        left_edge_m: -1.8
+        lanes:
+        - id: exit/lane/0
+          width_m: 3.6
+        boundary_ids:
+        - exit/b0
+        - exit/b1
+  connections:
+  - id: exit_1
+    kind: exit
+    from_road: main
+    from_lane: main/lane/2
+    from_station_m: 1500.0
+    to_road: exit
+    to_lane: exit/lane/0
+    to_station_m: 0
+    decision_station_m: 1400.0
+  no_cross_areas:
+  - id: exit_gore
+    road: main
+    start_m: 1400.0
+    end_m: 1500.0
+    boundary_ids:
+    - main/b2
+start_x: 17
+start_y: 2
+start_z: -25
+offset_x: 3
+offset_y: 1
+offset_z: 7
+start_heading_deg: 37
+traffic_actors:
+- enabled: true
+  reaction: idm
+  lane: 0
+  start_distance_m: 900.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 0
+  start_distance_m: 925.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 0
+  start_distance_m: 950.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 0
+  start_distance_m: 975.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 0
+  start_distance_m: 1000.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 0
+  start_distance_m: 1025.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 0
+  start_distance_m: 1050.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 0
+  start_distance_m: 1075.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 950.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 1060.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 1085.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 1110.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 1135.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 1160.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 1185.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 1210.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 2
+  start_distance_m: 850.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 2
+  start_distance_m: 875.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 2
+  start_distance_m: 900.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 2
+  start_distance_m: 925.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 2
+  start_distance_m: 1000.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: open
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 2
+  start_distance_m: 1025.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 2
+  start_distance_m: 1050.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+- enabled: true
+  reaction: idm
+  lane: 2
+  start_distance_m: 1075.0
+  travel_direction: same
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: 'off'
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1.0
+  gap_response_jerk_mps3: 2.0
+  gap_response_range_m: 75.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 3.0
+  idm_min_gap_m: 2.0
+  idm_time_headway_s: 1.5
+ego_initial_speed_mps: 0.0
+lead_vehicle:
+  enabled: false

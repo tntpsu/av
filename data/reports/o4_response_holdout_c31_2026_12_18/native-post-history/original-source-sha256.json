@@ -1,0 +1,47 @@
+{
+  "source_revision": "08b33261d112c9eb2fc4fc3824732243e5449046",
+  "cases": [
+    {
+      "id": "c31o20261219_awake_behind_recovery",
+      "original_verdict": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-return-applicability-design-20261219/c31o20261219_awake_behind_recovery/recordings/recording_20261219_204411.h5",
+        "sha256": "50ef8cc42f13ecb17ae9aeb21ad654fe426249b92385bbd8b3906a8b9325c84d",
+        "bytes": 1402531651
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-return-applicability-20261219/c31o20261219_awake_behind_recovery/design-report.json",
+        "sha256": "d42db02c02cbbd155a8492ebf343804b746522fb3fb57737c7fbf4b5e3f49c1c"
+      },
+      "receipt_sha256": "4a264cefa5dfb10586fa784f471ea5b7088c66366aad0d276989e6261787880e"
+    },
+    {
+      "id": "c31o20261219_awake_ahead_departure",
+      "original_verdict": "NOT_MET",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-return-applicability-design-20261219/c31o20261219_awake_ahead_departure/recordings/recording_20261219_205303.h5",
+        "sha256": "614e0588f1e8492d4cc43fe425d79905a1ef33a87f5958b376be0932aab8989c",
+        "bytes": 1389388358
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-return-applicability-20261219/c31o20261219_awake_ahead_departure/design-report.json",
+        "sha256": "3661794d20d9e00dca6347b45715a631d71f46b2ff2a8d36fe1193b57715d7ed"
+      },
+      "receipt_sha256": "e0b103363ef25859406d39ccc44b0f6ab9e821a6efa0c1c842e914a2a3c23e0c"
+    }
+  ],
+  "remaining_cases": "SIX_UNRUN",
+  "source_sha256": {
+    "bridge/server.py": "72344db4101205b9ceda4643648962c43f6bdbd253b5157ef3f232f3adf60562",
+    "bridge/client.py": "2a1883c1c40bb87d0fa4160724c08e0b930864677f37df79eb2ddabfb6dbd0fb",
+    "data/native_observations.py": "dbee9cf599b6766f9c4444e16f84edd08fc9e60be0cc4284920f0c917768978c",
+    "data/recorder.py": "848e083f1095b274fe04f8540c1f8c7a0993534372467f1db89759536627c739",
+    "tools/response_native_observation_truth.py": "0eccc7536966d7f7ca95c5e07c0c653ce7ed96176efa2f1ded32503ef4614c78",
+    "response_prediction_contract.py": "9672a0cfeeed0970960301fab2c3463cd3b86b8528728d6d89ba414ec60cf4df",
+    "tests/test_native_observation_capture.py": "cfc5cda1f2ddf5c1ff6d2ed05a46963360020772069a8931caec22af20c671e9",
+    "tests/test_native_observation_truth.py": "d9b8b88a22e8a3266ad362c13048079cd0ebdb7b542c372800d68024071bef79"
+  },
+  "original_results_preserved": true,
+  "archived_controller_pickles_loaded": false,
+  "driving_release_complete": false
+}
