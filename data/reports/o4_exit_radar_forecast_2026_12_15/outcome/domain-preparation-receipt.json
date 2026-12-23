@@ -1,0 +1,25 @@
+{
+  "status": "FROZEN_BEFORE_CAPTURE",
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/artifacts/holdout-radar-actor15-v2/plan.json",
+  "plan_sha256": "898256b97841d7fe3aaebc69286ed6abd1a26ea7681e8af7309e410a0e18aeaa",
+  "source_pins": 1443,
+  "old_domain": {
+    "road": "straight_root",
+    "traffic": "source_bound_fixed_lane_current_desired_idm",
+    "minimum_speed_mps": 6.0,
+    "maximum_speed_mps": 13.0,
+    "maximum_actor_desired_mps": 9.0,
+    "startup": "standing_camera_priming"
+  },
+  "proposed_domain": {
+    "road": "straight_root",
+    "traffic": "source_bound_fixed_lane_current_desired_idm",
+    "minimum_speed_mps": 6.0,
+    "maximum_speed_mps": 13.0,
+    "maximum_actor_desired_mps": 15.0,
+    "startup": "standing_camera_priming"
+  },
+  "error_and_physical_numeric_gates_unchanged": true,
+  "excluded_recordings": 1223,
+  "native_captures": 0
+}

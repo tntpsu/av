@@ -1,0 +1,397 @@
+{
+  "status": "DIAGNOSTIC_ONLY_ORIGINAL_NOT_MET_RETAINED",
+  "source_recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-command-stage-c10-20261214/enabled-exit-20261214-c10/awake_enabled/recordings/recording_20261215_001026.h5",
+    "sha256": "79a566b192959952b654efef01796e5da32b71aef9b06789970a08d7aee2e95b"
+  },
+  "original_event": {
+    "frame": 760,
+    "kind": "commit",
+    "reason": "committed",
+    "t_s": 36.73,
+    "from": 1,
+    "to": 1,
+    "incentive_mps2": -0.2844255864620209,
+    "safety_margin_mps2": 3.297926664352417,
+    "duration_s": 5.1471357345581055,
+    "length_m": 61.765625,
+    "speed_mps": 7.778708457946777,
+    "lane_width_m": 3.6000001430511475,
+    "regime_before": 1.0,
+    "permitted": 1,
+    "abort_clearance_m": NaN,
+    "abort_turnaround_m": NaN,
+    "progress": NaN,
+    "in_lane_predicted_s": 5.449999809265137,
+    "in_lane_time_s": 5.156411741394235,
+    "in_lane_fraction": 0.6493939570018017,
+    "in_lane_predicted_replay_s": 4.199999999999993
+  },
+  "admitted_path": {
+    "u0": 535.4712085257171,
+    "length_m": 61.76562657973865,
+    "y0": 0.0,
+    "y1": 3.6,
+    "from_lane": 1,
+    "to_lane": 2,
+    "design_speed_mps": 12.0,
+    "t0": 37.5799866850907,
+    "slope0": 0.0,
+    "curv0": 0.0
+  },
+  "producer_actual_decision_path": {
+    "u0": 535.4712085257171,
+    "length_m": 61.76562657973865,
+    "y0": 0.0,
+    "y1": 3.6,
+    "from_lane": 1,
+    "to_lane": 2,
+    "design_speed_mps": 12.0,
+    "t0": 37.5799866850907,
+    "slope0": 0.0,
+    "curv0": 0.0
+  },
+  "paths_equal": true,
+  "command_feedback": {
+    "time_s": 37.5799866850907,
+    "road_id": "main",
+    "mean": [
+      535.4712085257171,
+      0.0018575472318102756,
+      0.6455895467779262,
+      -0.00013458744994630784
+    ],
+    "covariance": [
+      [
+        1.0000000000000002e-06,
+        -3.328657689654782e-11,
+        1.4003574386392081e-11,
+        -2.3285184271930275e-11
+      ],
+      [
+        -3.328657689654782e-11,
+        0.0009609999999999998,
+        9.533289496020665e-06,
+        -1.2082094210024068e-05
+      ],
+      [
+        1.4003574386392081e-11,
+        9.533289496020665e-06,
+        2.0249999999999998e-05,
+        7.964371759443825e-08
+      ],
+      [
+        -2.3285184271930275e-11,
+        -1.2082094210024068e-05,
+        7.964371759443825e-08,
+        8.155897661281148e-05
+      ]
+    ],
+    "statistical_covariance": [
+      [
+        8.284281501287683e-07,
+        -3.328657689654782e-11,
+        1.4003574386392081e-11,
+        -2.3285184271930275e-11
+      ],
+      [
+        -3.328657689654782e-11,
+        0.00019664176835568355,
+        9.533289496020665e-06,
+        -1.2082094210024068e-05
+      ],
+      [
+        1.4003574386392081e-11,
+        9.533289496020665e-06,
+        1.2950076587747829e-06,
+        7.964371759443825e-08
+      ],
+      [
+        -2.3285184271930275e-11,
+        -1.2082094210024068e-05,
+        7.964371759443825e-08,
+        7.837033639937983e-05
+      ]
+    ],
+    "state": {
+      "time_s": 37.5799866850907,
+      "observation_time_s": 37.51998670634921,
+      "observation_frame_id": 951,
+      "measurement_age_s": 0.05999997874149443,
+      "road_offset_right_m": 0.0018575472318102756,
+      "body_heading_world_right_rad": 0.6455895467779262,
+      "course_heading_world_right_rad": 0.6456068488082929,
+      "body_heading_reference_right_rad": -0.00018227645997548336,
+      "course_heading_reference_right_rad": -0.0001649744296088329,
+      "lateral_velocity_body_left_mps": -0.00013458744994630784,
+      "position_sigma_m": 0.030999999999999996,
+      "body_heading_sigma_rad": 0.0045,
+      "course_heading_sigma_rad": 0.004645150143971626,
+      "clearance_uncertainty_3sigma_m": 0.17660393759899273,
+      "clearance_budget_met": true,
+      "observation_freshness": "propagated",
+      "course_observable": true,
+      "capture_alignment_verified": true,
+      "association_id": "junction-image-pose",
+      "assistance": [
+        "ideal scalar simulator-GNSS/map station; simulated speed/gyro/wheel/gravity",
+        "joint image-supported state; external runtime eligibility; road membership unverified"
+      ],
+      "uncertainty_model": "development_causal_gyro_velocity_envelope_2026_12_06_v4",
+      "qualified_for_control": false
+    },
+    "measurement_age_s": 0.05999997874149443,
+    "pose_available": true,
+    "paint_identity_unique": true,
+    "paint_hypotheses": [
+      {
+        "measurement": [
+          0.01456364462907858,
+          0.6435514777723617
+        ],
+        "jacobian": [
+          [
+            3.08607306376274e-13,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -2.220446049250313e-14,
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "covariance": [
+          [
+            0.004073831371413041,
+            -0.00023865310192796986
+          ],
+          [
+            -0.00023865310192797005,
+            0.00013802887941486341
+          ]
+        ],
+        "observed_boundary_ids": {
+          "left": "main/b1",
+          "right": "main/b2"
+        },
+        "observed_boundary_sides": [
+          "left",
+          "right"
+        ],
+        "unresolved_boundary_sides": [],
+        "image_chart_road_id": "main",
+        "image_station_m": 535.0044608167739,
+        "station_sensitivity": [
+          -3.08607306376274e-13,
+          2.220446049250313e-14
+        ],
+        "image_frame_id": 951,
+        "image_time_s": 37.51998670634921,
+        "innovation_squared": 0.053346557406195455
+      }
+    ],
+    "reason": "image_updated",
+    "observation_time_s": 37.51998670634921,
+    "observation_frame_id": 951,
+    "observation_chart_road_id": "main",
+    "qualified_for_control": false,
+    "road_membership_verified": false,
+    "station_uncertainty_model": "explicit_simulator_gnss_analytic_station_float_bound_v2",
+    "image_reason": "image_updated",
+    "localization_age_s": 0.0,
+    "last_localization_accepted": true,
+    "localization_innovation_squared": 0.0007099693503132407,
+    "position_bound_3sigma_m": 0.09299999999999999,
+    "heading_displacement_bound_3sigma_m": 0.03360393759899276,
+    "delivery_reserve_m": 0.05,
+    "clearance_with_delivery_3sigma_m": 0.21190787759899274,
+    "local_candidate_eligible": true,
+    "schema_version": "camera_lane_estimate_v1",
+    "requested_source": "camera_lane_map_context",
+    "effective_source": "camera_lane_map_context",
+    "input_physics_time_s": 37.5799866850907,
+    "own_horizontal_speed_mps": 7.778708457946777,
+    "delivery_horizon_s": 0.2,
+    "delivery_uncertainty_m": 0.03530394,
+    "feedback_deadline_physics_s": 37.71998670634921,
+    "observed_boundary_ids": {
+      "left": "main/b1",
+      "right": "main/b2"
+    },
+    "inferred_boundary_sides": [],
+    "physical_lane_index": 1,
+    "association_method": "joint_visible_paint_hypotheses",
+    "assistance": [
+      "ideal scalar simulator-GNSS/map station; simulated speed/gyro/wheel/gravity",
+      "joint image-supported state; external runtime eligibility; road membership unverified"
+    ],
+    "uncertainty_model": "development_causal_gyro_velocity_envelope_2026_12_06_v4",
+    "pending_selected_image_frame_ids": [],
+    "expired_pending_image_frame_ids": [],
+    "sensor_input_stage": "causal early history; command view at the selected verified own physics epoch",
+    "late_own_refresh_available": true,
+    "late_own_history_samples_admitted": 0,
+    "pre_frame_own_history_samples_admitted": 1,
+    "controller_ready": true,
+    "target_lane_index": 1,
+    "route": {
+      "road_id": "main",
+      "connection_id": "exit_1",
+      "track_sha256": "21c1a7617fc06bfac0030d4fd512e6aaa53ccf8f3b5618f568226edb42ca8f87",
+      "command_road_id": "main",
+      "handoff": null,
+      "road_membership_verified": false,
+      "physical_exit_qualified": false
+    },
+    "origin_lane_index": null,
+    "path_from_lane_index": null,
+    "reference_source": "camera_lane_map_context",
+    "reference_cross_track_m": 0.0018575472318102756,
+    "reference_offset_m": 0.0,
+    "lmpc_heading_state_rad": -0.0001462462274440428,
+    "lmpc_heading_lead_rad": 1.8728202164790125e-05,
+    "privileged_lateral_feedback_used": false,
+    "map_localization_assistance": true,
+    "forward_reverse_sign": 1.0,
+    "raw_world_velocity_ignored": true,
+    "camera_delivery_policy": "conditional_new_frame_prefetch",
+    "forward_reverse_sign_source": "localized position delta projected on estimated body; raw world velocity excluded",
+    "simulated_own_sensor_assistance": true,
+    "traffic_assistance": "gt_lane_table",
+    "slot_contract": "legacy signal names carry camera/map projections; raw truth retained only for grader/localization/protection"
+  },
+  "next_command_targets": [
+    1,
+    2,
+    2,
+    2
+  ],
+  "decision_diagnostics": {
+    "schema_version": "exit_decision_diagnostics_v1",
+    "command_authority": false,
+    "read_only": true,
+    "whole_maneuver_feasibility": "not_evaluated",
+    "time_s": 37.5799866850907,
+    "outcome": "committed",
+    "reason": "committed",
+    "actual_state": "changing",
+    "checks": {
+      "route_request": {
+        "status": "pass",
+        "category": "intent",
+        "reason": "explicit_route_request"
+      },
+      "mapped_lane_permission": {
+        "status": "pass",
+        "category": "road",
+        "reason": "existing_lane_permission"
+      },
+      "traffic_coverage": {
+        "status": "pass",
+        "category": "source",
+        "reason": "existing_route_coverage"
+      },
+      "navigation_admission": {
+        "status": "pass",
+        "category": "navigation_policy",
+        "reason": "qualified_coordinated_candidate"
+      },
+      "mapped_crossing": {
+        "status": "not_evaluated",
+        "category": "road",
+        "reason": "qualified_coordinated_candidate"
+      },
+      "remaining_road": {
+        "status": "not_evaluated",
+        "category": "physical_feasibility",
+        "reason": "qualified_coordinated_candidate"
+      },
+      "lane_change_current_gap": {
+        "status": "pass",
+        "category": "traffic",
+        "reason": "committed"
+      },
+      "minimum_speed": {
+        "status": "pass",
+        "category": "model_capability",
+        "reason": "committed"
+      },
+      "maneuver_time": {
+        "status": "pass",
+        "category": "physical_feasibility",
+        "reason": "committed"
+      },
+      "control_regime": {
+        "status": "pass",
+        "category": "control_capability",
+        "reason": "committed"
+      },
+      "confirmation": {
+        "status": "pass",
+        "category": "stability",
+        "reason": "committed"
+      },
+      "post_change_dwell": {
+        "status": "not_applicable",
+        "category": "stability",
+        "reason": "committed"
+      }
+    },
+    "blockers": [],
+    "not_evaluated": [
+      "mapped_crossing",
+      "remaining_road"
+    ],
+    "requested_goal_lane": 2,
+    "physical_lane": 1,
+    "actual_lane_request": 2,
+    "actual_candidate_lane": 2,
+    "actual_permission": true,
+    "proposal_current_gap": {
+      "status": "pass",
+      "source": "existing_yield_proposal",
+      "is_full_maneuver_check": false
+    },
+    "optional_speed_proposal": {
+      "state": "matching",
+      "reason": "selected_behind_gap",
+      "selected_pair": [
+        "traffic/20",
+        "traffic/19"
+      ],
+      "cap_mps": 7.749567931378113,
+      "desired_cap_mps": 7.765853404998779,
+      "unavailable_is_lane_change_veto": false
+    },
+    "speed_plan": {
+      "current_mps": 7.778708457946777,
+      "design_free_flow_mps": 12.0,
+      "final_target_mps": 7.749567931378113,
+      "final_owner": "exit_yield",
+      "minimum_commit_mps": 6.0
+    },
+    "timing": {
+      "confirmation_required_s": 1.0,
+      "confirmation_elapsed_s": null,
+      "cooldown_remaining_s": null,
+      "predicted_in_lane_s": 5.449999999999989,
+      "time_model": "idm_following",
+      "dwell_per_change_s": 5.0,
+      "lane_sequence_distance_m": 133.76562657973864,
+      "preparation_distance_m": 157.76562657973864,
+      "distance_to_decision_m": 164.5287914742829
+    },
+    "future_profile_alignment": {
+      "status": "not_evaluated",
+      "route_speed_constraint_active": true,
+      "route_speed_constraint_in_time_prediction": false,
+      "reason": "route_speed_profile_not_an_input_to_time_predictor"
+    }
+  },
+  "diagnostic_replayed_target_time_s": 5.449999999999989,
+  "diagnostic_only_event_target": 2,
+  "original_hdf_hash_unchanged": true
+}

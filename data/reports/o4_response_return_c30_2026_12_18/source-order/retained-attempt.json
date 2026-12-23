@@ -1,0 +1,52 @@
+{
+  "status": "NOT_MET_RETAINED_SOURCE_ORDERING_FAILURE",
+  "runtime_head": "a2033956e05833cf09c4abf156b03ee2f817f729",
+  "grader_head": "bfb731588e3c9753a35776e3696e90fe12e05dd0",
+  "acquisition_valid": true,
+  "fresh_native_captures": 1,
+  "remaining_seven_cells_unrun": true,
+  "source_failure": "Request captured privileged_lateral_feedback_used=null; actual later command trace recorded false. Exact independent source replay correctly rejects differing fingerprints.",
+  "original_physical_status": "NOT_MET",
+  "original_physical_failures": [
+    "recording_lint:['return_experiment_source', 'physical_purpose_return']",
+    "scored_layer_below95"
+  ],
+  "original_layers": {
+    "Perception": 100.0,
+    "Trajectory": 99.07247981907715,
+    "Control": 99.99997678610808,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 84.02329633570987
+  },
+  "response_model_status": "Not evaluated: exact source/physical prerequisite failed; original exception retained",
+  "original_recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-return-c30-driving-20261218/return-design/awake_reachable_c30/recordings/recording_20261218_191310.h5",
+    "sha256": "393081dcf40dd96e649b4fcf78e03e595802de378ccb01a310e91e82f8c08a44"
+  },
+  "artifact_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/artifacts/return-design/plan.json": "39d9e639bfcaabd3671385c92cdf4abb18ee0746fdc99dc1b09ad4e03ac98c2f",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/artifacts/return-design/freeze-receipt.json": "5404532efa962c58d736a9f802238dcc99dd53f1a7ff1dd8085ea13331651ac9",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/artifacts/return-design/frozen-source-bundle-manifest.json": "767719750b48087336779ff128547d488f4494fa277711c206e60b53618596a8",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/artifacts/return-design/awake_reachable_c30/receipt.json": "1d9e36b0511b8585170d07ec1210759f2b9dc1d1414c58dbe46f50a06adf6b54",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/awake_reachable_c30-capture.log": "1f0b6fe330078a62c94c3f71e926cfad6502d3cb25185efa586c91946a4dd1ff",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/awake_reachable_c30-grade.log": "55c86a56df87758ada99bb35860382205bf96d5c6810528460e6aab3459fc56d",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/awake-reachable-diagnostic-r1.json": "b4a6ca09ede1c3a4afe798364e67b7a0732f8f011fc6193e488fa0473b538550",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/replay-fielddiff-r2.json": "fb83136f7021d5f8aaa504845515664b6ae189024920596be525e80c257e2a6a",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/motion-diagnostic-r1.json": "2a30f6cb6a1d4dddf57fc3aeb9cfb30629095b661aa6fede84301d4ee49d55a8",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/assessments/awake_reachable_c30/physical-assessment/command-clock.json": "f770952c085e332d5f6eee7bda34f7b439520d7e7993a82473795a5aec3cb9ee",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/assessments/awake_reachable_c30/physical-assessment/summary.json": "e14fbb0d89bb7ec6a1566097ffdd440a99dd7be828f0d4c57dba7a6a58100501",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/assessments/awake_reachable_c30/physical-assessment/report.json": "655d3a53fd2e9788c891c8ed8a0f0676d88388753298a4907e7acb1f83d103bd",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/assessments/awake_reachable_c30/physical-assessment/lint.json": "ec468eaab2bc3b333f76461ba52914171733e992693b80ad9650be27977b682f",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/assessments/awake_reachable_c30/physical-assessment/physical.json": "3d132fdf6c88096e9f3dee72798111cb21a5575f0fd2d53590e9c0ae62d77a90",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-driving-20261218/assessments/awake_reachable_c30/physical-assessment/cadence.json": "8e6f5bd4e1708b0f448246b7cb7299be3e4122e73b261275aec3945bb32b26a7"
+  },
+  "source_bundle_preserved": true,
+  "numeric_thresholds_changed": false,
+  "retry_unchanged": false,
+  "qualification_credit": false,
+  "full_C30_complete": false,
+  "full_B05_complete": false
+}

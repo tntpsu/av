@@ -1,0 +1,17 @@
+{
+  "pid": 45708,
+  "command": [
+    "/Applications/Unity/Hub/Editor/6000.4.1f1/Unity.app/Contents/MacOS/Unity",
+    "-batchmode",
+    "-nographics",
+    "-projectPath",
+    "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/unity/AVSimulation",
+    "-runTests",
+    "-testPlatform",
+    "EditMode",
+    "-testResults",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-off-history-native-tests-20261219-r2/results.xml",
+    "-logFile",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-off-history-native-tests-20261219-r2/editor.log"
+  ]
+}

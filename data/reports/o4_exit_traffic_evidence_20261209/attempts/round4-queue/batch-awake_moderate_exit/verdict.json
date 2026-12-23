@@ -1,0 +1,13 @@
+{
+  "acquisition_complete": true,
+  "error": null,
+  "selected": [
+    "awake_moderate_exit",
+    "awake_heavy_exit",
+    "awake_heavy_blocked_exit",
+    "awake_light_exit_control"
+  ],
+  "completed": 4,
+  "functional_grade": "PENDING",
+  "plan_sha256": "ffc82551f5939f7e9a640c392343aa9068ca7bfa56e86f2de60e07c7d076d632"
+}
