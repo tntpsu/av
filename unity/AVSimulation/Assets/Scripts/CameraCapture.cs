@@ -825,6 +825,7 @@ public class CameraCapture : MonoBehaviour
             int clamped = Mathf.Clamp(qualityLevelIndex, 0, QualitySettings.names.Length - 1);
             QualitySettings.SetQualityLevel(clamped, true);
         }
+        RunInBackground.ReapplyDisplayClock();
 
         if (enforceScreenResolution)
         {
@@ -870,7 +871,8 @@ public class CameraCapture : MonoBehaviour
         string renderScaleText = renderScale.HasValue ? $" renderScale={renderScale.Value:F2}" : "";
         Debug.Log(
             $"CameraCapture: Runtime settings | Screen={Screen.width}x{Screen.height} {Screen.fullScreenMode} " +
-            $"Quality={qualityName}({QualitySettings.GetQualityLevel()}) RP={rpName}{renderScaleText}"
+            $"Quality={qualityName}({QualitySettings.GetQualityLevel()}) RP={rpName}{renderScaleText} " +
+            $"renderClock={RunInBackground.Clock} vSyncCount={QualitySettings.vSyncCount} targetFrameRate={Application.targetFrameRate}"
         );
         Debug.Log(
             $"CameraCapture: Capture settings | capture={captureWidth}x{captureHeight} " +
