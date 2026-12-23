@@ -12,6 +12,40 @@ from behavior.response_policy import ORIGINAL_POLICY
 from tools.response_design_scenes import compose_design_world
 
 MODES=('open','hold','close')
+TRAFFIC_REGISTRY=Path(__file__).resolve().parents[1]/'tracks/exits/traffic_levels.json'
+
+
+def traffic_preparation_context(template,world):
+    """Bind unchanged density thresholds to the translated root coordinates.
+
+    Initial neighbours are necessary stimulus only. Actual moving duration,
+    time/frame fractions and native IDM response still require full recordings.
+    """
+    import hashlib,json
+    raw=TRAFFIC_REGISTRY.read_bytes();registry=json.loads(raw)
+    old=template['route_topology']['connections'][0];current=world['route_topology']['connections'][0]
+    shift=world['start_distance']-template['start_distance']
+    cutoff=registry['preparation_end_station_m']+shift
+    if (registry.get('schema_version')!='exit_traffic_levels_v1'
+            or registry['preparation_end_station_m']!=old['decision_station_m']
+            or cutoff!=current['decision_station_m'] or cutoff<=world['start_distance']):
+        raise ValueError('Original heavy-traffic preparation window must translate exactly')
+    # Desired flow/head speeds describe the older fixture construction, not
+    # density thresholds. The new actor preferences remain the C31 domain's9.
+    thresholds={k:deepcopy(v) for k,v in registry['levels']['heavy'].items()
+                if k not in ('desired_flow_speed_mps','platoon_head_desired_speed_mps')}
+    station_bound=1.  # Existing tools.exit_traffic.traffic_evidence projection bound.
+    near=[(i,a['lane']) for i,a in enumerate(world['traffic_actors'])
+          if abs(a['start_distance_m']-world['start_distance'])+station_bound<=thresholds['nearby_radius_m']]
+    lanes=sorted({lane for _,lane in near})
+    return dict(schema='prospective_exit_density_context_v1',status='NECESSARY_INPUTS_ONLY',
+        source_registry=dict(path=str(TRAFFIC_REGISTRY),sha256=hashlib.sha256(raw).hexdigest()),
+        unchanged_heavy_density_thresholds=thresholds,station_projection_bound_m=station_bound,
+        source_preparation_end_station_m=registry['preparation_end_station_m'],station_translation_m=shift,
+        preparation_end_station_m=cutoff,initial_definitely_nearby_actor_ids=['traffic/'+str(i) for i,_ in near],
+        initial_definitely_nearby_actor_count=len(near),initial_nearby_lanes=lanes,
+        all_lane_neighbours_present=lanes==[0,1,2],
+        actual_moving_density_verified=False,native_reactive_interaction_verified=False)
 
 
 def compatibility(world,domain,scope):
@@ -62,7 +96,7 @@ def compose(template,mode,domain,scope,*,duration_s=120.):
     for i,actor in enumerate(world['traffic_actors']):
         lane=i//8;slot=i%8
         offsets=([-100.,-75.,-50.,-25.,0.,25.,50.,75.] if lane==0 else
-                 [250.+50.*k for k in range(8)] if lane==1 else
+                 [-50.,60.,85.,110.,135.,160.,185.,210.] if lane==1 else
                  [-150.,-125.,-100.,-75.,0.,25.,50.,75.])
         actor['start_distance_m']=start+offsets[slot]
         actor['gap_response_mode']=mode if i==20 else 'off'
@@ -80,7 +114,9 @@ def compose(template,mode,domain,scope,*,duration_s=120.):
     actor_margin=math.hypot(scope['actor_body_length_m'],scope['body_width_m'])/2+scope['actor_station_error_m']
     required=max(start+domain.maximum_own_speed_mps*horizon+own_margin,
         *(a['start_distance_m']+cap*horizon+actor_margin for a,cap in zip(world['traffic_actors'],scope['actor_speed_upper_mps'])))
-    length=100.*math.ceil(required/100.)+100.
+    # Retain the first prospective world's complete3100m root. Bringing the
+    # origin-lane traffic closer must not shorten its physical road geometry.
+    length=max(3100.,100.*math.ceil(required/100.)+100.)
     world['segments']=[dict(type='straight',length=length)]
     root=world['route_topology']['roads'][world['route_topology']['root_road_id']]
     root['sections'][0].update(start_m=0.,end_m=length)
@@ -90,11 +126,14 @@ def compose(template,mode,domain,scope,*,duration_s=120.):
         if lane==world['ego_lane']:values.append(start)
         values.sort();gaps.extend(b-a-scope['actor_body_length_m'] for a,b in zip(values,values[1:]))
     audit=compatibility(world,domain,scope)
-    if audit['failures'] or min(gaps)<=0:raise ValueError('Every source-bound actor/body input must remain valid')
+    density=traffic_preparation_context(template,world)
+    if (audit['failures'] or min(gaps)<=0 or not density['all_lane_neighbours_present']
+            or density['initial_definitely_nearby_actor_count']<density['unchanged_heavy_density_thresholds']['minimum_nearby_cars']):
+        raise ValueError('Every source-bound actor/body and necessary heavy-traffic input must remain valid')
     return world,dict(schema='response_exit_world_readiness_v1',status='PROSPECTIVE_INPUTS_ONLY',
         duration_s=duration_s,root_length_m=length,required_open_root_length_m=required,
         minimum_initial_same_lane_body_gap_m=min(gaps),
-        initial_nearby_actor_count=sum(abs(a['start_distance_m']-start)<=75 for a in world['traffic_actors']),
+        initial_nearby_actor_count=density['initial_definitely_nearby_actor_count'],traffic_preparation=density,
         blocker_actor_id=domain.responder_id,blocker_initial_station_m=world['traffic_actors'][20]['start_distance_m'],
         own_initial_station_m=start,exit_station_m=connection['from_station_m'],
         original_approach_distance_m=approach,original_no_cross_length_m=no_cross,compatibility=audit,

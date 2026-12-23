@@ -17,6 +17,15 @@ registering enabled exit drives. Preserve all118 original release/comparison
 cells and the remaining causal/preparation families. See
 [input evidence and limits](../data/reports/o4_response_exit_inputs_2026_12_22/README.md).
 
+The prospective heavy worlds bind the original `traffic_levels.json` thresholds
+and the same400m start-to-decision measurement extent. The translated root starts
+at1000m, so its preparation cutoff is1400m; the legacy700m absolute coordinate
+cannot be reused. Initial nearby counts include the existing1m projection bound
+and require necessary all-lane stimulus. These remain input checks, not actual
+moving fractions or native reaction evidence. The old registry, fixtures,
+all118 release rows and numeric bars remain unchanged. See the
+[density correction and model-only limits](../data/reports/o4_response_exit_density_2026_12_22/README.md).
+
 ## C31 responsive unattended launch and sleeping startup
 
 An awake capture requires the actual console session to be unlocked. Merely
