@@ -43,6 +43,7 @@ BUILD_UNITY_PLAYER=false
 RUN_UNITY_PLAYER=false
 UNITY_BUILD_PATH=""
 UNITY_CLI_PATH=""
+UNITY_RENDER_CLOCK=""
 SKIP_UNITY_BUILD_IF_CLEAN=false
 NO_RUN_UNITY_PLAYER=false
 OPEN_BUILT_APP=false
@@ -73,6 +74,7 @@ usage() {
     echo "  --no-run-unity-player  Do not auto-launch built player (build + stack only)"
     echo "  --open-built-app       After build, open the .app with macOS open(1) (not exec path)"
     echo "  --unity-build-path     Output path for Unity player (default: unity/AVSimulation/mybuild.app)"
+    echo "  --render-clock         Native render timing: software or display (default: software)"
     echo "  --unity-path           Path to Unity executable for CLI builds"
     echo "  --skip-unity-build-if-clean  Skip Unity build when no changes are detected"
     echo "  --keep-unity-open      Do not quit Unity when the run ends"
@@ -177,6 +179,18 @@ while [[ $# -gt 0 ]]; do
         --unity-build-path)
             UNITY_BUILD_PATH="$2"
             shift 2
+            ;;
+        --render-clock)
+            if [ -n "$UNITY_RENDER_CLOCK" ] || { [ "${2:-}" != "software" ] && [ "${2:-}" != "display" ]; }; then
+                echo "Exactly one --render-clock software|display value is required" >&2
+                exit 2
+            fi
+            UNITY_RENDER_CLOCK="$2"
+            shift 2
+            ;;
+        --render-clock=*)
+            echo "Exactly one --render-clock software|display value is required" >&2
+            exit 2
             ;;
         --capture-display-startup-receipt)
             if [ -z "${2:-}" ] || [[ "$2" != /* ]]; then
@@ -486,6 +500,9 @@ echo ""
 # Unity player CLI args (needed before build when using --open-built-app).
 UNITY_PLAYER_PID=""
 UNITY_PLAYER_ARGS=()
+if [ -n "$UNITY_RENDER_CLOCK" ]; then
+    UNITY_PLAYER_ARGS+=("--render-clock" "$UNITY_RENDER_CLOCK")
+fi
 
 if [ -n "$TRACK_YAML_PATH" ]; then
     if [[ "$TRACK_YAML_PATH" != /* ]]; then

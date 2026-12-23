@@ -80,6 +80,7 @@ def test_real_command_binds_original_private_app_duration_world_camera_and_outpu
     execution=capture.execution_contract(registration,cell);entry=plan['cells'][0]
     command=capture.launch_command(registration,cell,entry,execution,350.)
     assert command[:len(expected)]==expected
+    assert command[command.index('--render-clock')+1]==('display' if regime=='awake' else 'software')
     for flag,value in [('--unity-build-path','/never-launched/AVSimulation.app'),('--duration','350.0'),
             ('--duration-clock','recorded_physics'),
             ('--camera-stride','1'),('--recording_dir',entry['recording_directory']),('--track-yaml',cell['world']['path'])]:
