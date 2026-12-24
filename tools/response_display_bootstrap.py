@@ -11,6 +11,17 @@ from urllib.error import URLError
 from zoneinfo import ZoneInfo
 
 
+def decode_power_output(raw):
+    """Keep ASCII power-event markers while exposing non-UTF-8 bytes verbatim.
+
+    pmset can append legacy-encoded device names. Never ignore their bytes:
+    callers preserve the original output, and invalid UTF-8 is represented by
+    explicit backslash escapes in the text used by the existing event parser.
+    """
+    if type(raw) is not bytes:raise TypeError('Original power-command bytes required')
+    return raw.decode('utf-8',errors='backslashreplace')
+
+
 def console_session(registry,uid):
     """Use explicit lock evidence bound to the current logged-in console user.
 
@@ -86,7 +97,7 @@ def wake_for_player(receipt=None):
         # Wait for the actual power notification before starting native physics.
         # A monitor may take several seconds to complete its wake transition.
         while time.monotonic()-begin<30.:
-            text=subprocess.check_output(['pmset','-g','log'],text=True,timeout=5)
+            text=decode_power_output(subprocess.check_output(['pmset','-g','log'],timeout=5))
             for line in text.splitlines():
                 if 'Display is turned on' not in line:continue
                 try:stamp=datetime.strptime(line[:19],'%Y-%m-%d %H:%M:%S').replace(tzinfo=ZoneInfo('America/New_York'))

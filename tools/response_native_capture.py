@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 from zoneinfo import ZoneInfo
+from tools.response_display_bootstrap import decode_power_output
 
 ROOT=Path(__file__).resolve().parents[1]
 MOUNT=Path('/Volumes/KINGSTON')
@@ -191,7 +192,7 @@ def exclusive_host():
 
 def power(out,label):
     for name,cmd in [('power',['pmset','-g','assertions']),('display',['ioreg','-n','IODisplayWrangler','-r','-d','1','-w','0'])]:
-        (out/(name+'-'+label+'.txt')).write_text(subprocess.check_output(cmd,text=True))
+        (out/(name+'-'+label+'.txt')).write_bytes(subprocess.check_output(cmd))
 
 
 def awake_console_observation():
@@ -270,7 +271,7 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
         from tools.response_display_bootstrap import current_console_session
         console=current_console_session()
         if console['locked']:raise RuntimeError('Awake acquisition waits for the user to unlock the Mac; display power alone is insufficient')
-    if cell['regime']=='asleep' and active_remote(subprocess.check_output(['pmset','-g','assertions'],text=True)):
+    if cell['regime']=='asleep' and active_remote(decode_power_output(subprocess.check_output(['pmset','-g','assertions']))):
         raise RuntimeError('Asleep acquisition waits for the active remote/display connection to disconnect')
     root=Path(acquisition['capture_root']);snapshot=storage_snapshot(root)
     remaining=[c for c in registration['cells'] if not Path(next(e for e in acquisition['cells'] if e['id']==c['id'])['receipt_path']).exists()]
@@ -323,7 +324,9 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
             launcher_started_at=launcher_start.isoformat(),display_startup_failure=startup_failure,
             stop_reason=reason,requested_duration_s=duration,observed_wall_duration_s=wall))
     power(out,'after')
-    events=subprocess.check_output(['pmset','-g','log'],text=True)
+    raw_power_log=subprocess.check_output(['pmset','-g','log'])
+    (out/'power-log.raw').write_bytes(raw_power_log)
+    events=decode_power_output(raw_power_log)
     wakes,interactions=display_events(events,start,finish)
     (out/'display-events.txt').write_text('\n'.join(wakes+interactions)+'\n')
     startup_wakes,startup_interactions=display_events(events,launcher_start,start)
@@ -369,7 +372,7 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
         stop_reason=reason or run_reason,started_at=start.isoformat(),finished_at=finish.isoformat(),
         requested_duration_s=duration,observed_wall_duration_s=wall,
         launch_command=ref(out/'command.json'),capture_environment=ref(out/'environment.json'),capture_log=ref(out/'launch.log'),
-        display_events=ref(out/'display-events.txt'),power_before=ref(out/'power-before.txt'),power_after=ref(out/'power-after.txt'),
+        power_log_raw=ref(out/'power-log.raw'),display_events=ref(out/'display-events.txt'),power_before=ref(out/'power-before.txt'),power_after=ref(out/'power-after.txt'),
         storage_admission=ref(out/'storage-admission.json'),storage_completion=ref(out/'storage-completion.json'),
         acquisition_valid=not failures,failures=failures,physical_display_wakes=wakes,external_display_interactions=interactions,
         qualifying_full_milestone=False)

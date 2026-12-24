@@ -31,14 +31,14 @@ def test_missing_or_ambiguous_session_cannot_admit_awake_capture(fault):
 def test_unattended_worker_waits_for_unlock_only_when_awake_is_required(monkeypatch,tmp_path,state,regime,expected):
     monkeypatch.setattr(runner,'NIGHTLY_LOCK',tmp_path/'not-owned')
     monkeypatch.setattr(capture,'exclusive_host',lambda:None)
-    monkeypatch.setattr(runner.subprocess,'check_output',lambda *a,**k:'')
+    monkeypatch.setattr(runner.subprocess,'check_output',lambda *a,**k:'' if k.get('text') else b'')
     monkeypatch.setattr(display,'current_console_session',lambda:dict(locked=state))
     assert runner.host_ready(regime) is expected
 
 def test_unavailable_session_waits_without_launching(monkeypatch,tmp_path):
     monkeypatch.setattr(runner,'NIGHTLY_LOCK',tmp_path/'not-owned')
     monkeypatch.setattr(capture,'exclusive_host',lambda:None)
-    monkeypatch.setattr(runner.subprocess,'check_output',lambda *a,**k:'')
+    monkeypatch.setattr(runner.subprocess,'check_output',lambda *a,**k:'' if k.get('text') else b'')
     def missing():raise ValueError('Unavailable session')
     monkeypatch.setattr(display,'current_console_session',missing)
     assert runner.host_ready('awake') is False

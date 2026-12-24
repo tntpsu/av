@@ -4,6 +4,7 @@ The collector runs the physical/source/model graders itself. A caller's PASS
 label never substitutes for original recordings, complete coverage or errors.
 """
 from datetime import datetime
+from tools.response_display_bootstrap import decode_power_output
 import itertools
 import json
 import math
@@ -369,7 +370,14 @@ def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,a
         if history.get('path')!=str(expected_path.parent/'startup-display-events.json') or file_sha(history['path'])!=history.get('sha256'):
             raise ValueError('Original separate native-startup power history required')
     wakes,interactions=display_events(Path(r['display_events']['path']).read_text(),start,finish)
-    if (interactions or cell['regime']=='asleep' and (wakes or active_remote(Path(r['power_before']['path']).read_text()))
+    if 'power_log_raw' in r:
+        raw=r['power_log_raw'];expected=Path(entry['receipt_path']).parent/'power-log.raw'
+        if (type(raw) is not dict or set(raw)!={'path','sha256'} or raw['path']!=str(expected)
+                or not _sha(raw['sha256']) or file_sha(expected)!=raw['sha256']):
+            raise ValueError('Original complete raw power-log evidence changed')
+        if display_events(decode_power_output(expected.read_bytes()),start,finish)!=(wakes,interactions):
+            raise ValueError('Original complete power log differs from recorded display events')
+    if (interactions or cell['regime']=='asleep' and (wakes or active_remote(decode_power_output(Path(r['power_before']['path']).read_bytes())))
             or r.get('physical_display_wakes')!=wakes or r.get('external_display_interactions')!=interactions):
         raise ValueError('Original display/remote acquisition evidence is invalid or differs from its receipt')
     if 'Traceback (most recent call last)' in Path(r['capture_log']['path']).read_text(errors='replace'):

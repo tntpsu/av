@@ -11,6 +11,7 @@ import argparse,fcntl,json,os,re,signal,subprocess,sys,time
 
 from tools.response_design_inputs import sha,write,read_ref,git
 from tools.response_native_capture import fits_window,stop_owned,group_alive
+from tools.response_display_bootstrap import decode_power_output
 
 ROOT=Path(__file__).resolve().parents[1]
 ZONE=ZoneInfo('America/New_York')
@@ -81,7 +82,7 @@ def host_ready(regime=None):
     except RuntimeError:return False
     lines=subprocess.check_output(['ps','-axo','pid=,command='],text=True).splitlines()
     if any('/av/tools/nightly/' in line or re.search(r'\bpython[^ ]* .* -m pytest\b',line) for line in lines):return False
-    if regime=='asleep' and active_remote(subprocess.check_output(['pmset','-g','assertions'],text=True)):return False
+    if regime=='asleep' and active_remote(decode_power_output(subprocess.check_output(['pmset','-g','assertions']))):return False
     if regime=='awake':
         from tools.response_display_bootstrap import current_console_session
         try:
