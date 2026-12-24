@@ -1,0 +1,357 @@
+{
+  "cell": {
+    "id": "awake_available_gap",
+    "case": {
+      "id": "available_gap",
+      "track": "tracks/exits/o4_heavy_exit.yml",
+      "expected": "exit",
+      "physical_case": "traffic_exit",
+      "duration_s": 90,
+      "requested": true,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 0.0,
+      "require_ego_response": true
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c2-20261213/artifacts/holdout-traffic-exit-c2/assets/available_gap/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c2-20261213/artifacts/holdout-traffic-exit-c2/assets/available_gap/route-overlay.yaml",
+      "track": "/Users/philtullai/.codex/worktrees/exit-traffic-coordination-c2-20261213/av/tracks/exits/o4_heavy_exit.yml",
+      "track_sha256": "1c9874a1fc453a6c2b90e0088a2f4b91e0e74fb3c240a37d2b3bb4ec6567a206",
+      "surface_sha256": "cf4a7e0760e4db24d73ef53b02c2c0a7152b7ef00d050d15012b6e60b3bc2c07",
+      "geometry_sha256": "b61f4317a901ee660fb908a1adddecd1197554b46df07af1afbac93deee1fd8d",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 90
+  },
+  "started_at": "2026-12-13T18:55:22.060631-05:00",
+  "finished_at": "2026-12-13T18:56:55.388812-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.h5",
+      "sha256": "5a6c6b3275711de5207e873e1b83ff939b2d44a4443a5c604bc1f24e78685a2f"
+    }
+  ],
+  "sidecar_artifacts": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-1.json",
+      "sha256": "da337b55772767dca00687251895d007425bdbf6e7da5a2462b4073dc24e9ccd"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-1.pickle",
+      "sha256": "cc2cb73fe7d175b78b4730c0ca10af4f684afcb81a2cbbdd06134115c5af82f7"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-10.json",
+      "sha256": "3e2eae08df4cbb1531fd7e83b6a0585727fcadcf9fe94eef9a9286141354ca9c"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-10.pickle",
+      "sha256": "736c6173529abdb04c538aae591a563e351094900f1fccbca7f658a435306c11"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-11.json",
+      "sha256": "9e7dd6f40e48ce0fbc960b375cdd82328d70a707dd47ffaabc33d1d8ef5ebd17"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-11.pickle",
+      "sha256": "2a24549ce50673ca6cd2051ab40de7a4eded6fd25cec1ff995a94dcfbae0e520"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-12.json",
+      "sha256": "c51a95e1d320a49a7d3e509925f2edbe4bc7902cc69075d5475853382b88d801"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-12.pickle",
+      "sha256": "f85a322377503df0d39223cf47c2574dea40bf0d75ed3c06adb78273e47683ed"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-13.json",
+      "sha256": "3ccd32f762192f9e07ae78e84b3c8556cc495bb70df639b56cffbda722e7b333"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-13.pickle",
+      "sha256": "279ef31530ac806163b0e49d323ff893ad9abc6dde6ad1254d37a4de5c19fd18"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-14.json",
+      "sha256": "c2737fd641999c2cb6bb49f0a2e8f88bd2b5f6032dcfa286e7b53ca0eb12feb7"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-14.pickle",
+      "sha256": "2728f7dfdc4ad4ef1f6323531591bd730b3b5f41c6bca7bb28003d4a85dde5a9"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-15.json",
+      "sha256": "004528f6cb1828e5c5752f6e6ba5328e5b3bbe37a598d80c9f43db6ede5883ed"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-15.pickle",
+      "sha256": "f5178247ebd70d9098da6333e228617278600c39a34add705a397c1192e25eba"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-16.json",
+      "sha256": "e54018b4867407067ffcbba92b8254968264f4568eefe669947580257a48d251"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-16.pickle",
+      "sha256": "0cac4d9521d0b7a0b051ca6ece0a4f80a3f0843a3840f0d210984d62759ba673"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-17.json",
+      "sha256": "7525235c668cbe7ac7dfb697396d955f923ba7c9f061245c718093ada23f70b8"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-17.pickle",
+      "sha256": "8777e57f15f231bb6b1826e988392fc41c45707b6c7921c8461638838f5bc5e8"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-18.json",
+      "sha256": "60a3b0445dc00f0bd4c8aab0d159a5645b22b4df26c7444a529994489c948112"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-18.pickle",
+      "sha256": "256475b62a40248cae09e324100a7c47addff135c8bb379ed394a5fdddf80634"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-19.json",
+      "sha256": "9f0836d693d1a4a80642c1fe8e4f04f98c1a974ff88ee5a4ff02260985bc66cf"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-19.pickle",
+      "sha256": "d2a794e187cb1644f3ae63d6538700a31d28718119d917c146e595ec94a818a7"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-2.json",
+      "sha256": "d1cfcfc96848bfc33944fb0f9021456a425e403651407994395c04951ae724d2"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-2.pickle",
+      "sha256": "fa57658cd948b13d6f0e5f41010562304386ef7e9e049df9b0fc2f11ccdf7903"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-20.json",
+      "sha256": "75b73068c534d3de58c93b2e7ed923bc08218de248d4aff56f8417f4608fe81d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-20.pickle",
+      "sha256": "dfbad317d2150e2adf024a7fb7f1a93526502e6c146eb15748124b055efaa6f1"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-21.json",
+      "sha256": "c81d2f4bad5e5378368763c3f3cff89c19b6c9b5bdbf1de2db507ed4253ad85f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-21.pickle",
+      "sha256": "3ef4b626b233b50bddff4bfcecc45e36faf7a536ff61d4d862a692ea8438ce3a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-22.json",
+      "sha256": "a07d6f6c3f704ed87e796dbd98affbf5f2e6e02691b2900b2cbb702c816a85ab"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-22.pickle",
+      "sha256": "e9bdb13407c29c7a07cbc9c12682c93356fa15d2e0b63d328046c24c46eabc0f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-23.json",
+      "sha256": "adf79ecdc694deaed37b79401208f272de97f8ae28b5922bb42fdf949a371f8d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-23.pickle",
+      "sha256": "ddf42fcf55ce125df3efa7d23bd43c803494dc27c4a1debefcd6c96134848101"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-24.json",
+      "sha256": "04c57a8a066dc4ae82f534152a82168be1e9af129b5250f535452b94e776a6ad"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-24.pickle",
+      "sha256": "12c261bd9b72857f144e1430842cad74cdf3547c916ee0163664642bb82c90b8"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-25.json",
+      "sha256": "ad6642069d7e3b602ecab9d51d0c724cc79fc453395a8ff8f6702f0ef497a6ab"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-25.pickle",
+      "sha256": "f8686fa85d055c09803e4e27d0a18aac5c8dcf968572a5172991bc557c3fdefa"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-26.json",
+      "sha256": "e341a0adeda26121464181235e99c0ec08e99cb3c4261890a635f72ed9e2aedc"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-26.pickle",
+      "sha256": "b198af2fe043ca5adb84366f7aa2d201957b1653eacea043e9e7353678b060b9"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-27.json",
+      "sha256": "29cfc5a52e44068fb40cfd7f980cf5770e61f77b3c6fedac9e8efc945efc4ff2"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-27.pickle",
+      "sha256": "eac7fdeca026fbf0a8bdcb926acfe5b24e0c161a667345023ae9caf83c49d14f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-28.json",
+      "sha256": "961258007f0ff4114ffd14e0cdbbac03233f4cdb66674e6644ec0b844102df5f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-28.pickle",
+      "sha256": "e46c5e58fb0ab654f774278491088a72df2a502219069f5167086a95e5150334"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-29.json",
+      "sha256": "e2544859006f7c7eec7753f01692b1d3b52ee0b64813f215e412c42d9f606dfe"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-29.pickle",
+      "sha256": "1cbafe9a502d6b6012ff4b237600833c75be79129456bf07741265621fdef34b"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-3.json",
+      "sha256": "4c38d22a955b8bc78d44ecc7cecd06b79d438a607e5866317e2a96309b88435e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-3.pickle",
+      "sha256": "f7fdf0dcc72bc6f74bb3453d5f3996b4ef5a28f98801a6132634521ac81e9952"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-30.json",
+      "sha256": "4c823e3bef6328abe579b9d592d6831006fc204f118b18459e941aa532f4a18e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-30.pickle",
+      "sha256": "fb7c781ce197215d1b99dd63bf2d8b1c93dd51a2412893a78629f81ccf11d035"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-31.json",
+      "sha256": "ddf2aa5cb7dffe0a0f6f64bac8d54609ebe3a9ce6976f8d3f735b9411547f39c"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-31.pickle",
+      "sha256": "ee7e8cb0af016034da6a852aed71a6cfa676c29041bdb1ad1485e1ced3ebadbf"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-32.json",
+      "sha256": "f2761069ea21b4a1bc27a11bae94202e472b7dbe36d4a84fbe01cabed1ceb784"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-32.pickle",
+      "sha256": "98a451e6263678124dd6c5b385730ab050acf1804f1fd7cf8df18e008d71f882"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-33.json",
+      "sha256": "432957b17e55632391f3974565b1f5974f2c059c9119481f8b0a4e95604e6b48"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-33.pickle",
+      "sha256": "424fcac868ccfbddd6bbc1142562d1eeada31bcd94b36edf6fb70049347aeb3b"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-34.json",
+      "sha256": "372eb6fbff35bc055eec18287f24fe56e8c8b27dcc0f85a56d9336b9b52c9470"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-34.pickle",
+      "sha256": "e62945179672f7548c2ab3ca3a73f927e656cc41ba4e5f5ed3752527077c3954"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-35.json",
+      "sha256": "933b046115dbce4e62ac60f3a457cd1a3a81ff8b1244e6435ed05548c3427a74"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-35.pickle",
+      "sha256": "4b440d49494a34f9f35a4d99cc87d3c659516bc75c158c4ddd3b8443b1a6fdec"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-36.json",
+      "sha256": "ace045a2351d8c2791e333f88f7955e62e2bfc39ac3a5e2b8ed1b2fd05bea220"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-36.pickle",
+      "sha256": "7efd944bf814a63348cfd8bdfff182e3a72be967b230158cf3c4e3b46e04d685"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-37.json",
+      "sha256": "aacdb63ea64b2504a809654232d1dc476e1fe74c740f99bbd6611329f4593f51"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-37.pickle",
+      "sha256": "f5763acffb6963101a7bd58a220debcaea2f25efe78438f66c73a073303632aa"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-38.json",
+      "sha256": "c781648941d97387cdd62fef87d72240fb38d27defdf84206e769ea96e1a3604"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-38.pickle",
+      "sha256": "a8ea719209bc3590a14817d11116bff7dbb903fc54e2b8dff181c4afe5fa5bcd"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-4.json",
+      "sha256": "e49b0200477bae316a486b59ccfa43b36b838775f9c7d1400e44495074c38df6"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-4.pickle",
+      "sha256": "5bd1dc80472be4a863562b3877e9ce143b508661687b00d3f2a59b3128f07195"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-5.json",
+      "sha256": "6c17accf0d17b95762f4f0a87b8f99f680d3942288541e40a0bb9b3e9093d904"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-5.pickle",
+      "sha256": "aef7e6ff93c27666e375f11d78ee1e49d949247574bd063d5f9e5c65d391dd30"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-6.json",
+      "sha256": "037f90020b6a94b558c93ed91213da7656187770f7532296224da41515cd3a79"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-6.pickle",
+      "sha256": "60be73aea5734de4efa8f6b99e7e720a77ebd0fac061f31843dd063b3fee8183"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-7.json",
+      "sha256": "e8053140694d061a2e136ae12aaeac6144f1d52e77ba7e7928fa88ca52b287c5"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-7.pickle",
+      "sha256": "8bded1db07199648aee04023c99971b07707ca9905033da030815563e1986229"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-8.json",
+      "sha256": "7116b73d9972b85900f361048cdbbb0939d4ecdf4b5b399ad9d5034edf60867d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-8.pickle",
+      "sha256": "7bf96faceec93513999a3c75e32b57e6a8c929dfc5aa879a57fd09ae19517896"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-9.json",
+      "sha256": "c899baea349218cde021e316734d9c0c581298ccbbb847b82e033e1c32cb371e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/model-holdout-20261213-c2/awake_available_gap/recordings/recording_20261213_185524.coordination/b2a3c10d09234ed3b9fd20e65379b91f-9.pickle",
+      "sha256": "47f911f66d2c7bd121168627b43346f628ebaa6666a5b0a2ca65502d8eab0cc6"
+    }
+  ],
+  "purpose": "Fresh unchanged-policy holdout after precise native tangent writer and sustained traffic stimulus; shadow only",
+  "qualifying_full_milestone": false,
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "storage_stop_reason": null,
+  "storage_final": {
+    "device": 16777237,
+    "external_free": 404273496064,
+    "internal_free": 185890725888,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}

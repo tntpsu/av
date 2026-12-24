@@ -1,0 +1,46 @@
+{
+  "status": "AWAKE_DESIGN_NOT_MET",
+  "source_revision": "d462aad20137510cb35b9c81003a3221a0e92941",
+  "case_id": "c31quiet20261223_awake_behind_recovery",
+  "original_receipt": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-console-lock-focused-20261223-r2/c31quiet20261223_awake_behind_recovery/receipt.json",
+    "sha256": "d4d26ddcaff975ac249a51b450c7238d93384e83a193ebaf26feac2705e8e88c"
+  },
+  "original_grade": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-console-lock-focused-20261223-r2/grades/c31quiet20261223_awake_behind_recovery/design-report.json",
+    "sha256": "443998c015148edf954bf647ae8acbd9f5f004542dd0c1df3fc3e3ebe6e6746a"
+  },
+  "original_physical_report": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-console-lock-focused-20261223-r2/grades/c31quiet20261223_awake_behind_recovery/physical/report.json",
+    "sha256": "08ef3f518e7129cba457699ac3d2281d275132e97793b51b4433db50b725c763"
+  },
+  "original_cadence": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-console-lock-focused-20261223-r2/grades/c31quiet20261223_awake_behind_recovery/physical/cadence.json",
+    "sha256": "e75a46a9157e7d8fa0e5b2a090161b19449db8210e2fb50d68ab82767fb95587"
+  },
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-console-lock-focused-20261223-r2/c31quiet20261223_awake_behind_recovery/recordings/recording_20261223_135442.h5",
+    "sha256": "eca45dcd93d0127e5682abd44596459d244b2a8324d2f0ab7e1afc3e29a60deb"
+  },
+  "acquisition_valid": true,
+  "acquisition_failures": [],
+  "design_failures": [
+    "physical"
+  ],
+  "physical_report_failures": [
+    "display_regime"
+  ],
+  "requested_duration_s": 350.0,
+  "render_hz": 56.46891782467015,
+  "required_awake_render_hz_min": 58.6,
+  "native_moving_camera_availability_pct": 99.93926879630754,
+  "scored_future_points": 46974,
+  "envelope_violations": 0,
+  "physical_recovery_status": "PASS",
+  "awake_passes": 0,
+  "other_three_cases": "not run after original first failure",
+  "independent_qualification_credit": false,
+  "traffic_exit_goal_complete": false,
+  "pacing_root_cause": "not established; subsequent host read finds console locked, which does not prove its state during the original recording",
+  "new_candidate": "Monitor original console evidence throughout future awake acquisition; stop owned process on lock/unavailability, retain observations and original failures. No driving retry until an audited unlocked/pacing preflight supports it."
+}

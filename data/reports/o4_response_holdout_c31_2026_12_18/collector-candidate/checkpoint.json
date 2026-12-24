@@ -1,0 +1,122 @@
+{
+  "schema": "c31_collector_candidate_checkpoint_v1",
+  "status": "IMPLEMENTATION_IN_PROGRESS_NOT_QUALIFIED",
+  "parent_commit": "92f1336fce42721944e81f87b2480d21fefe99c7",
+  "source_sha256": {
+    "av_stack/orchestrator.py": "cdac7d99c3465e26af578e70d684e1505f2db809604da24e527a8ede7e6dfb42",
+    "behavior/coordination_evidence.py": "e2efc71b7eb648d9a1449d547a7092ad3d842b2709bbd9fe7d61653e3bb8e23e",
+    "tools/response_activation_validation.py": "53372d07e9227d0152d1148a1ad5b9957f36868a2f518f14b19a8a34d2be10cb",
+    "tools/response_prediction_validation.py": "52260f495f942f54c27a60db5b94463eacf50af7cb3bfadcd6464ef3c3876429",
+    "tools/response_holdout_qualification.py": "9436b837de428a73223acbf3c0a58cfa0047d1d08fbe63e24c809bd6e736aa96",
+    "tools/response_mechanism_validation.py": "098e6a2e8a667fb8f1ee54899d8a4348c9badd951900e4f8531a229defb84fea",
+    "tests/test_activation_experiment.py": "a8c361fa72ba3c32c153e95ea380312f0780805f0b84dea2b6fbfd742f57b96c",
+    "tests/test_activation_source_capture.py": "44ebbbf989573ad5db56ea0500a11825c35eb5e40b6985c782dbd5d89b64beac",
+    "tests/test_response_holdout_qualification.py": "3082ac08601a94880fcc3391f5a92aa0b3dd234658b357975ef2b3f0bd63b1ae",
+    "tests/test_response_acquisition_contract.py": "8bd534cebc3e2515dafdf907ca6c6fa4762ddb1701d01d3c22ed2f30e18637e5"
+  },
+  "original_evidence": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/output-repro-r1.log": {
+      "sha256": "b675294f8c7cff04427c678a143940f55165e47aa0a0910069aa5c4c814cacf4",
+      "published": "output-directory-reproducer/output-repro-r1.log.gz",
+      "published_sha256": "542afb31376c6635d80f0b410fa446ca5e92f279e247e4710159967c9d074efd"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/output-fixed-r2.log": {
+      "sha256": "2d040cc818fc62e87c68d1652ccf490875140426a6d553f7e87a5fbdbd7a83be",
+      "published": "output-directory-reproducer/output-fixed-r2.log.gz",
+      "published_sha256": "4a6c1a86776a2f366806675e5353fa121a9380a593acbc3fdc35e83aa0e10d7c"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/output-repro-original.py.gz": {
+      "sha256": "f41fa50f5b223e19e875dfd79b3be857a323f04a0e730692d1b6f62452ab1083",
+      "published": "output-directory-reproducer/output-repro-original.py.gz",
+      "published_sha256": "f41fa50f5b223e19e875dfd79b3be857a323f04a0e730692d1b6f62452ab1083"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-activation-src/ci-pass.json": {
+      "sha256": "36a16996b271121e04be7717948030caa6f0f054896a19b2a48a4c4efd72a9c9",
+      "published": "previous-ci/ci-pass.json",
+      "published_sha256": "36a16996b271121e04be7717948030caa6f0f054896a19b2a48a4c4efd72a9c9"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/process-receipt.json": {
+      "sha256": "5f95cf2e762d4c59943574c5512aa725d00fd352f321fa09fa8a545d13ea1938",
+      "published": "native-preparation/process-receipt.json",
+      "published_sha256": "5f95cf2e762d4c59943574c5512aa725d00fd352f321fa09fa8a545d13ea1938"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/private-player-receipt.json": {
+      "sha256": "63b0b8d2eb7c4744be9c04f3bdcc5243b342b5d8bed5979caf59298cc0888659",
+      "published": "native-preparation/private-player-receipt.json",
+      "published_sha256": "63b0b8d2eb7c4744be9c04f3bdcc5243b342b5d8bed5979caf59298cc0888659"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/native-operating-probe.json": {
+      "sha256": "5cf61d0db603e008fa94eaae357193f71ae4311bf166bb62d62754f62e50dc54",
+      "published": "native-preparation/native-operating-probe.json",
+      "published_sha256": "5cf61d0db603e008fa94eaae357193f71ae4311bf166bb62d62754f62e50dc54"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/native-operating-probe.json.corrected-input.json": {
+      "sha256": "e1a7d698dc91ad48683b0506e3c347f62b0ea2b5c1c81c6a8d794d94a28fc82a",
+      "published": "native-preparation/native-operating-probe.json.corrected-input.json",
+      "published_sha256": "e1a7d698dc91ad48683b0506e3c347f62b0ea2b5c1c81c6a8d794d94a28fc82a"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/native-input-sha256.json": {
+      "sha256": "0d1e35b97257c349c9001d6267dea2adbc2610d8a89c3092e86b4b885ca3c15f",
+      "published": "native-preparation/native-input-sha256.json",
+      "published_sha256": "0d1e35b97257c349c9001d6267dea2adbc2610d8a89c3092e86b4b885ca3c15f"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/C31ParameterBuildHarness.cs": {
+      "sha256": "0205bc8cd66c6dfcb03dc6b84644d159d27d45f3f4f2792e46f7e8d4357d6cce",
+      "published": "native-preparation/C31ParameterBuildHarness.cs",
+      "published_sha256": "0205bc8cd66c6dfcb03dc6b84644d159d27d45f3f4f2792e46f7e8d4357d6cce"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/parameter-track.yml": {
+      "sha256": "5b78264e1bc5c6acf9ef9d3ea6960ce43c6a75f48c78c2323628c40d293dab9c",
+      "published": "native-preparation/parameter-track.yml",
+      "published_sha256": "5b78264e1bc5c6acf9ef9d3ea6960ce43c6a75f48c78c2323628c40d293dab9c"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/parameter-input-draft.json": {
+      "sha256": "a5bbb011283473845b05b5cf8d931e31c1bc58be27ed5450c3b700aecb701c44",
+      "published": "native-preparation/parameter-input-draft.json",
+      "published_sha256": "a5bbb011283473845b05b5cf8d931e31c1bc58be27ed5450c3b700aecb701c44"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/operating-probe.log": {
+      "sha256": "0ccbc84b60c5a55ace878673d6ab6c78bc76127b07b4b9a50ab0c9d2620e550c",
+      "published": "native-preparation/operating-probe.log.gz",
+      "published_sha256": "b7d0696c969597e12dc11ea10e164eb0951ba3b62982749edff280879c3c6bda"
+    },
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/private-build.log": {
+      "sha256": "e3020c2318d484ec0b4abdc437d6902e9988db94c723e832bc7223934039da92",
+      "published": "native-preparation/private-build.log.gz",
+      "published_sha256": "d51441a9b560c34bff74b66547852220bfa5aecf0ff5b6ce23d502779eecd8d3"
+    }
+  },
+  "current_validation": {
+    "python_syntax": "PASS",
+    "unit_tests": "PENDING",
+    "required_local_checks": "PENDING",
+    "hosted_ci": "PENDING",
+    "selective_fresh_drives": 0,
+    "independent_fresh_drives": 0
+  },
+  "prior_ci": {
+    "head_sha": "92f1336fce42721944e81f87b2480d21fefe99c7",
+    "run_id": 50452764757,
+    "conclusion": "success"
+  },
+  "native_preparation": {
+    "fresh_private_build": true,
+    "actual_loaded_editor_operating_probe": true,
+    "drive_started": false,
+    "native_tree": "8c5058ef8789009b7bf3a6b5957cef1dd42710b9",
+    "maximum_own_speed_mps": 13.0,
+    "physics_step_s": 0.019999992102384567,
+    "native_input_files": 202,
+    "player_files": 189
+  },
+  "collector_complete": false,
+  "model_qualification_issued": false,
+  "driving_release_complete": false,
+  "remaining": [
+    "validate current collector/source/phase/acquisition contracts",
+    "implement prospective selective-design controls and 24-actor scene/acquisition helper",
+    "complete required code checks and eight fresh awake/asleep selective designs",
+    "freeze independent full matrix and acquire separately overnight around protected jobs",
+    "qualify response-aware traffic exits and remaining bounded B05 release"
+  ]
+}

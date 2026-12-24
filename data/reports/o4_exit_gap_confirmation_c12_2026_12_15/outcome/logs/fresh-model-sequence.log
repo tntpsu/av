@@ -1,0 +1,20 @@
+{"status": "FRESH_MODEL_ACQUISITION", "phase": "capture", "active_native_cell": "awake_yield_behind", "grading_cell": null, "model_cells_passed": []}
+{"phase": "grade", "active_native_cell": null, "grading_cell": "awake_yield_behind", "native_captures": 1}
+{"model_cells_passed": ["awake_yield_behind"], "grading_cell": null}
+{"status": "FRESH_MODEL_ACQUISITION", "phase": "capture", "active_native_cell": "awake_available_gap", "grading_cell": null, "model_cells_passed": ["awake_yield_behind"]}
+{"phase": "grade", "active_native_cell": null, "grading_cell": "awake_available_gap", "native_captures": 2}
+{"model_cells_passed": ["awake_yield_behind", "awake_available_gap"], "grading_cell": null}
+{"status": "FRESH_MODEL_ACQUISITION", "phase": "capture", "active_native_cell": "awake_braking_follow", "grading_cell": null, "model_cells_passed": ["awake_yield_behind", "awake_available_gap"]}
+{"phase": "grade", "active_native_cell": null, "grading_cell": "awake_braking_follow", "native_captures": 3}
+{"model_cells_passed": ["awake_yield_behind", "awake_available_gap", "awake_braking_follow"], "grading_cell": null}
+{"status": "FRESH_MODEL_ACQUISITION", "phase": "capture", "active_native_cell": "asleep_yield_behind", "grading_cell": null, "model_cells_passed": ["awake_yield_behind", "awake_available_gap", "awake_braking_follow"]}
+{"phase": "grade", "active_native_cell": null, "grading_cell": "asleep_yield_behind", "native_captures": 4}
+{"model_cells_passed": ["awake_yield_behind", "awake_available_gap", "awake_braking_follow", "asleep_yield_behind"], "grading_cell": null}
+{"status": "FRESH_MODEL_ACQUISITION", "phase": "capture", "active_native_cell": "asleep_available_gap", "grading_cell": null, "model_cells_passed": ["awake_yield_behind", "awake_available_gap", "awake_braking_follow", "asleep_yield_behind"]}
+{"phase": "grade", "active_native_cell": null, "grading_cell": "asleep_available_gap", "native_captures": 5}
+{"model_cells_passed": ["awake_yield_behind", "awake_available_gap", "awake_braking_follow", "asleep_yield_behind", "asleep_available_gap"], "grading_cell": null}
+{"status": "FRESH_MODEL_ACQUISITION", "phase": "capture", "active_native_cell": "asleep_braking_follow", "grading_cell": null, "model_cells_passed": ["awake_yield_behind", "awake_available_gap", "awake_braking_follow", "asleep_yield_behind", "asleep_available_gap"]}
+{"phase": "grade", "active_native_cell": null, "grading_cell": "asleep_braking_follow", "native_captures": 6}
+{"model_cells_passed": ["awake_yield_behind", "awake_available_gap", "awake_braking_follow", "asleep_yield_behind", "asleep_available_gap", "asleep_braking_follow"], "grading_cell": null}
+{"status": "INDEPENDENT_MODEL_QUALIFICATION", "phase": "qualification", "active_native_cell": null}
+{"status": "MODEL_PASS_READY_FOR_ENABLED", "phase": null, "model_status": "PASS", "model_qualification": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/artifacts/holdout-traffic-exit-c12/independent-qualification/qualification.json", "model_scored_future_points": 33620, "active_native_cell": null}

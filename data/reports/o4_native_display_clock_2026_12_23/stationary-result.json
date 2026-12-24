@@ -1,0 +1,46 @@
+{
+  "status": "STATIONARY_CLOCK_COMPARISON_COMPLETE",
+  "phases": [
+    {
+      "mode": "software",
+      "render_hz": 56.39555457231768,
+      "samples": 83,
+      "minimum_existing_awake_hz": 58.6,
+      "existing_awake_pacing_met": false,
+      "controller_started": false,
+      "recording_started": false,
+      "qualification_issued": false,
+      "actual_camera_runtime_settings": [
+        "CameraCapture: Runtime settings | Screen=849x439 Windowed Quality=PC(0) RP=PC_RPAsset renderScale=1.00 renderClock=Software vSyncCount=0 targetFrameRate=60",
+        "CameraCapture: Runtime settings | Screen=849x439 Windowed Quality=PC(0) RP=PC_RPAsset renderScale=1.00 renderClock=Software vSyncCount=0 targetFrameRate=60",
+        "CameraCapture: Runtime settings | Screen=849x439 Windowed Quality=PC(0) RP=PC_RPAsset renderScale=1.00 renderClock=Software vSyncCount=0 targetFrameRate=60"
+      ],
+      "original_player_log": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-display-clock-stationary-20261223-r2/software/original-player.log",
+        "sha256": "b0ab6b10933bed3d1a1ce60d8baa01cca2eb17b6f77bea6f50326eb3865cdfda"
+      }
+    },
+    {
+      "mode": "display",
+      "render_hz": 59.99994292442404,
+      "samples": 83,
+      "minimum_existing_awake_hz": 58.6,
+      "existing_awake_pacing_met": true,
+      "controller_started": false,
+      "recording_started": false,
+      "qualification_issued": false,
+      "actual_camera_runtime_settings": [
+        "CameraCapture: Runtime settings | Screen=849x439 Windowed Quality=PC(0) RP=PC_RPAsset renderScale=1.00 renderClock=Display vSyncCount=1 targetFrameRate=60",
+        "CameraCapture: Runtime settings | Screen=849x439 Windowed Quality=PC(0) RP=PC_RPAsset renderScale=1.00 renderClock=Display vSyncCount=1 targetFrameRate=60",
+        "CameraCapture: Runtime settings | Screen=849x439 Windowed Quality=PC(0) RP=PC_RPAsset renderScale=1.00 renderClock=Display vSyncCount=1 targetFrameRate=60"
+      ],
+      "original_player_log": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-display-clock-stationary-20261223-r2/display/original-player.log",
+        "sha256": "1233c992c495b7c2bc44a252f9f2635752df36e4c5e9fcfdf5eea4ea43c7cbd6"
+      }
+    }
+  ],
+  "display_pacing_met": true,
+  "driving_qualification_credit": false,
+  "traffic_exit_goal_complete": false
+}

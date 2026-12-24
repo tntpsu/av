@@ -1,0 +1,38 @@
+{
+  "status": "NOT_MET",
+  "runtime_head": "124cf33a78177a87fcc68ec583734dad0149b81f",
+  "model_status": "NOT_MET",
+  "physical_status": "PASS",
+  "physical_exit": true,
+  "camera_availability_pct": 99.66378482228626,
+  "all_five_sigma_pct": {
+    "station": 100.0,
+    "lateral": 100.0,
+    "body": 100.0,
+    "lateral_velocity": 100.0,
+    "course": 100.0
+  },
+  "scored_future_points": 5003,
+  "violations": 515,
+  "violations_by_field": {
+    "ego_speed": 144,
+    "actor_speed": 146,
+    "ego_station": 140,
+    "actor_station": 85
+  },
+  "violating_source_frames": [
+    372
+  ],
+  "maximum_horizon_s": 10.794271096623115,
+  "first_command_max_abs": 5.529963154060624e-09,
+  "current_future_driver_source_parity": true,
+  "remaining_model_cells_unrun": 5,
+  "enabled_captures": 0,
+  "retained_artifacts": 63,
+  "all_retained_hashes_verified": true,
+  "full_b05_complete": false,
+  "raw": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-neighbor-desired-c19-20261215/holdout-neighbor-desired-c19/awake_yield_behind/recordings/recording_20261215_200437.h5",
+    "sha256": "ace76819c60f9e9efafea66d4e6c4c136d8b51316aa45ad24d58f77582b9e9c6"
+  }
+}

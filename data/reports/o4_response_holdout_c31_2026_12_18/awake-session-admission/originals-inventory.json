@@ -1,0 +1,334 @@
+{
+  "files": [
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-focused-control-20261221-r1/STOP.json",
+      "original_sha256": "0f9a21049aed8bef7c6d93f89dc15b1bde2d60a686a6205d4175c53c478c6b16",
+      "published": "originals/focused-control/STOP.json.gz",
+      "published_sha256": "2206e889210b94431f633b9dcafe8e90a0a7dc3c40913e082b4feb580c8a4ddd"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-focused-control-20261221-r1/manifest.json",
+      "original_sha256": "d56de4b03cd4c0cb9da75c7697bd3eca5009bd16980e5a7759ead0a09a75785b",
+      "published": "originals/focused-control/manifest.json.gz",
+      "published_sha256": "b2517f50f5571d40c7c11658f2762b5a9cca03fa7c6ce7cc8946c990f3b7e1fd"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-focused-control-20261221-r1/installed.json",
+      "original_sha256": "07ba7227a8de205194a3981d056ef3271fff80cdb1691a234cf97d4493cd50b9",
+      "published": "originals/focused-control/installed.json.gz",
+      "published_sha256": "6a6ac7ef2ef1f88a07da74eba9d76a4c89b3fcdc3c5cfde8ef470eb2db8d9afc"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-focused-control-20261221-r1/launchctl-original.txt",
+      "original_sha256": "ac43c5d2f01849ef0c4159b43b3612131810057733e8c46593eae594eb8047ce",
+      "published": "originals/focused-control/launchctl-original.txt.gz",
+      "published_sha256": "061b21d3e24a423d1695f7992e4feac84fd85cd480b131141342de8f2343f80f"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-focused-control-20261221-r1/stdout.log",
+      "original_sha256": "51366d0e7918377f74a1b0c3b61d2d7b5231d138d69d731c37d6d440d7d5cacc",
+      "published": "originals/focused-control/stdout.log.gz",
+      "published_sha256": "9fa4526e5c6252c054ce0c147bcdaed51519cba2bd1341062d25c0e60d0ed1b2"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-focused-control-20261221-r1/stderr.log",
+      "original_sha256": "01e6c3a78ecee06d0cc5d34d0c41e9a7ce843e685b8fd722c91b7a66c8767820",
+      "published": "originals/focused-control/stderr.log.gz",
+      "published_sha256": "e100a7097486bfc2daec91b99a37c4de646485ae00ab8f9bc90dad62cf068fc7"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/c31launch20261221_awake_behind_recovery/receipt.json",
+      "original_sha256": "d9e6b9ae220f5f84717f7b355fef9621964febb0811949e07c9d35ff6d2acaa4",
+      "published": "originals/first-whole-drive/receipt.json.gz",
+      "published_sha256": "7890dc269942774134ec228794c321acdafbf44b84d2d4743daf83d727fb0586"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/c31launch20261221_awake_behind_recovery/command.json",
+      "original_sha256": "affd7819f1ff61122a0cbb1bdec45549dd03c2e63be4540951cdd20b78ffb5e3",
+      "published": "originals/first-whole-drive/command.json.gz",
+      "published_sha256": "c15149d8a5304deebbfe2f98f4769f081ca8a26281d4a343a55aaecf5adf3860"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/c31launch20261221_awake_behind_recovery/environment.json",
+      "original_sha256": "9a98926a74e5f6cf6b2da1fe84696fb85a2487ec606afdefae3fd344b07db4c5",
+      "published": "originals/first-whole-drive/environment.json.gz",
+      "published_sha256": "7205e8f771f8bd958f410f37a7c389581fa449595ca37e3adb23dd08f84b0e8f"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/c31launch20261221_awake_behind_recovery/display-events.txt",
+      "original_sha256": "8381de0df81723e790a693bb6680883af3f4f73e7f4e9a466b38de3fda31c4c8",
+      "published": "originals/first-whole-drive/display-events.txt.gz",
+      "published_sha256": "59d32938f61f7bb8a130336b3ae6128e02e6af5cacf170bd4f17c77fe4ad3c29"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/c31launch20261221_awake_behind_recovery/power-before.txt",
+      "original_sha256": "a921fb1426173d7b39e9bca8b9e07bf3862dc3c6c4109d15ee9659d61a560540",
+      "published": "originals/first-whole-drive/power-before.txt.gz",
+      "published_sha256": "672be9cbecd69dc30efebaa55e279c59a8990be197b26fd2f67793a020c32590"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/c31launch20261221_awake_behind_recovery/power-after.txt",
+      "original_sha256": "2c423cd746119c14417ccd7459f2acf500afb238f757e0f169e7b55257efec4b",
+      "published": "originals/first-whole-drive/power-after.txt.gz",
+      "published_sha256": "5f6433ad9387fa1fc8a8f3ecaf69571ad8c9241004e605f8f38e39584221a864"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/grades/c31launch20261221_awake_behind_recovery/assessment.json",
+      "original_sha256": "d1867a3853900bc76076fd57a0960709e6a7b5448aea68cd0cdf06d74d4cbd2c",
+      "published": "originals/first-whole-drive-grade/assessment.json.gz",
+      "published_sha256": "dbee711502c0df1f80184c6f4034976f6943f7f396ceb2ad0d315c767aa332c3"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/grades/c31launch20261221_awake_behind_recovery/design-report.json",
+      "original_sha256": "e62886a3ade91abdebb24b60c04e8e0bff088fbcece5e6c09982b7d51dcaf6da",
+      "published": "originals/first-whole-drive-grade/design-report.json.gz",
+      "published_sha256": "b718720e9fc76bb5e1292a8e81cddf75c87c5799db13ded7e1bd8a30c9a009a3"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/grades/c31launch20261221_awake_behind_recovery/source-assessment.json",
+      "original_sha256": "245f01beae4cda0935dbaff67e675e65397e7407b8d8c0d06029d51bf73eec9c",
+      "published": "originals/first-whole-drive-grade/source-assessment.json.gz",
+      "published_sha256": "dd5e3531268607545c7ea01494342f2243d24bede4b207ca9a9905f971ac2d48"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/grades/c31launch20261221_awake_behind_recovery/mechanism-assessment.json",
+      "original_sha256": "c4196dea84becf9b4da12488a7e0d248155e8fe834abd0966cf7f2db68f94fe0",
+      "published": "originals/first-whole-drive-grade/mechanism-assessment.json.gz",
+      "published_sha256": "61053d3985ccb7204411328ae7cb7226fd9f05ca6aa6f6ef03c95fb222cebc7a"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/grades/c31launch20261221_awake_behind_recovery/prediction/response-assessment.json",
+      "original_sha256": "5dcb958675ab67777bb5bc2bfb1a05597ec1ca7a5ae4d70078e19906cfd9aff0",
+      "published": "originals/first-whole-drive-grade/prediction/response-assessment.json.gz",
+      "published_sha256": "707ce30a0909c6d698caaff6e965e1bbe5cb37037a4ee3cd40335e65f7cf8b45"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/grades/c31launch20261221_awake_behind_recovery/physical/report.json",
+      "original_sha256": "9fd592a6501687ee7e81d10c9f71dde00d4fe6411aaf4953d6fee99c418f0201",
+      "published": "originals/first-whole-drive-grade/physical/report.json.gz",
+      "published_sha256": "4088a82df44540b538f27cd49ffa73336e05dc12ffbcd362b9138e7e710f3b59"
+    },
+    {
+      "original_path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/grades/c31launch20261221_awake_behind_recovery/physical/cadence.json",
+      "original_sha256": "6180ea52841e32b867963e2e7acacd337839c6a26179cafb4d33935e696bd881",
+      "published": "originals/first-whole-drive-grade/physical/cadence.json.gz",
+      "published_sha256": "7e21dd245b71a73a5aefa6775b1fd8f916e530ad0a9df6430adef19fd86e5f0b"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/activation.json",
+      "original_sha256": "485b1e06d92523dc970db8487ab3942d866cc83dcb02a2c06b6b8b03b1b89f7e",
+      "published": "originals/c31-awake-render-probe-20261221-r1/activation.json.gz",
+      "published_sha256": "5cadc12ea9853976410cd19d82be53fe090298c6cac9c29272457464a66abd77"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/asleep.json",
+      "original_sha256": "f6cc99d16f642a77bb94fad110ce48ba144c87da139b3aba1dea54ddfdcae550",
+      "published": "originals/c31-awake-render-probe-20261221-r1/asleep.json.gz",
+      "published_sha256": "8dbe2866d2b1bbaf885915b94e0ab0513564334a7980e87e79c19afb0d932de3"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/awake-after-activation.json",
+      "original_sha256": "83950e12fc31a63a14bb706445d2f12205f1249264112d8279732fcb3b66312a",
+      "published": "originals/c31-awake-render-probe-20261221-r1/awake-after-activation.json.gz",
+      "published_sha256": "5d5c8ac12e5d2d3eb9b0eb6b879edb034722bc7eafbaaefbd25ff749ff4af8ed"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/awake-after-sleep.json",
+      "original_sha256": "46f52918c20e7d5aeff58f9c77976afa7e5474c761a426d27fa00f934a39ec88",
+      "published": "originals/c31-awake-render-probe-20261221-r1/awake-after-sleep.json.gz",
+      "published_sha256": "b2e3da52993062299b7e8ad9bd0827c79f68514a5311fae2b968c9f8b5f56fb8"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/awake-before-activation.json",
+      "original_sha256": "f397eb925d1ae14304011b816784c520c49ed62c0dbf6968deb420501d746f5b",
+      "published": "originals/c31-awake-render-probe-20261221-r1/awake-before-activation.json.gz",
+      "published_sha256": "71f42973e43084bd5414346605fdff76cd4a93a32b161fa9f989388cb831f62b"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/display-startup.json",
+      "original_sha256": "f1e205ddfd0abcfa0a2943cc2e050aa6777555ec5da4d3f16ce7768e867c022d",
+      "published": "originals/c31-awake-render-probe-20261221-r1/display-startup.json.gz",
+      "published_sha256": "7ff241e52e1e08a8418a815e6dc34d29ca57142c91b08167b42c2f28c65b0cb2"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/display-startup.json.awake.json",
+      "original_sha256": "bfca3d3c139e8435d9bc040ece5f8050a0f3f7528935b3ddf114dc939684580a",
+      "published": "originals/c31-awake-render-probe-20261221-r1/display-startup.json.awake.json.gz",
+      "published_sha256": "c08b447a49f19f3d7d655b9dd49b3d9a6477eac7106c421ea80f96cfd4451c6a"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/manifest.json",
+      "original_sha256": "0491aa2aeb93418f40544257acb42a68c2d64329506bc63f9f0fb01ff408be15",
+      "published": "originals/c31-awake-render-probe-20261221-r1/manifest.json.gz",
+      "published_sha256": "543e3d7fb360f91af4e059d7b5c7cedbcc9ea636e3ddd12910ec6855075a8d06"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/result.json",
+      "original_sha256": "8ace8a6dd49a445166c2989d405d56778f73c733ed25f6bfe991597007f25634",
+      "published": "originals/c31-awake-render-probe-20261221-r1/result.json.gz",
+      "published_sha256": "c47fc31736ed8c3e8305f4f7ba0de710c57382dee9bf7bdbb2ffa08827cbbcf9"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/wake-again.json",
+      "original_sha256": "45251588047d11692ca3dc2ee346013ceda51f8aa956bc2baee8d475f40fcb4b",
+      "published": "originals/c31-awake-render-probe-20261221-r1/wake-again.json.gz",
+      "published_sha256": "8f905fc0aadcc5e3d9fd7e53f54159d53003f096db6fabbab132ba623f81e3ea"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/stdout.log",
+      "original_sha256": "b76da7fc5439f1c818e2239506a80b3a1cc459a8452593c8893c923c96ca3479",
+      "published": "originals/c31-awake-render-probe-20261221-r1/stdout.log.gz",
+      "published_sha256": "38afc91f0001c68c0ea586f08df51ea76649bd75d3cf65731264dac7cb9f1a75"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "originals/c31-awake-render-probe-20261221-r1/stderr.log.gz",
+      "published_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r1/launchctl-original.txt",
+      "original_sha256": "6a222ebf6045856d6634505351c7dadf9c731b212fccf4ce3eaf5b7e3af2013f",
+      "published": "originals/c31-awake-render-probe-20261221-r1/launchctl-original.txt.gz",
+      "published_sha256": "4320aa1372f2873161af2d7a6fc449be77959e3f9aac1255694e268f58fe17d4"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/activation.json",
+      "original_sha256": "df25187b8d33d41f3a23a16925cf1646b17e194f670103f373740c53dd67a694",
+      "published": "originals/c31-awake-render-probe-20261221-r2/activation.json.gz",
+      "published_sha256": "9ae411234e3dda7f99601027c000b113fb266dc9f2000fa41a45b2c9b12646de"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/asleep.json",
+      "original_sha256": "4eeba43d360ad1026f3bb5d7c2bfd10b43656a43ae858c8b7ef2ddf7b5a31266",
+      "published": "originals/c31-awake-render-probe-20261221-r2/asleep.json.gz",
+      "published_sha256": "54e332146d60152ffc8677b3c392bfc903fad6b5bc6d4b743a2e8e703f3e2ebc"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/awake-after-activation.json",
+      "original_sha256": "ec96a9237e9b707584028e02b70f88e744e3f457f34ffc135355888b5921e252",
+      "published": "originals/c31-awake-render-probe-20261221-r2/awake-after-activation.json.gz",
+      "published_sha256": "459f46786865ac029df115dd98056ec29f2628356ab239c9296119abf600dc09"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/awake-after-sleep.json",
+      "original_sha256": "979df31e17b8966a95b7d95be5c6ae2e0fc698e9abf259ae8ea84b5fb7504729",
+      "published": "originals/c31-awake-render-probe-20261221-r2/awake-after-sleep.json.gz",
+      "published_sha256": "7192f648fdf2ffa68e8666bb4c609e3a4303492d01fa104af277c6c93940b163"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/awake-before-activation.json",
+      "original_sha256": "68d79fac51742c7181420577d3a5edb0d81ab60e8e8964c9f910884fd174bd04",
+      "published": "originals/c31-awake-render-probe-20261221-r2/awake-before-activation.json.gz",
+      "published_sha256": "1a73b00a530f0b83dd930cc7d085abb4d6e1bc9c542839396db8de63294f237f"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/display-startup.json",
+      "original_sha256": "9c3056e6ee0c0fc465c125ca1506c4cdcfee37287404f165ab4e64559b0ee99c",
+      "published": "originals/c31-awake-render-probe-20261221-r2/display-startup.json.gz",
+      "published_sha256": "0817588918586e1c05a2f1336e21a904d1d443e285343170eab0c978ba32ecf0"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/display-startup.json.awake.json",
+      "original_sha256": "23554465edb4e71090885a678cc279971d8aebd1b4202e77d96f98cb1cb25662",
+      "published": "originals/c31-awake-render-probe-20261221-r2/display-startup.json.awake.json.gz",
+      "published_sha256": "4fe26f8bda5464eac90264d32167a3ab5079ede78d1321059d9444dc1cacf464"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/manifest.json",
+      "original_sha256": "7876dfece79030b8ee81b14dabbb726e88bacaa116a9721f45ff6685360f596e",
+      "published": "originals/c31-awake-render-probe-20261221-r2/manifest.json.gz",
+      "published_sha256": "d05f166948828d9963d68173de86fa23c7c5e8b483512093a0fc11de256399af"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/result.json",
+      "original_sha256": "0b7192a04971076ec580dfb14fe8e81620c6a8f3a93c01b7a8d7ea6f09f0288b",
+      "published": "originals/c31-awake-render-probe-20261221-r2/result.json.gz",
+      "published_sha256": "4f937a2989e997e9a3c3a6c6d76f7bf787c18d63643e8da649d4f2452da9ae66"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/wake-again.json",
+      "original_sha256": "84e5fc8e0d006da6cf47538701ef7f6f6261f7e3e44ae82c005f3bf4879a69aa",
+      "published": "originals/c31-awake-render-probe-20261221-r2/wake-again.json.gz",
+      "published_sha256": "434e6e042eba95109628178a55f63b725b6b3a9697ce5d12ba4b18862d6b4099"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/stdout.log",
+      "original_sha256": "6b8a251a666a7947b868450b801902ccf4fa6af36ca9c7c799e56a9c699c8db1",
+      "published": "originals/c31-awake-render-probe-20261221-r2/stdout.log.gz",
+      "published_sha256": "ef1d572e0129d9120e24cc40960c7e209a063f3fde958b034e0f3905d6bfbc5a"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/stderr.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "originals/c31-awake-render-probe-20261221-r2/stderr.log.gz",
+      "published_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-render-probe-20261221-r2/launchctl-original.txt",
+      "original_sha256": "4e63f04a30e21724dd8d91dc6073f07e32ec85460347550fee55c4d64ce97846",
+      "published": "originals/c31-awake-render-probe-20261221-r2/launchctl-original.txt.gz",
+      "published_sha256": "0d3e0228f4d4309960b098b592d95c7a66b528f927dbf98846fa46f71744829c"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/awake_render_probe_20261221.py",
+      "original_sha256": "3b0bb8ca9d587a9e71132d7cd3617ef76aa8d213581cf7bf42da44e1e5ae8f1e",
+      "published": "originals/probe-helpers/awake_render_probe_20261221.py.gz",
+      "published_sha256": "6cb98497ec89b40d22cb73aee0e089c65dcdbd5780bea3f1b5238f30a32fba37"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/awake_render_probe_20261221_r2.py",
+      "original_sha256": "5001accc552a250eca3167be1465f08187e63d04e1f369b8c623917ee96335f2",
+      "published": "originals/probe-helpers/awake_render_probe_20261221_r2.py.gz",
+      "published_sha256": "9ec575cf107ff0742fa6fe31194d33bd0a368bbee9cf19d52d8342d88f449a02"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-mac-checks-20261221-r2/readiness.json",
+      "original_sha256": "3ece747982976190adf8f7b623254bd389cd0f3a2f048450d95ce859a2eb8372",
+      "published": "originals/prior-code-readiness/readiness.json.gz",
+      "published_sha256": "c6f0fee2306baee96f1a41dad65131238d7816473e9b72d6c6002dc361e5f3bc"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-mac-checks-20261221-r2/local-required-checks-with-native.json",
+      "original_sha256": "56b853a9e858551369a2fbc29c96c112cb47f1e75ceadd14cf187afe21d4468b",
+      "published": "originals/prior-code-readiness/local-required-checks-with-native.json.gz",
+      "published_sha256": "3426a8c439a2ef1141afffc2b963d2736162a186b7fc038436cd8d6238ca5f19"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-mac-checks-20261221-r2/full_python-process.json",
+      "original_sha256": "a8f74dbed3e67f518a2fa6b2029e47d1967bc4f867999279b960d6cc8f795d2b",
+      "published": "originals/prior-code-readiness/full_python-process.json.gz",
+      "published_sha256": "3749031987263772aa9217a91e1ec33225c8d89eaabcfef83a4f4a9a62dca4d0"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-mac-checks-20261221-r2/isolated_timing-process.json",
+      "original_sha256": "0b046160f888cced3c253ab49181c35b6eed5ae3ae0eb1435a93e5f7998dc52c",
+      "published": "originals/prior-code-readiness/isolated_timing-process.json.gz",
+      "published_sha256": "43d55cdc7f2eb835cfe23232ff76295898164d942a1bbad6c22ec379c615025c"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-mac-checks-20261221-r2/scoring_comfort-process.json",
+      "original_sha256": "a5ba0d8109f511d90f3ecda93a9054a8516b54de9c6dd89ec112d30ea917b5df",
+      "published": "originals/prior-code-readiness/scoring_comfort-process.json.gz",
+      "published_sha256": "fc9ae7898d0d1cb6fbed113b4102202491aa02183595116f29ab819f670cb6bb"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-ci-20261221-r2/ci.json",
+      "original_sha256": "a0783ca2e37d032a633ce3e2fa4748332cad4dd63771f7ed7a5f46d92986e7e7",
+      "published": "originals/prior-ci/ci.json.gz",
+      "published_sha256": "21eeed8fab345dea669736cdc112f11fa4441e0271ddf0fbc9bae02b3cf9e7cb"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-ci-20261221-r2/ci-tested-tree.json",
+      "original_sha256": "a96e6645dfbf9994f776d0dfee21e4095805ad11eaaf483491f5c67cc018d957",
+      "published": "originals/prior-ci/ci-tested-tree.json.gz",
+      "published_sha256": "014ccc5cec5fc9e6a3e7bbebb07947ff9378ade71dee13619635ec5ab69e0308"
+    }
+  ],
+  "raw_recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-launch-profile-focused-20261221-r1/c31launch20261221_awake_behind_recovery/recordings/recording_20261221_163243.h5",
+    "sha256": "620670662438cd1ab20b247d62a28a8f2a38021b47e5b15491717080c1e78650"
+  },
+  "raw_modified": false,
+  "controller_snapshots_deserialized": false
+}

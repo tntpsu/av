@@ -1,0 +1,41 @@
+{
+  "scope": "offline diagnosis only; no native or qualification credit",
+  "rows": [
+    {
+      "source_frame": 361,
+      "input": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/admission-c1/awake_enabled/recordings/recording_20261212_113922.coordination/d9fb92cfa9c4417486254c47b895130a-1.pickle",
+      "baseline_unprofiled_s": 0.08234824985265732,
+      "baseline_profiled_s": 0.19447195809334517,
+      "cached_unprofiled_s": 0.09505379106849432,
+      "exact_output_sha256": "eda64f0b4c79bc248f474c8838e1d4dedd3911604708d6a85aedc68b6cf43164",
+      "cached_output_sha256": "eda64f0b4c79bc248f474c8838e1d4dedd3911604708d6a85aedc68b6cf43164",
+      "exact_output_equal": true,
+      "cache_info": "CacheInfo(hits=0, misses=6, maxsize=256, currsize=6)"
+    },
+    {
+      "source_frame": 1164,
+      "input": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/admission-c1/awake_enabled/recordings/recording_20261212_113922.coordination/d9fb92cfa9c4417486254c47b895130a-15.pickle",
+      "baseline_unprofiled_s": 0.08208120800554752,
+      "baseline_profiled_s": 0.19202050007879734,
+      "cached_unprofiled_s": 0.08676508348435163,
+      "exact_output_sha256": "c7d62b2282c3998b0cc48663d3077f0e09a769c366c89a2b033bd45bcec0cf87",
+      "cached_output_sha256": "c7d62b2282c3998b0cc48663d3077f0e09a769c366c89a2b033bd45bcec0cf87",
+      "exact_output_equal": true,
+      "cache_info": "CacheInfo(hits=0, misses=6, maxsize=256, currsize=6)"
+    },
+    {
+      "source_frame": 2400,
+      "input": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/admission-c1/awake_enabled/recordings/recording_20261212_113922.coordination/d9fb92cfa9c4417486254c47b895130a-29.pickle",
+      "baseline_unprofiled_s": 0.07824116665869951,
+      "baseline_profiled_s": 0.16296754125505686,
+      "cached_unprofiled_s": 0.06530029233545065,
+      "exact_output_sha256": "9e5dc08edeaad98391da5b4f7ed16733256289281be48af20796a65952a36b40",
+      "cached_output_sha256": "9e5dc08edeaad98391da5b4f7ed16733256289281be48af20796a65952a36b40",
+      "exact_output_equal": true,
+      "cache_info": "CacheInfo(hits=0, misses=6, maxsize=256, currsize=6)"
+    }
+  ],
+  "limitation": "Three recorded snapshots, one unprofiled measurement per variant. Timing is descriptive, not a paired performance gate.",
+  "production_sources_modified": false,
+  "all_selected_outputs_exact": true
+}
