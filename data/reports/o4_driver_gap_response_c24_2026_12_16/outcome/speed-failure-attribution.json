@@ -1,0 +1,41 @@
+{
+  "status": "ORIGINAL_SPEED_FAILURE_ATTRIBUTION_DIAGNOSTIC",
+  "recording": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-spawnfix/awake_response_off_spawnfix/recordings/recording_20261216_165529.h5",
+  "raw_sha256": "1f542ffbaca321d73fea5f17353e79e98411d618ab3b38f017429a4d10430c4b",
+  "canonical_speed_utilization": {
+    "n_frames": 2706,
+    "n_eligible": 187,
+    "eligible_pct": 6.9105691056910565,
+    "startup_s": 10.0,
+    "under_ratio": 0.7,
+    "proposed_gate": {
+      "vs_allowed_median_min": 0.85,
+      "under_pct_max": 10.0
+    },
+    "status": "ok",
+    "speed_median_mps": 9.024913787841797,
+    "speed_limit_median_mps": 15.0,
+    "allowed_median_mps": 15.0,
+    "vs_limit_median": 0.6016609191894531,
+    "vs_limit_p10": 0.5738630167643229,
+    "vs_allowed_median": 0.6016609191894531,
+    "vs_allowed_p10": 0.5738630167643229,
+    "under_utilised_pct": 100.0,
+    "binding_cap_at_under_utilised_pct": {
+      "_active_limiter_field": {
+        "none": 100.0
+      }
+    },
+    "proposed_gate_pass": false
+  },
+  "canonical_eligible_mask_method": "Read-only Python tracing of compute_speed_utilization return locals; no replacement mask or threshold",
+  "eligible_rows": 187,
+  "eligible_rows_camera_unavailable": 187,
+  "eligible_rows_acc_inactive": 187,
+  "eligible_rows_target_speed_raw_zero": 187,
+  "first_eligible_time_s": 73.95997379535147,
+  "last_eligible_time_s": 120.27995738378684,
+  "attribution": "Every speed-scored eligible row coincides with unavailable camera feedback, inactive ACC metadata and zero raw target. The original score remains failed and unchanged. Fresh lamp-corrected driving must independently pass the original gates.",
+  "modifies_scores_or_thresholds": false,
+  "new_driving_credit": false
+}

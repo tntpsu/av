@@ -1,0 +1,87 @@
+{
+  "schema": "response_unattended_launch_diagnosis_v1",
+  "original_failed_independent_cases": 1,
+  "original_qualified_independent_cases": 0,
+  "remaining_original_unrun": 47,
+  "controlled_aba": [
+    {
+      "arm": "standard-a1",
+      "control_mean_hz": 8.299117302447334,
+      "unity_render_median_ms": 66.62166118621826,
+      "perception_median_ms": 9.927833557128906,
+      "acquisition_valid": false,
+      "screen_off_qualification": false
+    },
+    {
+      "arm": "interactive-b",
+      "control_mean_hz": 23.174189385402702,
+      "unity_render_median_ms": 18.224377185106277,
+      "perception_median_ms": 10.097521781921387,
+      "acquisition_valid": false,
+      "screen_off_qualification": false
+    },
+    {
+      "arm": "standard-a2",
+      "control_mean_hz": 8.07516567545921,
+      "unity_render_median_ms": 73.09575378894806,
+      "perception_median_ms": 10.044979095458984,
+      "acquisition_valid": false,
+      "screen_off_qualification": false
+    }
+  ],
+  "non_driving_display_bootstrap_status": "PASS",
+  "limitation": "All three A/B/A clips woke at native startup; no asleep, full-road or model qualification credit.",
+  "fresh_full_driving_checks_pending": true,
+  "raws": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/c31-launch-environment-design-20261221/c31env20261221_asleep_interactive_b/recordings/._recording_20261221_154455.h5",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096,
+      "kind": "appledouble_metadata"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/c31-launch-environment-design-20261221/c31env20261221_asleep_interactive_b/recordings/recording_20261221_154455.h5",
+      "sha256": "7c62ef9efeba18399418c1b862121f48396841506cf9af75c16cc72f993ecc15",
+      "bytes": 541090073,
+      "kind": "original_whole_recording"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/c31-launch-environment-design-20261221/c31env20261221_asleep_standard_a1/recordings/._recording_20261221_153905.h5",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096,
+      "kind": "appledouble_metadata"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/c31-launch-environment-design-20261221/c31env20261221_asleep_standard_a1/recordings/recording_20261221_153905.h5",
+      "sha256": "74aa4068d2aaa451d9a8d77ca707507f562fa70afe7266721dcb537cc82d968b",
+      "bytes": 217795053,
+      "kind": "original_whole_recording"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/c31-launch-environment-design-20261221/c31env20261221_asleep_standard_a2/recordings/._recording_20261221_154824.h5",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096,
+      "kind": "appledouble_metadata"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/c31-launch-environment-design-20261221/c31env20261221_asleep_standard_a2/recordings/recording_20261221_154824.h5",
+      "sha256": "e8153f5fee404910b03562984a99d4d64c1e1cc9443aa2bacf55bfd7e84a62f2",
+      "bytes": 228060599,
+      "kind": "original_whole_recording"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-independent-entrypoint-20261221/c31ind20261220_asleep_close_ahead_departure_core/recordings/._recording_20261220_224837.h5",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096,
+      "kind": "appledouble_metadata"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-independent-entrypoint-20261221/c31ind20261220_asleep_close_ahead_departure_core/recordings/recording_20261220_224837.h5",
+      "sha256": "e7ef52e0171460a89881f9b75dafb0cdbeb20074f599a9ecd47053029f336f9f",
+      "bytes": 596298085,
+      "kind": "original_whole_recording"
+    }
+  ],
+  "qualification_issued": false,
+  "traffic_exit_goal_complete": false
+}

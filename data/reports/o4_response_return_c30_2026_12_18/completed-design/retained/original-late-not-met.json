@@ -1,0 +1,105 @@
+{
+  "status": "NOT_MET",
+  "original_physical_status": "NOT_MET",
+  "original_physical_failures": [
+    "recording_lint:['physical_purpose_return']"
+  ],
+  "model": {
+    "status": "NOT_MET",
+    "evaluation_complete": false,
+    "failures": [
+      "response_validation_prerequisite_or_contract"
+    ],
+    "error": "Complete physical return/continuation proof required",
+    "independent_qualification_credit": false
+  },
+  "signal": {
+    "status": "PASS",
+    "failures": [],
+    "actual_transitions": [
+      {
+        "seq": 1,
+        "target_lane": 2,
+        "planned_time_s": 60.0,
+        "applied_time_s": 60.099978706065755,
+        "latency_s": 0.09997870606575532,
+        "session": "382c8c29687b444a833065e92852f311",
+        "command_seq": 1619
+      },
+      {
+        "seq": 2,
+        "target_lane": -1,
+        "planned_time_s": 161.3199428429705,
+        "applied_time_s": 161.379942821712,
+        "latency_s": 0.059999978741501536,
+        "session": "382c8c29687b444a833065e92852f311",
+        "command_seq": 4380
+      }
+    ],
+    "deadline_binding": "Original command-clock validation plus exact native receive/copy/physics/application deadline equality;actual application must also be within published deadline",
+    "native_probe": false,
+    "startup_unavailable_receipt_rows": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "common_command_identities_verified": true
+  },
+  "mechanism": {
+    "status": "NOT_MET",
+    "failures": [
+      "registered_response_phases_not_scored",
+      "selected_commit_continuation_settling_not_scored"
+    ],
+    "commits": [
+      3486
+    ],
+    "completion_frame": 3595,
+    "native_commit_identities": [
+      [
+        "382c8c29687b444a833065e92852f311",
+        4258,
+        156.13994467828797
+      ]
+    ],
+    "native_max_samples": 10315,
+    "startup_unavailable_receipt_rows": [],
+    "scored_response_phases": [],
+    "monitored_operating_assumption_not_general_plant_proof": true,
+    "independent_qualification_credit": false,
+    "native_private_truth_used_for_audit_only": true,
+    "new_exit_authority": false
+  },
+  "purpose_return": {
+    "status": "NOT_MET",
+    "failures": [
+      "independent_physical_purpose_audit_not_met",
+      "registered_late_refusal_count"
+    ],
+    "physical": {
+      "status": "FAIL",
+      "accepted": [],
+      "declined": [],
+      "failures": [
+        "Refused late request lacks actual continued departure and indication ownership"
+      ],
+      "physical_return_verified": false,
+      "model_qualified": false,
+      "comfort_policy": "ordinary planned maneuver; no evasive waiver"
+    },
+    "independent_qualification_credit": false
+  },
+  "recording_sha256": "43307ebdaa8513f8f4287f67f5777fd9f17996a5945da02c46b67861dfb07a8f",
+  "purpose": "selective_actual_return_response_prediction_design",
+  "new_exit_authority": false,
+  "independent_qualification_credit": false,
+  "qualifying_full_milestone": false,
+  "grading_provenance": {
+    "runtime_head": "1ab4b929ebeb08d0d00650c66a02eb380aa0c427",
+    "grader_head": "1ab4b929ebeb08d0d00650c66a02eb380aa0c427",
+    "original_acquisition_plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/plan.json",
+    "original_assessment_preserved": true
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "status": "NOT_MET_COVERAGE_RETAINED",
+  "runtime_head": "a910d8b3c778e489a008265034ab4ef761eb996b",
+  "runtime_ci": 316,
+  "independent_frozen_files": 1559,
+  "source_bundle": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-current-source-20261217/artifacts/preparation-design/frozen-source-bundle-manifest.json",
+  "source_bundle_sha256": "b30e4e720a88637dd0a986709ead86030a38b1794e65cccfa438bb749e741622",
+  "cells": [
+    {
+      "id": "awake_hold_on_c27_current_source",
+      "status": "PASS",
+      "physical_status": "PASS",
+      "model_points": 6240,
+      "model_violations": 0,
+      "mechanism_failures": [],
+      "speed": {
+        "status": "PASS",
+        "failures": [],
+        "speed_preparation_enabled": true,
+        "initial_speed_mps": 9.451607704162598,
+        "minimum_window_speed_mps": 6.059568405151367,
+        "actual_speed_drop_mps": 3.3920392990112305,
+        "initial_named_blocker_delta_m": -4.4697063465469,
+        "maximum_window_blocker_delta_m": 26.748855870391935,
+        "first_definite_named_blocker_pass_time_s": 65.19997689909297,
+        "speed_proposal_rows": 896,
+        "actual_lowering_rows": 895,
+        "active_scored_sources": 26,
+        "expiry_crossing_scored_sources": 5,
+        "post_window_rows": 459,
+        "same_named_actor": "traffic/1; all three identities and original continuity checked by native response audit",
+        "evidence_scope": "selective_development_no_lane_departure"
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-current-source-20261217/preparation-design/awake_hold_on_c27_current_source/recordings/recording_20261217_173659.h5",
+        "sha256": "c2ed9f7fd8d7ae3349ab022e1d37ba5c75a19e9c10ecad8f58651ad7b42c56a9"
+      }
+    },
+    {
+      "id": "awake_open_on_c27_current_source",
+      "status": "NOT_MET",
+      "physical_status": "PASS",
+      "model_points": 2121,
+      "model_violations": 0,
+      "mechanism_failures": [
+        "all_response_phases_not_scored",
+        "each_accepted_signal_episode_not_scored"
+      ],
+      "speed": {
+        "status": "NOT_MET",
+        "failures": [
+          "future_speed_policy_expiry_not_scored"
+        ],
+        "speed_preparation_enabled": true,
+        "initial_speed_mps": 9.48818588256836,
+        "minimum_window_speed_mps": 5.66866397857666,
+        "actual_speed_drop_mps": 3.819521903991699,
+        "initial_named_blocker_delta_m": -3.730605721586585,
+        "maximum_window_blocker_delta_m": 35.70499887250685,
+        "first_definite_named_blocker_pass_time_s": 67.41997611252835,
+        "speed_proposal_rows": 898,
+        "actual_lowering_rows": 897,
+        "active_scored_sources": 9,
+        "expiry_crossing_scored_sources": 0,
+        "post_window_rows": 465,
+        "same_named_actor": "traffic/1; all three identities and original continuity checked by native response audit",
+        "evidence_scope": "selective_development_no_lane_departure"
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-current-source-20261217/preparation-design/awake_open_on_c27_current_source/recordings/recording_20261217_174013.h5",
+        "sha256": "e9a992e4b2325725ad1c612e03c03cbcdd7f9600e318cc8c82728beb5525a8ef"
+      }
+    },
+    {
+      "id": "awake_open_off_c27_current_source",
+      "status": "UNRUN"
+    },
+    {
+      "id": "awake_close_on_c27_current_source",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_hold_on_c27_current_source",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_open_on_c27_current_source",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_open_off_c27_current_source",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_close_on_c27_current_source",
+      "status": "UNRUN"
+    }
+  ],
+  "completed_cases": 2,
+  "unrun_cases": 6,
+  "total_future_points": 8361,
+  "envelope_violations": 0,
+  "observed_defect": {
+    "recording_sha256": "e9a992e4b2325725ad1c612e03c03cbcdd7f9600e318cc8c82728beb5525a8ef",
+    "frame": 1560,
+    "previous_response_epoch_s": 69.39997541099773,
+    "current_epoch_s": 69.61997533304988,
+    "late_measured_own_samples_admitted": 5,
+    "image_capture_s": 69.41997540391156,
+    "image_age_s": 0.19999992913831477,
+    "diagnosis": "Five actual buffered native samples reached camera/localization but not the response tracker,which was updated only at controller decisions. The untouched200ms response gap limit correctly latches unavailable;later episode/expiry coverage fails.",
+    "qualification": "Driving and scored future-error gates pass,coverage fails. No unchanged retry or threshold change. Native timing hiccup from attempt1 remains separate."
+  },
+  "correction": {
+    "source_commit": "71c97b4741da1d2b4435e485a6cba6288b0960ac",
+    "scope": "Pass only actual buffered native own/traffic/application receipts through an already-initialized,causal,fresh camera estimate into the passive response tracker.",
+    "guards": "17new source/API/capture guards PASS;92existing camera/preparation/response controls PASS before final interframe request connection. Current full checks/CI/fresh native pending.",
+    "invariants": [
+      "Original200ms gap limit unchanged",
+      "No missing samples invented",
+      "No history reset",
+      "No future image/frame or private actor preference/mode/phase",
+      "No controller/speed planner/lane authority from capture"
+    ]
+  }
+}

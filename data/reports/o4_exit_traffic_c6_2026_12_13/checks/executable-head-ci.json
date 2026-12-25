@@ -1,0 +1,116 @@
+{
+  "status": "PASS",
+  "requested_commit": "f4fc34556e6032b392318b7fe14099e04acdde4c",
+  "event": "pull_request",
+  "run_id": 49198316168,
+  "run_attempt": 2,
+  "job_id": 151358501730,
+  "url": "https://github.com/tntpsu/av/actions/runs/49198316168",
+  "workflow_status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 151358501730,
+      "name": "test",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49198316168,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install shell test dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Enforce script runbook updates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify platform guards before the full suite",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Run tests and coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run solve-timing tests in isolation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Scoring regression check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Config change report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Upload coverage to Codecov",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Post Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Post Run actions/checkout@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        }
+      ]
+    }
+  ],
+  "new_admission_allowed": true,
+  "reason": "All six fresh independent model checks and qualification PASS; all local checks and exact-commit hosted CI attempt2 PASS. Start awake_enabled only, then grade before other capture.",
+  "prior_attempt": "ci-attempt-1-final-diagnosis.json"
+}

@@ -1,0 +1,520 @@
+{
+  "schema_version": "cadence_breakdown_v1",
+  "recording": "/Volumes/KINGSTON/AV/captures/c31-console-lock-focused-20261223-r2/c31quiet20261223_awake_behind_recovery/recordings/recording_20261223_135442.h5",
+  "frame_count": 8268,
+  "sync_policy": null,
+  "target_hz": 13.0,
+  "severe_ms_threshold": 200.0,
+  "availability": {
+    "control_timestamps": true,
+    "e2e_mono": true,
+    "e2e_latency_ms": true,
+    "queue_depth": true,
+    "frame_id_delta": true,
+    "packet_fallback_active": true,
+    "skipped_unity_frames": true,
+    "front_vehicle_delta_ms": true,
+    "unity_dt": true,
+    "unity_delta_time": true,
+    "timestamp_minus_realtime": true,
+    "front_vehicle_mono": true,
+    "perf_perception_ms": true,
+    "post_jump_cooldown_active": true,
+    "reference_velocity_effective": true,
+    "target_speed_final": true
+  },
+  "warnings": [],
+  "rates_hz": {
+    "control_mean": 23.61556563780134,
+    "control_p10_ms": 34.71697550266981,
+    "control_p50_ms": 40.54533317685127,
+    "control_p95_ms": 57.78778288513422
+  },
+  "headroom_hint": "Mean loop 23.62 Hz vs target 13.0 Hz.",
+  "target_period_ms": 76.92307692307692,
+  "severe": {
+    "rate": 0.0,
+    "count": 0,
+    "denom": 8267
+  },
+  "stats_all": {
+    "wall_loop_period_ms": {
+      "count": 8267,
+      "mean": 42.34495228008869,
+      "p50": 40.54533317685127,
+      "p95": 57.78778288513422,
+      "p99": 72.69050534814598,
+      "max": 108.60187467187643
+    },
+    "wait_input_ms": {
+      "count": 8267,
+      "mean": 6.9383950847684,
+      "p50": 5.326583050191402,
+      "p95": 10.106733813881872,
+      "p99": 34.488054886460304,
+      "max": 65.52533246576786
+    },
+    "pipeline_ms": {
+      "count": 8268,
+      "mean": 35.433330331035556,
+      "p50": 34.742876052856445,
+      "p95": 45.61478633880615,
+      "p99": 51.47545413970947,
+      "max": 256.76666259765625
+    },
+    "input_sync_skew_ms": {
+      "count": 8268,
+      "mean": 2.7256265686339205,
+      "p50": 2.3751454427838326,
+      "p95": 5.325007066130638,
+      "p99": 6.054327553138137,
+      "max": 18.635458312928677
+    },
+    "stream_front_queue_depth": {
+      "count": 8268,
+      "mean": 47.97677793904209,
+      "p50": 48.0,
+      "p95": 48.0,
+      "p99": 48.0,
+      "max": 48.0
+    },
+    "stream_front_frame_id_delta": {
+      "count": 8268,
+      "mean": 1.191944847605225,
+      "p50": 1.0,
+      "p95": 2.0,
+      "p99": 2.0,
+      "max": 6.0
+    },
+    "sync_packet_fallback_active": {
+      "count": 8268,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "sync_packet_skipped_unity_frames": {
+      "count": 8268,
+      "mean": 3.3398645379777454,
+      "p50": 4.0,
+      "p95": 4.0,
+      "p99": 4.0,
+      "max": 18.0
+    },
+    "sync_front_vehicle_time_delta_ms": {
+      "count": 8268,
+      "mean": 17.566317492311107,
+      "p50": 17.227137565612793,
+      "p95": 19.340450763702393,
+      "p99": 23.061344623565674,
+      "max": 25.6336669921875
+    },
+    "stream_front_unity_dt_ms": {
+      "count": 8268,
+      "mean": 2868.392389468196,
+      "p50": 2868.0211181640625,
+      "p95": 2902.877307128906,
+      "p99": 2903.511552734375,
+      "max": 2903.580078125
+    },
+    "unity_render_frame_dt_ms": {
+      "count": 8268,
+      "mean": 17.77238057710926,
+      "p50": 17.298268154263496,
+      "p95": 21.180800255388018,
+      "p99": 24.268811531364918,
+      "max": 29.88937869668007
+    },
+    "perf_perception_ms": {
+      "count": 8263,
+      "mean": 9.394077262476774,
+      "p50": 10.130791664123535,
+      "p95": 12.436895847320553,
+      "p99": 13.980562591552735,
+      "max": 26.117124557495117
+    },
+    "perf_planning_ms": {
+      "count": 8263,
+      "mean": 1.4577762405419052,
+      "p50": 1.3966243267059326,
+      "p95": 1.9002292156219482,
+      "p99": 2.204713282585144,
+      "max": 11.190957069396973
+    },
+    "perf_control_ms": {
+      "count": 8263,
+      "mean": 1.1328170693455921,
+      "p50": 1.0365824699401855,
+      "p95": 1.501203227043152,
+      "p99": 3.0091654872894287,
+      "max": 40.57870864868164
+    },
+    "perf_hdf5_write_ms": {
+      "count": 8268,
+      "mean": 0.014468423533782788,
+      "p50": 0.013750046491622925,
+      "p95": 0.01898524351418017,
+      "p99": 0.03323582932353019,
+      "max": 0.1411251723766327
+    },
+    "perf_wait_input_ms": {
+      "count": 8262,
+      "mean": 6.939860418702234,
+      "p50": 5.328083515167236,
+      "p95": 10.109004735946653,
+      "p99": 34.48898799896241,
+      "max": 65.52532958984375
+    },
+    "post_jump_cooldown_active": {
+      "count": 8268,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "reference_velocity_effective": {
+      "count": 8263,
+      "mean": 11.87336479444618,
+      "p50": 12.0,
+      "p95": 12.0,
+      "p99": 12.0,
+      "max": 12.0
+    },
+    "target_speed_final": {
+      "count": 8268,
+      "mean": 11.86878848003776,
+      "p50": 12.0,
+      "p95": 12.0,
+      "p99": 12.0,
+      "max": 12.0
+    }
+  },
+  "stats_severe": {
+    "wall_loop_period_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "wait_input_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "pipeline_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "input_sync_skew_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "stream_front_queue_depth": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "stream_front_frame_id_delta": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "sync_packet_fallback_active": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "sync_packet_skipped_unity_frames": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "sync_front_vehicle_time_delta_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "stream_front_unity_dt_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "unity_render_frame_dt_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "perf_perception_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "perf_planning_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "perf_control_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "perf_hdf5_write_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "perf_wait_input_ms": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "post_jump_cooldown_active": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "reference_velocity_effective": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "target_speed_final": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    }
+  },
+  "stats_normal": {
+    "wall_loop_period_ms": {
+      "count": 8267,
+      "mean": 42.34495228008869,
+      "p50": 40.54533317685127,
+      "p95": 57.78778288513422,
+      "p99": 72.69050534814598,
+      "max": 108.60187467187643
+    },
+    "wait_input_ms": {
+      "count": 8267,
+      "mean": 6.9383950847684,
+      "p50": 5.326583050191402,
+      "p95": 10.106733813881872,
+      "p99": 34.488054886460304,
+      "max": 65.52533246576786
+    },
+    "pipeline_ms": {
+      "count": 8267,
+      "mean": 35.406557217177244,
+      "p50": 34.74275207519531,
+      "p95": 45.60609474182129,
+      "p99": 51.46107177734375,
+      "max": 86.39637756347656
+    },
+    "input_sync_skew_ms": {
+      "count": 8267,
+      "mean": 2.725632420435838,
+      "p50": 2.375124953687191,
+      "p95": 5.325029976665974,
+      "p99": 6.054387968033553,
+      "max": 18.635458312928677
+    },
+    "stream_front_queue_depth": {
+      "count": 8267,
+      "mean": 47.97979920164509,
+      "p50": 48.0,
+      "p95": 48.0,
+      "p99": 48.0,
+      "max": 48.0
+    },
+    "stream_front_frame_id_delta": {
+      "count": 8267,
+      "mean": 1.1920890286681989,
+      "p50": 1.0,
+      "p95": 2.0,
+      "p99": 2.0,
+      "max": 6.0
+    },
+    "sync_packet_fallback_active": {
+      "count": 8267,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "sync_packet_skipped_unity_frames": {
+      "count": 8267,
+      "mean": 3.338091205999758,
+      "p50": 4.0,
+      "p95": 4.0,
+      "p99": 4.0,
+      "max": 6.0
+    },
+    "sync_front_vehicle_time_delta_ms": {
+      "count": 8267,
+      "mean": 17.566426361488205,
+      "p50": 17.227169036865234,
+      "p95": 19.340466499328613,
+      "p99": 23.061491966247562,
+      "max": 25.6336669921875
+    },
+    "stream_front_unity_dt_ms": {
+      "count": 8267,
+      "mean": 2868.420391462526,
+      "p50": 2868.02197265625,
+      "p95": 2902.8784423828124,
+      "p99": 2903.5115625,
+      "max": 2903.580078125
+    },
+    "unity_render_frame_dt_ms": {
+      "count": 8267,
+      "mean": 17.772514336788987,
+      "p50": 17.298413440585136,
+      "p95": 21.18152547627687,
+      "p99": 24.269016534090046,
+      "max": 29.88937869668007
+    },
+    "perf_perception_ms": {
+      "count": 8263,
+      "mean": 9.394077262476774,
+      "p50": 10.130791664123535,
+      "p95": 12.436895847320553,
+      "p99": 13.980562591552735,
+      "max": 26.117124557495117
+    },
+    "perf_planning_ms": {
+      "count": 8263,
+      "mean": 1.4577762405419052,
+      "p50": 1.3966243267059326,
+      "p95": 1.9002292156219482,
+      "p99": 2.204713282585144,
+      "max": 11.190957069396973
+    },
+    "perf_control_ms": {
+      "count": 8263,
+      "mean": 1.1328170693455921,
+      "p50": 1.0365824699401855,
+      "p95": 1.501203227043152,
+      "p99": 3.0091654872894287,
+      "max": 40.57870864868164
+    },
+    "perf_hdf5_write_ms": {
+      "count": 8267,
+      "mean": 0.014467945914286085,
+      "p50": 0.013750046491622925,
+      "p95": 0.01898733898997306,
+      "p99": 0.033236667513847365,
+      "max": 0.1411251723766327
+    },
+    "perf_wait_input_ms": {
+      "count": 8262,
+      "mean": 6.939860418702234,
+      "p50": 5.328083515167236,
+      "p95": 10.109004735946653,
+      "p99": 34.48898799896241,
+      "max": 65.52532958984375
+    },
+    "post_jump_cooldown_active": {
+      "count": 8267,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "reference_velocity_effective": {
+      "count": 8263,
+      "mean": 11.87336479444618,
+      "p50": 12.0,
+      "p95": 12.0,
+      "p99": 12.0,
+      "max": 12.0
+    },
+    "target_speed_final": {
+      "count": 8267,
+      "mean": 11.87022416268927,
+      "p50": 12.0,
+      "p95": 12.0,
+      "p99": 12.0,
+      "max": 12.0
+    }
+  },
+  "correlation_hints": {},
+  "recommendations": [
+    {
+      "code": "QUEUE_BACKLOG",
+      "severity": "alert",
+      "detail": "Front queue depth p95=48.0 near max=48.0. Consumer likely slower than producer; consider async ingest or lower targetFPS."
+    },
+    {
+      "code": "FRAME_SKIPS",
+      "severity": "warn",
+      "detail": "stream_front_frame_id_delta mean=1.192 p95=2.00. Processing cadence below Unity frame steps."
+    },
+    {
+      "code": "PACKET_SKIPS",
+      "severity": "warn",
+      "detail": "Sync packet skipped Unity frames p95=4.0. Continuity is breaking before control consumes the data."
+    }
+  ]
+}

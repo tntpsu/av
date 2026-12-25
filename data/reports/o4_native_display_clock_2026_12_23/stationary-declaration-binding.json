@@ -1,0 +1,18 @@
+{
+  "original": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-console-lock-focused-inputs-20261223-r2/cases/c31quiet20261223_awake_behind_recovery/departure.json",
+    "sha256": "d20acfd17d46592e75c748d4fac0c4b7a02b3290ecf3c814b639c841bb2fd27f"
+  },
+  "current": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-display-clock-stationary-20261223-r2/native-development-declaration.json",
+    "sha256": "22711abea38c9a614a7e1660369291949b4ab58820a39a4d47fe5c5a2c249a40"
+  },
+  "changed_fields": [
+    "case_id",
+    "native_tree"
+  ],
+  "all_model_sources_identical": true,
+  "original_bounds_and_windows_unchanged": true,
+  "controller_started": false,
+  "qualification_issued": false
+}

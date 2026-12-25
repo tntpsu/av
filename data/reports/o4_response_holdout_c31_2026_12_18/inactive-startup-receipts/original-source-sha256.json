@@ -1,0 +1,21 @@
+{
+  "source_revision": "5c6359bf8dfcdc4d39e2c34a4a28aa068d5e218f",
+  "source_sha256": {
+    "data/native_observations.py": "dbee9cf599b6766f9c4444e16f84edd08fc9e60be0cc4284920f0c917768978c",
+    "tools/response_native_observation_truth.py": "f6ec17df6ad5e8112f5e7734340220d49974b4f782119bf3f28431ee4e0ea693",
+    "bridge/server.py": "72344db4101205b9ceda4643648962c43f6bdbd253b5157ef3f232f3adf60562",
+    "tests/test_native_observation_capture.py": "cfc5cda1f2ddf5c1ff6d2ed05a46963360020772069a8931caec22af20c671e9",
+    "tests/test_native_observation_truth.py": "3534430634b8e119d8d74caaaf59757aa319e8404ea2a03c452200f5dac7eb37",
+    "unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs": "1d7daa93886f1b4eaa08d4afbf776b3a455dcd8d8ef7d23390516e85b6447750",
+    "unity/AVSimulation/Assets/Scripts/AVBridge.cs": "187af36c36d953af213cf389199726f925181753328ba5122c607b9fb6d84b47",
+    "unity/AVSimulation/Assets/Scripts/CarController.cs": "82c2c2fe868f4dc510a43227839442c553d2449e3feca2413eeb22de80fb07ef",
+    "unity/AVSimulation/Assets/Editor/Tests/DriverGapResponseTests.cs": "34ab4f751165e1c57d3625327be64b95efcb9068556206e3a960f6bb4be7db64"
+  },
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-native-initialization-design-20261219/c31m20261219_awake_behind_recovery/recordings/recording_20261219_190909.h5",
+    "sha256": "0c981e32cefba441c2fbe9fcd1cb1908a97e83d80e8540086f741889a08cfa95"
+  },
+  "original_verdict": "NOT_MET",
+  "other_cases": "ALL_SEVEN_UNRUN",
+  "archived_controller_pickles_loaded": false
+}

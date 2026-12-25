@@ -1,0 +1,11 @@
+╔══════════════════════════════════════════════════════════╗
+║         Unity Player Build (macOS)                      ║
+╚══════════════════════════════════════════════════════════╝
+
+Build output: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/artifacts/private-player/AVSimulation.app
+Log file: /Users/philtullai/.codex/worktrees/exit-delivery-c16-20261215/av/tmp/logs/unity_build.log
+
+Command:
+/Applications/Unity/Hub/Editor/6000.4.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -quit -projectPath /Users/philtullai/.codex/worktrees/exit-delivery-c16-20261215/av/unity/AVSimulation -executeMethod BuildPlayerCLI.BuildMacPlayer -buildOutput /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/artifacts/private-player/AVSimulation.app -logFile /Users/philtullai/.codex/worktrees/exit-delivery-c16-20261215/av/tmp/logs/unity_build.log
+
+✓ Unity player build succeeded

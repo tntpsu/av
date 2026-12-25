@@ -1,0 +1,11 @@
+{
+  "source_revision": "5b7b2f13e0240e18b59bce151bf607667b5a5456",
+  "local_full_python_passed": 9544,
+  "isolated_timing_passed": 4,
+  "known_xpass": 1,
+  "scoring_comfort_passed": 83,
+  "new_external_lifecycle_tests_failed": 5,
+  "ci358_pending_at_preservation": true,
+  "native_drives_started": 0,
+  "qualification_credit": false
+}

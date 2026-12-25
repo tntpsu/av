@@ -25,6 +25,9 @@ public class LeadVehicleConfig
     // lane) with the production IDM, the scripted profile being its DESIRED speed v0(t); "scripted" (default) = the profile is the speed (ACC leads stay scripted).
     // Defaults = the base acc IDM block (pinned by tests/test_traffic_reactive_actors.py); idmMaxAccelMps2 < 0 = the profile's accelMps2 when it accelerates, else 2.0.
     public string reaction = "scripted";
+    // Experimental opt-in; explicit bounds are required when enabled.
+    public string gapResponseMode = "off";
+    public float gapResponseDeltaSpeedMps, gapResponseDelayS, gapResponseRateMps2, gapResponseJerkMps3, gapResponseRangeM;
     public string vehicleType = "";          // sedan | wagon | suv | van | pickup | box; "" = by actor index (LeadVehicle.TypedVisuals)
     public float idmTimeHeadwayS = 1.5f;
     public float idmMinGapM = 2.0f;
@@ -45,6 +48,8 @@ public class TrackConfig
     public int lanes = 0;
     public float laneWidthM = 0f;
     public int egoLane = -1;                 // 0 = left … lanes−1 = right; −1 = GroundTruthReporter.startInRightLane
+    public int driverSignalProbeLane = -1; // native world-mechanism experiment only
+    public float driverSignalProbeStationM = -1f;
     public bool laneChangePermitted = false; // Phase 3 (2026-11-12): the road's rule — only a one-way multi-lane road may change lanes (two-way tracks stay false)
     public float laneLineWidth = 0.2f;
     public float sampleSpacing = 1f;

@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "accepted": [
+    {
+      "request_id": "c31power20261224r1_awake_behind_recovery:17210",
+      "decision_frame": 6125,
+      "revert_frame": 6125,
+      "finish_frame": 6165,
+      "settled_frame": 6208,
+      "source_time_s": 286.9598983276644,
+      "first_physics_time_s": 287.0398982993197,
+      "return_complete_time_s": 288.8798976473923,
+      "settled_time_s": 290.89989693168934,
+      "completion_s": 1.9199993197278786,
+      "hold_s": 2.0,
+      "native_resolution_resolved_inward_change_m": 0.37824889327612243,
+      "native_indication_cancellation": {
+        "time_s": 287.0398982993197,
+        "session": "0f8325f2c38e4f2c89d61f0bb253725a",
+        "command_seq": 7360
+      },
+      "return_path": {
+        "two_phase": true,
+        "arrest": {
+          "u0": 4386.51643264068,
+          "length_m": 6.204345856444391,
+          "y0": 0.1454550426626235,
+          "y1": 0.2583276772426695,
+          "from_lane": 2,
+          "to_lane": 1,
+          "design_speed_mps": 12.002057075500488,
+          "t0": 286.9598983276644,
+          "slope0": 0.036385023398657346,
+          "curv0": 0.005310204484574723
+        },
+        "back": {
+          "u0": 4392.720778497124,
+          "length_m": 16.548381037141336,
+          "y0": 0.2583276772426695,
+          "y1": 0.0,
+          "from_lane": 2,
+          "to_lane": 1,
+          "design_speed_mps": 12.002057075500488,
+          "t0": 286.9598983276644,
+          "slope0": 0.0,
+          "curv0": 0.0
+        },
+        "u0": 4386.51643264068,
+        "length_m": 22.752726893585727,
+        "y0": 0.1454550426626235,
+        "y1": 0.0,
+        "from_lane": 2,
+        "to_lane": 1,
+        "design_speed_mps": 12.002057075500488,
+        "t0": 286.9598983276644
+      },
+      "physical_return_verified": true,
+      "ordinary_comfort_required": true,
+      "model_qualified": false
+    }
+  ],
+  "declined": [],
+  "failures": [],
+  "physical_return_verified": true,
+  "model_qualified": false,
+  "comfort_policy": "ordinary planned maneuver; no evasive waiver",
+  "applicable": true,
+  "registered_family": "recovery"
+}
