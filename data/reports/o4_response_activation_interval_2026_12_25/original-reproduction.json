@@ -1,0 +1,14 @@
+{
+  "source_revision": "0f43939bd559c4b7d4330b4707aea7ab203663ad",
+  "recording_sha256": "f96098d3e331c8d93c0e4d7dc3ec349167d37eba86ba725891248b8a03304216",
+  "source_frames": [
+    1566,
+    1567
+  ],
+  "original_history_error": "Activation role or range is unresolved by observed history",
+  "forecast_count_original": 0,
+  "acquisition_valid_original": true,
+  "original_report_status": "NOT_MET",
+  "unchanged_drive_retry": false,
+  "fixture_sha256": "caca99b16d524d3a1d8fd81fe313c301646ed05ade779f99b07424d5952efa81"
+}

@@ -51,6 +51,31 @@ class ResponseSeed:
     signal_origin: str
 
 
+def _relative_station_interval(gap0, gap1, before_s, after_s, domain):
+    """Enclose the gap at an already observed event, from both body receipts.
+
+    Same-direction motion gives -own_max <= gap_rate <= actor_max. Each
+    endpoint therefore supplies a necessary interval at the event epoch.
+    Their intersection uses no acceleration, intent or constant-speed prior.
+    The later receipt is already available to the current history update;
+    nothing after that receipt is consulted. Round every bound outwards.
+    """
+    if not all(finite(v) for v in (gap0, gap1, before_s, after_s)) or min(before_s, after_s) < 0:
+        raise ValueError('Causal finite response event interval required')
+    down = lambda v: math.nextafter(v, -math.inf)
+    up = lambda v: math.nextafter(v, math.inf)
+    before, after = up(before_s), up(after_s)
+    bound = domain.activation_relative_bound_m
+    own, actor = domain.maximum_own_speed_mps, domain.maximum_actor_speed_mps
+    lower = max(down(down(down(gap0)-bound)-up(own*before)),
+                down(down(down(gap1)-bound)-up(actor*after)))
+    upper = min(up(up(up(gap0)+bound)+up(actor*before)),
+                up(up(up(gap1)+bound)+up(own*after)))
+    if not all(math.isfinite(v) for v in (lower, upper)) or lower > upper:
+        raise ValueError('Observed response geometry has no admissible relative motion')
+    return lower, upper
+
+
 class ResponseHistory:
     """Latent phase reconstructed from past actual own indication events only.
 
@@ -220,20 +245,25 @@ class ResponseHistory:
             if possible_activation and adjacent is None:
                 self._reject('Observed camera geometry required for activation after continuation')
             if possible_activation and adjacent:
-                # A same-direction speed box encloses every intervening gap,
-                # including between sparse body samples. No interpolation is
-                # treated as a precise observed activation geometry.
-                bound=self.domain.activation_relative_bound_m
-                lower=min(gap0,gap1)-self.domain.maximum_own_speed_mps*dt-bound
-                upper=max(gap0,gap1)+self.domain.maximum_actor_speed_mps*dt+bound
+                try:
+                    lower,upper=_relative_station_interval(gap0,gap1,
+                        time_s-old.time_s,new.time_s-time_s,self.domain)
+                except ValueError as error:
+                    self._reject(str(error))
                 outside=lower>self.domain.bounds.range_m or upper < -self.domain.bounds.range_m
                 inside=(lower>0 or upper<0) and max(abs(lower),abs(upper))<=self.domain.bounds.range_m
                 if not outside and (not inside or old.physical_lane!=new.physical_lane):
                     self._reject('Activation role or range is unresolved by observed history')
+                # Every admissible gap has the same role/range classification.
+                # DriverResponse reads only that classification on activation;
+                # do not treat a quantised endpoint interpolation as truth.
+                observed_gap=lower/2+upper/2
+            else:
+                observed_gap=gap
             if adjacent is None:
                 try:state.observe_without_geometry(self.active_target>=0,self.active_target,current.lane)
                 except ValueError as error:self._reject(str(error))
-            else:state.observe(self.active_target>=0,self.active_target,current.lane,adjacent,gap)
+            else:state.observe(self.active_target>=0,self.active_target,current.lane,adjacent,observed_gap)
 
     def _advance(self, old,new,start,end):
         dt=end-start
