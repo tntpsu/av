@@ -1,8 +1,8 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-25 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
+**Last updated:** 2026-12-26 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
 
-**Current user-authorized scope:** The user authorized display-on-only B05 qualification after four current-source awake designs passed (`5bc697a8`). Their 158,718 correlated positive future comparisons have zero original-envelope violations; the off/no-request case passes strict absence separately. Screen-off cases are deferred and their idle launcher is stopped/disabled, with no asleep attempt. No independent qualification or B05 completion is claimed. Next implement the explicit scoped receipt/admission/safety boundary, audit evidence reuse, then qualify 24 independent awake drives and the matching exit runtime. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-25.md).
+**Current user-authorized scope:** The user authorized display-on-only B05 qualification after four current-source awake designs passed (`5bc697a8`). Their 158,718 correlated positive future comparisons have zero original-envelope violations; the off/no-request case passes strict absence separately. Screen-off cases are deferred and their idle launcher is stopped/disabled, with no asleep attempt. No independent qualification or B05 completion is claimed. Next implement the explicit scoped receipt/admission/safety boundary, audit evidence reuse, then qualify 24 independent awake drives and the matching exit runtime. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-26.md).
 
 Earlier dated checkpoints below retain their original sources, verdicts and display scopes.
 

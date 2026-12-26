@@ -1,8 +1,8 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-25 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
+**Last updated:** 2026-12-26 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
 
-**Current user-authorized scope:** B05 now targets the explicit display-on profile at current speeds. Four awake designs pass on frozen `5bc697a8`; the idle asleep queue is stopped and its four cases deferred. Next implement the scoped receipt/runtime safety handoff, then qualify 24 independent awake drives, current traffic exits and the complete scoped release. B06 follows B05; B12 higher speeds is separate. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-25.md).
+**Current user-authorized scope:** B05 now targets the explicit display-on profile at current speeds. Four awake designs pass on frozen `5bc697a8`; the idle asleep queue is stopped and its four cases deferred. Next implement the scoped receipt/runtime safety handoff, then qualify 24 independent awake drives, current traffic exits and the complete scoped release. B06 follows B05; B12 higher speeds is separate. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-26.md).
 
 Earlier dated checkpoints below retain their original sources, verdicts and display scopes.
 

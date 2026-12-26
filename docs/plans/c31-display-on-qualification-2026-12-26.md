@@ -1,6 +1,6 @@
 # B05 / C31 — qualification with the display on
 
-**Last updated:** 2026-12-25 — user-authorized display-on scope.
+**Last updated:** 2026-12-26 — user-authorized display-on scope.
 
 Status: **plan updated; implementation and qualification pending**. The user
 disabled automatic display sleep/locking, requested deferring screen-off checks,
@@ -42,7 +42,7 @@ this is not rear/side-sensor or real-road qualification.
 | New coordination families | Every existing causal/preparation family, awake | Additional exact cases/comparisons must be registered before capture; 59 is not the final release total |
 | Screen-off support | Outside this milestone's supported profile | Requires a future prospective extension and its own evidence |
 
-The [coverage plan](../../data/reports/o4_display_on_qualification_plan_2026_12_25/coverage-plan.json)
+The [coverage plan](../../data/reports/o4_display_on_qualification_plan_2026_12_26/coverage-plan.json)
 enumerates all 24 required response keys and maps all 118 historical release rows
 to either the 59 retained awake rows or 59 deferred asleep rows. It is planning
 data, not an executable registration, acquisition permission or model receipt.

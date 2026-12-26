@@ -1,13 +1,13 @@
 # Exit coordination — bounded implementation and acceptance contract
 
 Status: ACTIVE, current-speed **display-on-only** scope authorized by the user
-on 2026-12-25. Four awake C31 designs pass on frozen `5bc697a8`; screen-off checks
+on 2026-12-26. Four awake C31 designs pass on frozen `5bc697a8`; screen-off checks
 are deferred. Implement the explicitly scoped receipt/admission boundary, then
 complete 24 independent awake response cases and bind the real matching receipt
 before current response-aware exits. Retain all causal/preparation families and
 the 59 awake rows of the old 118-row release inventory, including every awake
 comparison arm; the other 59 rows remain deferred. All non-display gates remain.
-See the [controlling qualification update](c31-display-on-qualification-2026-12-25.md)
+See the [controlling qualification update](c31-display-on-qualification-2026-12-26.md)
 and [capability roadmap](../agent/capability_roadmap.md). Earlier C12/C23 baselines
 retain their original source scopes; B05 is not complete.
 
@@ -59,7 +59,7 @@ Future model error is a calibrated uncertainty input, distinct from the existing
 
 The initial cancel-and-hold alternative retains the existing ACC/stop owner. It adds neither lateral exposure nor a new lowering request, so the new-maneuver imposed-braking veto does not apply to that baseline. This distinction requires a constant origin-lane path and a privately canceled production yield policy; whole-horizon bounded body clearance and lane containment remain mandatory. Crossing candidates and two-phase returns retain the existing braking limit. Development replay finds complete pre-window candidates in both display regimes under this distinction; only fresh qualified driving can establish the resulting behavior.
 
-The new admission domain currently uses standing camera priming followed by moving route activation. The first independent holdout exposed an unsupported connected cold rolling launch: recording began before the velocity kick, then station coverage and camera availability missed their existing bars. Preserve that failure; do not relabel it as passed. A later prospectively registered braking fixture uses the supported startup while retaining the required moving braking/stronger-ACC stimulus. Cold rolling launches retain the original owner and receive no new coordinated-admission claim. All previously required awake release cases remain required; only the display dimension is narrowed by the linked 2026-12-25 profile.
+The new admission domain currently uses standing camera priming followed by moving route activation. The first independent holdout exposed an unsupported connected cold rolling launch: recording began before the velocity kick, then station coverage and camera availability missed their existing bars. Preserve that failure; do not relabel it as passed. A later prospectively registered braking fixture uses the supported startup while retaining the required moving braking/stronger-ACC stimulus. Cold rolling launches retain the original owner and receive no new coordinated-admission claim. All previously required awake release cases remain required; only the display dimension is narrowed by the linked 2026-12-26 profile.
 
 ## Progress ledger
 

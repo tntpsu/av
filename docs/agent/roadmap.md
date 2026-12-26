@@ -1,8 +1,8 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-25 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
+**Last updated:** 2026-12-26 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
 
-**Current user-authorized scope:** B05 coordinated exits at current speeds now use the user-authorized display-on profile. Four current awake designs pass; asleep support is deferred. Required next gates are an explicitly scoped receipt/runtime safety handoff, 24 fresh independent awake response cases, matching current exit integration, all remaining causal/preparation families and the complete scoped release (59 retained awake inventory rows plus registered additions). B05 remains open; B06 on-ramps follows it and B12 higher speeds remains separate. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-25.md).
+**Current user-authorized scope:** B05 coordinated exits at current speeds now use the user-authorized display-on profile. Four current awake designs pass; asleep support is deferred. Required next gates are an explicitly scoped receipt/runtime safety handoff, 24 fresh independent awake response cases, matching current exit integration, all remaining causal/preparation families and the complete scoped release (59 retained awake inventory rows plus registered additions). B05 remains open; B06 on-ramps follows it and B12 higher speeds remains separate. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-26.md).
 
 Earlier dated checkpoints below retain their original sources, verdicts and display scopes.
 
@@ -240,7 +240,7 @@ without asking. Read this file at the start of every session, before `tasks.md`.
 
 ## Operating model (confirmed 2026-11-21)
 
-The user-authorized [B05 display-on profile](../plans/c31-display-on-qualification-2026-12-25.md) is the explicit exception to the general both-regime requirements below. It changes only B05's display dimension; general lateral/budget validation and all numeric gates remain unchanged.
+The user-authorized [B05 display-on profile](../plans/c31-display-on-qualification-2026-12-26.md) is the explicit exception to the general both-regime requirements below. It changes only B05's display dimension; general lateral/budget validation and all numeric gates remain unchanged.
 
 - **The user decides:** outcomes, order, done-criteria; anything that moves every baseline or the ODD (target speed, scoring weights, a new
   layer); anything outward-facing.

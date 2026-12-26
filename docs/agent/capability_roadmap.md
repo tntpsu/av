@@ -1,8 +1,8 @@
 # Driving behaviors and capability roadmap
 
-**Last updated:** 2026-12-25 — display-on qualification plan. Previous: 2026-12-23 — console and traffic-exit checkpoint.
+**Last updated:** 2026-12-26 — display-on qualification plan. Previous: 2026-12-23 — console and traffic-exit checkpoint.
 
-**Current user-authorized scope:** The user authorized B05 qualification with the display on and console unlocked. Four current awake designs pass on `5bc697a8`; screen-off checks are deferred and their idle launcher is disabled. The next capability gate is an explicitly scoped receipt/runtime boundary, then 24 fresh independent awake response drives and actual current traffic-exit integration. Keep every causal/preparation family and all 59 original awake release rows, including ten comparison arms and two probes. No B05 release or higher-speed credit is granted. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-25.md).
+**Current user-authorized scope:** The user authorized B05 qualification with the display on and console unlocked. Four current awake designs pass on `5bc697a8`; screen-off checks are deferred and their idle launcher is disabled. The next capability gate is an explicitly scoped receipt/runtime boundary, then 24 fresh independent awake response drives and actual current traffic-exit integration. Keep every causal/preparation family and all 59 original awake release rows, including ten comparison arms and two probes. No B05 release or higher-speed credit is granted. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-26.md).
 
 Earlier dated checkpoints below retain their original sources, verdicts and display scopes.
 
@@ -16,7 +16,7 @@ Earlier dated checkpoints below retain their original sources, verdicts and disp
 
 Updated 2026-12-23. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
-**Active next slice:** Implement/test the scoped display-on receipt and runtime admission/safety handoff, audit four retained awake design passes, then freeze the 18 core + 6 coupled independent awake cases. Bind the actual passing receipt to current traffic exits, complete all causal/preparation families and the full scoped release before B06. [Qualification plan](../plans/c31-display-on-qualification-2026-12-25.md).
+**Active next slice:** Implement/test the scoped display-on receipt and runtime admission/safety handoff, audit four retained awake design passes, then freeze the 18 core + 6 coupled independent awake cases. Bind the actual passing receipt to current traffic exits, complete all causal/preparation families and the full scoped release before B06. [Qualification plan](../plans/c31-display-on-qualification-2026-12-26.md).
 
 ## How work is selected
 

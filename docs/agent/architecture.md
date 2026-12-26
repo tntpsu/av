@@ -1,8 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-25 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
+**Last updated:** 2026-12-26 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
 
-**Current user-authorized scope:** Planned, not implemented: the new B05 display-on profile must be explicit in registration, collection, receipt and both runtime readers. Legacy v2 receipts retain their complete two-regime requirement. Unknown or lost display/console/clock support must prevent new coordinated admission while the existing active-maneuver/safety owner handles continuation/recovery/stop. No model/control/default or numeric gate changes are made by this documentation update. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-25.md).
+**Current user-authorized scope:** Planned, not implemented: the new B05 display-on profile must be explicit in registration, collection, receipt and both runtime readers. Legacy v2 receipts retain their complete two-regime requirement. Unknown or lost display/console/clock support must prevent new coordinated admission while the existing active-maneuver/safety owner handles continuation/recovery/stop. No model/control/default or numeric gate changes are made by this documentation update. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-26.md).
 
 Earlier dated checkpoints below retain their original sources, verdicts and display scopes.
 

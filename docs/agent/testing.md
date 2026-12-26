@@ -1,6 +1,6 @@
 # AV validation workflow
 
-**Last updated:** 2026-12-25 — scoped B05 display-on qualification. Previous: 2026-12-20 — continuity lifecycle correction.
+**Last updated:** 2026-12-26 — scoped B05 display-on qualification. Previous: 2026-12-20 — continuity lifecycle correction.
 
 **C31 continuity lifecycle correction (2026-12-20):** The first continuity candidate5b7b2f13 passes9544Mac/4timing plus existing XPASS/83goldens, but five added startup/inactive/indication-change regressions fail before any capture. The producer now attempts passive continuation only for a witnessed active episode and unchanged accepted indication; other unavailable callbacks leave history untouched for the original fresh-camera rules. All405 affected checks pass; genuine gaps/contradictions/unobserved activations still fail. Original failure outputs/source are retained. Corrected full Mac/CI and eight new awake/asleep designs remain pending; native evidence requires exact reuse verification. Independent48 and B05 remain open. [Evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/active-response-continuity/startup-lifecycle/README.md).
 
@@ -52,8 +52,8 @@
 
 Choose the validation scope before launching Unity. The user's default is focused checks during design and a separate unattended overnight run for the full milestone qualification. Honor an explicit request for a different scope or time. This policy organizes when tests run; the acceptance criteria remain in CLAUDE.md, the scoring registry and the active feature's registered contract.
 
-**B05 display-on scope (user decision, 2026-12-25):** The
-[display-on qualification plan](../plans/c31-display-on-qualification-2026-12-25.md)
+**B05 display-on scope (user decision, 2026-12-26):** The
+[display-on qualification plan](../plans/c31-display-on-qualification-2026-12-26.md)
 prospectively replaces that milestone's display dimension: 24 independent awake
 response cases and all 59 existing awake release rows, plus the retained new
 coordination families. Screen-off coverage is deferred, not passed. Implement and

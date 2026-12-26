@@ -114,7 +114,7 @@ Appendix A.1 holds the 2026-11-16 configuration history.
 - **The cadence regime is an arm:** state and verify the recorded display/clock regime with lateral results;
   awake and asleep behavior cannot be interchanged. General lateral fixes/budget changes retain both-regime
   validation. The user-authorized B05 profile is now display-on only; use
-  `docs/plans/c31-display-on-qualification-2026-12-25.md` for its scoped matrix, pending receipt/runtime guard
+  `docs/plans/c31-display-on-qualification-2026-12-26.md` for its scoped matrix, pending receipt/runtime guard
   and excluded asleep support. Keep original awake cadence, camera and freshness gates; speed is unchanged.
 
 ### LMPC (keys under `trajectory.mpc.`)

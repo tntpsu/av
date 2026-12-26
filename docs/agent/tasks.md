@@ -1,8 +1,8 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-25 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
+**Last updated:** 2026-12-26 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
 
-**Current user-authorized scope:** Active: implement the explicit display-on qualification profile in registration/collector/receipt and Python/native admission, including loss-of-support safety handoff; then run affected code/awake design checks before a new independent freeze. The user authorized 24 independent awake response cases and all 59 existing awake release rows plus new coordination families. Preserve the four current awake passes and defer screen-off coverage. Do not restart the stopped old queue or treat its missing asleep passes as successful. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-25.md).
+**Current user-authorized scope:** Active: implement the explicit display-on qualification profile in registration/collector/receipt and Python/native admission, including loss-of-support safety handoff; then run affected code/awake design checks before a new independent freeze. The user authorized 24 independent awake response cases and all 59 existing awake release rows plus new coordination families. Preserve the four current awake passes and defer screen-off coverage. Do not restart the stopped old queue or treat its missing asleep passes as successful. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-26.md).
 
 Earlier dated checkpoints below retain their original sources, verdicts and display scopes.
 
