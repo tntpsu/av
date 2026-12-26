@@ -1,6 +1,6 @@
 # AV validation workflow
 
-**Last updated:** 2026-12-20 — continuity lifecycle correction. Previous: 2026-12-19 — active response continuity.
+**Last updated:** 2026-12-26 — scoped B05 display-on qualification. Previous: 2026-12-20 — continuity lifecycle correction.
 
 **C31 continuity lifecycle correction (2026-12-20):** The first continuity candidate5b7b2f13 passes9544Mac/4timing plus existing XPASS/83goldens, but five added startup/inactive/indication-change regressions fail before any capture. The producer now attempts passive continuation only for a witnessed active episode and unchanged accepted indication; other unavailable callbacks leave history untouched for the original fresh-camera rules. All405 affected checks pass; genuine gaps/contradictions/unobserved activations still fail. Original failure outputs/source are retained. Corrected full Mac/CI and eight new awake/asleep designs remain pending; native evidence requires exact reuse verification. Independent48 and B05 remain open. [Evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/active-response-continuity/startup-lifecycle/README.md).
 
@@ -51,6 +51,16 @@
 **Traffic-exit C2 checkpoint:** All six fresh model checks pass;34,107correlated future observations,zero envelope violations. Executable f7476a5 has green exact-head CI. Enabled awake traffic exit remains NOT_MET:0commits/noexit,96.6108% camera-command availability,110expirations; eight complete candidates pass transiently. Comparisons/threats/full release remain pending. Preserve all failed sources and raw SSD captures; no unchanged retry or promotion. Next isolated candidate investigates exact early rejection after an existing safety failure, with full passing-candidate/recovery assessment and unchanged gates. See the [C2 result](../plans/traffic-exit-c2-2026-12-13.md).
 
 Choose the validation scope before launching Unity. The user's default is focused checks during design and a separate unattended overnight run for the full milestone qualification. Honor an explicit request for a different scope or time. This policy organizes when tests run; the acceptance criteria remain in CLAUDE.md, the scoring registry and the active feature's registered contract.
+
+**B05 display-on scope (user decision, 2026-12-26):** The
+[display-on qualification plan](../plans/c31-display-on-qualification-2026-12-26.md)
+prospectively replaces that milestone's display dimension: 24 independent awake
+response cases and all 59 existing awake release rows, plus the retained new
+coordination families. Screen-off coverage is deferred, not passed. Implement and
+test an explicitly scoped receipt and operating-condition admission/safety handoff
+before freezing this new campaign. The legacy two-regime readers, original
+registrations/results and all non-display/numeric gates remain unchanged. General
+both-regime requirements below still apply outside this named limited profile.
 
 ## During design
 

@@ -1,5 +1,15 @@
 # C31 response activation at the observed application epoch
 
+**Scope update (2026-12-26):** All four awake designs subsequently passed on
+`5bc697a890672eb2cbcfcabad72d1cea6be7107f`. The user then deferred screen-off
+checks and authorized a display-on qualification plan. The idle asleep queue was
+stopped/disabled with no asleep attempt. The
+[new prospective plan](c31-display-on-qualification-2026-12-26.md) supersedes the
+display dimension and pending campaign sequence below: explicit scoped runtime
+admission, 24 independent awake cases, then current exit integration and the
+scoped full release. This is not model qualification or B05 completion. The
+original two-regime contracts, results and failures remain retained unchanged.
+
 The end goal remains B05 coordinated traffic exits at current speeds. B12 higher
 speeds is separate; B06 on-ramps follows B05. This correction must restore usable,
 source-bound response forecasts before independent model qualification or driving

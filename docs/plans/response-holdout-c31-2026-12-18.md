@@ -1,6 +1,15 @@
 # C31 — executable independent response qualification
 
-**Last updated:** 2026-12-20 — independent world authoring.
+**Current scope update (2026-12-26):** The user authorized a display-on-only B05
+qualification after four current-source awake designs passed. The
+[new plan](c31-display-on-qualification-2026-12-26.md) prospectively requires
+18 core + 6 coupled awake cases and an explicitly scoped receipt/runtime boundary.
+The 36 + 12 two-regime matrix below and its strict legacy readers remain original
+historical contracts; they are not satisfied or rewritten by the new 24-case
+profile. Screen-off support is deferred and no model/B05 receipt is issued by
+this documentation change.
+
+**Last updated:** 2026-12-26 — display-on successor scope. Previous: 2026-12-20 — independent world authoring.
 
 **C31 independent world authoring (2026-12-20):** The eight targeted designs and publicationCI364 pass. A separate input composer now covers all36 core plus12 coupled keys, retaining24 constant-base IDM actors and all original bounds. Coupled scenes use a spatial posted-limit decrease and actual following; holding offset stays zero. All153 focused contracts pass (58new), and337 preliminary affected checks pass. Nominal components exercise all six mode/role combinations with43.36s following response and positive body gaps; this is not camera/native/whole-drive qualification. Concrete asset export, every permission/case chain, final feasibility/freeze/ledger/admission and persistent overnight execution remain pending. Numerical model/native sources and valid eight-drive evidence remain unchanged. [Evidence](../../data/reports/o4_response_holdout_c31_2026_12_18/independent-world-preparation/README.md).
 
