@@ -1,12 +1,26 @@
 # Exit coordination — bounded implementation and acceptance contract
 
-Status: ACTIVE. Earlier C12/C23 supported exit/control baselines remain source-scoped. Current C31 response integration requires the queued four fresh awake/asleep checks, independent 48-drive qualification and real matching receipt, then current traffic exits and all remaining causal/preparation and full release gates. New compatible world inputs preserve the old 118-cell inventory and original gates; input authoring grants no driving credit. See [the current completion checkpoint](../../data/reports/o4_response_exit_inputs_2026_12_22/README.md) and [capability roadmap](../agent/capability_roadmap.md).
+Status: ACTIVE, current-speed **display-on-only** scope authorized by the user
+on 2026-12-25. Four awake C31 designs pass on frozen `5bc697a8`; screen-off checks
+are deferred. Implement the explicitly scoped receipt/admission boundary, then
+complete 24 independent awake response cases and bind the real matching receipt
+before current response-aware exits. Retain all causal/preparation families and
+the 59 awake rows of the old 118-row release inventory, including every awake
+comparison arm; the other 59 rows remain deferred. All non-display gates remain.
+See the [controlling qualification update](c31-display-on-qualification-2026-12-25.md)
+and [capability roadmap](../agent/capability_roadmap.md). Earlier C12/C23 baselines
+retain their original source scopes; B05 is not complete.
 
 ## End condition
 
 On the declared supported simulator roads/traffic, choose a useful exit maneuver using one consistent prediction of ego speed, traffic and lateral motion. Deliberately slow/match behind the same blocking car where needed, start after the existing confirmation when the complete selected candidate is ready, physically reach the correct lane and follow the exit. Do not wait solely for the old navigation entry-window label. Refuse, continue on the mainline or use the existing qualified recovery when a supported safe maneuver is unavailable.
 
-Completion requires prospective focused awake/asleep driving evidence, all applicable code/source/physical/uncertainty/comfort/score gates, publication and exact-head CI, plus the applicable frozen broader release campaign under the user's overnight preference. An offline conditional pass or passive observation alone cannot close the milestone. If a required condition cannot be supported, report it explicitly rather than expanding the model claim or changing a test outcome.
+Completion for `b05_current_speed_display_on_v1` requires prospective focused
+awake evidence, the explicit operating-condition guard and safety handoff, all
+applicable code/source/physical/uncertainty/comfort/score gates, publication and
+exact-head CI, plus the complete scoped broader release campaign under the user's
+overnight preference. An offline conditional pass or passive observation alone
+cannot close the milestone. Display-off/locked operation remains unqualified.
 
 ## Current preparation/departure ownership
 
@@ -21,11 +35,11 @@ Reuse the production longitudinal controller/ACC, lane-change sizing/path/confir
 ## Work packages and gates
 
 1. **Reconcile the roadmap and contract.** Publish behavior families, dependencies, current evidence and active order. Keep the master O4 plan and agent entry points current. No unrelated roadmap capability is active.
-2. **Predict actual longitudinal response.** Start from current measured speed, controller/ACC/radar state and available actuator command history. Continue the same yielding reference while applying stronger ACC/stop/road speed constraints through production ownership. Reuse the independently identified vehicle model with an explicit supported source and error envelope; a requested cap is not predicted actual velocity. Validate acceleration, slowdown, matching, braking-lead/stronger-constraint cases and both delivery regimes. Preserve the actual/free-flow/actor-desired speed distinction.
+2. **Predict actual longitudinal response.** Start from current measured speed, controller/ACC/radar state and available actuator command history. Continue the same yielding reference while applying stronger ACC/stop/road speed constraints through production ownership. Reuse the independently identified vehicle model with an explicit supported source and error envelope; a requested cap is not predicted actual velocity. Validate acceleration, slowdown, matching and braking-lead/stronger-constraint cases in the declared display-on delivery regime. Preserve the actual/free-flow/actor-desired speed distinction.
 3. **Predict evolving supported traffic and assess uncertainty.** Use current complete identity-bound actor state and declared IDM dynamics/response to the same candidate body. Account for current source bounds and future prediction error; no future recorded actor samples or scenario schedules may inform a prediction. Validate forecasts against independent future observations, including response changes and the target rear car. Unknown/error-bound violations invalidate the candidate claim rather than turning into an empty gap.
 4. **Assess continuation and recovery on that same timeline.** Combine the actual predicted motion, body overlap, current/target lane front/rear effects, map/deadline, existing control/time budgets and reachable recovery. Preserve the production in-lane timing ruler separately from full rotated-body occupancy. Keep current commitment/recovery owners fresh; do not replace them with nominal constant-speed advice.
 5. **Integrate passively, then change admission.** First record the source-bound candidate and compare predicted/observed outcomes without command effects. Qualify model/error handling before enabling new admission. Then permit the supported complete candidate before the old entry window while retaining road permissions, final deadline, current measured-gap checks, confirmation and execution/recovery owners. Dwell and other proxies remain a separate audit unless directly necessary and validated here.
-6. **Demonstrate the driving end condition and release.** Freeze executable/model/map/player/acquisition/grading sources. Run the prospectively registered focused positive, threat/refusal and unaffected controls in awake/asleep modes, then required full Python/isolated timing/golden/comfort checks and exact-head CI. After targeted stabilization, run the applicable complete frozen release qualification separately overnight; do not confuse normal nightly rescoring with fresh qualification. Publish retained failures and source-bound recordings, update the capability state, and then move to on-ramps.
+6. **Demonstrate the driving end condition and release.** Freeze executable/model/map/player/acquisition/grading sources and the display-on profile. Run the prospectively registered focused positive, threat/refusal and unaffected awake controls, plus operating-condition fault/handoff harness checks, then required full Python/isolated timing/golden/comfort checks and exact-head CI. After targeted stabilization, run the complete scoped frozen release qualification separately overnight; do not confuse normal nightly rescoring with fresh qualification. Publish retained failures and source-bound recordings, update the capability state with its display restriction, and then move to on-ramps.
 
 ## Prospective validation families
 
@@ -45,7 +59,7 @@ Future model error is a calibrated uncertainty input, distinct from the existing
 
 The initial cancel-and-hold alternative retains the existing ACC/stop owner. It adds neither lateral exposure nor a new lowering request, so the new-maneuver imposed-braking veto does not apply to that baseline. This distinction requires a constant origin-lane path and a privately canceled production yield policy; whole-horizon bounded body clearance and lane containment remain mandatory. Crossing candidates and two-phase returns retain the existing braking limit. Development replay finds complete pre-window candidates in both display regimes under this distinction; only fresh qualified driving can establish the resulting behavior.
 
-The new admission domain currently uses standing camera priming followed by moving route activation. The first independent holdout exposed an unsupported connected cold rolling launch: recording began before the velocity kick, then station coverage and camera availability missed their existing bars. Preserve that failure; do not relabel it as passed. A later prospectively registered braking fixture uses the supported startup while retaining the required moving braking/stronger-ACC stimulus. Cold rolling launches retain the original owner and receive no new coordinated-admission claim. All previously required release cases remain required.
+The new admission domain currently uses standing camera priming followed by moving route activation. The first independent holdout exposed an unsupported connected cold rolling launch: recording began before the velocity kick, then station coverage and camera availability missed their existing bars. Preserve that failure; do not relabel it as passed. A later prospectively registered braking fixture uses the supported startup while retaining the required moving braking/stronger-ACC stimulus. Cold rolling launches retain the original owner and receive no new coordinated-admission claim. All previously required awake release cases remain required; only the display dimension is narrowed by the linked 2026-12-25 profile.
 
 ## Progress ledger
 

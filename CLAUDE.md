@@ -111,11 +111,11 @@ Appendix A.1 holds the 2026-11-16 configuration history.
   v·`stanley_handoff_preview_s` (1.6 s) (kill `curve_entry_preview`, `config/exp_ab_regime_preview_legacy.yaml`).
   A hand-off horizon is a TIME at the current speed, and a hand-off exposes the INCOMING controller's state —
   certify the exit side like the entry. Lint `regime_handoff_lead`.
-- **The cadence regime is an arm:** display AWAKE = vsync-locked, regular 50 ms loop; display ASLEEP (every
-  nightly) = alternating 36 / 70 ms at the same mean rate, and the LMPC behaves differently in each. State the
-  regime with any lateral Control / oscillation number, never compare a nightly with a daytime run without it,
-  and certify every lateral fix and every budget step in BOTH. Verify "awake" from the recording (median dt
-  0.050 s), not from the launch flag; launch with `caffeinate -d -u`.
+- **The cadence regime is an arm:** state and verify the recorded display/clock regime with lateral results;
+  awake and asleep behavior cannot be interchanged. General lateral fixes/budget changes retain both-regime
+  validation. The user-authorized B05 profile is now display-on only; use
+  `docs/plans/c31-display-on-qualification-2026-12-25.md` for its scoped matrix, pending receipt/runtime guard
+  and excluded asleep support. Keep original awake cadence, camera and freshness gates; speed is unchanged.
 
 ### LMPC (keys under `trajectory.mpc.`)
 
