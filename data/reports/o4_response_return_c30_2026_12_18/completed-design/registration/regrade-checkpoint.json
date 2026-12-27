@@ -1,0 +1,35 @@
+{
+  "status": "BOTH_ORIGINAL_RECORDINGS_CORRECTED_GRADING_PASS",
+  "cases": [
+    {
+      "case_id": "awake_reachable_c30_native_body",
+      "status": "PASS",
+      "original_status_preserved": "PASS",
+      "original_report_sha256": "97dd294cfce02cbe60dcd73e5626e7900ce14680af63a110746fc622374169e5",
+      "corrected_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/design-report.json",
+      "corrected_report_sha256": "1c4e6f9ef79caf10d78c47d27f3c7a60274ac84138187c9208dd089b52674dfb",
+      "recording_sha256": "9b2ca9d96035dd53527332290f76aa69da79d77e11ccde710640f3369c26a5c6",
+      "scored_correlated_future_points": 1052,
+      "envelope_violations": 0,
+      "physical_returns": 1,
+      "late_refusals": 0
+    },
+    {
+      "case_id": "awake_late_c30_native_body",
+      "status": "PASS",
+      "original_status_preserved": "NOT_MET",
+      "original_report_sha256": "9f9d9600e755651cdfeec6648d2a6261f9c9f14773b378991c3ddbf0cb2d78fb",
+      "corrected_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/design-report.json",
+      "corrected_report_sha256": "37df423605b4be2290807c0c5745dec3380380db1c2f51c4fe984425fa628c85",
+      "recording_sha256": "43307ebdaa8513f8f4287f67f5777fd9f17996a5945da02c46b67861dfb07a8f",
+      "scored_correlated_future_points": 2066,
+      "envelope_violations": 0,
+      "physical_returns": 0,
+      "late_refusals": 1
+    }
+  ],
+  "fresh_capture_credit": false,
+  "independent_qualification_credit": false,
+  "full_C30_complete": false,
+  "full_B05_complete": false
+}

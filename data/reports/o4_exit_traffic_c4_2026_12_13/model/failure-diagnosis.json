@@ -1,0 +1,32 @@
+{
+  "scope": "Original SHA-verified failed input; no new qualification",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c4-20261213/model-holdout-20261213-c4/awake_braking_follow/recordings/recording_20261213_202856.h5",
+    "sha256": "e0c99a19bfb68de084fabb21744ff85db021e486b7e05b5f9c7e5a3f539a3b0e"
+  },
+  "reference": {
+    "source_time_s": 30.65998913690476,
+    "role": "executed_continuation",
+    "source_recording_frame": 686,
+    "source_unity_frame_count": 1831,
+    "input_relative_path": "recording_20261213_202856.coordination/70a1ba867656490fb4395edde2441cba-28.pickle",
+    "input_sha256": "9cef7abc057d905b6d40a0c22fc1fd76cd94f5c40869fe104d92ea81a8af0072",
+    "state": "unavailable",
+    "reason": "prediction_error:ValueError:Current source and path origin differ",
+    "computation_wall_s": 0.0073209162801504135,
+    "delivery_kind": "bounded_background_snapshot",
+    "command_authority": false,
+    "qualified_for_admission": false,
+    "schema_version": "coupled_motion_prediction_v1",
+    "recorded_time_s": 30.799989087301586
+  },
+  "source_station_m": 552.251540420666,
+  "path_start_m": 552.2515404207332,
+  "path_end_m": 614.0171670004719,
+  "station_minus_start_m": -6.730260793119669e-11,
+  "source_time_s": 30.65998913690476,
+  "path_start_time_s": 30.65998913690476,
+  "role": "executed_continuation",
+  "consumer_rejects_before_path": true,
+  "proposed_fix": "Producer must apply the same existing lower bound before dispatch, alongside the existing finished-path check. No value correction/tolerance/gate change."
+}

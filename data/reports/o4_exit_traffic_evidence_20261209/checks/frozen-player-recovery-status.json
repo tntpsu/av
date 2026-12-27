@@ -1,0 +1,19 @@
+{
+  "archive_fully_restored": false,
+  "exact_files_restored": [
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/PlugIns/lib_burst_generated.bundle",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll"
+  ],
+  "unrecovered_original_files": [
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/_CodeSignature/CodeResources",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/MacOS/AVSimulation",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/globalgamemanagers",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/boot.config",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/resources.assets"
+  ],
+  "recordings_and_source_untouched": true,
+  "historical_pins_modified": false,
+  "failed_acquisition_credit": false,
+  "preserved_rebuilt_app": "overwritten-player-preserved/AVSimulation.app",
+  "reason": "Launcher run implied build; subsequent runs use private app and explicit build skip."
+}

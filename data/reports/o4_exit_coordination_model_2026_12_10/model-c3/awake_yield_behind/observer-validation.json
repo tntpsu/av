@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "recorded_frames": 2104,
+  "evaluated_frames": 2099,
+  "commits": 1,
+  "current_gap_navigation_overlap_s": 11.279996003401358,
+  "whole_maneuver_feasibility": "not_evaluated",
+  "earlier_drive_qualified": false
+}

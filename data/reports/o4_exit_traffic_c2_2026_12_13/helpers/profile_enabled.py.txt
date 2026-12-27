@@ -1,0 +1,23 @@
+from pathlib import Path
+import json,sys,hashlib,pickle,cProfile,pstats,io,time
+import h5py
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'));E=D/'artifacts/admission-traffic-exit-c2/awake_enabled';r=json.loads((E/'receipt.json').read_text())['recordings'][0]
+from behavior.coordinated_options import evaluate
+from behavior.coordinated_assessment import ErrorEnvelope
+q=json.loads((D/'artifacts/holdout-traffic-exit-c2/independent-qualification/qualification.json').read_text())
+refs=[]
+with h5py.File(r['path'],'r') as f:
+ for raw in f['control/route_intent_json']:
+  row=json.loads(raw);ref=row.get('coordination_prediction') or {}
+  if ref.get('state')=='shadow' and 680<=ref.get('source_recording_frame',-1)<=760:
+   refs.append(ref)
+print('REFERENCES',json.dumps(refs,indent=2))
+if not refs:sys.exit(1)
+ref=min(refs,key=lambda ref:abs(ref['source_recording_frame']-718));p=Path(r['path']).parent/ref['input_relative_path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==ref['input_sha256']
+j=pickle.loads(p.read_bytes());kw=dict(envelope=ErrorEnvelope(**q['policy']),**j['assessment_context'],skip_blocked_recovery=True)
+results=[]
+for _ in range(3):
+ t=time.perf_counter();res=evaluate(j,**kw);results.append(1000*(time.perf_counter()-t))
+pr=cProfile.Profile();pr.enable();res=evaluate(j,**kw);pr.disable();stream=io.StringIO();pstats.Stats(pr,stream=stream).sort_stats('cumulative').print_stats(38)
+print('SOURCE',p,ref['source_recording_frame']);print('TIMES_MS',results);print('RESULT',json.dumps(dict(primary=res['primary'],recovery=res['recovery']),indent=2));print(stream.getvalue())
+(D/'artifacts/admission-traffic-exit-c2/profile-source.json').write_text(json.dumps(dict(reference=ref,path=str(p),wall_ms=results),indent=2)+'\n')

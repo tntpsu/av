@@ -1,0 +1,21 @@
+{
+  "compared": 129,
+  "changed": [
+    {
+      "path": "unity/AVSimulation/Assets/Editor/Tests/GroundTruthReporterTests.cs",
+      "old": "139a5e62bde496dd1020f27a8547246576b7a9d0f4012bb997138e6aa915310f",
+      "new": "d2e3785dd12bf6ffe0dd9f0e933eaae61f84fdd67ae2563edb965af3112d246d"
+    },
+    {
+      "path": "unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs",
+      "old": "0bf3bd7a938505cac70a610b95ba81e2c19ec64117a0be78d882a78e6c884999",
+      "new": "370c92808db9aeb5d259c359649ca55a0f91ec9620c1c596947b95e198d76fb2"
+    },
+    {
+      "path": "unity/AVSimulation/Assets/Scripts/TrackPath.cs",
+      "old": "c075b1ddd1247a8288f08d362bfbd0993aab15e97fce898bd6abf21e97ac78eb",
+      "new": "b454c1fbfddfaf30323d8658e0b0de93ee845185d657d630bf17898e875e64f0"
+    }
+  ],
+  "unchanged": 126
+}

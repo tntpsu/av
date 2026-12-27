@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "original_physical_status": "PASS",
+  "original_physical_failures": [],
+  "model": {
+    "schema": "driver_response_prediction_assessment_v1",
+    "status": "PASS",
+    "case": {
+      "schema": "driver_response_validation_case_v1",
+      "partition": "development",
+      "id": "c25_refinement_keep_close",
+      "truth_branch": "close",
+      "signal_origin": "native_probe",
+      "track_sha256": "782ba41f301fa464971d26c18f53e3c46cedcbff03b7b9f61aacaa67dd59f918",
+      "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+      "duration_s": 120,
+      "source_selection": "current_applied_indication_or_evolving_response_episode"
+    },
+    "prospective_case_sha256": "b830e8e7ce450e800d8b7734451b37f52150a111fef36bc383c3849d7522544d",
+    "recording_sha256": "c628a624f2a74295ce446c00ce556bfb9f44005ba5fd8dc2cc0cfbc4c0cb4b93",
+    "policy": {
+      "horizon_s": 12,
+      "own_station_m": 0.1,
+      "own_station_rate_mps": 0.4,
+      "own_station_accel_mps2": 0,
+      "own_speed_mps": 1.2,
+      "own_speed_rate_mps2": 0,
+      "actor_station_m": 1,
+      "actor_station_rate_mps": 0.05,
+      "actor_station_accel_mps2": 0,
+      "actor_speed_mps": 0.15,
+      "actor_speed_rate_mps2": 0.01
+    },
+    "scored_future_points": 10081,
+    "envelope_violations": 0,
+    "violations": [],
+    "truth_branch_policy": "One prebound branch for every future point; other branches retained in original hashed artifacts",
+    "command_authority": false,
+    "qualified_for_admission": false
+  },
+  "mechanism": {
+    "status": "PASS",
+    "failures": [],
+    "mode": "close",
+    "rows": 2614,
+    "signal_source_frame": 4227,
+    "signal_time_s": 70.53997500708617,
+    "signal_station_m": 1000.9689097129485,
+    "signal_actor_relative_station_m": -50.970801802792266,
+    "observed_relative_role": -1,
+    "latched_relative_role": -1,
+    "post_signal_s": 49.81998234835601,
+    "comparison_frame": 4707,
+    "actual_actor_speed_change_mps": 1.4798040390014648,
+    "relative_station_before_m": -51.608215514193034,
+    "relative_station_after_m": -44.4027141256222,
+    "signed_gap_response_m": 7.205501388570838,
+    "final_response_offset_mps": 1.5,
+    "maximum_motion_residual_m": 0.8999996811224804,
+    "private_mode_used_only_for_registered_audit": true,
+    "prediction_qualification_credit": false,
+    "exit_admission_credit": false
+  },
+  "scored_source_native_phases": [
+    1,
+    2,
+    3
+  ],
+  "required_native_phases": [
+    1,
+    2,
+    3
+  ],
+  "phase_coverage_pass": true,
+  "recording_sha256": "c628a624f2a74295ce446c00ce556bfb9f44005ba5fd8dc2cc0cfbc4c0cb4b93",
+  "purpose": "selective_read_only_response_prediction_design",
+  "qualifying_full_milestone": false,
+  "independent_qualification_credit": false,
+  "new_exit_authority": false
+}

@@ -1,0 +1,4147 @@
+{
+  "cell": "awake_yield_behind",
+  "status": "NOT_MET",
+  "checks": {
+    "physical_source_contract": true,
+    "native_body_truth_frame": true,
+    "source_model_identity": true,
+    "future_error_envelope": false,
+    "future_observation_count": true,
+    "future_horizon_coverage": true,
+    "first_command_parity": true,
+    "independent_recording": true,
+    "current_future_driver_source_parity": true,
+    "declared_actor15_sources_exercised": true
+  },
+  "failures": [
+    "future_error_envelope"
+  ],
+  "scored_future_points": 5003,
+  "raw_future_points": 5003,
+  "qualified_source_frames": 31,
+  "maximum_horizon_s": 10.794271096623115,
+  "first_command_maximum_abs": 5.529963154060624e-09,
+  "envelope_violations": [
+    {
+      "index": 68,
+      "source_frame": 372,
+      "horizon_s": 3.4499999999999957,
+      "field": "ego_speed",
+      "absolute_error": 1.2202884905225568,
+      "bound": 1.2
+    },
+    {
+      "index": 69,
+      "source_frame": 372,
+      "horizon_s": 3.4999999999999956,
+      "field": "ego_speed",
+      "absolute_error": 1.2516009364031557,
+      "bound": 1.2
+    },
+    {
+      "index": 70,
+      "source_frame": 372,
+      "horizon_s": 3.5499999999999954,
+      "field": "ego_speed",
+      "absolute_error": 1.2789833266596098,
+      "bound": 1.2
+    },
+    {
+      "index": 70,
+      "source_frame": 372,
+      "horizon_s": 3.5499999999999954,
+      "field": "actor_speed",
+      "absolute_error": 0.18732102969648423,
+      "bound": 0.18549999999999994
+    },
+    {
+      "index": 71,
+      "source_frame": 372,
+      "horizon_s": 3.599999999999995,
+      "field": "ego_speed",
+      "absolute_error": 1.3049086400472127,
+      "bound": 1.2
+    },
+    {
+      "index": 71,
+      "source_frame": 372,
+      "horizon_s": 3.599999999999995,
+      "field": "actor_speed",
+      "absolute_error": 0.19559333410511837,
+      "bound": 0.18599999999999994
+    },
+    {
+      "index": 72,
+      "source_frame": 372,
+      "horizon_s": 3.649999999999995,
+      "field": "ego_speed",
+      "absolute_error": 1.3307517963071218,
+      "bound": 1.2
+    },
+    {
+      "index": 72,
+      "source_frame": 372,
+      "horizon_s": 3.649999999999995,
+      "field": "actor_speed",
+      "absolute_error": 0.20410140102186158,
+      "bound": 0.18649999999999994
+    },
+    {
+      "index": 73,
+      "source_frame": 372,
+      "horizon_s": 3.699999999999995,
+      "field": "ego_speed",
+      "absolute_error": 1.3609971398473695,
+      "bound": 1.2
+    },
+    {
+      "index": 73,
+      "source_frame": 372,
+      "horizon_s": 3.699999999999995,
+      "field": "actor_speed",
+      "absolute_error": 0.2135418950000192,
+      "bound": 0.18699999999999994
+    },
+    {
+      "index": 74,
+      "source_frame": 372,
+      "horizon_s": 3.7499999999999947,
+      "field": "ego_speed",
+      "absolute_error": 1.38758199759583,
+      "bound": 1.2
+    },
+    {
+      "index": 74,
+      "source_frame": 372,
+      "horizon_s": 3.7499999999999947,
+      "field": "actor_speed",
+      "absolute_error": 0.2227579367080761,
+      "bound": 0.18749999999999994
+    },
+    {
+      "index": 75,
+      "source_frame": 372,
+      "horizon_s": 3.7999999999999945,
+      "field": "ego_speed",
+      "absolute_error": 1.4111800952952622,
+      "bound": 1.2
+    },
+    {
+      "index": 75,
+      "source_frame": 372,
+      "horizon_s": 3.7999999999999945,
+      "field": "actor_speed",
+      "absolute_error": 0.2314137299305674,
+      "bound": 0.18799999999999994
+    },
+    {
+      "index": 76,
+      "source_frame": 372,
+      "horizon_s": 3.8499999999999943,
+      "field": "ego_station",
+      "absolute_error": 1.6521070834116358,
+      "bound": 1.639999999999998
+    },
+    {
+      "index": 76,
+      "source_frame": 372,
+      "horizon_s": 3.8499999999999943,
+      "field": "ego_speed",
+      "absolute_error": 1.4337864634657338,
+      "bound": 1.2
+    },
+    {
+      "index": 76,
+      "source_frame": 372,
+      "horizon_s": 3.8499999999999943,
+      "field": "actor_speed",
+      "absolute_error": 0.24112973050762765,
+      "bound": 0.18849999999999995
+    },
+    {
+      "index": 77,
+      "source_frame": 372,
+      "horizon_s": 3.899999999999994,
+      "field": "ego_station",
+      "absolute_error": 1.7246901542472983,
+      "bound": 1.659999999999998
+    },
+    {
+      "index": 77,
+      "source_frame": 372,
+      "horizon_s": 3.899999999999994,
+      "field": "ego_speed",
+      "absolute_error": 1.459200758922722,
+      "bound": 1.2
+    },
+    {
+      "index": 77,
+      "source_frame": 372,
+      "horizon_s": 3.899999999999994,
+      "field": "actor_speed",
+      "absolute_error": 0.25015286840366,
+      "bound": 0.18899999999999995
+    },
+    {
+      "index": 78,
+      "source_frame": 372,
+      "horizon_s": 3.949999999999994,
+      "field": "ego_station",
+      "absolute_error": 1.7987228148985537,
+      "bound": 1.6799999999999977
+    },
+    {
+      "index": 78,
+      "source_frame": 372,
+      "horizon_s": 3.949999999999994,
+      "field": "ego_speed",
+      "absolute_error": 1.485640185471623,
+      "bound": 1.2
+    },
+    {
+      "index": 78,
+      "source_frame": 372,
+      "horizon_s": 3.949999999999994,
+      "field": "actor_speed",
+      "absolute_error": 0.2595274729995616,
+      "bound": 0.18949999999999995
+    },
+    {
+      "index": 79,
+      "source_frame": 372,
+      "horizon_s": 3.999999999999994,
+      "field": "ego_station",
+      "absolute_error": 1.873765656343437,
+      "bound": 1.6999999999999977
+    },
+    {
+      "index": 79,
+      "source_frame": 372,
+      "horizon_s": 3.999999999999994,
+      "field": "ego_speed",
+      "absolute_error": 1.5104542198625017,
+      "bound": 1.2
+    },
+    {
+      "index": 79,
+      "source_frame": 372,
+      "horizon_s": 3.999999999999994,
+      "field": "actor_speed",
+      "absolute_error": 0.26976693075127756,
+      "bound": 0.18999999999999995
+    },
+    {
+      "index": 80,
+      "source_frame": 372,
+      "horizon_s": 4.049999999999994,
+      "field": "ego_station",
+      "absolute_error": 1.9501909676051241,
+      "bound": 1.7199999999999975
+    },
+    {
+      "index": 80,
+      "source_frame": 372,
+      "horizon_s": 4.049999999999994,
+      "field": "ego_speed",
+      "absolute_error": 1.532755886683323,
+      "bound": 1.2
+    },
+    {
+      "index": 80,
+      "source_frame": 372,
+      "horizon_s": 4.049999999999994,
+      "field": "actor_speed",
+      "absolute_error": 0.2775675913450115,
+      "bound": 0.19049999999999995
+    },
+    {
+      "index": 81,
+      "source_frame": 372,
+      "horizon_s": 4.099999999999993,
+      "field": "ego_station",
+      "absolute_error": 2.0274006026599523,
+      "bound": 1.7399999999999975
+    },
+    {
+      "index": 81,
+      "source_frame": 372,
+      "horizon_s": 4.099999999999993,
+      "field": "ego_speed",
+      "absolute_error": 1.5545518420020858,
+      "bound": 1.2
+    },
+    {
+      "index": 81,
+      "source_frame": 372,
+      "horizon_s": 4.099999999999993,
+      "field": "actor_speed",
+      "absolute_error": 0.28632342762796803,
+      "bound": 0.19099999999999992
+    },
+    {
+      "index": 82,
+      "source_frame": 372,
+      "horizon_s": 4.149999999999993,
+      "field": "ego_station",
+      "absolute_error": 2.1058349602043336,
+      "bound": 1.7599999999999976
+    },
+    {
+      "index": 82,
+      "source_frame": 372,
+      "horizon_s": 4.149999999999993,
+      "field": "ego_speed",
+      "absolute_error": 1.5700378513026507,
+      "bound": 1.2
+    },
+    {
+      "index": 82,
+      "source_frame": 372,
+      "horizon_s": 4.149999999999993,
+      "field": "actor_speed",
+      "absolute_error": 0.297884516890373,
+      "bound": 0.19149999999999992
+    },
+    {
+      "index": 83,
+      "source_frame": 372,
+      "horizon_s": 4.199999999999993,
+      "field": "ego_station",
+      "absolute_error": 2.1849408487811957,
+      "bound": 1.7799999999999974
+    },
+    {
+      "index": 83,
+      "source_frame": 372,
+      "horizon_s": 4.199999999999993,
+      "field": "ego_speed",
+      "absolute_error": 1.5840589433071708,
+      "bound": 1.2
+    },
+    {
+      "index": 83,
+      "source_frame": 372,
+      "horizon_s": 4.199999999999993,
+      "field": "actor_speed",
+      "absolute_error": 0.3062877896883913,
+      "bound": 0.19199999999999992
+    },
+    {
+      "index": 84,
+      "source_frame": 372,
+      "horizon_s": 4.249999999999993,
+      "field": "ego_station",
+      "absolute_error": 2.2646659447853494,
+      "bound": 1.7999999999999974
+    },
+    {
+      "index": 84,
+      "source_frame": 372,
+      "horizon_s": 4.249999999999993,
+      "field": "ego_speed",
+      "absolute_error": 1.5965707694341695,
+      "bound": 1.2
+    },
+    {
+      "index": 84,
+      "source_frame": 372,
+      "horizon_s": 4.249999999999993,
+      "field": "actor_speed",
+      "absolute_error": 0.3157721330781138,
+      "bound": 0.19249999999999992
+    },
+    {
+      "index": 85,
+      "source_frame": 372,
+      "horizon_s": 4.299999999999993,
+      "field": "ego_station",
+      "absolute_error": 2.344935441108646,
+      "bound": 1.8199999999999972
+    },
+    {
+      "index": 85,
+      "source_frame": 372,
+      "horizon_s": 4.299999999999993,
+      "field": "ego_speed",
+      "absolute_error": 1.6124987288955257,
+      "bound": 1.2
+    },
+    {
+      "index": 85,
+      "source_frame": 372,
+      "horizon_s": 4.299999999999993,
+      "field": "actor_speed",
+      "absolute_error": 0.326356776956616,
+      "bound": 0.19299999999999992
+    },
+    {
+      "index": 86,
+      "source_frame": 372,
+      "horizon_s": 4.3499999999999925,
+      "field": "ego_station",
+      "absolute_error": 2.426065069658989,
+      "bound": 1.8399999999999972
+    },
+    {
+      "index": 86,
+      "source_frame": 372,
+      "horizon_s": 4.3499999999999925,
+      "field": "ego_speed",
+      "absolute_error": 1.6256875521066716,
+      "bound": 1.2
+    },
+    {
+      "index": 86,
+      "source_frame": 372,
+      "horizon_s": 4.3499999999999925,
+      "field": "actor_speed",
+      "absolute_error": 0.33435550986186424,
+      "bound": 0.19349999999999992
+    },
+    {
+      "index": 87,
+      "source_frame": 372,
+      "horizon_s": 4.399999999999992,
+      "field": "ego_station",
+      "absolute_error": 2.5078386056214867,
+      "bound": 1.8599999999999972
+    },
+    {
+      "index": 87,
+      "source_frame": 372,
+      "horizon_s": 4.399999999999992,
+      "field": "ego_speed",
+      "absolute_error": 1.6391291803488892,
+      "bound": 1.2
+    },
+    {
+      "index": 87,
+      "source_frame": 372,
+      "horizon_s": 4.399999999999992,
+      "field": "actor_speed",
+      "absolute_error": 0.34417258501159864,
+      "bound": 0.19399999999999992
+    },
+    {
+      "index": 88,
+      "source_frame": 372,
+      "horizon_s": 4.449999999999992,
+      "field": "ego_station",
+      "absolute_error": 2.590390360362221,
+      "bound": 1.879999999999997
+    },
+    {
+      "index": 88,
+      "source_frame": 372,
+      "horizon_s": 4.449999999999992,
+      "field": "ego_speed",
+      "absolute_error": 1.6540537278815615,
+      "bound": 1.2
+    },
+    {
+      "index": 88,
+      "source_frame": 372,
+      "horizon_s": 4.449999999999992,
+      "field": "actor_speed",
+      "absolute_error": 0.35481249814348903,
+      "bound": 0.19449999999999992
+    },
+    {
+      "index": 89,
+      "source_frame": 372,
+      "horizon_s": 4.499999999999992,
+      "field": "ego_station",
+      "absolute_error": 2.673464001297134,
+      "bound": 1.899999999999997
+    },
+    {
+      "index": 89,
+      "source_frame": 372,
+      "horizon_s": 4.499999999999992,
+      "field": "ego_speed",
+      "absolute_error": 1.6692829076784221,
+      "bound": 1.2
+    },
+    {
+      "index": 89,
+      "source_frame": 372,
+      "horizon_s": 4.499999999999992,
+      "field": "actor_speed",
+      "absolute_error": 0.3651592579556482,
+      "bound": 0.19499999999999992
+    },
+    {
+      "index": 90,
+      "source_frame": 372,
+      "horizon_s": 4.549999999999992,
+      "field": "ego_station",
+      "absolute_error": 2.7575212984903033,
+      "bound": 1.9199999999999968
+    },
+    {
+      "index": 90,
+      "source_frame": 372,
+      "horizon_s": 4.549999999999992,
+      "field": "ego_speed",
+      "absolute_error": 1.6828215114895455,
+      "bound": 1.2
+    },
+    {
+      "index": 90,
+      "source_frame": 372,
+      "horizon_s": 4.549999999999992,
+      "field": "actor_speed",
+      "absolute_error": 0.3738038233140699,
+      "bound": 0.19549999999999992
+    },
+    {
+      "index": 91,
+      "source_frame": 372,
+      "horizon_s": 4.599999999999992,
+      "field": "ego_station",
+      "absolute_error": 2.8421518897487204,
+      "bound": 1.9399999999999968
+    },
+    {
+      "index": 91,
+      "source_frame": 372,
+      "horizon_s": 4.599999999999992,
+      "field": "ego_speed",
+      "absolute_error": 1.694279100758619,
+      "bound": 1.2
+    },
+    {
+      "index": 91,
+      "source_frame": 372,
+      "horizon_s": 4.599999999999992,
+      "field": "actor_speed",
+      "absolute_error": 0.3832903993815071,
+      "bound": 0.1959999999999999
+    },
+    {
+      "index": 92,
+      "source_frame": 372,
+      "horizon_s": 4.6499999999999915,
+      "field": "ego_station",
+      "absolute_error": 2.9271946482107865,
+      "bound": 1.9599999999999969
+    },
+    {
+      "index": 92,
+      "source_frame": 372,
+      "horizon_s": 4.6499999999999915,
+      "field": "ego_speed",
+      "absolute_error": 1.704836279181734,
+      "bound": 1.2
+    },
+    {
+      "index": 92,
+      "source_frame": 372,
+      "horizon_s": 4.6499999999999915,
+      "field": "actor_speed",
+      "absolute_error": 0.39429994473127294,
+      "bound": 0.1964999999999999
+    },
+    {
+      "index": 93,
+      "source_frame": 372,
+      "horizon_s": 4.699999999999991,
+      "field": "ego_station",
+      "absolute_error": 3.0127857380401224,
+      "bound": 1.9799999999999967
+    },
+    {
+      "index": 93,
+      "source_frame": 372,
+      "horizon_s": 4.699999999999991,
+      "field": "ego_speed",
+      "absolute_error": 1.714386296850928,
+      "bound": 1.2
+    },
+    {
+      "index": 93,
+      "source_frame": 372,
+      "horizon_s": 4.699999999999991,
+      "field": "actor_speed",
+      "absolute_error": 0.4032157134106358,
+      "bound": 0.1969999999999999
+    },
+    {
+      "index": 94,
+      "source_frame": 372,
+      "horizon_s": 4.749999999999991,
+      "field": "ego_station",
+      "absolute_error": 3.098643025614024,
+      "bound": 1.9999999999999967
+    },
+    {
+      "index": 94,
+      "source_frame": 372,
+      "horizon_s": 4.749999999999991,
+      "field": "ego_speed",
+      "absolute_error": 1.71725128597312,
+      "bound": 1.2
+    },
+    {
+      "index": 94,
+      "source_frame": 372,
+      "horizon_s": 4.749999999999991,
+      "field": "actor_speed",
+      "absolute_error": 0.413200903549777,
+      "bound": 0.1974999999999999
+    },
+    {
+      "index": 95,
+      "source_frame": 372,
+      "horizon_s": 4.799999999999991,
+      "field": "ego_station",
+      "absolute_error": 3.1847278131097596,
+      "bound": 2.0199999999999965
+    },
+    {
+      "index": 95,
+      "source_frame": 372,
+      "horizon_s": 4.799999999999991,
+      "field": "ego_speed",
+      "absolute_error": 1.719840194515152,
+      "bound": 1.2
+    },
+    {
+      "index": 95,
+      "source_frame": 372,
+      "horizon_s": 4.799999999999991,
+      "field": "actor_speed",
+      "absolute_error": 0.42448057124715,
+      "bound": 0.1979999999999999
+    },
+    {
+      "index": 96,
+      "source_frame": 372,
+      "horizon_s": 4.849999999999991,
+      "field": "ego_station",
+      "absolute_error": 3.270836186597762,
+      "bound": 2.0399999999999965
+    },
+    {
+      "index": 96,
+      "source_frame": 372,
+      "horizon_s": 4.849999999999991,
+      "field": "ego_speed",
+      "absolute_error": 1.7224900966968377,
+      "bound": 1.2
+    },
+    {
+      "index": 96,
+      "source_frame": 372,
+      "horizon_s": 4.849999999999991,
+      "field": "actor_speed",
+      "absolute_error": 0.43351254750831014,
+      "bound": 0.1984999999999999
+    },
+    {
+      "index": 97,
+      "source_frame": 372,
+      "horizon_s": 4.899999999999991,
+      "field": "ego_station",
+      "absolute_error": 3.357169147639979,
+      "bound": 2.0599999999999965
+    },
+    {
+      "index": 97,
+      "source_frame": 372,
+      "horizon_s": 4.899999999999991,
+      "field": "ego_speed",
+      "absolute_error": 1.7303759388550235,
+      "bound": 1.2
+    },
+    {
+      "index": 97,
+      "source_frame": 372,
+      "horizon_s": 4.899999999999991,
+      "field": "actor_speed",
+      "absolute_error": 0.44452914874811,
+      "bound": 0.1989999999999999
+    },
+    {
+      "index": 98,
+      "source_frame": 372,
+      "horizon_s": 4.94999999999999,
+      "field": "ego_station",
+      "absolute_error": 3.4439686111249443,
+      "bound": 2.079999999999996
+    },
+    {
+      "index": 98,
+      "source_frame": 372,
+      "horizon_s": 4.94999999999999,
+      "field": "ego_speed",
+      "absolute_error": 1.7370870268702294,
+      "bound": 1.2
+    },
+    {
+      "index": 98,
+      "source_frame": 372,
+      "horizon_s": 4.94999999999999,
+      "field": "actor_speed",
+      "absolute_error": 0.45551353833995556,
+      "bound": 0.1994999999999999
+    },
+    {
+      "index": 99,
+      "source_frame": 372,
+      "horizon_s": 4.99999999999999,
+      "field": "ego_station",
+      "absolute_error": 3.5309694301960803,
+      "bound": 2.099999999999996
+    },
+    {
+      "index": 99,
+      "source_frame": 372,
+      "horizon_s": 4.99999999999999,
+      "field": "ego_speed",
+      "absolute_error": 1.7424542330023085,
+      "bound": 1.2
+    },
+    {
+      "index": 99,
+      "source_frame": 372,
+      "horizon_s": 4.99999999999999,
+      "field": "actor_speed",
+      "absolute_error": 0.46371023973359726,
+      "bound": 0.1999999999999999
+    },
+    {
+      "index": 100,
+      "source_frame": 372,
+      "horizon_s": 5.04999999999999,
+      "field": "ego_station",
+      "absolute_error": 3.618424985503225,
+      "bound": 2.119999999999996
+    },
+    {
+      "index": 100,
+      "source_frame": 372,
+      "horizon_s": 5.04999999999999,
+      "field": "ego_speed",
+      "absolute_error": 1.7492831395737634,
+      "bound": 1.2
+    },
+    {
+      "index": 100,
+      "source_frame": 372,
+      "horizon_s": 5.04999999999999,
+      "field": "actor_speed",
+      "absolute_error": 0.47369853343943724,
+      "bound": 0.2004999999999999
+    },
+    {
+      "index": 101,
+      "source_frame": 372,
+      "horizon_s": 5.09999999999999,
+      "field": "ego_station",
+      "absolute_error": 3.706107605975717,
+      "bound": 2.139999999999996
+    },
+    {
+      "index": 101,
+      "source_frame": 372,
+      "horizon_s": 5.09999999999999,
+      "field": "ego_speed",
+      "absolute_error": 1.755353758875903,
+      "bound": 1.2
+    },
+    {
+      "index": 101,
+      "source_frame": 372,
+      "horizon_s": 5.09999999999999,
+      "field": "actor_speed",
+      "absolute_error": 0.4838901547165877,
+      "bound": 0.2009999999999999
+    },
+    {
+      "index": 102,
+      "source_frame": 372,
+      "horizon_s": 5.14999999999999,
+      "field": "ego_station",
+      "absolute_error": 3.794130773114375,
+      "bound": 2.159999999999996
+    },
+    {
+      "index": 102,
+      "source_frame": 372,
+      "horizon_s": 5.14999999999999,
+      "field": "ego_speed",
+      "absolute_error": 1.7602871178626023,
+      "bound": 1.2
+    },
+    {
+      "index": 102,
+      "source_frame": 372,
+      "horizon_s": 5.14999999999999,
+      "field": "actor_speed",
+      "absolute_error": 0.49438090366171217,
+      "bound": 0.2014999999999999
+    },
+    {
+      "index": 103,
+      "source_frame": 372,
+      "horizon_s": 5.1999999999999895,
+      "field": "ego_station",
+      "absolute_error": 3.8822320777927644,
+      "bound": 2.179999999999996
+    },
+    {
+      "index": 103,
+      "source_frame": 372,
+      "horizon_s": 5.1999999999999895,
+      "field": "ego_speed",
+      "absolute_error": 1.7638885956682797,
+      "bound": 1.2
+    },
+    {
+      "index": 103,
+      "source_frame": 372,
+      "horizon_s": 5.1999999999999895,
+      "field": "actor_speed",
+      "absolute_error": 0.5040432000960191,
+      "bound": 0.2019999999999999
+    },
+    {
+      "index": 104,
+      "source_frame": 372,
+      "horizon_s": 5.249999999999989,
+      "field": "ego_station",
+      "absolute_error": 3.970491766837654,
+      "bound": 2.1999999999999957
+    },
+    {
+      "index": 104,
+      "source_frame": 372,
+      "horizon_s": 5.249999999999989,
+      "field": "ego_speed",
+      "absolute_error": 1.765494166652676,
+      "bound": 1.2
+    },
+    {
+      "index": 104,
+      "source_frame": 372,
+      "horizon_s": 5.249999999999989,
+      "field": "actor_speed",
+      "absolute_error": 0.5141475280059078,
+      "bound": 0.2024999999999999
+    },
+    {
+      "index": 105,
+      "source_frame": 372,
+      "horizon_s": 5.299999999999989,
+      "field": "ego_station",
+      "absolute_error": 4.058778920697591,
+      "bound": 2.2199999999999958
+    },
+    {
+      "index": 105,
+      "source_frame": 372,
+      "horizon_s": 5.299999999999989,
+      "field": "ego_speed",
+      "absolute_error": 1.7671008103733419,
+      "bound": 1.2
+    },
+    {
+      "index": 105,
+      "source_frame": 372,
+      "horizon_s": 5.299999999999989,
+      "field": "actor_speed",
+      "absolute_error": 0.5253873817197485,
+      "bound": 0.2029999999999999
+    },
+    {
+      "index": 106,
+      "source_frame": 372,
+      "horizon_s": 5.349999999999989,
+      "field": "ego_station",
+      "absolute_error": 4.147070597749064,
+      "bound": 2.2399999999999958
+    },
+    {
+      "index": 106,
+      "source_frame": 372,
+      "horizon_s": 5.349999999999989,
+      "field": "ego_speed",
+      "absolute_error": 1.7634978293747494,
+      "bound": 1.2
+    },
+    {
+      "index": 106,
+      "source_frame": 372,
+      "horizon_s": 5.349999999999989,
+      "field": "actor_speed",
+      "absolute_error": 0.5324391449860073,
+      "bound": 0.20349999999999988
+    },
+    {
+      "index": 107,
+      "source_frame": 372,
+      "horizon_s": 5.399999999999989,
+      "field": "ego_station",
+      "absolute_error": 4.235180032273092,
+      "bound": 2.259999999999996
+    },
+    {
+      "index": 107,
+      "source_frame": 372,
+      "horizon_s": 5.399999999999989,
+      "field": "ego_speed",
+      "absolute_error": 1.7596041167113992,
+      "bound": 1.2
+    },
+    {
+      "index": 107,
+      "source_frame": 372,
+      "horizon_s": 5.399999999999989,
+      "field": "actor_speed",
+      "absolute_error": 0.5408638120189515,
+      "bound": 0.20399999999999988
+    },
+    {
+      "index": 108,
+      "source_frame": 372,
+      "horizon_s": 5.449999999999989,
+      "field": "ego_station",
+      "absolute_error": 4.323081491923858,
+      "bound": 2.279999999999996
+    },
+    {
+      "index": 108,
+      "source_frame": 372,
+      "horizon_s": 5.449999999999989,
+      "field": "ego_speed",
+      "absolute_error": 1.7555841307198188,
+      "bound": 1.2
+    },
+    {
+      "index": 108,
+      "source_frame": 372,
+      "horizon_s": 5.449999999999989,
+      "field": "actor_speed",
+      "absolute_error": 0.5513145555259671,
+      "bound": 0.20449999999999988
+    },
+    {
+      "index": 109,
+      "source_frame": 372,
+      "horizon_s": 5.4999999999999885,
+      "field": "ego_station",
+      "absolute_error": 4.410923389486072,
+      "bound": 2.2999999999999954
+    },
+    {
+      "index": 109,
+      "source_frame": 372,
+      "horizon_s": 5.4999999999999885,
+      "field": "ego_speed",
+      "absolute_error": 1.7567712860141498,
+      "bound": 1.2
+    },
+    {
+      "index": 109,
+      "source_frame": 372,
+      "horizon_s": 5.4999999999999885,
+      "field": "actor_speed",
+      "absolute_error": 0.559720892196518,
+      "bound": 0.20499999999999988
+    },
+    {
+      "index": 110,
+      "source_frame": 372,
+      "horizon_s": 5.549999999999988,
+      "field": "ego_station",
+      "absolute_error": 4.4988255678997575,
+      "bound": 2.3199999999999954
+    },
+    {
+      "index": 110,
+      "source_frame": 372,
+      "horizon_s": 5.549999999999988,
+      "field": "ego_speed",
+      "absolute_error": 1.7583760422632322,
+      "bound": 1.2
+    },
+    {
+      "index": 110,
+      "source_frame": 372,
+      "horizon_s": 5.549999999999988,
+      "field": "actor_speed",
+      "absolute_error": 0.5680225529473635,
+      "bound": 0.20549999999999988
+    },
+    {
+      "index": 111,
+      "source_frame": 372,
+      "horizon_s": 5.599999999999988,
+      "field": "ego_station",
+      "absolute_error": 4.586812165053743,
+      "bound": 2.3399999999999954
+    },
+    {
+      "index": 111,
+      "source_frame": 372,
+      "horizon_s": 5.599999999999988,
+      "field": "ego_speed",
+      "absolute_error": 1.7599804807068988,
+      "bound": 1.2
+    },
+    {
+      "index": 111,
+      "source_frame": 372,
+      "horizon_s": 5.599999999999988,
+      "field": "actor_speed",
+      "absolute_error": 0.5792687550552404,
+      "bound": 0.20599999999999988
+    },
+    {
+      "index": 112,
+      "source_frame": 372,
+      "horizon_s": 5.649999999999988,
+      "field": "ego_station",
+      "absolute_error": 4.674891833204015,
+      "bound": 2.3599999999999954
+    },
+    {
+      "index": 112,
+      "source_frame": 372,
+      "horizon_s": 5.649999999999988,
+      "field": "ego_speed",
+      "absolute_error": 1.76158479983871,
+      "bound": 1.2
+    },
+    {
+      "index": 112,
+      "source_frame": 372,
+      "horizon_s": 5.649999999999988,
+      "field": "actor_speed",
+      "absolute_error": 0.5885862246699585,
+      "bound": 0.20649999999999988
+    },
+    {
+      "index": 113,
+      "source_frame": 372,
+      "horizon_s": 5.699999999999988,
+      "field": "ego_station",
+      "absolute_error": 4.763014242022223,
+      "bound": 2.3799999999999955
+    },
+    {
+      "index": 113,
+      "source_frame": 372,
+      "horizon_s": 5.699999999999988,
+      "field": "ego_speed",
+      "absolute_error": 1.7631879269328161,
+      "bound": 1.2
+    },
+    {
+      "index": 113,
+      "source_frame": 372,
+      "horizon_s": 5.699999999999988,
+      "field": "actor_speed",
+      "absolute_error": 0.5975506247811024,
+      "bound": 0.20699999999999988
+    },
+    {
+      "index": 114,
+      "source_frame": 372,
+      "horizon_s": 5.749999999999988,
+      "field": "ego_station",
+      "absolute_error": 4.851249555877644,
+      "bound": 2.399999999999995
+    },
+    {
+      "index": 114,
+      "source_frame": 372,
+      "horizon_s": 5.749999999999988,
+      "field": "ego_speed",
+      "absolute_error": 1.7647916898097984,
+      "bound": 1.2
+    },
+    {
+      "index": 114,
+      "source_frame": 372,
+      "horizon_s": 5.749999999999988,
+      "field": "actor_speed",
+      "absolute_error": 0.6071843097825713,
+      "bound": 0.20749999999999988
+    },
+    {
+      "index": 115,
+      "source_frame": 372,
+      "horizon_s": 5.799999999999987,
+      "field": "ego_station",
+      "absolute_error": 4.939545865224034,
+      "bound": 2.419999999999995
+    },
+    {
+      "index": 115,
+      "source_frame": 372,
+      "horizon_s": 5.799999999999987,
+      "field": "ego_speed",
+      "absolute_error": 1.7663951347463485,
+      "bound": 1.2
+    },
+    {
+      "index": 115,
+      "source_frame": 372,
+      "horizon_s": 5.799999999999987,
+      "field": "actor_speed",
+      "absolute_error": 0.6164121205752622,
+      "bound": 0.20799999999999988
+    },
+    {
+      "index": 116,
+      "source_frame": 372,
+      "horizon_s": 5.849999999999987,
+      "field": "ego_station",
+      "absolute_error": 5.02794395068355,
+      "bound": 2.439999999999995
+    },
+    {
+      "index": 116,
+      "source_frame": 372,
+      "horizon_s": 5.849999999999987,
+      "field": "ego_speed",
+      "absolute_error": 1.7679977055300142,
+      "bound": 1.2
+    },
+    {
+      "index": 116,
+      "source_frame": 372,
+      "horizon_s": 5.849999999999987,
+      "field": "actor_speed",
+      "absolute_error": 0.6250565500032002,
+      "bound": 0.20849999999999985
+    },
+    {
+      "index": 117,
+      "source_frame": 372,
+      "horizon_s": 5.899999999999987,
+      "field": "ego_station",
+      "absolute_error": 5.116401028098949,
+      "bound": 2.459999999999995
+    },
+    {
+      "index": 117,
+      "source_frame": 372,
+      "horizon_s": 5.899999999999987,
+      "field": "ego_speed",
+      "absolute_error": 1.7695994815933886,
+      "bound": 1.2
+    },
+    {
+      "index": 117,
+      "source_frame": 372,
+      "horizon_s": 5.899999999999987,
+      "field": "actor_speed",
+      "absolute_error": 0.6333392210814859,
+      "bound": 0.20899999999999985
+    },
+    {
+      "index": 118,
+      "source_frame": 372,
+      "horizon_s": 5.949999999999987,
+      "field": "ego_station",
+      "absolute_error": 5.2049445819006905,
+      "bound": 2.479999999999995
+    },
+    {
+      "index": 118,
+      "source_frame": 372,
+      "horizon_s": 5.949999999999987,
+      "field": "ego_speed",
+      "absolute_error": 1.7712018138663979,
+      "bound": 1.2
+    },
+    {
+      "index": 118,
+      "source_frame": 372,
+      "horizon_s": 5.949999999999987,
+      "field": "actor_speed",
+      "absolute_error": 0.6415837248502472,
+      "bound": 0.20949999999999985
+    },
+    {
+      "index": 119,
+      "source_frame": 372,
+      "horizon_s": 5.999999999999987,
+      "field": "ego_station",
+      "absolute_error": 5.293561368526468,
+      "bound": 2.4999999999999947
+    },
+    {
+      "index": 119,
+      "source_frame": 372,
+      "horizon_s": 5.999999999999987,
+      "field": "ego_speed",
+      "absolute_error": 1.7728023978109722,
+      "bound": 1.2
+    },
+    {
+      "index": 119,
+      "source_frame": 372,
+      "horizon_s": 5.999999999999987,
+      "field": "actor_speed",
+      "absolute_error": 0.6514305273686514,
+      "bound": 0.20999999999999985
+    },
+    {
+      "index": 120,
+      "source_frame": 372,
+      "horizon_s": 6.0499999999999865,
+      "field": "ego_station",
+      "absolute_error": 5.382139483908134,
+      "bound": 2.5199999999999947
+    },
+    {
+      "index": 120,
+      "source_frame": 372,
+      "horizon_s": 6.0499999999999865,
+      "field": "ego_speed",
+      "absolute_error": 1.7691942510746683,
+      "bound": 1.2
+    },
+    {
+      "index": 120,
+      "source_frame": 372,
+      "horizon_s": 6.0499999999999865,
+      "field": "actor_station",
+      "absolute_error": 1.4204033201185666,
+      "bound": 1.3024999999999993
+    },
+    {
+      "index": 120,
+      "source_frame": 372,
+      "horizon_s": 6.0499999999999865,
+      "field": "actor_speed",
+      "absolute_error": 0.6582560921039144,
+      "bound": 0.21049999999999985
+    },
+    {
+      "index": 121,
+      "source_frame": 372,
+      "horizon_s": 6.099999999999986,
+      "field": "ego_station",
+      "absolute_error": 5.470527161964128,
+      "bound": 2.5399999999999947
+    },
+    {
+      "index": 121,
+      "source_frame": 372,
+      "horizon_s": 6.099999999999986,
+      "field": "ego_speed",
+      "absolute_error": 1.7654553528333805,
+      "bound": 1.2
+    },
+    {
+      "index": 121,
+      "source_frame": 372,
+      "horizon_s": 6.099999999999986,
+      "field": "actor_speed",
+      "absolute_error": 0.6677375523083384,
+      "bound": 0.21099999999999985
+    },
+    {
+      "index": 122,
+      "source_frame": 372,
+      "horizon_s": 6.149999999999986,
+      "field": "ego_station",
+      "absolute_error": 5.558743605103075,
+      "bound": 2.5599999999999947
+    },
+    {
+      "index": 122,
+      "source_frame": 372,
+      "horizon_s": 6.149999999999986,
+      "field": "ego_speed",
+      "absolute_error": 1.7616062081242898,
+      "bound": 1.2
+    },
+    {
+      "index": 122,
+      "source_frame": 372,
+      "horizon_s": 6.149999999999986,
+      "field": "actor_speed",
+      "absolute_error": 0.6770936259346376,
+      "bound": 0.21149999999999985
+    },
+    {
+      "index": 123,
+      "source_frame": 372,
+      "horizon_s": 6.199999999999986,
+      "field": "ego_station",
+      "absolute_error": 5.646852917460933,
+      "bound": 2.5799999999999947
+    },
+    {
+      "index": 123,
+      "source_frame": 372,
+      "horizon_s": 6.199999999999986,
+      "field": "ego_speed",
+      "absolute_error": 1.762965754363309,
+      "bound": 1.2
+    },
+    {
+      "index": 123,
+      "source_frame": 372,
+      "horizon_s": 6.199999999999986,
+      "field": "actor_speed",
+      "absolute_error": 0.6847554794124111,
+      "bound": 0.21199999999999986
+    },
+    {
+      "index": 124,
+      "source_frame": 372,
+      "horizon_s": 6.249999999999986,
+      "field": "ego_station",
+      "absolute_error": 5.735066920603344,
+      "bound": 2.5999999999999948
+    },
+    {
+      "index": 124,
+      "source_frame": 372,
+      "horizon_s": 6.249999999999986,
+      "field": "ego_speed",
+      "absolute_error": 1.7645642322668937,
+      "bound": 1.2
+    },
+    {
+      "index": 124,
+      "source_frame": 372,
+      "horizon_s": 6.249999999999986,
+      "field": "actor_speed",
+      "absolute_error": 0.6969720114274738,
+      "bound": 0.21249999999999986
+    },
+    {
+      "index": 125,
+      "source_frame": 372,
+      "horizon_s": 6.299999999999986,
+      "field": "ego_station",
+      "absolute_error": 5.823368735443125,
+      "bound": 2.6199999999999943
+    },
+    {
+      "index": 125,
+      "source_frame": 372,
+      "horizon_s": 6.299999999999986,
+      "field": "ego_speed",
+      "absolute_error": 1.7661619949143184,
+      "bound": 1.2
+    },
+    {
+      "index": 125,
+      "source_frame": 372,
+      "horizon_s": 6.299999999999986,
+      "field": "actor_speed",
+      "absolute_error": 0.7072983784562732,
+      "bound": 0.21299999999999986
+    },
+    {
+      "index": 126,
+      "source_frame": 372,
+      "horizon_s": 6.349999999999985,
+      "field": "ego_station",
+      "absolute_error": 5.911729143714183,
+      "bound": 2.6399999999999944
+    },
+    {
+      "index": 126,
+      "source_frame": 372,
+      "horizon_s": 6.349999999999985,
+      "field": "ego_speed",
+      "absolute_error": 1.7677593999602728,
+      "bound": 1.2
+    },
+    {
+      "index": 126,
+      "source_frame": 372,
+      "horizon_s": 6.349999999999985,
+      "field": "actor_speed",
+      "absolute_error": 0.7154392700217951,
+      "bound": 0.21349999999999986
+    },
+    {
+      "index": 127,
+      "source_frame": 372,
+      "horizon_s": 6.399999999999985,
+      "field": "ego_station",
+      "absolute_error": 6.000135970174995,
+      "bound": 2.6599999999999944
+    },
+    {
+      "index": 127,
+      "source_frame": 372,
+      "horizon_s": 6.399999999999985,
+      "field": "ego_speed",
+      "absolute_error": 1.7693572818163537,
+      "bound": 1.2
+    },
+    {
+      "index": 127,
+      "source_frame": 372,
+      "horizon_s": 6.399999999999985,
+      "field": "actor_speed",
+      "absolute_error": 0.7245301503304784,
+      "bound": 0.21399999999999986
+    },
+    {
+      "index": 128,
+      "source_frame": 372,
+      "horizon_s": 6.449999999999985,
+      "field": "ego_station",
+      "absolute_error": 6.088659654419189,
+      "bound": 2.6799999999999944
+    },
+    {
+      "index": 128,
+      "source_frame": 372,
+      "horizon_s": 6.449999999999985,
+      "field": "ego_speed",
+      "absolute_error": 1.7709540908156498,
+      "bound": 1.2
+    },
+    {
+      "index": 128,
+      "source_frame": 372,
+      "horizon_s": 6.449999999999985,
+      "field": "actor_station",
+      "absolute_error": 1.3545807478877236,
+      "bound": 1.3224999999999993
+    },
+    {
+      "index": 128,
+      "source_frame": 372,
+      "horizon_s": 6.449999999999985,
+      "field": "actor_speed",
+      "absolute_error": 0.7338827344893843,
+      "bound": 0.21449999999999986
+    },
+    {
+      "index": 129,
+      "source_frame": 372,
+      "horizon_s": 6.499999999999985,
+      "field": "ego_station",
+      "absolute_error": 6.177279942354858,
+      "bound": 2.6999999999999944
+    },
+    {
+      "index": 129,
+      "source_frame": 372,
+      "horizon_s": 6.499999999999985,
+      "field": "ego_speed",
+      "absolute_error": 1.7725509792969563,
+      "bound": 1.2
+    },
+    {
+      "index": 129,
+      "source_frame": 372,
+      "horizon_s": 6.499999999999985,
+      "field": "actor_speed",
+      "absolute_error": 0.7412938317398705,
+      "bound": 0.21499999999999986
+    },
+    {
+      "index": 130,
+      "source_frame": 372,
+      "horizon_s": 6.549999999999985,
+      "field": "ego_station",
+      "absolute_error": 6.2659571854759974,
+      "bound": 2.719999999999994
+    },
+    {
+      "index": 130,
+      "source_frame": 372,
+      "horizon_s": 6.549999999999985,
+      "field": "ego_speed",
+      "absolute_error": 1.774147589521955,
+      "bound": 1.2
+    },
+    {
+      "index": 130,
+      "source_frame": 372,
+      "horizon_s": 6.549999999999985,
+      "field": "actor_station",
+      "absolute_error": 1.4003541095359537,
+      "bound": 1.3274999999999992
+    },
+    {
+      "index": 130,
+      "source_frame": 372,
+      "horizon_s": 6.549999999999985,
+      "field": "actor_speed",
+      "absolute_error": 0.7505528621203492,
+      "bound": 0.21549999999999986
+    },
+    {
+      "index": 131,
+      "source_frame": 372,
+      "horizon_s": 6.5999999999999845,
+      "field": "ego_station",
+      "absolute_error": 6.354718847481138,
+      "bound": 2.739999999999994
+    },
+    {
+      "index": 131,
+      "source_frame": 372,
+      "horizon_s": 6.5999999999999845,
+      "field": "ego_speed",
+      "absolute_error": 1.7757430872741846,
+      "bound": 1.2
+    },
+    {
+      "index": 131,
+      "source_frame": 372,
+      "horizon_s": 6.5999999999999845,
+      "field": "actor_speed",
+      "absolute_error": 0.7592605954119813,
+      "bound": 0.21599999999999986
+    },
+    {
+      "index": 132,
+      "source_frame": 372,
+      "horizon_s": 6.649999999999984,
+      "field": "ego_station",
+      "absolute_error": 6.443573580392979,
+      "bound": 2.759999999999994
+    },
+    {
+      "index": 132,
+      "source_frame": 372,
+      "horizon_s": 6.649999999999984,
+      "field": "ego_speed",
+      "absolute_error": 1.7773385849149097,
+      "bound": 1.2
+    },
+    {
+      "index": 132,
+      "source_frame": 372,
+      "horizon_s": 6.649999999999984,
+      "field": "actor_speed",
+      "absolute_error": 0.7674722285360609,
+      "bound": 0.21649999999999986
+    },
+    {
+      "index": 133,
+      "source_frame": 372,
+      "horizon_s": 6.699999999999984,
+      "field": "ego_station",
+      "absolute_error": 6.53248323768014,
+      "bound": 2.779999999999994
+    },
+    {
+      "index": 133,
+      "source_frame": 372,
+      "horizon_s": 6.699999999999984,
+      "field": "ego_speed",
+      "absolute_error": 1.7789336057742284,
+      "bound": 1.2
+    },
+    {
+      "index": 133,
+      "source_frame": 372,
+      "horizon_s": 6.699999999999984,
+      "field": "actor_station",
+      "absolute_error": 1.593555387010042,
+      "bound": 1.3349999999999993
+    },
+    {
+      "index": 133,
+      "source_frame": 372,
+      "horizon_s": 6.699999999999984,
+      "field": "actor_speed",
+      "absolute_error": 0.7753363661354973,
+      "bound": 0.21699999999999983
+    },
+    {
+      "index": 134,
+      "source_frame": 372,
+      "horizon_s": 6.749999999999984,
+      "field": "ego_station",
+      "absolute_error": 6.621482877446397,
+      "bound": 2.799999999999994
+    },
+    {
+      "index": 134,
+      "source_frame": 372,
+      "horizon_s": 6.749999999999984,
+      "field": "ego_speed",
+      "absolute_error": 1.780528268977168,
+      "bound": 1.2
+    },
+    {
+      "index": 134,
+      "source_frame": 372,
+      "horizon_s": 6.749999999999984,
+      "field": "actor_speed",
+      "absolute_error": 0.7827512857313037,
+      "bound": 0.21749999999999983
+    },
+    {
+      "index": 135,
+      "source_frame": 372,
+      "horizon_s": 6.799999999999984,
+      "field": "ego_station",
+      "absolute_error": 6.710570997231514,
+      "bound": 2.8199999999999936
+    },
+    {
+      "index": 135,
+      "source_frame": 372,
+      "horizon_s": 6.799999999999984,
+      "field": "ego_speed",
+      "absolute_error": 1.7821229322084076,
+      "bound": 1.2
+    },
+    {
+      "index": 135,
+      "source_frame": 372,
+      "horizon_s": 6.799999999999984,
+      "field": "actor_station",
+      "absolute_error": 1.3888958377229983,
+      "bound": 1.3399999999999992
+    },
+    {
+      "index": 135,
+      "source_frame": 372,
+      "horizon_s": 6.799999999999984,
+      "field": "actor_speed",
+      "absolute_error": 0.7946868525596775,
+      "bound": 0.21799999999999983
+    },
+    {
+      "index": 136,
+      "source_frame": 372,
+      "horizon_s": 6.849999999999984,
+      "field": "ego_station",
+      "absolute_error": 6.7995899249387435,
+      "bound": 2.8399999999999936
+    },
+    {
+      "index": 136,
+      "source_frame": 372,
+      "horizon_s": 6.849999999999984,
+      "field": "ego_speed",
+      "absolute_error": 1.778508308374132,
+      "bound": 1.2
+    },
+    {
+      "index": 136,
+      "source_frame": 372,
+      "horizon_s": 6.849999999999984,
+      "field": "actor_station",
+      "absolute_error": 1.786498541898652,
+      "bound": 1.3424999999999991
+    },
+    {
+      "index": 136,
+      "source_frame": 372,
+      "horizon_s": 6.849999999999984,
+      "field": "actor_speed",
+      "absolute_error": 0.8027100932225206,
+      "bound": 0.21849999999999983
+    },
+    {
+      "index": 137,
+      "source_frame": 372,
+      "horizon_s": 6.8999999999999835,
+      "field": "ego_station",
+      "absolute_error": 6.888447115221595,
+      "bound": 2.8599999999999937
+    },
+    {
+      "index": 137,
+      "source_frame": 372,
+      "horizon_s": 6.8999999999999835,
+      "field": "ego_speed",
+      "absolute_error": 1.7747308856367248,
+      "bound": 1.2
+    },
+    {
+      "index": 137,
+      "source_frame": 372,
+      "horizon_s": 6.8999999999999835,
+      "field": "actor_station",
+      "absolute_error": 1.850680224336429,
+      "bound": 1.3449999999999993
+    },
+    {
+      "index": 137,
+      "source_frame": 372,
+      "horizon_s": 6.8999999999999835,
+      "field": "actor_speed",
+      "absolute_error": 0.8107956900273328,
+      "bound": 0.21899999999999983
+    },
+    {
+      "index": 138,
+      "source_frame": 372,
+      "horizon_s": 6.949999999999983,
+      "field": "ego_station",
+      "absolute_error": 6.977089435614971,
+      "bound": 2.8799999999999937
+    },
+    {
+      "index": 138,
+      "source_frame": 372,
+      "horizon_s": 6.949999999999983,
+      "field": "ego_speed",
+      "absolute_error": 1.7708411518041123,
+      "bound": 1.2
+    },
+    {
+      "index": 138,
+      "source_frame": 372,
+      "horizon_s": 6.949999999999983,
+      "field": "actor_station",
+      "absolute_error": 1.5815610582230875,
+      "bound": 1.3474999999999993
+    },
+    {
+      "index": 138,
+      "source_frame": 372,
+      "horizon_s": 6.949999999999983,
+      "field": "actor_speed",
+      "absolute_error": 0.8212218483871592,
+      "bound": 0.21949999999999983
+    },
+    {
+      "index": 139,
+      "source_frame": 372,
+      "horizon_s": 6.999999999999983,
+      "field": "ego_station",
+      "absolute_error": 7.065661061173216,
+      "bound": 2.8999999999999937
+    },
+    {
+      "index": 139,
+      "source_frame": 372,
+      "horizon_s": 6.999999999999983,
+      "field": "ego_speed",
+      "absolute_error": 1.7721589153313184,
+      "bound": 1.2
+    },
+    {
+      "index": 139,
+      "source_frame": 372,
+      "horizon_s": 6.999999999999983,
+      "field": "actor_station",
+      "absolute_error": 1.9789852546409747,
+      "bound": 1.3499999999999992
+    },
+    {
+      "index": 139,
+      "source_frame": 372,
+      "horizon_s": 6.999999999999983,
+      "field": "actor_speed",
+      "absolute_error": 0.8287845015221595,
+      "bound": 0.2199999999999998
+    },
+    {
+      "index": 140,
+      "source_frame": 372,
+      "horizon_s": 7.049999999999983,
+      "field": "ego_station",
+      "absolute_error": 7.154173458716059,
+      "bound": 2.9199999999999933
+    },
+    {
+      "index": 140,
+      "source_frame": 372,
+      "horizon_s": 7.049999999999983,
+      "field": "ego_speed",
+      "absolute_error": 1.7694437360628967,
+      "bound": 1.2
+    },
+    {
+      "index": 140,
+      "source_frame": 372,
+      "horizon_s": 7.049999999999983,
+      "field": "actor_station",
+      "absolute_error": 1.3765234638656239,
+      "bound": 1.3524999999999991
+    },
+    {
+      "index": 140,
+      "source_frame": 372,
+      "horizon_s": 7.049999999999983,
+      "field": "actor_speed",
+      "absolute_error": 0.8348466558594305,
+      "bound": 0.2204999999999998
+    },
+    {
+      "index": 141,
+      "source_frame": 372,
+      "horizon_s": 7.099999999999983,
+      "field": "ego_station",
+      "absolute_error": 7.2425118964033,
+      "bound": 2.9399999999999933
+    },
+    {
+      "index": 141,
+      "source_frame": 372,
+      "horizon_s": 7.099999999999983,
+      "field": "ego_speed",
+      "absolute_error": 1.7651633071429957,
+      "bound": 1.2
+    },
+    {
+      "index": 141,
+      "source_frame": 372,
+      "horizon_s": 7.099999999999983,
+      "field": "actor_station",
+      "absolute_error": 1.7738977011013048,
+      "bound": 1.354999999999999
+    },
+    {
+      "index": 141,
+      "source_frame": 372,
+      "horizon_s": 7.099999999999983,
+      "field": "actor_speed",
+      "absolute_error": 0.8470254403683883,
+      "bound": 0.2209999999999998
+    },
+    {
+      "index": 142,
+      "source_frame": 372,
+      "horizon_s": 7.149999999999983,
+      "field": "ego_station",
+      "absolute_error": 7.3306748868434966,
+      "bound": 2.9599999999999933
+    },
+    {
+      "index": 142,
+      "source_frame": 372,
+      "horizon_s": 7.149999999999983,
+      "field": "ego_speed",
+      "absolute_error": 1.7641398950295981,
+      "bound": 1.2
+    },
+    {
+      "index": 142,
+      "source_frame": 372,
+      "horizon_s": 7.149999999999983,
+      "field": "actor_station",
+      "absolute_error": 1.5462445669400608,
+      "bound": 1.357499999999999
+    },
+    {
+      "index": 142,
+      "source_frame": 372,
+      "horizon_s": 7.149999999999983,
+      "field": "actor_speed",
+      "absolute_error": 0.8522517873413422,
+      "bound": 0.2214999999999998
+    },
+    {
+      "index": 143,
+      "source_frame": 372,
+      "horizon_s": 7.199999999999982,
+      "field": "ego_station",
+      "absolute_error": 7.418850065048844,
+      "bound": 2.9799999999999933
+    },
+    {
+      "index": 143,
+      "source_frame": 372,
+      "horizon_s": 7.199999999999982,
+      "field": "ego_speed",
+      "absolute_error": 1.7639968365859717,
+      "bound": 1.2
+    },
+    {
+      "index": 143,
+      "source_frame": 372,
+      "horizon_s": 7.199999999999982,
+      "field": "actor_station",
+      "absolute_error": 1.5685918952783027,
+      "bound": 1.3599999999999992
+    },
+    {
+      "index": 143,
+      "source_frame": 372,
+      "horizon_s": 7.199999999999982,
+      "field": "actor_speed",
+      "absolute_error": 0.859767159220068,
+      "bound": 0.2219999999999998
+    },
+    {
+      "index": 144,
+      "source_frame": 372,
+      "horizon_s": 7.249999999999982,
+      "field": "ego_station",
+      "absolute_error": 7.507114521869823,
+      "bound": 2.9999999999999933
+    },
+    {
+      "index": 144,
+      "source_frame": 372,
+      "horizon_s": 7.249999999999982,
+      "field": "ego_speed",
+      "absolute_error": 1.7653871931976415,
+      "bound": 1.2
+    },
+    {
+      "index": 144,
+      "source_frame": 372,
+      "horizon_s": 7.249999999999982,
+      "field": "actor_station",
+      "absolute_error": 1.965880394726753,
+      "bound": 1.3624999999999992
+    },
+    {
+      "index": 144,
+      "source_frame": 372,
+      "horizon_s": 7.249999999999982,
+      "field": "actor_speed",
+      "absolute_error": 0.870278112178493,
+      "bound": 0.2224999999999998
+    },
+    {
+      "index": 145,
+      "source_frame": 372,
+      "horizon_s": 7.299999999999982,
+      "field": "ego_station",
+      "absolute_error": 7.595426307429875,
+      "bound": 3.019999999999993
+    },
+    {
+      "index": 145,
+      "source_frame": 372,
+      "horizon_s": 7.299999999999982,
+      "field": "ego_speed",
+      "absolute_error": 1.7669196320252318,
+      "bound": 1.2
+    },
+    {
+      "index": 145,
+      "source_frame": 372,
+      "horizon_s": 7.299999999999982,
+      "field": "actor_station",
+      "absolute_error": 2.363066063115582,
+      "bound": 1.364999999999999
+    },
+    {
+      "index": 145,
+      "source_frame": 372,
+      "horizon_s": 7.299999999999982,
+      "field": "actor_speed",
+      "absolute_error": 0.8805094147055614,
+      "bound": 0.2229999999999998
+    },
+    {
+      "index": 146,
+      "source_frame": 372,
+      "horizon_s": 7.349999999999982,
+      "field": "ego_station",
+      "absolute_error": 7.683844142648411,
+      "bound": 3.039999999999993
+    },
+    {
+      "index": 146,
+      "source_frame": 372,
+      "horizon_s": 7.349999999999982,
+      "field": "ego_speed",
+      "absolute_error": 1.768507858045644,
+      "bound": 1.2
+    },
+    {
+      "index": 146,
+      "source_frame": 372,
+      "horizon_s": 7.349999999999982,
+      "field": "actor_station",
+      "absolute_error": 1.7603738147083163,
+      "bound": 1.367499999999999
+    },
+    {
+      "index": 146,
+      "source_frame": 372,
+      "horizon_s": 7.349999999999982,
+      "field": "actor_speed",
+      "absolute_error": 0.8868899384608211,
+      "bound": 0.2234999999999998
+    },
+    {
+      "index": 147,
+      "source_frame": 372,
+      "horizon_s": 7.399999999999982,
+      "field": "ego_station",
+      "absolute_error": 7.772295523293224,
+      "bound": 3.059999999999993
+    },
+    {
+      "index": 147,
+      "source_frame": 372,
+      "horizon_s": 7.399999999999982,
+      "field": "ego_speed",
+      "absolute_error": 1.7688124027784617,
+      "bound": 1.2
+    },
+    {
+      "index": 147,
+      "source_frame": 372,
+      "horizon_s": 7.399999999999982,
+      "field": "actor_station",
+      "absolute_error": 2.1575490404622997,
+      "bound": 1.3699999999999992
+    },
+    {
+      "index": 147,
+      "source_frame": 372,
+      "horizon_s": 7.399999999999982,
+      "field": "actor_speed",
+      "absolute_error": 0.8960873688520739,
+      "bound": 0.2239999999999998
+    },
+    {
+      "index": 148,
+      "source_frame": 372,
+      "horizon_s": 7.4499999999999815,
+      "field": "ego_station",
+      "absolute_error": 7.8605806256911706,
+      "bound": 3.079999999999993
+    },
+    {
+      "index": 148,
+      "source_frame": 372,
+      "horizon_s": 7.4499999999999815,
+      "field": "ego_speed",
+      "absolute_error": 1.7649184810057994,
+      "bound": 1.2
+    },
+    {
+      "index": 148,
+      "source_frame": 372,
+      "horizon_s": 7.4499999999999815,
+      "field": "actor_station",
+      "absolute_error": 2.3046136860810407,
+      "bound": 1.3724999999999992
+    },
+    {
+      "index": 148,
+      "source_frame": 372,
+      "horizon_s": 7.4499999999999815,
+      "field": "actor_speed",
+      "absolute_error": 0.9046882211027887,
+      "bound": 0.2244999999999998
+    },
+    {
+      "index": 149,
+      "source_frame": 372,
+      "horizon_s": 7.499999999999981,
+      "field": "ego_station",
+      "absolute_error": 7.948682591148213,
+      "bound": 3.099999999999993
+    },
+    {
+      "index": 149,
+      "source_frame": 372,
+      "horizon_s": 7.499999999999981,
+      "field": "ego_speed",
+      "absolute_error": 1.7609743076418694,
+      "bound": 1.2
+    },
+    {
+      "index": 149,
+      "source_frame": 372,
+      "horizon_s": 7.499999999999981,
+      "field": "actor_station",
+      "absolute_error": 1.9517584749354455,
+      "bound": 1.3749999999999991
+    },
+    {
+      "index": 149,
+      "source_frame": 372,
+      "horizon_s": 7.499999999999981,
+      "field": "actor_speed",
+      "absolute_error": 0.9128073656438769,
+      "bound": 0.2249999999999998
+    },
+    {
+      "index": 150,
+      "source_frame": 372,
+      "horizon_s": 7.549999999999981,
+      "field": "ego_station",
+      "absolute_error": 8.036688492026485,
+      "bound": 3.1199999999999926
+    },
+    {
+      "index": 150,
+      "source_frame": 372,
+      "horizon_s": 7.549999999999981,
+      "field": "ego_speed",
+      "absolute_error": 1.7606048437437414,
+      "bound": 1.2
+    },
+    {
+      "index": 150,
+      "source_frame": 372,
+      "horizon_s": 7.549999999999981,
+      "field": "actor_station",
+      "absolute_error": 2.348823942186698,
+      "bound": 1.377499999999999
+    },
+    {
+      "index": 150,
+      "source_frame": 372,
+      "horizon_s": 7.549999999999981,
+      "field": "actor_speed",
+      "absolute_error": 0.9203725690598734,
+      "bound": 0.2254999999999998
+    },
+    {
+      "index": 151,
+      "source_frame": 372,
+      "horizon_s": 7.599999999999981,
+      "field": "ego_station",
+      "absolute_error": 8.124758500480368,
+      "bound": 3.1399999999999926
+    },
+    {
+      "index": 151,
+      "source_frame": 372,
+      "horizon_s": 7.599999999999981,
+      "field": "ego_speed",
+      "absolute_error": 1.7617182870763175,
+      "bound": 1.2
+    },
+    {
+      "index": 151,
+      "source_frame": 372,
+      "horizon_s": 7.599999999999981,
+      "field": "actor_station",
+      "absolute_error": 2.4124855050558836,
+      "bound": 1.379999999999999
+    },
+    {
+      "index": 151,
+      "source_frame": 372,
+      "horizon_s": 7.599999999999981,
+      "field": "actor_speed",
+      "absolute_error": 0.9275026216320317,
+      "bound": 0.2259999999999998
+    },
+    {
+      "index": 152,
+      "source_frame": 372,
+      "horizon_s": 7.649999999999981,
+      "field": "ego_station",
+      "absolute_error": 8.212881934816266,
+      "bound": 3.1599999999999926
+    },
+    {
+      "index": 152,
+      "source_frame": 372,
+      "horizon_s": 7.649999999999981,
+      "field": "ego_speed",
+      "absolute_error": 1.7631734827145058,
+      "bound": 1.2
+    },
+    {
+      "index": 152,
+      "source_frame": 372,
+      "horizon_s": 7.649999999999981,
+      "field": "actor_station",
+      "absolute_error": 2.14287813698877,
+      "bound": 1.382499999999999
+    },
+    {
+      "index": 152,
+      "source_frame": 372,
+      "horizon_s": 7.649999999999981,
+      "field": "actor_speed",
+      "absolute_error": 0.9343246101784315,
+      "bound": 0.2264999999999998
+    },
+    {
+      "index": 153,
+      "source_frame": 372,
+      "horizon_s": 7.699999999999981,
+      "field": "ego_station",
+      "absolute_error": 8.301090846149862,
+      "bound": 3.1799999999999926
+    },
+    {
+      "index": 153,
+      "source_frame": 372,
+      "horizon_s": 7.699999999999981,
+      "field": "ego_speed",
+      "absolute_error": 1.7647404908105715,
+      "bound": 1.2
+    },
+    {
+      "index": 153,
+      "source_frame": 372,
+      "horizon_s": 7.699999999999981,
+      "field": "actor_station",
+      "absolute_error": 2.5398029132538795,
+      "bound": 1.3849999999999991
+    },
+    {
+      "index": 153,
+      "source_frame": 372,
+      "horizon_s": 7.699999999999981,
+      "field": "actor_speed",
+      "absolute_error": 0.9407678563240811,
+      "bound": 0.2269999999999998
+    },
+    {
+      "index": 154,
+      "source_frame": 372,
+      "horizon_s": 7.7499999999999805,
+      "field": "ego_station",
+      "absolute_error": 8.38941035143722,
+      "bound": 3.1999999999999926
+    },
+    {
+      "index": 154,
+      "source_frame": 372,
+      "horizon_s": 7.7499999999999805,
+      "field": "ego_speed",
+      "absolute_error": 1.7663301472499606,
+      "bound": 1.2
+    },
+    {
+      "index": 154,
+      "source_frame": 372,
+      "horizon_s": 7.7499999999999805,
+      "field": "actor_station",
+      "absolute_error": 2.31170762006775,
+      "bound": 1.387499999999999
+    },
+    {
+      "index": 154,
+      "source_frame": 372,
+      "horizon_s": 7.7499999999999805,
+      "field": "actor_speed",
+      "absolute_error": 0.9490732880745467,
+      "bound": 0.2274999999999998
+    },
+    {
+      "index": 155,
+      "source_frame": 372,
+      "horizon_s": 7.79999999999998,
+      "field": "ego_station",
+      "absolute_error": 8.477771099160123,
+      "bound": 3.219999999999992
+    },
+    {
+      "index": 155,
+      "source_frame": 372,
+      "horizon_s": 7.79999999999998,
+      "field": "ego_speed",
+      "absolute_error": 1.767921897832128,
+      "bound": 1.2
+    },
+    {
+      "index": 155,
+      "source_frame": 372,
+      "horizon_s": 7.79999999999998,
+      "field": "actor_station",
+      "absolute_error": 2.333619933097566,
+      "bound": 1.389999999999999
+    },
+    {
+      "index": 155,
+      "source_frame": 372,
+      "horizon_s": 7.79999999999998,
+      "field": "actor_speed",
+      "absolute_error": 0.9599552209992677,
+      "bound": 0.22799999999999981
+    },
+    {
+      "index": 156,
+      "source_frame": 372,
+      "horizon_s": 7.84999999999998,
+      "field": "ego_station",
+      "absolute_error": 8.566052800432828,
+      "bound": 3.239999999999992
+    },
+    {
+      "index": 156,
+      "source_frame": 372,
+      "horizon_s": 7.84999999999998,
+      "field": "ego_speed",
+      "absolute_error": 1.7627616755638513,
+      "bound": 1.2
+    },
+    {
+      "index": 156,
+      "source_frame": 372,
+      "horizon_s": 7.84999999999998,
+      "field": "actor_station",
+      "absolute_error": 2.7304750949574554,
+      "bound": 1.392499999999999
+    },
+    {
+      "index": 156,
+      "source_frame": 372,
+      "horizon_s": 7.84999999999998,
+      "field": "actor_speed",
+      "absolute_error": 0.9650138978646847,
+      "bound": 0.22849999999999981
+    },
+    {
+      "index": 157,
+      "source_frame": 372,
+      "horizon_s": 7.89999999999998,
+      "field": "ego_station",
+      "absolute_error": 8.653953999613691,
+      "bound": 3.2599999999999922
+    },
+    {
+      "index": 157,
+      "source_frame": 372,
+      "horizon_s": 7.89999999999998,
+      "field": "ego_speed",
+      "absolute_error": 1.7539979038023503,
+      "bound": 1.2
+    },
+    {
+      "index": 157,
+      "source_frame": 372,
+      "horizon_s": 7.89999999999998,
+      "field": "actor_station",
+      "absolute_error": 2.627239140120764,
+      "bound": 1.3949999999999991
+    },
+    {
+      "index": 157,
+      "source_frame": 372,
+      "horizon_s": 7.89999999999998,
+      "field": "actor_speed",
+      "absolute_error": 0.9715706303713079,
+      "bound": 0.22899999999999981
+    },
+    {
+      "index": 158,
+      "source_frame": 372,
+      "horizon_s": 7.94999999999998,
+      "field": "ego_station",
+      "absolute_error": 8.741305898224255,
+      "bound": 3.2799999999999923
+    },
+    {
+      "index": 158,
+      "source_frame": 372,
+      "horizon_s": 7.94999999999998,
+      "field": "ego_speed",
+      "absolute_error": 1.7432101438492609,
+      "bound": 1.2
+    },
+    {
+      "index": 158,
+      "source_frame": 372,
+      "horizon_s": 7.94999999999998,
+      "field": "actor_station",
+      "absolute_error": 2.5241046387073993,
+      "bound": 1.397499999999999
+    },
+    {
+      "index": 158,
+      "source_frame": 372,
+      "horizon_s": 7.94999999999998,
+      "field": "actor_speed",
+      "absolute_error": 0.9811512603353503,
+      "bound": 0.2294999999999998
+    },
+    {
+      "index": 159,
+      "source_frame": 372,
+      "horizon_s": 7.99999999999998,
+      "field": "ego_station",
+      "absolute_error": 8.828336400437479,
+      "bound": 3.2999999999999923
+    },
+    {
+      "index": 159,
+      "source_frame": 372,
+      "horizon_s": 7.99999999999998,
+      "field": "ego_speed",
+      "absolute_error": 1.738886219004221,
+      "bound": 1.2
+    },
+    {
+      "index": 159,
+      "source_frame": 372,
+      "horizon_s": 7.99999999999998,
+      "field": "actor_station",
+      "absolute_error": 2.9208443465346363,
+      "bound": 1.399999999999999
+    },
+    {
+      "index": 159,
+      "source_frame": 372,
+      "horizon_s": 7.99999999999998,
+      "field": "actor_speed",
+      "absolute_error": 0.9883694267095002,
+      "bound": 0.2299999999999998
+    },
+    {
+      "index": 160,
+      "source_frame": 372,
+      "horizon_s": 8.04999999999998,
+      "field": "ego_station",
+      "absolute_error": 8.915223983048975,
+      "bound": 3.319999999999992
+    },
+    {
+      "index": 160,
+      "source_frame": 372,
+      "horizon_s": 8.04999999999998,
+      "field": "ego_speed",
+      "absolute_error": 1.7376158812362883,
+      "bound": 1.2
+    },
+    {
+      "index": 160,
+      "source_frame": 372,
+      "horizon_s": 8.04999999999998,
+      "field": "actor_station",
+      "absolute_error": 2.567449719962724,
+      "bound": 1.402499999999999
+    },
+    {
+      "index": 160,
+      "source_frame": 372,
+      "horizon_s": 8.04999999999998,
+      "field": "actor_speed",
+      "absolute_error": 0.9942558396797514,
+      "bound": 0.2304999999999998
+    },
+    {
+      "index": 161,
+      "source_frame": 372,
+      "horizon_s": 8.09999999999998,
+      "field": "ego_station",
+      "absolute_error": 9.002111571755336,
+      "bound": 3.3399999999999923
+    },
+    {
+      "index": 161,
+      "source_frame": 372,
+      "horizon_s": 8.09999999999998,
+      "field": "ego_speed",
+      "absolute_error": 1.7382484023720233,
+      "bound": 1.2
+    },
+    {
+      "index": 161,
+      "source_frame": 372,
+      "horizon_s": 8.09999999999998,
+      "field": "actor_station",
+      "absolute_error": 2.71417327695076,
+      "bound": 1.404999999999999
+    },
+    {
+      "index": 161,
+      "source_frame": 372,
+      "horizon_s": 8.09999999999998,
+      "field": "actor_speed",
+      "absolute_error": 1.0050917476831422,
+      "bound": 0.23099999999999982
+    },
+    {
+      "index": 162,
+      "source_frame": 372,
+      "horizon_s": 8.14999999999998,
+      "field": "ego_station",
+      "absolute_error": 9.08909532489156,
+      "bound": 3.3599999999999928
+    },
+    {
+      "index": 162,
+      "source_frame": 372,
+      "horizon_s": 8.14999999999998,
+      "field": "ego_speed",
+      "absolute_error": 1.7407335548923024,
+      "bound": 1.2
+    },
+    {
+      "index": 162,
+      "source_frame": 372,
+      "horizon_s": 8.14999999999998,
+      "field": "actor_station",
+      "absolute_error": 3.110793902711862,
+      "bound": 1.407499999999999
+    },
+    {
+      "index": 162,
+      "source_frame": 372,
+      "horizon_s": 8.14999999999998,
+      "field": "actor_speed",
+      "absolute_error": 1.0108871996110782,
+      "bound": 0.23149999999999982
+    },
+    {
+      "index": 163,
+      "source_frame": 372,
+      "horizon_s": 8.199999999999982,
+      "field": "ego_station",
+      "absolute_error": 9.176317166698652,
+      "bound": 3.379999999999993
+    },
+    {
+      "index": 163,
+      "source_frame": 372,
+      "horizon_s": 8.199999999999982,
+      "field": "ego_speed",
+      "absolute_error": 1.7467680274762163,
+      "bound": 1.2
+    },
+    {
+      "index": 163,
+      "source_frame": 372,
+      "horizon_s": 8.199999999999982,
+      "field": "actor_station",
+      "absolute_error": 2.5074062120039002,
+      "bound": 1.409999999999999
+    },
+    {
+      "index": 163,
+      "source_frame": 372,
+      "horizon_s": 8.199999999999982,
+      "field": "actor_speed",
+      "absolute_error": 1.0164696359689769,
+      "bound": 0.23199999999999982
+    },
+    {
+      "index": 164,
+      "source_frame": 372,
+      "horizon_s": 8.249999999999982,
+      "field": "ego_station",
+      "absolute_error": 9.263870084887401,
+      "bound": 3.3999999999999932
+    },
+    {
+      "index": 164,
+      "source_frame": 372,
+      "horizon_s": 8.249999999999982,
+      "field": "ego_speed",
+      "absolute_error": 1.751723559398629,
+      "bound": 1.2
+    },
+    {
+      "index": 164,
+      "source_frame": 372,
+      "horizon_s": 8.249999999999982,
+      "field": "actor_station",
+      "absolute_error": 2.903949575060608,
+      "bound": 1.4124999999999992
+    },
+    {
+      "index": 164,
+      "source_frame": 372,
+      "horizon_s": 8.249999999999982,
+      "field": "actor_speed",
+      "absolute_error": 1.0270001206571084,
+      "bound": 0.23249999999999982
+    },
+    {
+      "index": 165,
+      "source_frame": 372,
+      "horizon_s": 8.299999999999983,
+      "field": "ego_station",
+      "absolute_error": 9.351587850389024,
+      "bound": 3.4199999999999933
+    },
+    {
+      "index": 165,
+      "source_frame": 372,
+      "horizon_s": 8.299999999999983,
+      "field": "ego_speed",
+      "absolute_error": 1.7553103709577806,
+      "bound": 1.2
+    },
+    {
+      "index": 165,
+      "source_frame": 372,
+      "horizon_s": 8.299999999999983,
+      "field": "actor_station",
+      "absolute_error": 3.300405888392959,
+      "bound": 1.4149999999999991
+    },
+    {
+      "index": 165,
+      "source_frame": 372,
+      "horizon_s": 8.299999999999983,
+      "field": "actor_speed",
+      "absolute_error": 1.0335458197315184,
+      "bound": 0.23299999999999982
+    },
+    {
+      "index": 166,
+      "source_frame": 372,
+      "horizon_s": 8.349999999999984,
+      "field": "ego_station",
+      "absolute_error": 9.439410386116322,
+      "bound": 3.4399999999999937
+    },
+    {
+      "index": 166,
+      "source_frame": 372,
+      "horizon_s": 8.349999999999984,
+      "field": "ego_speed",
+      "absolute_error": 1.756904199723781,
+      "bound": 1.2
+    },
+    {
+      "index": 166,
+      "source_frame": 372,
+      "horizon_s": 8.349999999999984,
+      "field": "actor_station",
+      "absolute_error": 2.8635399272084214,
+      "bound": 1.417499999999999
+    },
+    {
+      "index": 166,
+      "source_frame": 372,
+      "horizon_s": 8.349999999999984,
+      "field": "actor_speed",
+      "absolute_error": 1.0403640296741523,
+      "bound": 0.23349999999999982
+    },
+    {
+      "index": 167,
+      "source_frame": 372,
+      "horizon_s": 8.399999999999984,
+      "field": "ego_station",
+      "absolute_error": 9.527322467293004,
+      "bound": 3.459999999999994
+    },
+    {
+      "index": 167,
+      "source_frame": 372,
+      "horizon_s": 8.399999999999984,
+      "field": "ego_speed",
+      "absolute_error": 1.7584977900534637,
+      "bound": 1.2
+    },
+    {
+      "index": 167,
+      "source_frame": 372,
+      "horizon_s": 8.399999999999984,
+      "field": "actor_station",
+      "absolute_error": 3.093352943136665,
+      "bound": 1.4199999999999993
+    },
+    {
+      "index": 167,
+      "source_frame": 372,
+      "horizon_s": 8.399999999999984,
+      "field": "actor_speed",
+      "absolute_error": 1.049018999177588,
+      "bound": 0.23399999999999982
+    },
+    {
+      "index": 168,
+      "source_frame": 372,
+      "horizon_s": 8.449999999999985,
+      "field": "ego_station",
+      "absolute_error": 9.615281349585928,
+      "bound": 3.479999999999994
+    },
+    {
+      "index": 168,
+      "source_frame": 372,
+      "horizon_s": 8.449999999999985,
+      "field": "ego_speed",
+      "absolute_error": 1.760090903438706,
+      "bound": 1.2
+    },
+    {
+      "index": 168,
+      "source_frame": 372,
+      "horizon_s": 8.449999999999985,
+      "field": "actor_station",
+      "absolute_error": 3.2396715312092397,
+      "bound": 1.4224999999999992
+    },
+    {
+      "index": 168,
+      "source_frame": 372,
+      "horizon_s": 8.449999999999985,
+      "field": "actor_speed",
+      "absolute_error": 1.057137055740525,
+      "bound": 0.23449999999999985
+    },
+    {
+      "index": 169,
+      "source_frame": 372,
+      "horizon_s": 8.499999999999986,
+      "field": "ego_station",
+      "absolute_error": 9.703359259937201,
+      "bound": 3.4999999999999947
+    },
+    {
+      "index": 169,
+      "source_frame": 372,
+      "horizon_s": 8.499999999999986,
+      "field": "ego_speed",
+      "absolute_error": 1.761683063381513,
+      "bound": 1.2
+    },
+    {
+      "index": 169,
+      "source_frame": 372,
+      "horizon_s": 8.499999999999986,
+      "field": "actor_station",
+      "absolute_error": 2.8861032180527104,
+      "bound": 1.4249999999999994
+    },
+    {
+      "index": 169,
+      "source_frame": 372,
+      "horizon_s": 8.499999999999986,
+      "field": "actor_speed",
+      "absolute_error": 1.062945320701056,
+      "bound": 0.23499999999999985
+    },
+    {
+      "index": 170,
+      "source_frame": 372,
+      "horizon_s": 8.549999999999986,
+      "field": "ego_station",
+      "absolute_error": 9.791513465305513,
+      "bound": 3.5199999999999947
+    },
+    {
+      "index": 170,
+      "source_frame": 372,
+      "horizon_s": 8.549999999999986,
+      "field": "ego_speed",
+      "absolute_error": 1.7632745077809489,
+      "bound": 1.2
+    },
+    {
+      "index": 170,
+      "source_frame": 372,
+      "horizon_s": 8.549999999999986,
+      "field": "actor_station",
+      "absolute_error": 3.282423791998724,
+      "bound": 1.4274999999999993
+    },
+    {
+      "index": 170,
+      "source_frame": 372,
+      "horizon_s": 8.549999999999986,
+      "field": "actor_speed",
+      "absolute_error": 1.0710159684613476,
+      "bound": 0.23549999999999988
+    },
+    {
+      "index": 171,
+      "source_frame": 372,
+      "horizon_s": 8.599999999999987,
+      "field": "ego_station",
+      "absolute_error": 9.879731780281816,
+      "bound": 3.539999999999995
+    },
+    {
+      "index": 171,
+      "source_frame": 372,
+      "horizon_s": 8.599999999999987,
+      "field": "ego_speed",
+      "absolute_error": 1.764865648510213,
+      "bound": 1.2
+    },
+    {
+      "index": 171,
+      "source_frame": 372,
+      "horizon_s": 8.599999999999987,
+      "field": "actor_station",
+      "absolute_error": 3.678657635803006,
+      "bound": 1.4299999999999993
+    },
+    {
+      "index": 171,
+      "source_frame": 372,
+      "horizon_s": 8.599999999999987,
+      "field": "actor_speed",
+      "absolute_error": 1.078771631163808,
+      "bound": 0.23599999999999988
+    },
+    {
+      "index": 172,
+      "source_frame": 372,
+      "horizon_s": 8.649999999999988,
+      "field": "ego_station",
+      "absolute_error": 9.968022320463092,
+      "bound": 3.5599999999999956
+    },
+    {
+      "index": 172,
+      "source_frame": 372,
+      "horizon_s": 8.649999999999988,
+      "field": "ego_speed",
+      "absolute_error": 1.7653822222812918,
+      "bound": 1.2
+    },
+    {
+      "index": 172,
+      "source_frame": 372,
+      "horizon_s": 8.649999999999988,
+      "field": "actor_station",
+      "absolute_error": 3.241547571907404,
+      "bound": 1.4324999999999994
+    },
+    {
+      "index": 172,
+      "source_frame": 372,
+      "horizon_s": 8.649999999999988,
+      "field": "actor_speed",
+      "absolute_error": 1.0859947252711812,
+      "bound": 0.23649999999999988
+    },
+    {
+      "index": 173,
+      "source_frame": 372,
+      "horizon_s": 8.699999999999989,
+      "field": "ego_station",
+      "absolute_error": 10.056201939666778,
+      "bound": 3.5799999999999956
+    },
+    {
+      "index": 173,
+      "source_frame": 372,
+      "horizon_s": 8.699999999999989,
+      "field": "ego_speed",
+      "absolute_error": 1.7621301435985623,
+      "bound": 1.2
+    },
+    {
+      "index": 173,
+      "source_frame": 372,
+      "horizon_s": 8.699999999999989,
+      "field": "actor_station",
+      "absolute_error": 3.471140563700203,
+      "bound": 1.4349999999999994
+    },
+    {
+      "index": 173,
+      "source_frame": 372,
+      "horizon_s": 8.699999999999989,
+      "field": "actor_speed",
+      "absolute_error": 1.0928444822083652,
+      "bound": 0.23699999999999988
+    },
+    {
+      "index": 174,
+      "source_frame": 372,
+      "horizon_s": 8.74999999999999,
+      "field": "ego_station",
+      "absolute_error": 10.144121149643638,
+      "bound": 3.599999999999996
+    },
+    {
+      "index": 174,
+      "source_frame": 372,
+      "horizon_s": 8.74999999999999,
+      "field": "ego_speed",
+      "absolute_error": 1.7559868568788461,
+      "bound": 1.2
+    },
+    {
+      "index": 174,
+      "source_frame": 372,
+      "horizon_s": 8.74999999999999,
+      "field": "actor_station",
+      "absolute_error": 3.1172645726671817,
+      "bound": 1.4374999999999996
+    },
+    {
+      "index": 174,
+      "source_frame": 372,
+      "horizon_s": 8.74999999999999,
+      "field": "actor_speed",
+      "absolute_error": 1.099239588499909,
+      "bound": 0.23749999999999988
+    },
+    {
+      "index": 175,
+      "source_frame": 372,
+      "horizon_s": 8.79999999999999,
+      "field": "ego_station",
+      "absolute_error": 10.231563233282145,
+      "bound": 3.619999999999996
+    },
+    {
+      "index": 175,
+      "source_frame": 372,
+      "horizon_s": 8.79999999999999,
+      "field": "ego_speed",
+      "absolute_error": 1.7454431997632076,
+      "bound": 1.2
+    },
+    {
+      "index": 175,
+      "source_frame": 372,
+      "horizon_s": 8.79999999999999,
+      "field": "actor_station",
+      "absolute_error": 3.263493571094557,
+      "bound": 1.4399999999999995
+    },
+    {
+      "index": 175,
+      "source_frame": 372,
+      "horizon_s": 8.79999999999999,
+      "field": "actor_speed",
+      "absolute_error": 1.1092209018717893,
+      "bound": 0.23799999999999988
+    },
+    {
+      "index": 176,
+      "source_frame": 372,
+      "horizon_s": 8.84999999999999,
+      "field": "ego_station",
+      "absolute_error": 10.318610996083407,
+      "bound": 3.6399999999999966
+    },
+    {
+      "index": 176,
+      "source_frame": 372,
+      "horizon_s": 8.84999999999999,
+      "field": "ego_speed",
+      "absolute_error": 1.737301855043257,
+      "bound": 1.2
+    },
+    {
+      "index": 176,
+      "source_frame": 372,
+      "horizon_s": 8.84999999999999,
+      "field": "actor_station",
+      "absolute_error": 3.659600509096208,
+      "bound": 1.4424999999999994
+    },
+    {
+      "index": 176,
+      "source_frame": 372,
+      "horizon_s": 8.84999999999999,
+      "field": "actor_speed",
+      "absolute_error": 1.1145145419712694,
+      "bound": 0.2384999999999999
+    },
+    {
+      "index": 177,
+      "source_frame": 372,
+      "horizon_s": 8.899999999999991,
+      "field": "ego_station",
+      "absolute_error": 10.405348756546402,
+      "bound": 3.659999999999997
+    },
+    {
+      "index": 177,
+      "source_frame": 372,
+      "horizon_s": 8.899999999999991,
+      "field": "ego_speed",
+      "absolute_error": 1.7320101079509769,
+      "bound": 1.2
+    },
+    {
+      "index": 177,
+      "source_frame": 372,
+      "horizon_s": 8.899999999999991,
+      "field": "actor_station",
+      "absolute_error": 3.5555741839810935,
+      "bound": 1.4449999999999996
+    },
+    {
+      "index": 177,
+      "source_frame": 372,
+      "horizon_s": 8.899999999999991,
+      "field": "actor_speed",
+      "absolute_error": 1.119383352753733,
+      "bound": 0.2389999999999999
+    },
+    {
+      "index": 178,
+      "source_frame": 372,
+      "horizon_s": 8.949999999999992,
+      "field": "ego_station",
+      "absolute_error": 10.491993755952876,
+      "bound": 3.679999999999997
+    },
+    {
+      "index": 178,
+      "source_frame": 372,
+      "horizon_s": 8.949999999999992,
+      "field": "ego_speed",
+      "absolute_error": 1.732954214870139,
+      "bound": 1.2
+    },
+    {
+      "index": 178,
+      "source_frame": 372,
+      "horizon_s": 8.949999999999992,
+      "field": "actor_station",
+      "absolute_error": 3.4516641181177192,
+      "bound": 1.4474999999999996
+    },
+    {
+      "index": 178,
+      "source_frame": 372,
+      "horizon_s": 8.949999999999992,
+      "field": "actor_speed",
+      "absolute_error": 1.1279043728432132,
+      "bound": 0.23949999999999994
+    },
+    {
+      "index": 179,
+      "source_frame": 372,
+      "horizon_s": 8.999999999999993,
+      "field": "ego_station",
+      "absolute_error": 10.578705412226782,
+      "bound": 3.6999999999999975
+    },
+    {
+      "index": 179,
+      "source_frame": 372,
+      "horizon_s": 8.999999999999993,
+      "field": "ego_speed",
+      "absolute_error": 1.7344852501630035,
+      "bound": 1.2
+    },
+    {
+      "index": 179,
+      "source_frame": 372,
+      "horizon_s": 8.999999999999993,
+      "field": "actor_station",
+      "absolute_error": 3.6476235481264325,
+      "bound": 1.4499999999999997
+    },
+    {
+      "index": 179,
+      "source_frame": 372,
+      "horizon_s": 8.999999999999993,
+      "field": "actor_speed",
+      "absolute_error": 1.1368274259942899,
+      "bound": 0.23999999999999994
+    },
+    {
+      "index": 180,
+      "source_frame": 372,
+      "horizon_s": 9.049999999999994,
+      "field": "ego_station",
+      "absolute_error": 10.665492753600006,
+      "bound": 3.7199999999999975
+    },
+    {
+      "index": 180,
+      "source_frame": 372,
+      "horizon_s": 9.049999999999994,
+      "field": "ego_speed",
+      "absolute_error": 1.7360728800437517,
+      "bound": 1.2
+    },
+    {
+      "index": 180,
+      "source_frame": 372,
+      "horizon_s": 9.049999999999994,
+      "field": "actor_station",
+      "absolute_error": 3.5435831511605898,
+      "bound": 1.4524999999999997
+    },
+    {
+      "index": 180,
+      "source_frame": 372,
+      "horizon_s": 9.049999999999994,
+      "field": "actor_speed",
+      "absolute_error": 1.1425169340333001,
+      "bound": 0.24049999999999994
+    },
+    {
+      "index": 181,
+      "source_frame": 372,
+      "horizon_s": 9.099999999999994,
+      "field": "ego_station",
+      "absolute_error": 10.75232524320279,
+      "bound": 3.739999999999998
+    },
+    {
+      "index": 181,
+      "source_frame": 372,
+      "horizon_s": 9.099999999999994,
+      "field": "ego_speed",
+      "absolute_error": 1.737662931224805,
+      "bound": 1.2
+    },
+    {
+      "index": 181,
+      "source_frame": 372,
+      "horizon_s": 9.099999999999994,
+      "field": "actor_station",
+      "absolute_error": 3.6395286359688725,
+      "bound": 1.4549999999999996
+    },
+    {
+      "index": 181,
+      "source_frame": 372,
+      "horizon_s": 9.099999999999994,
+      "field": "actor_speed",
+      "absolute_error": 1.1512973878906125,
+      "bound": 0.24099999999999994
+    },
+    {
+      "index": 182,
+      "source_frame": 372,
+      "horizon_s": 9.149999999999995,
+      "field": "ego_station",
+      "absolute_error": 10.839214748943448,
+      "bound": 3.7599999999999985
+    },
+    {
+      "index": 182,
+      "source_frame": 372,
+      "horizon_s": 9.149999999999995,
+      "field": "ego_speed",
+      "absolute_error": 1.7377241223221853,
+      "bound": 1.2
+    },
+    {
+      "index": 182,
+      "source_frame": 372,
+      "horizon_s": 9.149999999999995,
+      "field": "actor_station",
+      "absolute_error": 4.035393066939889,
+      "bound": 1.4574999999999998
+    },
+    {
+      "index": 182,
+      "source_frame": 372,
+      "horizon_s": 9.149999999999995,
+      "field": "actor_speed",
+      "absolute_error": 1.1580957719378286,
+      "bound": 0.24149999999999994
+    },
+    {
+      "index": 183,
+      "source_frame": 372,
+      "horizon_s": 9.199999999999996,
+      "field": "ego_station",
+      "absolute_error": 10.925973025390363,
+      "bound": 3.7799999999999985
+    },
+    {
+      "index": 183,
+      "source_frame": 372,
+      "horizon_s": 9.199999999999996,
+      "field": "ego_speed",
+      "absolute_error": 1.7337252286155485,
+      "bound": 1.2
+    },
+    {
+      "index": 183,
+      "source_frame": 372,
+      "horizon_s": 9.199999999999996,
+      "field": "actor_station",
+      "absolute_error": 3.93113657925943,
+      "bound": 1.4599999999999997
+    },
+    {
+      "index": 183,
+      "source_frame": 372,
+      "horizon_s": 9.199999999999996,
+      "field": "actor_speed",
+      "absolute_error": 1.162581952711938,
+      "bound": 0.24199999999999994
+    },
+    {
+      "index": 184,
+      "source_frame": 372,
+      "horizon_s": 9.249999999999996,
+      "field": "ego_station",
+      "absolute_error": 11.012282224684782,
+      "bound": 3.799999999999999
+    },
+    {
+      "index": 184,
+      "source_frame": 372,
+      "horizon_s": 9.249999999999996,
+      "field": "ego_speed",
+      "absolute_error": 1.7223056275241682,
+      "bound": 1.2
+    },
+    {
+      "index": 184,
+      "source_frame": 372,
+      "horizon_s": 9.249999999999996,
+      "field": "actor_station",
+      "absolute_error": 3.827004039113774,
+      "bound": 1.4625
+    },
+    {
+      "index": 184,
+      "source_frame": 372,
+      "horizon_s": 9.249999999999996,
+      "field": "actor_speed",
+      "absolute_error": 1.1726116893513963,
+      "bound": 0.24249999999999997
+    },
+    {
+      "index": 185,
+      "source_frame": 372,
+      "horizon_s": 9.299999999999997,
+      "field": "ego_station",
+      "absolute_error": 11.098061389551049,
+      "bound": 3.819999999999999
+    },
+    {
+      "index": 185,
+      "source_frame": 372,
+      "horizon_s": 9.299999999999997,
+      "field": "ego_speed",
+      "absolute_error": 1.711118293070058,
+      "bound": 1.2
+    },
+    {
+      "index": 185,
+      "source_frame": 372,
+      "horizon_s": 9.299999999999997,
+      "field": "actor_station",
+      "absolute_error": 4.222748892430332,
+      "bound": 1.4649999999999999
+    },
+    {
+      "index": 185,
+      "source_frame": 372,
+      "horizon_s": 9.299999999999997,
+      "field": "actor_speed",
+      "absolute_error": 1.180046303044926,
+      "bound": 0.24299999999999997
+    },
+    {
+      "index": 186,
+      "source_frame": 372,
+      "horizon_s": 9.349999999999998,
+      "field": "ego_station",
+      "absolute_error": 11.183328022551962,
+      "bound": 3.8399999999999994
+    },
+    {
+      "index": 186,
+      "source_frame": 372,
+      "horizon_s": 9.349999999999998,
+      "field": "ego_speed",
+      "absolute_error": 1.7013415619204855,
+      "bound": 1.2
+    },
+    {
+      "index": 186,
+      "source_frame": 372,
+      "horizon_s": 9.349999999999998,
+      "field": "actor_station",
+      "absolute_error": 4.493405088686984,
+      "bound": 1.4674999999999998
+    },
+    {
+      "index": 186,
+      "source_frame": 372,
+      "horizon_s": 9.349999999999998,
+      "field": "actor_speed",
+      "absolute_error": 1.1824322672473162,
+      "bound": 0.2435
+    },
+    {
+      "index": 187,
+      "source_frame": 372,
+      "horizon_s": 9.399999999999999,
+      "field": "ego_station",
+      "absolute_error": 11.268354956994358,
+      "bound": 3.86
+    },
+    {
+      "index": 187,
+      "source_frame": 372,
+      "horizon_s": 9.399999999999999,
+      "field": "ego_speed",
+      "absolute_error": 1.699982093288944,
+      "bound": 1.2
+    },
+    {
+      "index": 187,
+      "source_frame": 372,
+      "horizon_s": 9.399999999999999,
+      "field": "actor_station",
+      "absolute_error": 4.264041283770837,
+      "bound": 1.47
+    },
+    {
+      "index": 187,
+      "source_frame": 372,
+      "horizon_s": 9.399999999999999,
+      "field": "actor_speed",
+      "absolute_error": 1.1904885997037251,
+      "bound": 0.244
+    },
+    {
+      "index": 188,
+      "source_frame": 372,
+      "horizon_s": 9.45,
+      "field": "ego_station",
+      "absolute_error": 11.353372002206186,
+      "bound": 3.88
+    },
+    {
+      "index": 188,
+      "source_frame": 372,
+      "horizon_s": 9.45,
+      "field": "ego_speed",
+      "absolute_error": 1.7005368615165057,
+      "bound": 1.2
+    },
+    {
+      "index": 188,
+      "source_frame": 372,
+      "horizon_s": 9.45,
+      "field": "actor_station",
+      "absolute_error": 4.409684878980897,
+      "bound": 1.4725
+    },
+    {
+      "index": 188,
+      "source_frame": 372,
+      "horizon_s": 9.45,
+      "field": "actor_speed",
+      "absolute_error": 1.197580566256529,
+      "bound": 0.2445
+    },
+    {
+      "index": 189,
+      "source_frame": 372,
+      "horizon_s": 9.5,
+      "field": "ego_station",
+      "absolute_error": 11.438431791267362,
+      "bound": 3.9000000000000004
+    },
+    {
+      "index": 189,
+      "source_frame": 372,
+      "horizon_s": 9.5,
+      "field": "ego_speed",
+      "absolute_error": 1.7017478211589605,
+      "bound": 1.2
+    },
+    {
+      "index": 189,
+      "source_frame": 372,
+      "horizon_s": 9.5,
+      "field": "actor_station",
+      "absolute_error": 3.8052491378138598,
+      "bound": 1.475
+    },
+    {
+      "index": 189,
+      "source_frame": 372,
+      "horizon_s": 9.5,
+      "field": "actor_speed",
+      "absolute_error": 1.2013101443082315,
+      "bound": 0.245
+    },
+    {
+      "index": 190,
+      "source_frame": 372,
+      "horizon_s": 9.55,
+      "field": "ego_station",
+      "absolute_error": 11.523572929738123,
+      "bound": 3.9200000000000004
+    },
+    {
+      "index": 190,
+      "source_frame": 372,
+      "horizon_s": 9.55,
+      "field": "ego_speed",
+      "absolute_error": 1.7032899925478544,
+      "bound": 1.2
+    },
+    {
+      "index": 190,
+      "source_frame": 372,
+      "horizon_s": 9.55,
+      "field": "actor_station",
+      "absolute_error": 4.200768607734972,
+      "bound": 1.4775
+    },
+    {
+      "index": 190,
+      "source_frame": 372,
+      "horizon_s": 9.55,
+      "field": "actor_speed",
+      "absolute_error": 1.210621069058611,
+      "bound": 0.2455
+    },
+    {
+      "index": 191,
+      "source_frame": 372,
+      "horizon_s": 9.600000000000001,
+      "field": "ego_station",
+      "absolute_error": 11.608640856723014,
+      "bound": 3.940000000000001
+    },
+    {
+      "index": 191,
+      "source_frame": 372,
+      "horizon_s": 9.600000000000001,
+      "field": "ego_speed",
+      "absolute_error": 1.699659915039109,
+      "bound": 1.2
+    },
+    {
+      "index": 191,
+      "source_frame": 372,
+      "horizon_s": 9.600000000000001,
+      "field": "actor_station",
+      "absolute_error": 4.596201296621302,
+      "bound": 1.48
+    },
+    {
+      "index": 191,
+      "source_frame": 372,
+      "horizon_s": 9.600000000000001,
+      "field": "actor_speed",
+      "absolute_error": 1.2195196159717945,
+      "bound": 0.246
+    },
+    {
+      "index": 192,
+      "source_frame": 372,
+      "horizon_s": 9.650000000000002,
+      "field": "ego_station",
+      "absolute_error": 11.693558868232458,
+      "bound": 3.9600000000000013
+    },
+    {
+      "index": 192,
+      "source_frame": 372,
+      "horizon_s": 9.650000000000002,
+      "field": "ego_speed",
+      "absolute_error": 1.69547568385246,
+      "bound": 1.2
+    },
+    {
+      "index": 192,
+      "source_frame": 372,
+      "horizon_s": 9.650000000000002,
+      "field": "actor_station",
+      "absolute_error": 4.36663004812516,
+      "bound": 1.4825000000000002
+    },
+    {
+      "index": 192,
+      "source_frame": 372,
+      "horizon_s": 9.650000000000002,
+      "field": "actor_speed",
+      "absolute_error": 1.222949673630767,
+      "bound": 0.24650000000000002
+    },
+    {
+      "index": 193,
+      "source_frame": 372,
+      "horizon_s": 9.700000000000003,
+      "field": "ego_station",
+      "absolute_error": 11.778156792879656,
+      "bound": 3.9800000000000013
+    },
+    {
+      "index": 193,
+      "source_frame": 372,
+      "horizon_s": 9.700000000000003,
+      "field": "ego_speed",
+      "absolute_error": 1.6892879726449541,
+      "bound": 1.2
+    },
+    {
+      "index": 193,
+      "source_frame": 372,
+      "horizon_s": 9.700000000000003,
+      "field": "actor_station",
+      "absolute_error": 4.387053334863992,
+      "bound": 1.485
+    },
+    {
+      "index": 193,
+      "source_frame": 372,
+      "horizon_s": 9.700000000000003,
+      "field": "actor_speed",
+      "absolute_error": 1.2281257744453367,
+      "bound": 0.24700000000000003
+    },
+    {
+      "index": 194,
+      "source_frame": 372,
+      "horizon_s": 9.750000000000004,
+      "field": "ego_station",
+      "absolute_error": 11.862363804890322,
+      "bound": 4.000000000000002
+    },
+    {
+      "index": 194,
+      "source_frame": 372,
+      "horizon_s": 9.750000000000004,
+      "field": "ego_speed",
+      "absolute_error": 1.6799272915063224,
+      "bound": 1.2
+    },
+    {
+      "index": 194,
+      "source_frame": 372,
+      "horizon_s": 9.750000000000004,
+      "field": "actor_station",
+      "absolute_error": 4.782383147848748,
+      "bound": 1.4875000000000003
+    },
+    {
+      "index": 194,
+      "source_frame": 372,
+      "horizon_s": 9.750000000000004,
+      "field": "actor_speed",
+      "absolute_error": 1.2358348906046341,
+      "bound": 0.24750000000000003
+    },
+    {
+      "index": 195,
+      "source_frame": 372,
+      "horizon_s": 9.800000000000004,
+      "field": "ego_station",
+      "absolute_error": 11.945991330696984,
+      "bound": 4.020000000000001
+    },
+    {
+      "index": 195,
+      "source_frame": 372,
+      "horizon_s": 9.800000000000004,
+      "field": "ego_speed",
+      "absolute_error": 1.6686600795188005,
+      "bound": 1.2
+    },
+    {
+      "index": 195,
+      "source_frame": 372,
+      "horizon_s": 9.800000000000004,
+      "field": "actor_station",
+      "absolute_error": 4.844278799418362,
+      "bound": 1.4900000000000002
+    },
+    {
+      "index": 195,
+      "source_frame": 372,
+      "horizon_s": 9.800000000000004,
+      "field": "actor_speed",
+      "absolute_error": 1.2416351605737388,
+      "bound": 0.24800000000000005
+    },
+    {
+      "index": 196,
+      "source_frame": 372,
+      "horizon_s": 9.850000000000005,
+      "field": "ego_station",
+      "absolute_error": 12.02911244918846,
+      "bound": 4.040000000000002
+    },
+    {
+      "index": 196,
+      "source_frame": 372,
+      "horizon_s": 9.850000000000005,
+      "field": "ego_speed",
+      "absolute_error": 1.6575238486496575,
+      "bound": 1.2
+    },
+    {
+      "index": 196,
+      "source_frame": 372,
+      "horizon_s": 9.850000000000005,
+      "field": "actor_station",
+      "absolute_error": 4.5729110569780005,
+      "bound": 1.4925000000000002
+    },
+    {
+      "index": 196,
+      "source_frame": 372,
+      "horizon_s": 9.850000000000005,
+      "field": "actor_speed",
+      "absolute_error": 1.2457699764836088,
+      "bound": 0.24850000000000005
+    },
+    {
+      "index": 197,
+      "source_frame": 372,
+      "horizon_s": 9.900000000000006,
+      "field": "ego_station",
+      "absolute_error": 12.111708270920303,
+      "bound": 4.060000000000002
+    },
+    {
+      "index": 197,
+      "source_frame": 372,
+      "horizon_s": 9.900000000000006,
+      "field": "ego_speed",
+      "absolute_error": 1.6465550466659682,
+      "bound": 1.2
+    },
+    {
+      "index": 197,
+      "source_frame": 372,
+      "horizon_s": 9.900000000000006,
+      "field": "actor_station",
+      "absolute_error": 4.968072230464202,
+      "bound": 1.4950000000000003
+    },
+    {
+      "index": 197,
+      "source_frame": 372,
+      "horizon_s": 9.900000000000006,
+      "field": "actor_speed",
+      "absolute_error": 1.2520460834997689,
+      "bound": 0.24900000000000005
+    },
+    {
+      "index": 198,
+      "source_frame": 372,
+      "horizon_s": 9.950000000000006,
+      "field": "ego_station",
+      "absolute_error": 12.193755325493328,
+      "bound": 4.080000000000003
+    },
+    {
+      "index": 198,
+      "source_frame": 372,
+      "horizon_s": 9.950000000000006,
+      "field": "ego_speed",
+      "absolute_error": 1.6340771880139133,
+      "bound": 1.2
+    },
+    {
+      "index": 198,
+      "source_frame": 372,
+      "horizon_s": 9.950000000000006,
+      "field": "actor_station",
+      "absolute_error": 5.1130735652089925,
+      "bound": 1.4975000000000003
+    },
+    {
+      "index": 198,
+      "source_frame": 372,
+      "horizon_s": 9.950000000000006,
+      "field": "actor_speed",
+      "absolute_error": 1.2568524244876,
+      "bound": 0.24950000000000006
+    },
+    {
+      "index": 199,
+      "source_frame": 372,
+      "horizon_s": 10.000000000000007,
+      "field": "ego_station",
+      "absolute_error": 12.275095162969706,
+      "bound": 4.100000000000002
+    },
+    {
+      "index": 199,
+      "source_frame": 372,
+      "horizon_s": 10.000000000000007,
+      "field": "ego_speed",
+      "absolute_error": 1.6189739147911073,
+      "bound": 1.2
+    },
+    {
+      "index": 199,
+      "source_frame": 372,
+      "horizon_s": 10.000000000000007,
+      "field": "actor_station",
+      "absolute_error": 4.758166203305848,
+      "bound": 1.5000000000000004
+    },
+    {
+      "index": 199,
+      "source_frame": 372,
+      "horizon_s": 10.000000000000007,
+      "field": "actor_speed",
+      "absolute_error": 1.2594144785537429,
+      "bound": 0.25000000000000006
+    },
+    {
+      "index": 200,
+      "source_frame": 372,
+      "horizon_s": 10.050000000000008,
+      "field": "ego_station",
+      "absolute_error": 12.355599514799849,
+      "bound": 4.120000000000003
+    },
+    {
+      "index": 200,
+      "source_frame": 372,
+      "horizon_s": 10.050000000000008,
+      "field": "ego_speed",
+      "absolute_error": 1.6011641927903124,
+      "bound": 1.2
+    },
+    {
+      "index": 200,
+      "source_frame": 372,
+      "horizon_s": 10.050000000000008,
+      "field": "actor_station",
+      "absolute_error": 5.153117070749147,
+      "bound": 1.5025000000000004
+    },
+    {
+      "index": 200,
+      "source_frame": 372,
+      "horizon_s": 10.050000000000008,
+      "field": "actor_speed",
+      "absolute_error": 1.26445352862061,
+      "bound": 0.25050000000000006
+    },
+    {
+      "index": 201,
+      "source_frame": 372,
+      "horizon_s": 10.100000000000009,
+      "field": "ego_station",
+      "absolute_error": 12.435162167447174,
+      "bound": 4.140000000000003
+    },
+    {
+      "index": 201,
+      "source_frame": 372,
+      "horizon_s": 10.100000000000009,
+      "field": "ego_speed",
+      "absolute_error": 1.5801402365826753,
+      "bound": 1.2
+    },
+    {
+      "index": 201,
+      "source_frame": 372,
+      "horizon_s": 10.100000000000009,
+      "field": "actor_station",
+      "absolute_error": 5.2145904444897155,
+      "bound": 1.5050000000000003
+    },
+    {
+      "index": 201,
+      "source_frame": 372,
+      "horizon_s": 10.100000000000009,
+      "field": "actor_speed",
+      "absolute_error": 1.2705029879635399,
+      "bound": 0.2510000000000001
+    },
+    {
+      "index": 202,
+      "source_frame": 372,
+      "horizon_s": 10.15000000000001,
+      "field": "ego_station",
+      "absolute_error": 12.51355180341244,
+      "bound": 4.160000000000004
+    },
+    {
+      "index": 202,
+      "source_frame": 372,
+      "horizon_s": 10.15000000000001,
+      "field": "ego_speed",
+      "absolute_error": 1.5548912900299579,
+      "bound": 1.2
+    },
+    {
+      "index": 202,
+      "source_frame": 372,
+      "horizon_s": 10.15000000000001,
+      "field": "actor_station",
+      "absolute_error": 4.942756079144829,
+      "bound": 1.5075000000000005
+    },
+    {
+      "index": 202,
+      "source_frame": 372,
+      "horizon_s": 10.15000000000001,
+      "field": "actor_speed",
+      "absolute_error": 1.2775971970067221,
+      "bound": 0.25150000000000006
+    },
+    {
+      "index": 203,
+      "source_frame": 372,
+      "horizon_s": 10.20000000000001,
+      "field": "ego_station",
+      "absolute_error": 12.590471314843853,
+      "bound": 4.180000000000004
+    },
+    {
+      "index": 203,
+      "source_frame": 372,
+      "horizon_s": 10.20000000000001,
+      "field": "ego_speed",
+      "absolute_error": 1.5231688228893407,
+      "bound": 1.2
+    },
+    {
+      "index": 203,
+      "source_frame": 372,
+      "horizon_s": 10.20000000000001,
+      "field": "actor_station",
+      "absolute_error": 5.3374247293083386,
+      "bound": 1.5100000000000007
+    },
+    {
+      "index": 203,
+      "source_frame": 372,
+      "horizon_s": 10.20000000000001,
+      "field": "actor_speed",
+      "absolute_error": 1.2808351937458626,
+      "bound": 0.2520000000000001
+    },
+    {
+      "index": 204,
+      "source_frame": 372,
+      "horizon_s": 10.25000000000001,
+      "field": "ego_station",
+      "absolute_error": 12.66575238331626,
+      "bound": 4.200000000000004
+    },
+    {
+      "index": 204,
+      "source_frame": 372,
+      "horizon_s": 10.25000000000001,
+      "field": "ego_speed",
+      "absolute_error": 1.4881603670723802,
+      "bound": 1.2
+    },
+    {
+      "index": 204,
+      "source_frame": 372,
+      "horizon_s": 10.25000000000001,
+      "field": "actor_station",
+      "absolute_error": 5.481887142554342,
+      "bound": 1.5125000000000006
+    },
+    {
+      "index": 204,
+      "source_frame": 372,
+      "horizon_s": 10.25000000000001,
+      "field": "actor_speed",
+      "absolute_error": 1.2847225463289629,
+      "bound": 0.2525000000000001
+    },
+    {
+      "index": 205,
+      "source_frame": 372,
+      "horizon_s": 10.300000000000011,
+      "field": "ego_station",
+      "absolute_error": 12.739235030567897,
+      "bound": 4.220000000000004
+    },
+    {
+      "index": 205,
+      "source_frame": 372,
+      "horizon_s": 10.300000000000011,
+      "field": "ego_speed",
+      "absolute_error": 1.4526885784863497,
+      "bound": 1.2
+    },
+    {
+      "index": 205,
+      "source_frame": 372,
+      "horizon_s": 10.300000000000011,
+      "field": "actor_station",
+      "absolute_error": 5.126403174292193,
+      "bound": 1.5150000000000006
+    },
+    {
+      "index": 205,
+      "source_frame": 372,
+      "horizon_s": 10.300000000000011,
+      "field": "actor_speed",
+      "absolute_error": 1.2901852645741156,
+      "bound": 0.2530000000000001
+    },
+    {
+      "index": 206,
+      "source_frame": 372,
+      "horizon_s": 10.350000000000012,
+      "field": "ego_station",
+      "absolute_error": 12.810970800023938,
+      "bound": 4.240000000000005
+    },
+    {
+      "index": 206,
+      "source_frame": 372,
+      "horizon_s": 10.350000000000012,
+      "field": "ego_speed",
+      "absolute_error": 1.4170059009883387,
+      "bound": 1.2
+    },
+    {
+      "index": 206,
+      "source_frame": 372,
+      "horizon_s": 10.350000000000012,
+      "field": "actor_station",
+      "absolute_error": 5.5206868800607936,
+      "bound": 1.5175000000000005
+    },
+    {
+      "index": 206,
+      "source_frame": 372,
+      "horizon_s": 10.350000000000012,
+      "field": "actor_speed",
+      "absolute_error": 1.291549616354982,
+      "bound": 0.2535000000000001
+    },
+    {
+      "index": 207,
+      "source_frame": 372,
+      "horizon_s": 10.400000000000013,
+      "field": "ego_station",
+      "absolute_error": 12.880910034559292,
+      "bound": 4.260000000000005
+    },
+    {
+      "index": 207,
+      "source_frame": 372,
+      "horizon_s": 10.400000000000013,
+      "field": "ego_speed",
+      "absolute_error": 1.3800704861155237,
+      "bound": 1.2
+    },
+    {
+      "index": 207,
+      "source_frame": 372,
+      "horizon_s": 10.400000000000013,
+      "field": "actor_station",
+      "absolute_error": 4.914844979424743,
+      "bound": 1.5200000000000007
+    },
+    {
+      "index": 207,
+      "source_frame": 372,
+      "horizon_s": 10.400000000000013,
+      "field": "actor_speed",
+      "absolute_error": 1.2924043023241456,
+      "bound": 0.2540000000000001
+    },
+    {
+      "index": 208,
+      "source_frame": 372,
+      "horizon_s": 10.450000000000014,
+      "field": "ego_station",
+      "absolute_error": 12.948939888145901,
+      "bound": 4.280000000000006
+    },
+    {
+      "index": 208,
+      "source_frame": 372,
+      "horizon_s": 10.450000000000014,
+      "field": "ego_speed",
+      "absolute_error": 1.340864506696966,
+      "bound": 1.2
+    },
+    {
+      "index": 208,
+      "source_frame": 372,
+      "horizon_s": 10.450000000000014,
+      "field": "actor_station",
+      "absolute_error": 5.3088008561598485,
+      "bound": 1.5225000000000009
+    },
+    {
+      "index": 208,
+      "source_frame": 372,
+      "horizon_s": 10.450000000000014,
+      "field": "actor_speed",
+      "absolute_error": 1.3017170865701564,
+      "bound": 0.2545000000000001
+    },
+    {
+      "index": 209,
+      "source_frame": 372,
+      "horizon_s": 10.500000000000014,
+      "field": "ego_station",
+      "absolute_error": 13.01494397974568,
+      "bound": 4.300000000000005
+    },
+    {
+      "index": 209,
+      "source_frame": 372,
+      "horizon_s": 10.500000000000014,
+      "field": "ego_speed",
+      "absolute_error": 1.299244934122333,
+      "bound": 1.2
+    },
+    {
+      "index": 209,
+      "source_frame": 372,
+      "horizon_s": 10.500000000000014,
+      "field": "actor_station",
+      "absolute_error": 5.702568480764683,
+      "bound": 1.5250000000000008
+    },
+    {
+      "index": 209,
+      "source_frame": 372,
+      "horizon_s": 10.500000000000014,
+      "field": "actor_speed",
+      "absolute_error": 1.3011082178725983,
+      "bound": 0.2550000000000001
+    },
+    {
+      "index": 210,
+      "source_frame": 372,
+      "horizon_s": 10.550000000000015,
+      "field": "ego_station",
+      "absolute_error": 13.078849228012814,
+      "bound": 4.320000000000006
+    },
+    {
+      "index": 210,
+      "source_frame": 372,
+      "horizon_s": 10.550000000000015,
+      "field": "ego_speed",
+      "absolute_error": 1.2560708108345473,
+      "bound": 1.2
+    },
+    {
+      "index": 210,
+      "source_frame": 372,
+      "horizon_s": 10.550000000000015,
+      "field": "actor_station",
+      "absolute_error": 5.846029281490246,
+      "bound": 1.5275000000000007
+    },
+    {
+      "index": 210,
+      "source_frame": 372,
+      "horizon_s": 10.550000000000015,
+      "field": "actor_speed",
+      "absolute_error": 1.3011347544156946,
+      "bound": 0.25550000000000017
+    },
+    {
+      "index": 211,
+      "source_frame": 372,
+      "horizon_s": 10.600000000000016,
+      "field": "ego_station",
+      "absolute_error": 13.140570752119174,
+      "bound": 4.340000000000006
+    },
+    {
+      "index": 211,
+      "source_frame": 372,
+      "horizon_s": 10.600000000000016,
+      "field": "ego_speed",
+      "absolute_error": 1.2124110434872195,
+      "bound": 1.2
+    },
+    {
+      "index": 211,
+      "source_frame": 372,
+      "horizon_s": 10.600000000000016,
+      "field": "actor_station",
+      "absolute_error": 5.4894379974657,
+      "bound": 1.5300000000000007
+    },
+    {
+      "index": 211,
+      "source_frame": 372,
+      "horizon_s": 10.600000000000016,
+      "field": "actor_speed",
+      "absolute_error": 1.3057806102908138,
+      "bound": 0.25600000000000017
+    },
+    {
+      "index": 212,
+      "source_frame": 372,
+      "horizon_s": 10.650000000000016,
+      "field": "ego_station",
+      "absolute_error": 13.200103885651345,
+      "bound": 4.3600000000000065
+    },
+    {
+      "index": 212,
+      "source_frame": 372,
+      "horizon_s": 10.650000000000016,
+      "field": "actor_station",
+      "absolute_error": 5.882534476582066,
+      "bound": 1.5325000000000009
+    },
+    {
+      "index": 212,
+      "source_frame": 372,
+      "horizon_s": 10.650000000000016,
+      "field": "actor_speed",
+      "absolute_error": 1.3092557975325043,
+      "bound": 0.2565000000000002
+    },
+    {
+      "index": 213,
+      "source_frame": 372,
+      "horizon_s": 10.700000000000017,
+      "field": "ego_station",
+      "absolute_error": 13.257444224682217,
+      "bound": 4.380000000000007
+    },
+    {
+      "index": 213,
+      "source_frame": 372,
+      "horizon_s": 10.700000000000017,
+      "field": "actor_station",
+      "absolute_error": 6.275276709084551,
+      "bound": 1.535000000000001
+    },
+    {
+      "index": 213,
+      "source_frame": 372,
+      "horizon_s": 10.700000000000017,
+      "field": "actor_speed",
+      "absolute_error": 1.306050063932389,
+      "bound": 0.2570000000000002
+    },
+    {
+      "index": 214,
+      "source_frame": 372,
+      "horizon_s": 10.750000000000018,
+      "field": "ego_station",
+      "absolute_error": 13.312486362949585,
+      "bound": 4.400000000000007
+    },
+    {
+      "index": 214,
+      "source_frame": 372,
+      "horizon_s": 10.750000000000018,
+      "field": "actor_station",
+      "absolute_error": 5.667962128449858,
+      "bound": 1.537500000000001
+    },
+    {
+      "index": 214,
+      "source_frame": 372,
+      "horizon_s": 10.750000000000018,
+      "field": "actor_speed",
+      "absolute_error": 1.3083074984225096,
+      "bound": 0.2575000000000002
+    },
+    {
+      "index": 215,
+      "source_frame": 372,
+      "horizon_s": 10.794271096623106,
+      "field": "ego_station",
+      "absolute_error": 13.359230524307748,
+      "bound": 4.4177084386492425
+    },
+    {
+      "index": 215,
+      "source_frame": 372,
+      "horizon_s": 10.794271096623106,
+      "field": "actor_station",
+      "absolute_error": 6.015313136848249,
+      "bound": 1.5397135548311554
+    },
+    {
+      "index": 215,
+      "source_frame": 372,
+      "horizon_s": 10.794271096623106,
+      "field": "actor_speed",
+      "absolute_error": 1.31089036153368,
+      "bound": 0.25794271096623106
+    }
+  ],
+  "full_six_case_qualification": false
+}

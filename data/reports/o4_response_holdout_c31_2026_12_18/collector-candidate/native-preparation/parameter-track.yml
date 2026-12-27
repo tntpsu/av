@@ -1,0 +1,121 @@
+name: response_return_c30_reachable
+lanes: 3
+lane_width_m: 3.6
+road_width: 10.8
+ego_lane: 1
+lane_change_permitted: true
+loop: false
+start_distance: 1000
+speed_limit: 9
+segments:
+- type: straight
+  length: 6000
+route_topology:
+  schema_version: road_topology_v1
+  root_road_id: main
+  roads:
+    main:
+      sections:
+      - id: main_section
+        start_m: 0
+        end_m: 6000
+        left_edge_m: -5.4
+        lanes:
+        - id: main/lane/0
+          width_m: 3.6
+        - id: main/lane/1
+          width_m: 3.6
+        - id: main/lane/2
+          width_m: 3.6
+        boundary_ids:
+        - main/b0
+        - main/b1
+        - main/b2
+        - main/b3
+        crossable_boundary_ids:
+        - main/b1
+        - main/b2
+    exit:
+      segments:
+      - type: straight
+        length: 30
+      - type: arc
+        radius: 500
+        angle_deg: 25
+        direction: right
+      - type: straight
+        length: 1.8338435007088094
+      sections:
+      - id: exit_section
+        start_m: 0
+        end_m: 250
+        left_edge_m: -1.8
+        lanes:
+        - id: exit/lane/0
+          width_m: 3.6
+        boundary_ids:
+        - exit/b0
+        - exit/b1
+  connections:
+  - id: exit_1
+    kind: exit
+    from_road: main
+    from_lane: main/lane/2
+    from_station_m: 3900
+    to_road: exit
+    to_lane: exit/lane/0
+    to_station_m: 0
+    decision_station_m: 3800
+  no_cross_areas:
+  - id: exit_gore
+    road: main
+    start_m: 3800
+    end_m: 3900
+    boundary_ids:
+    - main/b2
+start_x: 17
+start_y: 2
+start_z: -25
+offset_x: 3
+offset_y: 1
+offset_z: 7
+start_heading_deg: 37
+traffic_actors:
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 1800
+  travel_direction: same
+  idm_max_accel_mps2: 2
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_delta_speed_mps: 1.5
+- enabled: true
+  reaction: idm
+  lane: 2
+  start_distance_m: 1030
+  travel_direction: same
+  idm_max_accel_mps2: 2
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_mode: open
+  gap_response_delta_speed_mps: 1.5
+  gap_response_delay_s: 0.75
+  gap_response_rate_mps2: 1
+  gap_response_jerk_mps3: 2
+  gap_response_range_m: 75
+- enabled: true
+  reaction: idm
+  lane: 1
+  start_distance_m: 100
+  travel_direction: same
+  idm_max_accel_mps2: 2
+  speed_profile:
+    type: constant
+    speed_mps: 9.0
+  gap_response_delta_speed_mps: 1.5
+ego_initial_speed_mps: 0.0
+lead_vehicle:
+  enabled: false

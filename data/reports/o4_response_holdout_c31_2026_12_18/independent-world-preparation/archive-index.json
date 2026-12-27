@@ -1,0 +1,196 @@
+{
+  "files": [
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r1.json",
+      "sha256": "fbe79b252c79f9d3d21034eb75c8267663e72dadc5ec02f0db67fc74f4f6fb36",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r1.json.gz",
+      "archive_sha256": "b462fdb25942db97242559bd28786cb8f0e499d9ba88638b3ff8c6d0d451669f"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r1.log",
+      "sha256": "684f25a738d95798745eaa078ea29dc942c3eb7d1c29397342551b7f17aad17a",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r1.log.gz",
+      "archive_sha256": "e6b5b686d81976279c483e24552fdb56de1de2b5f8f1f576d368fd5f426e74fa"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r2.json",
+      "sha256": "fbf22e4ff1469ee2aacd881d91318fd93736ae4dfcf533bd3494e8b079c29a25",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r2.json.gz",
+      "archive_sha256": "82520e1a3ee3ecccf2d07cd9b56481e677187dae352e4706ffeeaa737d5f348e"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r2.log",
+      "sha256": "f632900e5a07a88b4269168e4c08209df7e0960e44823b760a6d8720ad8c2bb4",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r2.log.gz",
+      "archive_sha256": "def8445fdfe0acb851a9d0206672b62318bf344d5504202e0b7d3c0038935aae"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r3.json",
+      "sha256": "27caf933e87041bfa02e3f2d2f1f252b221775698c7e316f21189fdc9368c53d",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r3.json.gz",
+      "archive_sha256": "f6194559c7bdac2afe0915e64a49fdfd56e2fcbc677bcf8e0fbdf44f31d4b116"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r3.log",
+      "sha256": "877659d3bb8756228e50bb5f4927e4ffd819981d05ceea83f5c1b49242396af8",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r3.log.gz",
+      "archive_sha256": "b5fd35e3fa953c8f65d7c8aa15f97dc13fef795ff2bcf310de32a846960a3c98"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r4.json",
+      "sha256": "9fb21c30cca338b314987925a2747475dffc4d1d98632c43a289f6204d01d501",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r4.json.gz",
+      "archive_sha256": "8bf6f80eefc89fe2ec58d4f217b4a9c78431d841d3a154dba33e39ed1ab621c1"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r4.log",
+      "sha256": "552b969ee706da2758bd908ee9efdb5d28e92080ee25f39015c277656991cb1d",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r4.log.gz",
+      "archive_sha256": "841943ff87ab22760be3e32a4e2d4a649fc6f8c4995f3b51da706a5ffd71d12b"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r5.json",
+      "sha256": "933beb511880b42692c1497e64afa7276c9774abe2a4a8991a1bc1be84f02f03",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r5.json.gz",
+      "archive_sha256": "3b00dbd9a76635dd1f6616918c69db4b84e05732e9cb663d8e48082d4a387606"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r5.log",
+      "sha256": "dbcfc4147e9ac5c382eba176ad222e1828ce6e0a3b007a00c2652d67f1d34bde",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r5.log.gz",
+      "archive_sha256": "5bd037cd26413cc3636804f83623e2e93d76e7f726d4b05216f8c488ee2eaeaa"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r6.json",
+      "sha256": "5f341bd2fa5cfde334e3e5898cf75c87ad7b60373fa36a5466a4af950e818004",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r6.json.gz",
+      "archive_sha256": "03ce549052239c60e201736dedee54d3b1485612e796465e0f7671214e3a98e6"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r6.log",
+      "sha256": "24df468d341d22522e1ee72def436880a8e19c7d01447f1c8f141844e4dca2ff",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r6.log.gz",
+      "archive_sha256": "113ea33b45ab353be963100ad8c64548228911c2d8e3bf4bbb6197f7f3ee2c31"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r7.json",
+      "sha256": "b35225f70e859f9144d3255ce6dfb89f18f65b5171513a4a335ea31cbd5152f2",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r7.json.gz",
+      "archive_sha256": "94da9520e5043fc24d3a4011a40935cfc779e0396f91b9ba1ed4a140ad7b0afa"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-diagnostic-20261220-r7.log",
+      "sha256": "e98bb2e90fc2f78dc8d0321a3518c2a4c6f7223c278fe2106386b1cddc2713c4",
+      "archive": "diagnostics/c31-independent-component-diagnostic-20261220-r7.log.gz",
+      "archive_sha256": "43925c2027c9a691e08c10a169f2f52ddb206bc59706a552f92db07419ea7223"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-specs-20261220-r1.json",
+      "sha256": "d4994acf5a8faa1f42bef169b0f05111ebccec71c9ae8f83d01243651ea99d09",
+      "archive": "diagnostics/c31-independent-component-specs-20261220-r1.json.gz",
+      "archive_sha256": "f1eac6f243755e10172dc911c9529b56c46ac4859c94c344cb158cbb4cfef12d"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-specs-20261220-r2.json",
+      "sha256": "658ee3a2b61548d6bd8e8a77db181cc97a206891eec61efa973dbbf95e0aea79",
+      "archive": "diagnostics/c31-independent-component-specs-20261220-r2.json.gz",
+      "archive_sha256": "72716a3341982c6d9e1d6ccbedfcedb92c89f11866ff73aea96153b0b2ad07b2"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-specs-20261220-r3.json",
+      "sha256": "cdf5beae0d81a2b67491c18530f37909bc0cdeab27a1c247ffa8f99113517ca7",
+      "archive": "diagnostics/c31-independent-component-specs-20261220-r3.json.gz",
+      "archive_sha256": "4a5361ab6d8eaca9afca7871bfafe883ecbe7380c5fc8c0f2dee9d31eb1d087c"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-specs-20261220-r4.json",
+      "sha256": "cb88281fd784c0ef94ca056b4d0bbddc0133d2ba2be13305d2f1fa7296de7d0f",
+      "archive": "diagnostics/c31-independent-component-specs-20261220-r4.json.gz",
+      "archive_sha256": "ea2b9287355a17653ab6bf4d23a0885063256fc2482526f22c364ee26698c01c"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-specs-20261220-r6.json",
+      "sha256": "9f0daec81194094026687a7b4647c4494181c77d318c368afae39ebc3b003362",
+      "archive": "diagnostics/c31-independent-component-specs-20261220-r6.json.gz",
+      "archive_sha256": "6f05c889aa1201bca94d6777a07c558a66f47ba6c03ee6f646cf9267875ed85a"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-component-specs-20261220-r7.json",
+      "sha256": "b2bafe409624064c6b2a217dc6ed8d79014965d6a4af499139e870c465af8e1b",
+      "archive": "diagnostics/c31-independent-component-specs-20261220-r7.json.gz",
+      "archive_sha256": "3bcf2d14caa63e2a0416a167fdde40c9d7673f3af305fd7ab43843d289bc313c"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-scene-feasibility-sources-20261220/posted-increase-diagnostic.py",
+      "sha256": "f60238c7b17abfe3988d693c280d873c1bd1425208480439b3289eb39b58b2ae",
+      "archive": "diagnostic-source/posted-increase-diagnostic.py.gz",
+      "archive_sha256": "2456f5e1bb0c6f76566adf22fb47fbd627fa822ac460eda618c622ac5bf2cf2e"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-scene-feasibility-sources-20261220/sampled-station-diagnostic.py",
+      "sha256": "833c213678f68fdad204958f1ad893aeb869f3ebc5c20af744b1ac181c730026",
+      "archive": "diagnostic-source/sampled-station-diagnostic.py.gz",
+      "archive_sha256": "1d0f8ba5c2d7a6d2a3266302b877c94a0df8100be93c25789aa02678a35e1ed2"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/independent_scene_diagnostic.py",
+      "sha256": "c2088a12b3ac0ba80b59ea86173ddd46e5bbead9a47822bd7f12c929ae700356",
+      "archive": "diagnostic-source/final-posted-decrease.py.gz",
+      "archive_sha256": "0ae23614fdeb52d9616d1831d575047c1029fd4e0b78c45af401a28089052bcc"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-input-environment-20261220.json",
+      "sha256": "8285fd8adc9e3112714124f54a79122db129ec2da73c097444967026b5ece37a",
+      "archive": "verification/c31-independent-input-environment-20261220.json.gz",
+      "archive_sha256": "71cae97fb50233e2564803f1e2e5765e74e0bc4f4b472167f9c4755a49c388b2"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-eight-complete-output-budget-20261220.json",
+      "sha256": "2a580dc7c668797fbd6dc30cbaa003adaa9ffd879bedd87ebfcb53828299d03e",
+      "archive": "verification/c31-eight-complete-output-budget-20261220.json.gz",
+      "archive_sha256": "bcb325e406fdaafe1d3bfa7411830ba083ec6b7bd194e762687cc1ec59ba2fc2"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-scenes-targeted-r1.log",
+      "sha256": "55ae6e54e2ce34beaf5965826bae67cb6d2023e3f47f93d1245d18abf6f77ea5",
+      "archive": "verification/c31-independent-scenes-targeted-r1.log.gz",
+      "archive_sha256": "2700d0cac3e7c1038fa032dd7a495b0092cd193b447a68a7497e3b36386217ed"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-scenes-targeted-r2.log",
+      "sha256": "2bcd2e3ba9c56d1248f4e8e4648ba3328976de7cf07b94004af638fbc262a4a8",
+      "archive": "verification/c31-independent-scenes-targeted-r2.log.gz",
+      "archive_sha256": "17458f3adfac07f22dd0f5249c5a7603ba2ae40361ed84ca08f8226cd907ccfb"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-scenes-affected-r3.log",
+      "sha256": "b0c4dee4b702e908a9a92b56e39ef556a208eb373df27b43e532a2ac596e250d",
+      "archive": "verification/c31-independent-scenes-affected-r3.log.gz",
+      "archive_sha256": "26e74a22bf2e1a1a1d2155c2e2da139ab3551f660c667c68282bb38fa3d15f49"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-scenes-final-targeted-r4.log",
+      "sha256": "d8342bfa07907685fbc88e32799c8b5a23da7b1025909f83bbaaab615f1f1c00",
+      "archive": "verification/c31-independent-scenes-final-targeted-r4.log.gz",
+      "archive_sha256": "ac84e14286974cebafec0a8837cd2d17c6c11cf519126870336795f28f737f13"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-ci-eight-design-publication-tested-tree-equivalence.json",
+      "sha256": "4475797532b77acba56b0506835664837f02abde5c276632da183cf979caf03a",
+      "archive": "verification/c31-ci-eight-design-publication-tested-tree-equivalence.json.gz",
+      "archive_sha256": "c1b511cdd078765d8e7b497520df13ac69b939e2c27c45f589cb34194743a805"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/ci-eight-design-publication-pass.json",
+      "sha256": "daef765ffefad36235dd38fc7456e2c620cff9cc149b6a142ae752c8310683b5",
+      "archive": "prior-publication-ci/ci-eight-design-publication-pass.json.gz",
+      "archive_sha256": "e71051fa71bfa9db7776456d2d312e7d637e78d22d80c85e0945f95b458fe39e"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/ci364-job-156339921630-log.json",
+      "sha256": "bc1a91698abf626b5708dfa8f866979269059e38b65feafb8aab42fb00c63933",
+      "archive": "prior-publication-ci/ci364-job-156339921630-log.json.gz",
+      "archive_sha256": "eccfd3e9be01ca1a439686147c3ee0c6361839e65e1e7afb164582fa1d8c5b5d"
+    }
+  ]
+}

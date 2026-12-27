@@ -1,0 +1,171 @@
+{
+  "evaluator_revision": 3,
+  "registration_sha256": "4b621eac36220f8bda66144f2712e652cbe564e8c48fe6d7bdb384ed668bbe73",
+  "original_v2_assessment_preserved": false,
+  "status": "PASS",
+  "original_physical_status": "PASS",
+  "original_physical_failures": [],
+  "model": {
+    "schema": "driver_response_prediction_assessment_v1",
+    "status": "PASS",
+    "case": {
+      "schema": "driver_response_validation_case_v1",
+      "partition": "development",
+      "id": "c26_handoff_signal_close_ahead",
+      "truth_branch": "close",
+      "signal_origin": "accepted_command",
+      "track_sha256": "d9d98aec2d60da5dd89910c37c4c99ffba098a873b73e1d49713680fec2bf823",
+      "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+      "duration_s": 120,
+      "source_selection": "current_applied_indication_or_evolving_response_episode",
+      "signal_experiment_sha256": "9907dd54c1921cee8eba11f6972755c93c4c5b3d8a6c8c8124456447b8340582",
+      "signal_program": {
+        "lane_count": 3,
+        "physical_lane": 1,
+        "target_lane": 2,
+        "events": [
+          [
+            70.0,
+            2
+          ],
+          [
+            80.0,
+            -1
+          ],
+          [
+            90.0,
+            2
+          ],
+          [
+            105.0,
+            -1
+          ]
+        ],
+        "end_time_s": 120.0
+      }
+    },
+    "prospective_case_sha256": "cbf5d59d1a8d6b5374254abafacb323363d0dda168ed9d65649037f5d312d4aa",
+    "recording_sha256": "b11bdb1da39483fa9a3835e53b73ba57a7b75de5ccfabf1c9b27646809a61b45",
+    "policy": {
+      "horizon_s": 12,
+      "own_station_m": 0.1,
+      "own_station_rate_mps": 0.4,
+      "own_station_accel_mps2": 0,
+      "own_speed_mps": 1.2,
+      "own_speed_rate_mps2": 0,
+      "actor_station_m": 1,
+      "actor_station_rate_mps": 0.05,
+      "actor_station_accel_mps2": 0,
+      "actor_speed_mps": 0.15,
+      "actor_speed_rate_mps2": 0.01
+    },
+    "scored_future_points": 7200,
+    "envelope_violations": 0,
+    "violations": [],
+    "truth_branch_policy": "One prebound branch for every future point; other branches retained in original hashed artifacts",
+    "command_authority": false,
+    "qualified_for_admission": false
+  },
+  "signal": {
+    "status": "PASS",
+    "failures": [],
+    "actual_transitions": [
+      {
+        "seq": 1,
+        "target_lane": 2,
+        "planned_time_s": 70.0,
+        "applied_time_s": 70.09997516298186,
+        "latency_s": 0.09997516298186326,
+        "session": "1ea87206fbc1483dbd4d87d99b1df51b",
+        "command_seq": 1913
+      },
+      {
+        "seq": 2,
+        "target_lane": -1,
+        "planned_time_s": 80.0,
+        "applied_time_s": 80.11997161281178,
+        "latency_s": 0.11997161281178137,
+        "session": "1ea87206fbc1483dbd4d87d99b1df51b",
+        "command_seq": 2192
+      },
+      {
+        "seq": 3,
+        "target_lane": 2,
+        "planned_time_s": 90.0,
+        "applied_time_s": 90.09996807681405,
+        "latency_s": 0.09996807681405073,
+        "session": "1ea87206fbc1483dbd4d87d99b1df51b",
+        "command_seq": 2482
+      },
+      {
+        "seq": 4,
+        "target_lane": -1,
+        "planned_time_s": 105.0,
+        "applied_time_s": 105.11996275510204,
+        "latency_s": 0.11996275510203702,
+        "session": "1ea87206fbc1483dbd4d87d99b1df51b",
+        "command_seq": 2901
+      }
+    ],
+    "deadline_binding": "Original command-clock validation plus exact native receive/copy/physics/application deadline equality;actual application must also be within published deadline",
+    "native_probe": false,
+    "startup_unavailable_receipt_rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "common_command_identities_verified": true
+  },
+  "mechanism": {
+    "status": "PASS",
+    "failures": [],
+    "mode": "close",
+    "initial_relative_role": 1,
+    "scored_native_phases": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "required_phases": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "episodes": [
+      {
+        "applied_start_s": 70.09997516298186,
+        "role": 1,
+        "actual_actor_speed_change_mps": -1.4973912239074707,
+        "signed_gap_effect_m": 7.169281271984687,
+        "scored_phases": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "applied_start_s": 90.09996807681405,
+        "role": 1,
+        "actual_actor_speed_change_mps": -1.4965300559997559,
+        "signed_gap_effect_m": 7.747684905238884,
+        "scored_phases": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "private_truth_used_only_for_registered_audit": true,
+    "new_exit_authority": false
+  },
+  "recording_sha256": "b11bdb1da39483fa9a3835e53b73ba57a7b75de5ccfabf1c9b27646809a61b45",
+  "purpose": "selective_actual_command_signal_only_response_prediction_design",
+  "new_exit_authority": false,
+  "independent_qualification_credit": false,
+  "qualifying_full_milestone": false
+}

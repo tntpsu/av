@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "head_sha": "7d13113e84304443301ea5311eeef03b5b0b26bb",
+  "full_python_passes": 8464,
+  "skipped": 16,
+  "xfailed": 8,
+  "isolated_timing_passes": 4,
+  "existing_timing_xpass": 1,
+  "scoring_comfort_witness_passes": 83,
+  "focused_provenance_checks": 40,
+  "focused_with_historical_regressions": 54,
+  "runtime_unchanged": "70019757ac137c27b7d546ec8771d993be9bff7d",
+  "native_tree_unchanged": "55c42e0a0d9f85be7556e79b91f9ac8944d85a32",
+  "native_passes_reused": 169,
+  "fresh_native_execution": false,
+  "failed_or_interrupted_attempts_retained": [
+    "affected-r1.log",
+    "affected-r2.log",
+    "full-r1.log"
+  ],
+  "logs": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/full-r2.log",
+      "sha256": "7cbbb1d88d9a82afd7392ee5294ab794da7fe68a5dbadb89a260ee0daa71a237"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/isolated-timing-r1.log",
+      "sha256": "38e9070dd44b9a685ddfa214ba4e59b725ea7cc0d382c9981b8d74bd4e3ba6ed"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/golden-r2.log",
+      "sha256": "80f3cea5120f054576cb5c30da5d08205e7ddfd63205ba2c5a3a929753d50a94"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/compatibility-r1.log",
+      "sha256": "80a1cd7fb992ad7b668282eb58f890342cffa7fc1fa560b72fcf7268a42f8ba2"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/runtime-ci-pass.json",
+      "sha256": "71681a9fed968c50f3c92ff54ab73998c5f113758a5df334ec4f8027d9160e86"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/core-r4.log",
+      "sha256": "a72c75907fd25e6e0e8ac17f054a7bb543b77ca38f7a0313f4dc5a4c5d8c9b44"
+    }
+  ],
+  "driving_qualification_credit": false
+}

@@ -1,0 +1,28 @@
+from pathlib import Path
+import json,hashlib,shutil,subprocess
+D=Path(__file__).resolve().parent;C=D/'repo';B=D/'artifacts/holdout-traffic-exit-c7';O=C/'data/reports/o4_exit_traffic_c7_2026_12_13';O.mkdir(parents=True,exist_ok=True)
+head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=C,text=True).strip()
+ci=dict(status='PASS',requested_commit=head,event='pull_request',run_id=49205891495,job_id=151374039724,url='https://github.com/tntpsu/av/actions/runs/49205891495',enabled_admission_allowed=False,reason='Actual exact-head CI success; model qualification failed, no enabled driving')
+(D/'ci-receipt.json').write_text(json.dumps(ci,indent=2)+'\n')
+r=json.loads((B/'awake_yield_behind/assessment/report.json').read_text());rec=json.loads((B/'awake_yield_behind/receipt.json').read_text())['recordings'][0]
+s=dict(schema_version='traffic_exit_candidate7_checkpoint_v1',status='FIRST_SHADOW_DRIVE_NOT_MET',runtime_head=head,goal_complete=False,promoted=False,recording=rec,attempted_model_cells=1,unrun_model_cells=[c['id'] for c in json.loads((B/'plan.json').read_text())['cells'][1:]],model_failures=r['failures'],physical_exit_completed=False,native_moving_camera_availability_pct=r['physical']['native_moving_camera_availability_pct'],feedback_expirations=894,first_own_sensor_gap=dict(recording_frame=1716,last_usable_physics_time_s=77.09997268282312,first_failed_physics_time_s=77.49997254109977,render_frames=[4602,4606],native_update_hitch_s=.587,native_capture_gap_s=.602),diagnosis='Native Unity hitch creates an unobserved sensor gap; strict observer rejects it and remains unavailable. Original numerical traces still exact in sampled offline replay, but this does not establish live qualification. No causal evidence implicates scalar conversion; no environment-only replacement credit.',enabled_captures=0,full_release='PENDING',local_python_passed=7659,ci=ci)
+(O/'summary.json').write_text(json.dumps(s,indent=2)+'\n')
+manifest=[]
+def cp(p,rel):
+ dst=O/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dst);manifest.append(dict(path=rel,sha256=hashlib.sha256(dst.read_bytes()).hexdigest(),original_path=str(p)))
+for p,rel in [(B/'plan.json','model/plan.json'),(B/'frozen-source-bundle-manifest.json','model/frozen-source-bundle-manifest.json'),(B/'awake_yield_behind/receipt.json','model/awake_yield_behind/receipt.json'),(B/'awake_yield_behind/assessment/report.json','model/awake_yield_behind/report.json'),(D/'feedback-diagnosis.json','diagnosis/feedback.json'),(D/'local-check-receipt.json','checks/local.json'),(D/'ci-receipt.json','checks/runtime-ci.json')]:cp(p,rel)
+for name in ['diagnose_feedback.py','profile_retained.py','publish_c7_checkpoint.py'] :cp(D/name,'helpers/'+name+'.txt')
+(O/'outcome-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+paragraph='The first fresh shadow drive is NOT_MET: camera availability97.2158%, independent moving coverage, physical completion and scoring fail. Unity logs a0.587s Update hitch and0.602s camera gap; physics77.0999727→77.4999725s exceeds the unchanged0.2s own-sensor limit. The observer correctly refuses moving reconstruction and the drive stops short. Retain raw SHA9643e2747ed8742b123213fad86748f9c18da86e1c9f95c2d0a2e20ce130f17f and all894expirations. Five model cells and all enabled arms remain unrun. Exact runtimeCI281PASS/full7659PASS does not establish native qualification. No unchanged retry, environment-only replacement credit, scalar-conversion causal claim, promotion or B05completion. Next isolated work targets remaining measured immutable-profile and constant-geometry computation; the native hitch remains a retained failure, with the strict observer behavior unchanged.'
+for p in [O/'README.md',C/'docs/plans/traffic-exit-c7-2026-12-13.md']:
+ t=p.read_text();t+='\n\nFresh outcome: '+paragraph+'\n';p.write_text(t)
+for name in ['current_state','tasks','roadmap','architecture','testing','performance']:
+ p=C/f'docs/agent/{name}.md';lines=p.read_text().splitlines();i=next(i for i,l in enumerate(lines) if l.startswith('**Last updated:**'));prior=lines[i].split('Previous:')[0].removeprefix('**Last updated:**').strip().rstrip('.');lines[i]='**Last updated:** 2026-12-13 — C7 first shadow drive NOT_MET; native sensor gap retained. Previous: '+prior+'.';lines[i+2:i+2]=['**C7 outcome:** '+paragraph+' [Evidence](../../data/reports/o4_exit_traffic_c7_2026_12_13/summary.json).',''];p.write_text('\n'.join(lines)+'\n')
+p=D/'progress.json';v=json.loads(p.read_text());v.update(model_status='NOT_MET',native_captures=1,phase='retained_failure_diagnosed',runtime_ci='PASS',enabled_captures=0);p.write_text(json.dumps(v,indent=2)+'\n')
+plan=json.loads((B/'plan.json').read_text());drift=[]
+for path,sha in plan['source_sha256'].items():
+ p=Path(path)
+ if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=sha:drift.append(path)
+assert not drift,drift
+(D/'publication-source-audit.json').write_text(json.dumps(dict(status='PASS',pinned_files=len(plan['source_sha256']),drift=drift),indent=2)+'\n')
+print('C7 failure published; frozen source audit',len(plan['source_sha256']),len(drift))

@@ -1,0 +1,11 @@
+{
+  "source_revision": "aa78d0669a58e87338931d390dedc53f49a8f335",
+  "files": {
+    "tools/response_prediction_validation.py": "df20985f072fd7ebcb01ce9ca7daa88e36ef6ac4fa8e7e436eecf48027f30016",
+    "tools/response_selective_design.py": "3670044eec8d1a09ad440b53d21bc24a70a50d1643e9ab7614db7bc2b0d29ac9",
+    "tools/response_holdout_qualification.py": "5ac48f6a2669193942db1acb1e03877df43441a03caec85b0344e3efaec08f6d",
+    "tests/test_response_recorded_producer.py": "1b9708781f63414847e6618bdd8bf23a123cd5307c075931fb9baa867260c4a6",
+    "tests/test_response_return_case.py": "30ec24c20e1ca9c5fa17ec180dbcdddab564688d974df279e833d9dcbac14ae5",
+    "tests/test_activation_experiment.py": "7ce3a6c35a9f31b9f51ecff37094d5db014638d8b2c15694dc225a33a09e24b6"
+  }
+}

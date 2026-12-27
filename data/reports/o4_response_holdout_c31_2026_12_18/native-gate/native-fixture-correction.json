@@ -1,0 +1,8 @@
+{
+  "corrections": 15,
+  "original_source_sha256": "a9988bbf9f1d384d47125341b787cebb76ca5b960d8e1492175798e2a8da57af",
+  "corrected_source_sha256": "18d74caf0fc140b5e031a7c926092c8e2173507c839d2f6298bfd977c8c12db5",
+  "method": "Exact inverse of the recorded fifteen trailing-decimal corrections; all fifteen .0 tokens were introduced by that correction.",
+  "native_attempt_r1": "Compiler failure; no native tests or drive ran.",
+  "native_attempt_r2": "210 passed; fresh Unity EditMode, no skips."
+}

@@ -1,0 +1,11 @@
+{
+  "status": "SAVED_INPUT_PARITY_PASS",
+  "scope": "Sequential measurements while remote-display workload was present, not isolated/native performance qualification",
+  "snapshots": 20,
+  "passing_snapshots": 4,
+  "all_complete_traces_and_assessments_equal": true,
+  "all_inputs_unchanged": true,
+  "previous_parallel_median_ms": 42.789542116224766,
+  "current_parallel_median_ms": 40.88606173172593,
+  "native_credit": false
+}

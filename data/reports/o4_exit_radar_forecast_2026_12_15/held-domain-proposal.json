@@ -1,0 +1,10 @@
+{
+  "status": "HELD_DEVELOPMENT_ENVELOPE_NOT_READY",
+  "native_captures": 0,
+  "model_status": "NOT_READY",
+  "functional_code_unchanged": true,
+  "previous_qualification_unchanged": true,
+  "reason": "Retained actor15 development source has38 original-envelope violations across own station/speed during executed commit. No fresh holdout launched; error bounds not widened. Diagnose forecast/controller alignment before new source candidate.",
+  "proposed_domain_only": true,
+  "production_code_unchanged": true
+}

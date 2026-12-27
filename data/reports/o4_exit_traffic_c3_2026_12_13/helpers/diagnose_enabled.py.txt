@@ -1,0 +1,20 @@
+from pathlib import Path
+import json,collections
+import h5py
+D=Path(__file__).resolve().parent;E=D/'artifacts/admission-traffic-exit-c3';r=json.loads((E/'awake_enabled/receipt.json').read_text())['recordings'][0]
+rows=[];counts=collections.Counter();decisions=collections.Counter();hist=collections.Counter();images=collections.Counter();speedowners=collections.Counter()
+with h5py.File(r['path'],'r') as f:
+ for i,raw in enumerate(f['control/route_intent_json']):
+  route=json.loads(raw);d=route.get('coordination_decision') or {};decisions[(d.get('result'),d.get('reason'))]+=1
+  if not d.get('primary'):continue
+  p=d['primary'];bad={k:v for k,v in p['checks'].items() if v['status']!='pass'}
+  for k,v in bad.items():counts[(k,v.get('reason'))]+=1
+  rec=d.get('recovery')
+  rows.append(dict(frame=i,time_s=route.get('time_s'),station_m=route.get('station_m'),speed_mps=float(f['vehicle/speed'][i]),result=d['result'],path=d.get('path'),first_control=d.get('first_control'),primary_metrics=p['metrics'],failing_checks=bad,recovery=rec,yield_plan=route.get('yield_plan'),prediction=route.get('coordination_prediction')))
+ for raw in f['control/lane_feedback_json']:
+  j=json.loads(raw);hist[j.get('pre_frame_own_history_samples_admitted',0)]+=1;images[j.get('image_reason')]+=1
+ for raw in f['control/final_longitudinal_owner_code']:speedowners[str(raw)]+=1
+out=dict(scope='Read-only diagnosis of retained failed driving; no qualification',recording=r,complete_candidates=len(rows),passed_candidates=sum(x['result']=='pass' for x in rows),overlapping_failure_counts=[dict(check=k,reason=v,count=n) for (k,v),n in sorted(counts.items())],decision_counts=[dict(result=k,reason=v,count=n) for (k,v),n in sorted(decisions.items(),key=lambda x:str(x[0]))],history=hist,image_reasons=images,speed_owners=speedowners,candidates=rows)
+p=E/'recorded-decision-diagnosis.json';p.write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps({k:v for k,v in out.items() if k!='candidates'},indent=2))
+print('Candidates:',[(c['frame'],round(c['station_m'],2),round(c['speed_mps'],2),c['result'],list(c['failing_checks']),None if not c['recovery'] else c['recovery']['result']) for c in rows])

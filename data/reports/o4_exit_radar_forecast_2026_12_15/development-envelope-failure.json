@@ -1,0 +1,317 @@
+{
+  "purpose": "Retained development recording diagnostic only; excluded from new holdout credit",
+  "status": "DEVELOPMENT_ENVELOPE_NOT_MET",
+  "source_recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-safety-baseline-20261215/safety-baseline-v1/awake_fast_rear_future_unsafe/recordings/recording_20261215_150456.h5",
+    "sha256": "cefafbf0c6daa0f22e4a5cd9b91798726cca96c5aecdb07fb280f179104c3f1a"
+  },
+  "selected_points": 4659,
+  "qualified_source_frames": 30,
+  "violations": [
+    {
+      "index": 3390,
+      "source_frame": 867,
+      "horizon_s": 1.1000000000000003,
+      "field": "ego_station",
+      "absolute_error": 0.5548567576611276,
+      "bound": 0.5400000000000001
+    },
+    {
+      "index": 3391,
+      "source_frame": 867,
+      "horizon_s": 1.1500000000000004,
+      "field": "ego_station",
+      "absolute_error": 0.5890623663653969,
+      "bound": 0.5600000000000002
+    },
+    {
+      "index": 3392,
+      "source_frame": 867,
+      "horizon_s": 1.2000000000000004,
+      "field": "ego_station",
+      "absolute_error": 0.6207631554162845,
+      "bound": 0.5800000000000002
+    },
+    {
+      "index": 3393,
+      "source_frame": 867,
+      "horizon_s": 1.2500000000000004,
+      "field": "ego_station",
+      "absolute_error": 0.6497300540529523,
+      "bound": 0.6000000000000002
+    },
+    {
+      "index": 3394,
+      "source_frame": 867,
+      "horizon_s": 1.3000000000000005,
+      "field": "ego_station",
+      "absolute_error": 0.6770934005772915,
+      "bound": 0.6200000000000002
+    },
+    {
+      "index": 3395,
+      "source_frame": 867,
+      "horizon_s": 1.3500000000000005,
+      "field": "ego_station",
+      "absolute_error": 0.7036888371529813,
+      "bound": 0.6400000000000002
+    },
+    {
+      "index": 3396,
+      "source_frame": 867,
+      "horizon_s": 1.4000000000000006,
+      "field": "ego_station",
+      "absolute_error": 0.7293608754866909,
+      "bound": 0.6600000000000003
+    },
+    {
+      "index": 3397,
+      "source_frame": 867,
+      "horizon_s": 1.4500000000000006,
+      "field": "ego_station",
+      "absolute_error": 0.7536613526372093,
+      "bound": 0.6800000000000003
+    },
+    {
+      "index": 3398,
+      "source_frame": 867,
+      "horizon_s": 1.5000000000000007,
+      "field": "ego_station",
+      "absolute_error": 0.7772711652422686,
+      "bound": 0.7000000000000003
+    },
+    {
+      "index": 3399,
+      "source_frame": 867,
+      "horizon_s": 1.5500000000000007,
+      "field": "ego_station",
+      "absolute_error": 0.7993446137121509,
+      "bound": 0.7200000000000003
+    },
+    {
+      "index": 3400,
+      "source_frame": 867,
+      "horizon_s": 1.6000000000000008,
+      "field": "ego_station",
+      "absolute_error": 0.8205218185588592,
+      "bound": 0.7400000000000003
+    },
+    {
+      "index": 3401,
+      "source_frame": 867,
+      "horizon_s": 1.6500000000000008,
+      "field": "ego_station",
+      "absolute_error": 0.841214071620584,
+      "bound": 0.7600000000000003
+    },
+    {
+      "index": 3402,
+      "source_frame": 867,
+      "horizon_s": 1.7000000000000008,
+      "field": "ego_station",
+      "absolute_error": 0.8594314790411772,
+      "bound": 0.7800000000000004
+    },
+    {
+      "index": 3403,
+      "source_frame": 867,
+      "horizon_s": 1.7500000000000009,
+      "field": "ego_station",
+      "absolute_error": 0.8781451043904553,
+      "bound": 0.8000000000000004
+    },
+    {
+      "index": 3404,
+      "source_frame": 867,
+      "horizon_s": 1.800000000000001,
+      "field": "ego_station",
+      "absolute_error": 0.8947346527372702,
+      "bound": 0.8200000000000004
+    },
+    {
+      "index": 3405,
+      "source_frame": 867,
+      "horizon_s": 1.850000000000001,
+      "field": "ego_station",
+      "absolute_error": 0.9094384375837308,
+      "bound": 0.8400000000000004
+    },
+    {
+      "index": 3406,
+      "source_frame": 867,
+      "horizon_s": 1.900000000000001,
+      "field": "ego_station",
+      "absolute_error": 0.923353547914985,
+      "bound": 0.8600000000000004
+    },
+    {
+      "index": 3407,
+      "source_frame": 867,
+      "horizon_s": 1.950000000000001,
+      "field": "ego_station",
+      "absolute_error": 0.9344510687417369,
+      "bound": 0.8800000000000004
+    },
+    {
+      "index": 3408,
+      "source_frame": 867,
+      "horizon_s": 2.000000000000001,
+      "field": "ego_station",
+      "absolute_error": 0.944644149490955,
+      "bound": 0.9000000000000004
+    },
+    {
+      "index": 3409,
+      "source_frame": 867,
+      "horizon_s": 2.0500000000000007,
+      "field": "ego_station",
+      "absolute_error": 0.9506416132317099,
+      "bound": 0.9200000000000003
+    },
+    {
+      "index": 3410,
+      "source_frame": 867,
+      "horizon_s": 2.1000000000000005,
+      "field": "ego_station",
+      "absolute_error": 0.9575941561477066,
+      "bound": 0.9400000000000003
+    },
+    {
+      "index": 3429,
+      "source_frame": 867,
+      "horizon_s": 3.049999999999997,
+      "field": "ego_speed",
+      "absolute_error": 1.259280259384103,
+      "bound": 1.2
+    },
+    {
+      "index": 3430,
+      "source_frame": 867,
+      "horizon_s": 3.099999999999997,
+      "field": "ego_speed",
+      "absolute_error": 1.3393168822121577,
+      "bound": 1.2
+    },
+    {
+      "index": 3431,
+      "source_frame": 867,
+      "horizon_s": 3.149999999999997,
+      "field": "ego_speed",
+      "absolute_error": 1.4296252194285755,
+      "bound": 1.2
+    },
+    {
+      "index": 3432,
+      "source_frame": 867,
+      "horizon_s": 3.1999999999999966,
+      "field": "ego_speed",
+      "absolute_error": 1.5509418151984127,
+      "bound": 1.2
+    },
+    {
+      "index": 3433,
+      "source_frame": 867,
+      "horizon_s": 3.2499999999999964,
+      "field": "ego_speed",
+      "absolute_error": 1.6462268638014228,
+      "bound": 1.2
+    },
+    {
+      "index": 3434,
+      "source_frame": 867,
+      "horizon_s": 3.2999999999999963,
+      "field": "ego_speed",
+      "absolute_error": 1.7716434100167069,
+      "bound": 1.2
+    },
+    {
+      "index": 3435,
+      "source_frame": 867,
+      "horizon_s": 3.349999999999996,
+      "field": "ego_speed",
+      "absolute_error": 1.9316472224648686,
+      "bound": 1.2
+    },
+    {
+      "index": 3436,
+      "source_frame": 867,
+      "horizon_s": 3.399999999999996,
+      "field": "ego_speed",
+      "absolute_error": 2.05122169350134,
+      "bound": 1.2
+    },
+    {
+      "index": 3437,
+      "source_frame": 867,
+      "horizon_s": 3.4499999999999957,
+      "field": "ego_speed",
+      "absolute_error": 2.143579798584123,
+      "bound": 1.2
+    },
+    {
+      "index": 3438,
+      "source_frame": 867,
+      "horizon_s": 3.4999999999999956,
+      "field": "ego_speed",
+      "absolute_error": 2.193737326318204,
+      "bound": 1.2
+    },
+    {
+      "index": 3439,
+      "source_frame": 867,
+      "horizon_s": 3.5499999999999954,
+      "field": "ego_speed",
+      "absolute_error": 2.19558046559459,
+      "bound": 1.2
+    },
+    {
+      "index": 3440,
+      "source_frame": 867,
+      "horizon_s": 3.599999999999995,
+      "field": "ego_speed",
+      "absolute_error": 2.1548370112826722,
+      "bound": 1.2
+    },
+    {
+      "index": 3441,
+      "source_frame": 867,
+      "horizon_s": 3.649999999999995,
+      "field": "ego_speed",
+      "absolute_error": 2.0112661742376226,
+      "bound": 1.2
+    },
+    {
+      "index": 3442,
+      "source_frame": 867,
+      "horizon_s": 3.699999999999995,
+      "field": "ego_speed",
+      "absolute_error": 1.8414959137984521,
+      "bound": 1.2
+    },
+    {
+      "index": 3443,
+      "source_frame": 867,
+      "horizon_s": 3.7499999999999947,
+      "field": "ego_speed",
+      "absolute_error": 1.6288612318160878,
+      "bound": 1.2
+    },
+    {
+      "index": 3444,
+      "source_frame": 867,
+      "horizon_s": 3.7999999999999945,
+      "field": "ego_speed",
+      "absolute_error": 1.4016184081245706,
+      "bound": 1.2
+    },
+    {
+      "index": 3465,
+      "source_frame": 867,
+      "horizon_s": 4.849999999999991,
+      "field": "ego_speed",
+      "absolute_error": 1.2020517599100335,
+      "bound": 1.2
+    }
+  ],
+  "model_qualification_credit": false
+}

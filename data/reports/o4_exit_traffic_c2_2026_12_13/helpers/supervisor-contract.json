@@ -1,0 +1,14 @@
+{
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c2-20261213/artifacts/holdout-traffic-exit-c2/plan.json",
+  "plan_sha256": "afbe722c3c585be26b2ed4ae0cdf7e4e12f81fd7b08dfd2b67099289c6054b42",
+  "supervisor_sha256": "211c011a6f72d06047f35b62d82b9ade17577cc59436dd5072c9e134e141be35",
+  "cells": [
+    "awake_yield_behind",
+    "awake_available_gap",
+    "awake_braking_follow",
+    "asleep_yield_behind",
+    "asleep_available_gap",
+    "asleep_braking_follow"
+  ],
+  "policy": "Local code checks precede shadow-only acquisition; exact-head hosted CI may finish concurrently. CI PASS and all six model checks remain prerequisites for enabled driving. Sequential acquisition then full frozen physical/source/model grading. Stop on first failure. No retries."
+}

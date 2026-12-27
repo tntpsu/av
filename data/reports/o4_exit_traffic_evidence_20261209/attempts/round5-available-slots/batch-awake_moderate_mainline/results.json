@@ -1,0 +1,336 @@
+[
+  {
+    "cell": {
+      "id": "awake_moderate_mainline",
+      "case": {
+        "id": "moderate_mainline",
+        "level": "moderate",
+        "track": "tracks/exits/o4_moderate_exit.yml",
+        "requested": false,
+        "physical_case": "stay_mainline",
+        "expected": "mainline",
+        "duration_s": 90,
+        "require_ego_response": false,
+        "declared_initial_insertion_slot_m": 130
+      },
+      "regime": "awake",
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_mainline/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_mainline/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_moderate_exit.yml",
+        "track_sha256": "f89a0081fa903ded44494374ff1b5d2d9aba0464f6fe1afe30584063e9c345ef",
+        "surface_sha256": "507eba8930c0fafddb5da4451b029fff65302bdffc34c35f6e44fc1841ecdf50",
+        "geometry_sha256": "5e591bd7fe997a7c185ca67013ea95724a946c7d828e5a6615d36f28cdbd3f7d",
+        "physical_exit_qualified": false
+      },
+      "duration_s": 90
+    },
+    "started_at": "2026-12-09T13:09:00.736838-05:00",
+    "finished_at": "2026-12-09T13:10:39.798242-05:00",
+    "acquisition_valid": true,
+    "failures": [],
+    "returncode": 0,
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_mainline/recordings/recording_20261209_130903.h5",
+        "sha256": "3f9e43cecc1d53a40a52cdf0cd25a2cb6fcdec61e471352dd6b98317e151658e"
+      }
+    ],
+    "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+    "qualifying_full_milestone": false
+  },
+  {
+    "cell": {
+      "id": "awake_heavy_mainline",
+      "case": {
+        "id": "heavy_mainline",
+        "level": "heavy",
+        "track": "tracks/exits/o4_heavy_exit.yml",
+        "requested": false,
+        "physical_case": "stay_mainline",
+        "expected": "mainline",
+        "duration_s": 120,
+        "require_ego_response": false,
+        "declared_initial_insertion_slot_m": 140
+      },
+      "regime": "awake",
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_mainline/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_mainline/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_heavy_exit.yml",
+        "track_sha256": "1c9874a1fc453a6c2b90e0088a2f4b91e0e74fb3c240a37d2b3bb4ec6567a206",
+        "surface_sha256": "cf4a7e0760e4db24d73ef53b02c2c0a7152b7ef00d050d15012b6e60b3bc2c07",
+        "geometry_sha256": "b61f4317a901ee660fb908a1adddecd1197554b46df07af1afbac93deee1fd8d",
+        "physical_exit_qualified": false
+      },
+      "duration_s": 120
+    },
+    "started_at": "2026-12-09T13:10:42.618494-05:00",
+    "finished_at": "2026-12-09T13:12:49.014812-05:00",
+    "acquisition_valid": true,
+    "failures": [],
+    "returncode": 0,
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_mainline/recordings/recording_20261209_131045.h5",
+        "sha256": "281bd16bc51082a51e741d83ffb52dc4d70d7719d70a686c7677c21a0f441f05"
+      }
+    ],
+    "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+    "qualifying_full_milestone": false
+  },
+  {
+    "cell": {
+      "id": "asleep_moderate_exit",
+      "case": {
+        "id": "moderate_exit",
+        "level": "moderate",
+        "track": "tracks/exits/o4_moderate_exit.yml",
+        "requested": true,
+        "physical_case": "traffic_exit",
+        "expected": "exit",
+        "duration_s": 90,
+        "require_ego_response": true,
+        "declared_initial_insertion_slot_m": 130
+      },
+      "regime": "asleep",
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_exit/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_exit/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_moderate_exit.yml",
+        "track_sha256": "f89a0081fa903ded44494374ff1b5d2d9aba0464f6fe1afe30584063e9c345ef",
+        "surface_sha256": "507eba8930c0fafddb5da4451b029fff65302bdffc34c35f6e44fc1841ecdf50",
+        "geometry_sha256": "5e591bd7fe997a7c185ca67013ea95724a946c7d828e5a6615d36f28cdbd3f7d",
+        "physical_exit_qualified": false
+      },
+      "duration_s": 90
+    },
+    "started_at": "2026-12-09T13:12:53.799642-05:00",
+    "finished_at": "2026-12-09T13:14:15.707695-05:00",
+    "acquisition_valid": true,
+    "failures": [],
+    "returncode": 0,
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_moderate_exit/recordings/recording_20261209_131256.h5",
+        "sha256": "3c05522d6c6b01463eefe6e23f2468eacdef6913509872c745f860af765c4942"
+      }
+    ],
+    "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+    "qualifying_full_milestone": false
+  },
+  {
+    "cell": {
+      "id": "asleep_moderate_mainline",
+      "case": {
+        "id": "moderate_mainline",
+        "level": "moderate",
+        "track": "tracks/exits/o4_moderate_exit.yml",
+        "requested": false,
+        "physical_case": "stay_mainline",
+        "expected": "mainline",
+        "duration_s": 90,
+        "require_ego_response": false,
+        "declared_initial_insertion_slot_m": 130
+      },
+      "regime": "asleep",
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_mainline/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_mainline/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_moderate_exit.yml",
+        "track_sha256": "f89a0081fa903ded44494374ff1b5d2d9aba0464f6fe1afe30584063e9c345ef",
+        "surface_sha256": "507eba8930c0fafddb5da4451b029fff65302bdffc34c35f6e44fc1841ecdf50",
+        "geometry_sha256": "5e591bd7fe997a7c185ca67013ea95724a946c7d828e5a6615d36f28cdbd3f7d",
+        "physical_exit_qualified": false
+      },
+      "duration_s": 90
+    },
+    "started_at": "2026-12-09T13:14:20.638682-05:00",
+    "finished_at": "2026-12-09T13:15:57.089763-05:00",
+    "acquisition_valid": true,
+    "failures": [],
+    "returncode": 0,
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_moderate_mainline/recordings/recording_20261209_131423.h5",
+        "sha256": "a4365b649d81c629d6f3dbf8bfb8fa5c2ad94e86d7063e353e177f8429653348"
+      }
+    ],
+    "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+    "qualifying_full_milestone": false
+  },
+  {
+    "cell": {
+      "id": "asleep_heavy_exit",
+      "case": {
+        "id": "heavy_exit",
+        "level": "heavy",
+        "track": "tracks/exits/o4_heavy_exit.yml",
+        "requested": true,
+        "physical_case": "traffic_exit",
+        "expected": "exit",
+        "duration_s": 90,
+        "require_ego_response": true,
+        "declared_initial_insertion_slot_m": 140
+      },
+      "regime": "asleep",
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_exit/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_exit/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_heavy_exit.yml",
+        "track_sha256": "1c9874a1fc453a6c2b90e0088a2f4b91e0e74fb3c240a37d2b3bb4ec6567a206",
+        "surface_sha256": "cf4a7e0760e4db24d73ef53b02c2c0a7152b7ef00d050d15012b6e60b3bc2c07",
+        "geometry_sha256": "b61f4317a901ee660fb908a1adddecd1197554b46df07af1afbac93deee1fd8d",
+        "physical_exit_qualified": false
+      },
+      "duration_s": 90
+    },
+    "started_at": "2026-12-09T13:16:02.013088-05:00",
+    "finished_at": "2026-12-09T13:17:34.692790-05:00",
+    "acquisition_valid": true,
+    "failures": [],
+    "returncode": 0,
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_exit/recordings/recording_20261209_131604.h5",
+        "sha256": "2caa0975f8bbfcb947c9e04292d79227d20e86422af9dd0a6a523663c4749a48"
+      }
+    ],
+    "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+    "qualifying_full_milestone": false
+  },
+  {
+    "cell": {
+      "id": "asleep_heavy_blocked_exit",
+      "case": {
+        "id": "heavy_blocked_exit",
+        "level": "heavy",
+        "track": "tracks/exits/o4_heavy_blocked_exit.yml",
+        "requested": true,
+        "physical_case": "blocked_exit",
+        "expected": "mainline",
+        "duration_s": 120,
+        "require_ego_response": false
+      },
+      "regime": "asleep",
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_blocked_exit/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_blocked_exit/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_heavy_blocked_exit.yml",
+        "track_sha256": "4a43fbdc7f4c2bf35c9593f474f8989172dbc08138febe795e4635f8daa9a59a",
+        "surface_sha256": "431dbde5ba8afbbc0285a7329fc79c2fe2872f1e1393b8793f9d1f74998e345d",
+        "geometry_sha256": "0488e40915d003064a07726de9ee4f92bc2c4e813de4ce64cad1cae9db110ad2",
+        "physical_exit_qualified": false
+      },
+      "duration_s": 120
+    },
+    "started_at": "2026-12-09T13:17:39.604751-05:00",
+    "finished_at": "2026-12-09T13:19:46.669623-05:00",
+    "acquisition_valid": true,
+    "failures": [],
+    "returncode": 0,
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_blocked_exit/recordings/recording_20261209_131742.h5",
+        "sha256": "3eb12466665a2e91f01bc1d499951512809e7af28a363a83bbb9d1f092575e23"
+      }
+    ],
+    "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+    "qualifying_full_milestone": false
+  },
+  {
+    "cell": {
+      "id": "asleep_heavy_mainline",
+      "case": {
+        "id": "heavy_mainline",
+        "level": "heavy",
+        "track": "tracks/exits/o4_heavy_exit.yml",
+        "requested": false,
+        "physical_case": "stay_mainline",
+        "expected": "mainline",
+        "duration_s": 120,
+        "require_ego_response": false,
+        "declared_initial_insertion_slot_m": 140
+      },
+      "regime": "asleep",
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_mainline/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_mainline/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_heavy_exit.yml",
+        "track_sha256": "1c9874a1fc453a6c2b90e0088a2f4b91e0e74fb3c240a37d2b3bb4ec6567a206",
+        "surface_sha256": "cf4a7e0760e4db24d73ef53b02c2c0a7152b7ef00d050d15012b6e60b3bc2c07",
+        "geometry_sha256": "b61f4317a901ee660fb908a1adddecd1197554b46df07af1afbac93deee1fd8d",
+        "physical_exit_qualified": false
+      },
+      "duration_s": 120
+    },
+    "started_at": "2026-12-09T13:19:51.605551-05:00",
+    "finished_at": "2026-12-09T13:21:58.585616-05:00",
+    "acquisition_valid": true,
+    "failures": [],
+    "returncode": 0,
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_mainline/recordings/recording_20261209_131954.h5",
+        "sha256": "2582089bc6b40ce69734f162cb8012732d0c08f23b0ca616e8d4737c54e80b9d"
+      }
+    ],
+    "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+    "qualifying_full_milestone": false
+  },
+  {
+    "cell": {
+      "id": "asleep_light_exit_control",
+      "case": {
+        "id": "light_exit_control",
+        "level": "light",
+        "track": "tracks/exits/o4_traffic_exit.yml",
+        "requested": true,
+        "physical_case": "traffic_exit",
+        "expected": "exit",
+        "duration_s": 90,
+        "require_ego_response": false
+      },
+      "regime": "asleep",
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/light_exit_control/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/light_exit_control/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_traffic_exit.yml",
+        "track_sha256": "63e6be0050486f3f3800f0ac7402ff65725d72d038b7db06c735e7341f4ce20b",
+        "surface_sha256": "b92c3e2fd49e0a165d4fd12eb0b8c60ea13287f0a2bb731faf7b614fa3a3e1f6",
+        "geometry_sha256": "23975468ae05db95c04a045f08f316e28c1ad95ef6bb5d808707a8d0f36fdefe",
+        "physical_exit_qualified": false
+      },
+      "duration_s": 90
+    },
+    "started_at": "2026-12-09T13:22:03.502113-05:00",
+    "finished_at": "2026-12-09T13:23:18.000164-05:00",
+    "acquisition_valid": true,
+    "failures": [],
+    "returncode": 0,
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_light_exit_control/recordings/recording_20261209_132206.h5",
+        "sha256": "9b3daa028ce23f183bc9a6f40ed2168cc0775b29784d329fc58c8ac9fb15652c"
+      }
+    ],
+    "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+    "qualifying_full_milestone": false
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "scope": "Synthetic component wall-time only; no native qualification",
+  "frames_per_run": 120,
+  "pairs": [
+    {
+      "old": 8.993888196224967,
+      "new": 8.130887857017418
+    },
+    {
+      "new": 8.16360761721929,
+      "old": 9.053759455370406
+    },
+    {
+      "old": 8.968232680733005,
+      "new": 8.253143432860574
+    },
+    {
+      "new": 8.264844142831862,
+      "old": 9.013760299421847
+    },
+    {
+      "old": 9.105662489309907,
+      "new": 8.277310811293622
+    }
+  ],
+  "median_ms_per_frame": {
+    "old": 9.013760299421847,
+    "new": 8.253143432860574
+  },
+  "reduction_pct": 8.438396865402108,
+  "all_sequential_outputs_identical": true
+}

@@ -1,0 +1,6 @@
+{
+  "status": "PREBUILD_REFUSED",
+  "build_started": false,
+  "failure": "Allowed generated test .meta path used wrong directory; actual only extra was Assets/Editor/Tests/NativePointIndexParityTests.cs.meta",
+  "original_known_test_inputs_unchanged": true
+}
