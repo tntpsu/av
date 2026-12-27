@@ -191,3 +191,14 @@ the four historical 5bc passes to this candidate.
 The old waiting-for-Jump dependency is retired for this new scope. Neither this
 plan edit nor its inventory mapping starts a capture, installs a job, changes a
 runtime default or completes B05.
+
+## Connected-host preflight correction (2026-12-27)
+
+The requested Jump-present setup has not passed: the original current player
+measures31.58584renderHz with camera/native support PASS. Actual display60Hz;
+whole-Root host API copying costs7.8245ms median. A separate console-property
+candidate preserves typed/current lock/login checks, adds double-read coherence
+and passes315native tests. Connected whole-player cadence, full candidate checks
+and new private build remain pending. Do not remove the acquisition guard until
+a source/player-bound connected preflight actually passes. All original numeric
+criteria, raw failures and qualification requirements remain unchanged.

@@ -294,3 +294,96 @@ public class ResponseQualificationTests
         Assert.Greater(g.Current(10.04,502,true).violations,0);Assert.IsFalse(Target(g,2,now:10.04));
     }
 }
+
+
+/// <summary>Actual CF types plus synthetic lock/login/transition faults; no driving.</summary>
+public class ResponseConsolePropertyTests
+{
+    private const string CF="/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
+    private const string IO="/System/Library/Frameworks/IOKit.framework/IOKit";
+    [System.Runtime.InteropServices.DllImport(IO)] private static extern uint IORegistryGetRootEntry(uint port);
+    [System.Runtime.InteropServices.DllImport(IO)] private static extern int IORegistryEntryCreateCFProperties(uint entry,out IntPtr properties,IntPtr allocator,uint options);
+    [System.Runtime.InteropServices.DllImport(IO)] private static extern int IOObjectRelease(uint entry);
+    [System.Runtime.InteropServices.DllImport(CF)] private static extern IntPtr CFDataCreate(IntPtr allocator,byte[] bytes,long length);
+    [System.Runtime.InteropServices.DllImport(CF)] private static extern IntPtr CFPropertyListCreateWithData(IntPtr allocator,IntPtr data,long options,IntPtr format,out IntPtr error);
+    [System.Runtime.InteropServices.DllImport(CF)] private static extern void CFRelease(IntPtr value);
+    [System.Runtime.InteropServices.DllImport("/usr/lib/libSystem.B.dylib")] private static extern uint getuid();
+    private static object Call(string name,params object[] args)=>typeof(ResponseDisplaySupport).GetMethod(
+        name,System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic).Invoke(null,args);
+    private sealed class Snapshot:IDisposable {
+        private IntPtr root;
+        public IntPtr Users,Lock;
+        public Snapshot(string fault="valid") {
+            if(UnityEngine.Application.platform!=UnityEngine.RuntimePlatform.OSXEditor)Assert.Ignore("Actual CoreFoundation typed fixtures only");
+            string rootLock=fault=="missing_root"||fault=="missing_locks" ? "" : "<key>IOConsoleLocked</key>"+
+                (fault=="root_locked" ? "<true/>" : fault=="root_integer" ? "<integer>0</integer>" : "<false/>");
+            string session=fault=="session_false"||fault=="session_locked"||fault=="session_integer" ?
+                "<key>CGSSessionScreenIsLocked</key>"+(fault=="session_locked" ? "<true/>" : fault=="session_integer" ? "<integer>0</integer>" : "<false/>") : "";
+            uint uid=fault=="foreign_user" ? getuid()+1 : getuid();
+            string row="<dict><key>kCGSSessionOnConsoleKey</key>"+(fault=="on_console_integer" ? "<integer>1</integer>" : "<true/>")+
+                "<key>kCGSSessionUserIDKey</key><integer>"+uid+"</integer><key>kCGSessionLoginDoneKey</key>"+
+                (fault=="login_incomplete" ? "<false/>" : "<true/>")+session+"</dict>";
+            string users=fault=="missing_users" ? "" : "<key>IOConsoleUsers</key><array>"+row+(fault=="ambiguous" ? row : "")+"</array>";
+            byte[] bytes=System.Text.Encoding.UTF8.GetBytes("<?xml version=\"1.0\"?><plist version=\"1.0\"><dict>"+rootLock+users+"</dict></plist>");
+            IntPtr data=CFDataCreate(IntPtr.Zero,bytes,bytes.Length),error;
+            try{root=CFPropertyListCreateWithData(IntPtr.Zero,data,0,IntPtr.Zero,out error);if(error!=IntPtr.Zero)CFRelease(error);}
+            finally{CFRelease(data);}
+            Assert.AreNotEqual(IntPtr.Zero,root);
+            Users=(IntPtr)Call("Get",root,"IOConsoleUsers");Lock=(IntPtr)Call("Get",root,"IOConsoleLocked");
+        }
+        public void Dispose(){if(root!=IntPtr.Zero){CFRelease(root);root=IntPtr.Zero;}}
+    }
+    [TestCase("valid",true)]
+    [TestCase("session_false",true)]
+    [TestCase("missing_users",false)]
+    [TestCase("ambiguous",false)]
+    [TestCase("foreign_user",false)]
+    [TestCase("missing_locks",false)]
+    [TestCase("missing_root",false)]
+    [TestCase("root_locked",false)]
+    [TestCase("session_locked",false)]
+    [TestCase("login_incomplete",false)]
+    public void SelectedPropertiesPreserveExplicitLockAndUniqueLoginRules(string fault,bool expected) {
+        using(var s=new Snapshot(fault))Assert.AreEqual(expected,(bool)Call("ConsolePropertiesUnlocked",s.Users,s.Lock));
+    }
+    [TestCase("root_integer")]
+    [TestCase("session_integer")]
+    [TestCase("on_console_integer")]
+    public void MalformedHostBooleansNeverBecomeUnlocked(string fault) {
+        using(var s=new Snapshot(fault)) {
+            var error=Assert.Throws<System.Reflection.TargetInvocationException>(()=>Call("ConsolePropertiesUnlocked",s.Users,s.Lock));
+            Assert.IsInstanceOf<ArgumentException>(error.InnerException);
+        }
+    }
+    [TestCase("valid",true)]
+    [TestCase("root_locked",false)]
+    [TestCase("foreign_user",false)]
+    [TestCase("session_false",false)]
+    [TestCase("missing_root",false)]
+    public void MixedPropertyReadsRefuseChangedContentIncludingLockOrLoginTransition(string second,bool expected) {
+        using(var a=new Snapshot())using(var b=new Snapshot(second))
+            Assert.AreEqual(expected,(bool)Call("StableConsoleProperties",a.Users,a.Lock,b.Users,b.Lock));
+    }
+    [Test] public void ActualMacSelectedReadsMatchOriginalWholeRootConsoleResult() {
+        if(UnityEngine.Application.platform!=UnityEngine.RuntimePlatform.OSXEditor)Assert.Ignore("Actual macOS parity probe only");
+        uint root=IORegistryGetRootEntry(0);Assert.AreNotEqual(0,root);
+        double originalMs=0,currentMs=0;
+        try {
+            for(int i=0;i<12;i++) {
+                IntPtr properties=IntPtr.Zero;
+                var clock=System.Diagnostics.Stopwatch.StartNew();
+                Assert.AreEqual(0,IORegistryEntryCreateCFProperties(root,out properties,IntPtr.Zero,0));
+                originalMs+=clock.Elapsed.TotalMilliseconds;
+                try {
+                    bool expected=(bool)Call("ConsolePropertiesUnlocked",Call("Get",properties,"IOConsoleUsers"),Call("Get",properties,"IOConsoleLocked"));
+                    clock.Restart();var observed=ResponseDisplaySupport.Capture();currentMs+=clock.Elapsed.TotalMilliseconds;
+                    Assert.IsTrue(observed.available,observed.reason);Assert.AreEqual(expected,observed.consoleUnlocked);
+                }
+                finally {if(properties!=IntPtr.Zero)CFRelease(properties);}
+            }
+        }
+        finally {IOObjectRelease(root);}
+        TestContext.WriteLine("Read-only component measurement, not driving credit: complete Root copy mean ms="+
+            originalMs/12+"; current complete Capture mean ms="+currentMs/12);
+    }
+}

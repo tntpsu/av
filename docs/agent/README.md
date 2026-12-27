@@ -1,6 +1,10 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-27 — display-on runtime candidate. Previous: 2026-12-26 — display-on qualification plan.
+**Last updated:** 2026-12-27 — console-property snapshot candidate. Previous: 2026-12-27 — display-on runtime candidate.
+
+**Current console-property candidate (2026-12-27):** The user-authorized Jump-present stationary preflight remains NOT_MET at31.58584Hz, with sampled native support/fresh camera PASS and an actual60Hz display. The new host monitor's whole-Root copy costs7.8245ms median. An isolated candidate now reads only the two console properties twice, rejects mixed snapshots and preserves all typed lock/login/freshness/authority rules.315native checks pass, including19fault/parity cases; a component probe reduces8.9805ms whole-Root mean to0.2962ms for complete Capture. Full Mac/CI, new private player, actual connected pacing and fresh driving remain pending. No guard removal or B05 credit. [Evidence](../../data/reports/o4_console_property_snapshot_2026_12_27/README.md).
+
+
 
 **Current implementation checkpoint:** The explicit display-on qualification path is implemented in an isolated candidate: scoped registration/collector/v3 receipt and Python/native admission; actual read-only host monitoring; separate source-bound operating-support recording/audit; and active-maneuver ownership retained under support loss. Native296 and569current affected checks pass; earlier stage results remain retained. Complete current-source Mac/CI, new private build/probe and fresh four-awake designs remain pending before independent24, current exit integration and the full scoped B05 release. Earlier four awake passes remain on source5bc; no new drive/model receipt/default promotion or higher-speed credit is claimed. [Implementation and evidence](../../data/reports/o4_display_on_runtime_2026_12_27/README.md) · [Controlling plan](../plans/c31-display-on-qualification-2026-12-26.md).
 

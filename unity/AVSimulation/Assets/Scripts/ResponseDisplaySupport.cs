@@ -111,9 +111,10 @@ public sealed class ResponseDisplaySupport
     [DllImport(CG)] private static extern uint CGDisplayIsAsleep(uint id);
     [DllImport(CG)] private static extern uint CGDisplayIsActive(uint id);
     [DllImport(IO)] private static extern uint IORegistryGetRootEntry(uint port);
-    [DllImport(IO)] private static extern int IORegistryEntryCreateCFProperties(uint entry,out IntPtr properties,IntPtr allocator,uint options);
+    [DllImport(IO)] private static extern IntPtr IORegistryEntryCreateCFProperty(uint entry,IntPtr key,IntPtr allocator,uint options);
     [DllImport(IO)] private static extern int IOObjectRelease(uint entry);
     [DllImport(CF)] private static extern void CFRelease(IntPtr value);
+    [DllImport(CF)] private static extern byte CFEqual(IntPtr first,IntPtr second);
     [DllImport(CF)] private static extern ulong CFGetTypeID(IntPtr value);
     [DllImport(CF)] private static extern ulong CFBooleanGetTypeID();
     [DllImport(CF)] private static extern byte CFBooleanGetValue(IntPtr value);
@@ -135,17 +136,44 @@ public sealed class ResponseDisplaySupport
     }
     private static bool? Flag(IntPtr dictionary,string name)
     {
-        var value=Get(dictionary,name);if(value==IntPtr.Zero)return null;
+        return FlagValue(Get(dictionary,name));
+    }
+    private static bool? FlagValue(IntPtr value)
+    {
+        if(value==IntPtr.Zero)return null;
         if(CFGetTypeID(value)!=CFBooleanGetTypeID())throw new ArgumentException("Explicit host boolean required");
         return CFBooleanGetValue(value)!=0;
     }
+    private static IntPtr CopyConsoleProperty(uint root,string name)
+    {
+        IntPtr key=CFStringCreateWithCString(IntPtr.Zero,name,0x08000100);
+        if(key==IntPtr.Zero)throw new ArgumentException("Host field unavailable");
+        try{return IORegistryEntryCreateCFProperty(root,key,IntPtr.Zero,0);}finally{CFRelease(key);}
+    }
+    private static bool SameProperty(IntPtr first,IntPtr second)=>
+        first==IntPtr.Zero||second==IntPtr.Zero ? first==second : CFEqual(first,second)!=0;
+    private static bool StableConsoleProperties(IntPtr users,IntPtr rootLock,IntPtr nextUsers,IntPtr nextLock)=>
+        SameProperty(users,nextUsers)&&SameProperty(rootLock,nextLock);
     private static bool UnlockedConsole()
     {
         uint root=IORegistryGetRootEntry(0);if(root==0)return false;
-        IntPtr properties=IntPtr.Zero;
+        IntPtr users=IntPtr.Zero,rootLock=IntPtr.Zero,nextUsers=IntPtr.Zero,nextLock=IntPtr.Zero;
         try {
-            if(IORegistryEntryCreateCFProperties(root,out properties,IntPtr.Zero,0)!=0||properties==IntPtr.Zero)return false;
-            var users=Get(properties,"IOConsoleUsers");
+            // Copy only the two properties used below. Copying the entire Root
+            // registry costs milliseconds per frame on the actual host. Read
+            // both twice, without caching, and refuse a transition/mixed sample.
+            users=CopyConsoleProperty(root,"IOConsoleUsers");rootLock=CopyConsoleProperty(root,"IOConsoleLocked");
+            nextUsers=CopyConsoleProperty(root,"IOConsoleUsers");nextLock=CopyConsoleProperty(root,"IOConsoleLocked");
+            if(!StableConsoleProperties(users,rootLock,nextUsers,nextLock))return false;
+            return ConsolePropertiesUnlocked(nextUsers,nextLock);
+        }
+        finally {
+            foreach(var value in new[]{users,rootLock,nextUsers,nextLock})if(value!=IntPtr.Zero)CFRelease(value);
+            IOObjectRelease(root);
+        }
+    }
+    private static bool ConsolePropertiesUnlocked(IntPtr users,IntPtr rootLockValue)
+    {
             if(users==IntPtr.Zero||CFGetTypeID(users)!=CFArrayGetTypeID())return false;
             long count=CFArrayGetCount(users);if(count<1||count>128)return false;
             int active=0;IntPtr current=IntPtr.Zero;
@@ -157,11 +185,9 @@ public sealed class ResponseDisplaySupport
                 if(id!=IntPtr.Zero&&CFGetTypeID(id)==CFNumberGetTypeID()&&CFNumberGetValue(id,4,out uid)&&uid==getuid())current=row;
             }
             if(active!=1||current==IntPtr.Zero)return false;
-            var rootLock=Flag(properties,"IOConsoleLocked");var sessionLock=Flag(current,"CGSSessionScreenIsLocked");
+            var rootLock=FlagValue(rootLockValue);var sessionLock=Flag(current,"CGSSessionScreenIsLocked");
             if(!rootLock.HasValue&&!sessionLock.HasValue)return false;
             if(!sessionLock.HasValue&&Flag(current,"kCGSessionLoginDoneKey")!=true)return false;
             return rootLock!=true&&sessionLock!=true;
-        }
-        finally {if(properties!=IntPtr.Zero)CFRelease(properties);IOObjectRelease(root);}
     }
 }
