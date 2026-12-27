@@ -67,6 +67,112 @@ public class ResponseQualificationTests
         return ResponseQualification.Parse(raw,H(raw),world??World(),Tree,13,(double).02f);
     }
     private static ResponseQualification Ready() { var g=Parse(Fixture());g.Observe(9.98,9,9,new[]{9.0},true);g.Observe(10,9,9,new[]{9.0},true);return g; }
+    private static JObject DisplayOnFixture() {
+        var p=Fixture();var r=JObject.Parse((string)p["registration_json"]);
+        var cells=new JArray(((JArray)p["cells"]).Where(c=>(string)c["regime"]=="awake").Select(c=>c.DeepClone()));
+        var rows=new JArray(((JArray)r["cells"]).Where(c=>(string)c["regime"]=="awake").Select(c=>c.DeepClone()));
+        foreach(var c in cells){c["coupled"]=false;c["operating_assessment_sha256"]=H((string)c["id"]+"operating");}
+        foreach(var c in rows)c["collection"]=new JObject {["coupled"]=false};
+        foreach(var original in cells.Where(c=>(string)c["family"]=="keep").ToArray()) {
+            var extra=(JObject)original.DeepClone();string id=(string)extra["id"]+"-coupled";
+            extra["id"]=id;extra["coupled"]=true;extra["recording_sha256"]=H(id);extra["prospective_case_sha256"]=H(id+"case");
+            extra["operating_assessment_sha256"]=H(id+"operating");
+            var row=(JObject)rows.First(c=>(string)c["id"]==(string)original["id"]).DeepClone();
+            row["id"]=id;row["collection"]=new JObject {["coupled"]=true};row["validation_case"]=new JObject {["sha256"]=extra["prospective_case_sha256"]};
+            cells.Add(extra);rows.Add(row);
+        }
+        foreach(var value in new[]{p,r}) {
+            value["operating_profile"]=JObject.Parse(ResponseDisplaySupport.ProfileJson);
+            value["operating_profile_sha256"]=ResponseDisplaySupport.ProfileSha;
+        }
+        p["schema_version"]="driver_response_holdout_qualification_v3";
+        r["schema"]="driver_response_holdout_registration_v2";r["cells"]=rows;
+        string text=r.ToString(Formatting.None);p["registration_json"]=text;p["registration_sha256"]=H(text);
+        p["cells"]=cells;p["prospective_cell_ids"]=new JArray(cells.Select(c=>(string)c["id"]));
+        return p;
+    }
+    private static ResponseDisplaySupport.Observation DisplayObservation(bool unlocked=true,bool clock=true) {
+        double now=UnityEngine.Time.realtimeSinceStartupAsDouble;
+        return new ResponseDisplaySupport.Observation {started=now,completed=now,available=true,
+            consoleUnlocked=unlocked,displayClock=clock,mainDisplay=17,awakeDisplays=new uint[]{17}};
+    }
+
+    [Test] public void ScopedProfileRequiresIts24CasesAndCannotBecomeLegacyEvidence() {
+        var p=DisplayOnFixture();var gate=Parse(p);
+        Assert.AreEqual(24,((JArray)p["cells"]).Count);Assert.NotNull(gate.DisplaySupport);
+        Assert.IsFalse(Target(gate,2)); // No current physical or host observation.
+        p["schema_version"]="driver_response_holdout_qualification_v2";
+        Assert.Throws<ArgumentException>(()=>Parse(p));
+    }
+    [TestCase("missing_coupled")][TestCase("coupled_replaces_core")][TestCase("asleep")]
+    [TestCase("profile")][TestCase("profile_hash")][TestCase("receipt_role")]
+    public void ScopedReceiptRefusesIncompleteOrForeignCoverage(string fault) {
+        var p=DisplayOnFixture();var r=JObject.Parse((string)p["registration_json"]);var cells=(JArray)p["cells"];var rows=(JArray)r["cells"];
+        if(fault=="missing_coupled") {
+            string id=(string)cells.Last["id"];cells.Last.Remove();rows.Last.Remove();
+            p["prospective_cell_ids"]=new JArray(cells.Select(c=>(string)c["id"]));
+        }
+        else if(fault=="coupled_replaces_core") {
+            var c=cells.First(x=>(string)x["family"]=="keep");c["coupled"]=true;
+            rows.First(x=>(string)x["id"]==(string)c["id"])["collection"]["coupled"]=true;
+        }
+        else if(fault=="asleep") {cells[0]["regime"]="asleep";rows[0]["regime"]="asleep";}
+        else if(fault=="profile")p["operating_profile"]["console_unlocked_required"]=1;
+        else if(fault=="profile_hash")r["operating_profile_sha256"]=new string('0',64);
+        else cells[0]["coupled"]=true;
+        string text=r.ToString(Formatting.None);p["registration_json"]=text;p["registration_sha256"]=H(text);
+        Assert.Throws<ArgumentException>(()=>Parse(p));
+    }
+    [Test] public void LostDisplaySupportBlocksNewTargetsWhileActualAppliedOwnerRetainsRecovery() {
+        var g=Parse(DisplayOnFixture());g.Observe(9.98,9,9,new[]{9.0},true);g.Observe(10,9,9,new[]{9.0},true);
+        g.DisplaySupport.Observe(DisplayObservation());Assert.IsTrue(Target(g,2));Apply(g);
+        g.DisplaySupport.Observe(DisplayObservation(unlocked:false));
+        Assert.IsFalse(g.Current(10,300,true).operating_support_valid);
+        Assert.IsTrue(Target(g,2));Assert.IsTrue(Target(g,1,"return",physical:2));
+        Assert.IsFalse(Target(g,0,"unrelated"));Assert.IsFalse(Target(g,2,deadline:9.99));
+        Assert.IsFalse(Target(g,2,hash:new string('0',64)));
+    }
+    [Test] public void DisplaySupportNeedsFreshCompleteObservationsAndOriginalTopology() {
+        var support=new ResponseDisplaySupport();var first=DisplayObservation();support.Observe(first);
+        Assert.IsTrue(support.Supported(first.completed));Assert.IsFalse(support.Supported(first.started+.200001));
+        var repeated=DisplayObservation();repeated.started=first.started;repeated.completed=first.completed;
+        support.Observe(repeated);Assert.IsFalse(support.Supported(first.completed));
+        var changed=DisplayObservation();changed.started=first.started+.01;changed.completed=changed.started;
+        changed.awakeDisplays=new uint[]{17,18};support.Observe(changed);Assert.IsFalse(support.Supported(changed.completed));
+        var restored=DisplayObservation();restored.started=first.started+.02;restored.completed=restored.started;
+        support.Observe(restored);Assert.IsTrue(support.Supported(restored.completed));
+        var late=DisplayObservation();late.started=first.started+1;late.completed=late.started;
+        support.Observe(late);Assert.IsFalse(support.Supported(late.completed));
+    }
+    [Test] public void RealMacHostProbeIsReadOnlyAndReturnsExplicitAvailability() {
+        if(UnityEngine.Application.platform!=UnityEngine.RuntimePlatform.OSXEditor)Assert.Ignore("Actual macOS API probe only");
+        var value=ResponseDisplaySupport.Capture();
+        Assert.IsTrue(value.available,value.reason);Assert.Greater(value.mainDisplay,0);
+        Assert.GreaterOrEqual(value.completed,value.started);
+        TestContext.Progress.WriteLine("Read-only host probe: available="+value.available+", unlocked="+value.consoleUnlocked+", displayClock="+value.displayClock);
+    }
+    [Test] public void HostObservationReceiptDoesNotGrantQualificationOrCommandAuthority() {
+        var support=new ResponseDisplaySupport();var observation=DisplayObservation();support.Observe(observation);
+        var value=JObject.Parse(UnityEngine.JsonUtility.ToJson(support.Current(10,300,observation.completed)));
+        Assert.AreEqual("native_response_operating_support_v1",(string)value["schema"]);
+        Assert.AreEqual(ResponseDisplaySupport.ProfileSha,(string)value["operating_profile_sha256"]);
+        Assert.IsFalse((bool)value["command_authority"]);Assert.IsFalse((bool)value["qualification_issued"]);
+        Assert.IsNull(value["qualification_sha256"]);
+    }
+    [Test] public void ProfileEnvironmentIsExactAndOptionalForLegacyOperation() {
+        string name=Environment.GetEnvironmentVariable(ResponseDisplaySupport.EnvironmentName),hash=Environment.GetEnvironmentVariable(ResponseDisplaySupport.EnvironmentHash);
+        try {
+            Environment.SetEnvironmentVariable(ResponseDisplaySupport.EnvironmentName,null);Environment.SetEnvironmentVariable(ResponseDisplaySupport.EnvironmentHash,null);
+            Assert.IsFalse(ResponseDisplaySupport.SelectedEnvironment());
+            Environment.SetEnvironmentVariable(ResponseDisplaySupport.EnvironmentName,"b05_current_speed_display_on_v1");
+            Assert.Throws<ArgumentException>(()=>ResponseDisplaySupport.SelectedEnvironment());
+            Environment.SetEnvironmentVariable(ResponseDisplaySupport.EnvironmentHash,ResponseDisplaySupport.ProfileSha);
+            Assert.IsTrue(ResponseDisplaySupport.SelectedEnvironment());
+            Environment.SetEnvironmentVariable(ResponseDisplaySupport.EnvironmentName,"unrestricted");
+            Assert.Throws<ArgumentException>(()=>ResponseDisplaySupport.SelectedEnvironment());
+        }
+        finally {Environment.SetEnvironmentVariable(ResponseDisplaySupport.EnvironmentName,name);Environment.SetEnvironmentVariable(ResponseDisplaySupport.EnvironmentHash,hash);}
+    }
     private static bool Target(ResponseQualification g,int lane,string epoch="path-A",double now=10,int physical=1,string hash=null,double deadline=10.2,bool root=true)
         =>g.AcceptTarget(lane,physical,now,hash??g.Sha,epoch,"unit-session",1,true,deadline,root);
 

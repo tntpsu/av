@@ -10,6 +10,7 @@ import json
 import math
 
 from behavior.coordination_evidence import digest
+from behavior.response_operating_profile import QUALIFICATION_SCHEMA, registered_profile
 
 
 SCOPE_KEYS = frozenset(('schema', 'operating_contract', 'native_tree', 'domain_sha256',
@@ -91,6 +92,7 @@ def _path_epoch(path):
 class NativeQualification:
     receipt_sha256: str
     scope: dict
+    operating_profile: dict | None = None
 
     def command_context(self, path):
         return dict(response_qualification_sha256=self.receipt_sha256,
@@ -101,14 +103,17 @@ class NativeQualification:
         if hashlib.sha256(raw).hexdigest() != verified.receipt_sha256:
             raise ValueError('Native gate and verified model receipt differ')
         p = parse_json(raw)
-        if p.get('schema_version') != 'driver_response_holdout_qualification_v2':
+        if p.get('schema_version') not in ('driver_response_holdout_qualification_v2',QUALIFICATION_SCHEMA):
             raise ValueError('Source-bound native response qualification required before driving')
         registration = parse_json(p['registration_json'])
         probe_raw = p['native_operating_probe_json'].encode()
         if hashlib.sha256(probe_raw).hexdigest() != registration['native_operating_probe']['sha256']:
             raise ValueError('Native operating probe differs from the frozen registration')
         scope = verify_scope(p['native_scope'], registration, parse_json(probe_raw), domain, verified.identity, actor_lanes)
-        return cls(verified.receipt_sha256,scope)
+        profile=registered_profile(registration)
+        if p['schema_version']==QUALIFICATION_SCHEMA and (profile is None or profile!=p.get('operating_profile')):
+            raise ValueError('Native and registered operating profiles differ')
+        return cls(verified.receipt_sha256,scope,profile)
 
     def check_current(self, raw, *, frame, time_s):
         """Only native receipt identity and present bounds enter this gate."""
@@ -126,6 +131,13 @@ class NativeQualification:
                 or p.get('bounds_valid') is not True or p.get('source_supported') is not True
                 or p.get('root_reporting_chart') is not True):
             raise ValueError('Current loaded native response qualification is unavailable or differs')
+        if self.operating_profile is not None:
+            age=p.get('operating_observation_age_s')
+            if (p.get('operating_profile_sha256')!=digest(self.operating_profile)
+                    or p.get('operating_support_valid') is not True
+                    or type(p.get('operating_observation_seq')) is not int or p['operating_observation_seq']<=0
+                    or not finite(age) or not 0<=age<=self.operating_profile['maximum_observation_age_s']):
+                raise ValueError('Current display-on operating support is unavailable or differs')
         return p
 
 

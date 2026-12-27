@@ -4,12 +4,16 @@ from datetime import datetime,timezone
 from pathlib import Path
 import json,re
 from tools.response_design_inputs import sha,write,pin,save,git,read_ref,verify_readiness
+from behavior.response_operating_profile import (
+    DISPLAY_ON_NAME, DRAFT_SCHEMA as SCOPED_DRAFT_SCHEMA, REGISTRATION_SCHEMA,
+    registered_profile, profile_fields,
+)
 
 ROOT=Path(__file__).resolve().parents[1]
 DRAFT_SCHEMA='driver_response_independent_draft_v1'
 
 
-def prospective_cases(manifest,case_prefix=None):
+def prospective_cases(manifest,case_prefix=None,*,operating_profile=None):
     """New disjoint case IDs may reuse unchanged physical world assets."""
     rows=deepcopy(manifest['cases'])
     if case_prefix is not None:
@@ -19,6 +23,10 @@ def prospective_cases(manifest,case_prefix=None):
             row['id']=case_prefix+'_'+row['coverage_key']['regime']+'_'+row['scene_key']
     if len(rows)!=48 or len({r['id'] for r in rows})!=48:
         raise ValueError('All48 distinct prospective independent case IDs required')
+    if operating_profile is not None:
+        if operating_profile!=DISPLAY_ON_NAME:raise ValueError('Explicit supported operating profile required')
+        rows=[r for r in rows if r['coverage_key']['regime']=='awake']
+        if len(rows)!=24:raise ValueError('All24 original awake independent cases required')
     return rows
 
 
@@ -69,7 +77,7 @@ def verify_world_preflights(manifest_path,native_path,feasibility_path):
             raise ValueError('Original complete nominal feasibility did not pass')
     return manifest,native,feasible
 
-def assemble_independent_case(folder,cid,regime,spec,assets,domain_ref,scope,common,common_config,native_tree,pins,checkpoint,reservation):
+def assemble_independent_case(folder,cid,regime,spec,assets,domain_ref,scope,common,common_config,native_tree,pins,checkpoint,reservation,*,operating_profile=None):
     """Build one actual config/permission/case chain, without acquiring data."""
     import yaml
     from av_stack.config import load_config
@@ -82,6 +90,9 @@ def assemble_independent_case(folder,cid,regime,spec,assets,domain_ref,scope,com
     negative=False
     overlay=yaml.safe_load(Path(assets['overlay']).read_bytes())
     settings=dict(mode='off') if negative else dict(mode='shadow',domain_path=domain_ref['path'],domain_sha256=domain_ref['sha256'])
+    if operating_profile is not None:
+        if operating_profile!=DISPLAY_ON_NAME or regime!='awake':raise ValueError('Supported awake profile required')
+        settings['operating_profile']=operating_profile
     overlay['behavior']['route_intent'].update(yield_behind=False,coordination_mode='off',response_prediction=settings)
     permissions={}
     if not negative:
@@ -123,7 +134,7 @@ def assemble_independent_case(folder,cid,regime,spec,assets,domain_ref,scope,com
         producer_model_identity=model_identity(cfg),collection=dict(coupled=coupled,execution=execution)),cfg
 
 
-def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,native_directory,checkpoint,ledger,*,reservation_bytes=4*1024**3,case_prefix=None):
+def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,native_directory,checkpoint,ledger,*,reservation_bytes=4*1024**3,case_prefix=None,operating_profile=None):
     from tools.response_native_capture import exclusive_host
     from av_stack.config import load_config
     from behavior.coordination_evidence import digest,production_model_config,production_model_identity
@@ -136,7 +147,7 @@ def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,n
     if str(Path(__file__).resolve()) not in closure or git('status','--porcelain') or any(sha(p)!=h for p,h in closure.items()):
         raise ValueError('Commit and freeze complete actual independent assembler source first')
     worlds,native_check,feasible=verify_world_preflights(world_manifest,native_preflight,feasibility)
-    cases=prospective_cases(worlds,case_prefix)
+    cases=prospective_cases(worlds,case_prefix,operating_profile=operating_profile)
     base=json.loads(Path(base_plan).read_bytes());ledger_value=json.loads(Path(ledger).read_bytes())
     if (ledger_value.get('schema')!='response_development_ledger_v1' or not ledger_value.get('case_ids')
             or not ledger_value.get('recording_sha256') or set(c['id'] for c in cases)&set(ledger_value['case_ids'])):
@@ -171,6 +182,9 @@ def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,n
         prospective_policy_sha256=digest(ORIGINAL_POLICY),production_model_configuration=common_config,production_model_identity=common,
         domain=domain_ref,native_tree=tree,native_operating_probe=probe_ref,source_sha256=pins,
         development_recording_sha256=ledger_value['recording_sha256'],development_case_ids=ledger_value['case_ids'],cells=[])
+    if operating_profile is not None:
+        if registered_profile(base) is None:raise ValueError('Matching display-on design source registration required')
+        plan.update(schema=SCOPED_DRAFT_SCHEMA,**profile_fields())
     domain,lanes,scope=laboratory_context(plan);_player_context(plan,dict(private_player=player_ref,native_preparation=process_ref))
     for value in worlds['worlds'].values():
         assets=value['assets'];pin(assets['overlay'],pins);pin(assets['track'],pins)
@@ -186,7 +200,7 @@ def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,n
     # Fixed prospective order: finish the screen-off cases before screen-on.
     for item in sorted(cases,key=lambda c:(c['coverage_key']['regime']!='asleep',c['id'])):
         spec=item['coverage_key'];cid=item['id'];assets=worlds['worlds'][item['scene_key']]['assets']
-        cell,_=assemble_independent_case(out/'cases'/cid,cid,spec['regime'],spec,assets,domain_ref,scope,common,common_config,tree,pins,checkpoint_ref,reservation_bytes)
+        cell,_=assemble_independent_case(out/'cases'/cid,cid,spec['regime'],spec,assets,domain_ref,scope,common,common_config,tree,pins,checkpoint_ref,reservation_bytes,operating_profile=operating_profile)
         cell['collection'].update(schema=COLLECTION_SCHEMA,physical_case_id=cid,private_player=player_ref,native_preparation=process_ref,
             source_revision=revision,source_capture_schema='independent_common_native_input_v1',
             surface=pin(Path(assets['native_manifest']).parent/'surface.json',pins))
@@ -197,7 +211,7 @@ def prepare_draft(output,world_manifest,native_preflight,feasibility,base_plan,n
     for cell in plan['cells']:cell['collection']['physical_registry']=registry_ref
     write(out/'draft.json',plan)
     write(out/'draft-receipt.json',dict(schema='response_independent_draft_assembly_v1',draft_sha256=sha(out/'draft.json'),
-        case_count=48,source_revision=revision,native_tree=tree,acquisition_frozen=False,model_qualification_issued=False,driving_release_complete=False))
+        case_count=len(plan['cells']),source_revision=revision,native_tree=tree,acquisition_frozen=False,model_qualification_issued=False,driving_release_complete=False))
     return plan
 
 
@@ -208,10 +222,11 @@ def freeze_draft(draft_path,readiness_path,plan_path,acquisition_path,capture_ro
     for p in (plan_path,acquisition_path,str(plan_path)+'.freeze.json',str(plan_path)+'.preflight.json',str(acquisition_path)+'.preflight.json'):
         if Path(p).exists():raise ValueError('Preserve original draft/freezes; all output paths must be new')
     draft=json.loads(Path(draft_path).read_bytes())
-    if draft.get('schema')!=DRAFT_SCHEMA or draft.get('partition')!='independent_holdout' or len(draft.get('cells',[]))!=48:
+    profile=registered_profile(draft)
+    if draft.get('schema')!=(SCOPED_DRAFT_SCHEMA if profile is not None else DRAFT_SCHEMA) or draft.get('partition')!='independent_holdout' or len(draft.get('cells',[]))!=(24 if profile is not None else 48):
         raise ValueError('Complete original rejected independent draft required')
     ready=json.loads(Path(readiness_path).read_bytes());assessment=verify_readiness(ready,draft)
-    plan=deepcopy(draft);plan.update(schema='driver_response_holdout_registration_v1',created_at=datetime.now(timezone.utc).isoformat())
+    plan=deepcopy(draft);plan.update(schema=REGISTRATION_SCHEMA if profile is not None else 'driver_response_holdout_registration_v1',created_at=datetime.now(timezone.utc).isoformat())
     pin(readiness_path,plan['source_sha256']);pin(ready['ci']['path'],plan['source_sha256'])
     for row in ready['checks'].values():pin(row['log']['path'],plan['source_sha256'])
     root=Path(capture_root);temporary=Path(str(plan_path)+'.preflight.json');write(temporary,plan)
@@ -227,7 +242,7 @@ def freeze_draft(draft_path,readiness_path,plan_path,acquisition_path,capture_ro
     with Path(plan_path).open('xb') as stream:stream.write(temporary.read_bytes())
     with Path(acquisition_path).open('xb') as stream:stream.write(a_temp.read_bytes())
     receipt=dict(schema='response_independent_freeze_v1',plan_sha256=sha(plan_path),acquisition_sha256=sha(acquisition_path),
-        original_draft_sha256=sha(draft_path),readiness_sha256=sha(readiness_path),readiness=assessment,case_count=48,
+        original_draft_sha256=sha(draft_path),readiness_sha256=sha(readiness_path),readiness=assessment,case_count=len(plan['cells']),
         storage_admission=dict(snapshot,reservation_bytes=budget),source_bound_preflight=True,fresh_drives=0,
         model_qualification_issued=False,driving_release_complete=False)
     write(str(plan_path)+'.freeze.json',receipt);return receipt
@@ -240,6 +255,7 @@ def main():
     for name in ('output','world_manifest','native_preflight','feasibility','base_plan','native_directory','checkpoint','ledger'):
         draft.add_argument('--'+name.replace('_','-'),required=True)
     draft.add_argument('--case-prefix')
+    draft.add_argument('--operating-profile',choices=[DISPLAY_ON_NAME])
     freeze=sub.add_parser('freeze')
     for name in ('draft','readiness','plan','acquisition','capture_root'):freeze.add_argument('--'+name.replace('_','-'),required=True)
     args=vars(parser.parse_args());action=args.pop('action')

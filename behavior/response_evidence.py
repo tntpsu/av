@@ -10,6 +10,10 @@ from behavior.coordinated_assessment import ErrorEnvelope
 from behavior.coordination_evidence import model_identity,production_model_identity,digest,QualifiedEnvelope
 
 from behavior.response_policy import ORIGINAL_POLICY
+from behavior.response_operating_profile import (
+    QUALIFICATION_SCHEMA, REGISTRATION_SCHEMA, PROFILE_FIELDS, registered_profile,
+    verify_profile, required_core, verify_scoped_cells,
+)
 
 
 def sha(value):
@@ -28,23 +32,32 @@ def verify_qualification(raw,config,domain,*,root=None):
     from behavior.response_native_qualification import parse_json
     p=parse_json(raw)
     version=p.get('schema_version') if isinstance(p,dict) else None
-    if not isinstance(p,dict) or version not in ('driver_response_holdout_qualification_v1','driver_response_holdout_qualification_v2') or p.get('status')!='PASS' or p.get('partition')!='independent_holdout' or p.get('driving_release_complete') is not False:
+    scoped=version==QUALIFICATION_SCHEMA
+    modern=scoped or version=='driver_response_holdout_qualification_v2'
+    if not isinstance(p,dict) or version not in ('driver_response_holdout_qualification_v1','driver_response_holdout_qualification_v2',QUALIFICATION_SCHEMA) or p.get('status')!='PASS' or p.get('partition')!='independent_holdout' or p.get('driving_release_complete') is not False:
         raise ValueError('Independent response holdout qualification required')
-    identity=production_model_identity(config,root) if version.endswith('v2') else model_identity(config,root)
+    identity=production_model_identity(config,root) if modern else model_identity(config,root)
     if p.get('model_identity')!=identity:raise ValueError('Response model/configuration changed since qualification')
     settings=config.get('behavior',{}).get('route_intent',{}).get('response_prediction',{})
+    profile=verify_profile(p.get('operating_profile')) if scoped else None
+    if scoped:
+        if (p.get('operating_profile_sha256')!=digest(profile)
+                or settings.get('operating_profile')!=profile['name']):
+            raise ValueError('Explicit configured and qualified operating profile must match')
+    elif PROFILE_FIELDS.intersection(p) or settings.get('operating_profile') is not None:
+        raise ValueError('Legacy response evidence cannot grant a scoped operating profile')
     if not sha(p.get('domain_sha256')) or p['domain_sha256']!=settings.get('domain_sha256') or p.get('response_domain')!=json.loads(json.dumps(asdict(domain))):
         raise ValueError('Registered response domain differs from qualification')
     if p.get('policy')!=ORIGINAL_POLICY or p.get('prospective_policy_sha256')!=digest(ORIGINAL_POLICY):
         raise ValueError('Original prospective error policy required')
-    if version.endswith('v2'):_verify_v2_registration(p,config,domain,identity)
+    if modern:_verify_v2_registration(p,config,domain,identity)
     cells=p.get('cells');prospective=p.get('prospective_cell_ids')
     if type(cells) is not list or not cells or type(prospective) is not list:
         raise ValueError('Complete prospective response cells required')
     ids=[c.get('id') for c in cells]
     if any(not isinstance(i,str) or not i for i in ids) or len(set(ids))!=len(ids) or set(ids)!=set(prospective) or len(prospective)!=len(ids):
         raise ValueError('Response holdout cell coverage changed')
-    required=set(itertools.product(('awake','asleep'),('open','hold','close'),(-1,1),('keep','departure','recovery')))
+    required=required_core(profile)
     actual=set()
     for cell in cells:
         key=(cell.get('regime'),cell.get('truth_branch'),cell.get('initial_relative_role'),cell.get('family'))
@@ -71,7 +84,14 @@ def _verify_v2_registration(p, config, domain, identity):
             or hashlib.sha256(raw.encode()).hexdigest()!=p['registration_sha256']):
         raise ValueError('Exact prospective independent registration required')
     r=parse_json(raw)
-    if (r.get('schema')!='driver_response_holdout_registration_v1' or r.get('partition')!='independent_holdout'
+    scoped=p['schema_version']==QUALIFICATION_SCHEMA
+    profile=registered_profile(r)
+    if scoped:
+        if (profile is None or profile!=p['operating_profile']
+                or r.get('operating_profile_sha256')!=p['operating_profile_sha256']):
+            raise ValueError('Registered operating profile differs from qualification')
+        verify_scoped_cells(r.get('cells',[]),profile)
+    if (r.get('schema')!=(REGISTRATION_SCHEMA if scoped else 'driver_response_holdout_registration_v1') or r.get('partition')!='independent_holdout'
             or r.get('policy')!=ORIGINAL_POLICY or r.get('prospective_policy_sha256')!=digest(ORIGINAL_POLICY)
             or r.get('production_model_identity')!=identity or r.get('domain',{}).get('sha256')!=p['domain_sha256']):
         raise ValueError('Registered model/domain/original policy differs from qualification')
@@ -99,6 +119,9 @@ def _verify_v2_registration(p, config, domain, identity):
         registered=lookup.get(actual.get('id'))
         if registered is None or any(actual.get(k)!=registered.get(k) for k in ('regime','truth_branch','initial_relative_role','family')):
             raise ValueError('Actual whole-drive coverage differs from registration')
+        if scoped and (type(actual.get('coupled')) is not bool
+                or actual['coupled']!=registered['collection']['coupled']):
+            raise ValueError('Actual core/coupled coverage differs from registration')
         if (actual.get('prospective_case_sha256')!=registered.get('validation_case',{}).get('sha256')
                 or actual.get('producer_model_identity')!=registered.get('producer_model_identity')
                 or actual.get('model_configuration')!=registered.get('model_configuration')):
@@ -110,6 +133,8 @@ def _verify_v2_registration(p, config, domain, identity):
         for name in ('prospective_case_sha256','acquisition_receipt_sha256','physical_assessment_sha256',
                      'source_assessment_sha256','mechanism_assessment_sha256','errors_sha256'):
             if not sha(actual.get(name)):raise ValueError('Complete independent whole-drive evidence hashes required')
+        if scoped and not sha(actual.get('operating_assessment_sha256')):
+            raise ValueError('Original whole-drive operating-support assessment hash required')
         horizon=actual.get('maximum_horizon_s')
         if type(horizon) not in (int,float) or not math.isfinite(horizon) or horizon<ORIGINAL_POLICY['horizon_s']:
             raise ValueError('Complete original future horizon required')

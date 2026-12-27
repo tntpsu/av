@@ -206,7 +206,15 @@ def run_campaign(campaign_path,campaign_sha):
     from tools.response_holdout_qualification import collection_contract,_acquisition_manifest
     if sha(campaign_path)!=campaign_sha:raise ValueError('Exact prospective saved campaign required')
     campaign=json.loads(Path(campaign_path).read_bytes())
-    if (campaign.get('schema')!='response_independent_overnight_campaign_v1' or campaign.get('case_count')!=48
+    from behavior.response_operating_profile import registered_profile,verify_profile,PROFILE_FIELDS
+    scoped=campaign.get('schema')=='response_independent_overnight_campaign_v2'
+    if scoped:
+        profile=verify_profile(campaign.get('operating_profile'))
+        from behavior.coordination_evidence import digest
+        if campaign.get('operating_profile_sha256')!=digest(profile) or campaign.get('capture_cutoff_hour')!=8:
+            raise ValueError('Exact display-on overnight profile and8a.m.capture cutoff required')
+    elif PROFILE_FIELDS.intersection(campaign):raise ValueError('Legacy campaign cannot grant a scoped operating profile')
+    if (campaign.get('schema')!=('response_independent_overnight_campaign_v2' if scoped else 'response_independent_overnight_campaign_v1') or campaign.get('case_count')!=(24 if scoped else 48)
             or campaign.get('source_root')!=str(ROOT) or campaign.get('capture_cutoff_hour') not in range(6,13)):
         raise ValueError('Complete source-bound independent overnight campaign required')
     from tools.response_launch_agent import verify_agent
@@ -232,6 +240,10 @@ def run_campaign(campaign_path,campaign_sha):
             if not Path(str(plan_path)+'.freeze.json').is_file():raise ValueError('Incomplete freeze; preserve outputs for review')
             plan_sha=sha(plan_path);a_sha=sha(a_path)
             plan=load_registration(plan_path,plan_sha);collection_contract(plan)
+            if (len(plan['cells'])!=campaign['case_count'] or
+                    (registered_profile(plan) if scoped else None)!=(profile if scoped else None) or
+                    not scoped and registered_profile(plan) is not None):
+                raise ValueError('Frozen case count and operating profile differ from saved campaign')
             acquisition=_acquisition_manifest(a_path,a_sha,plan,plan_sha)
             entries={e['id']:e for e in acquisition['cells']}
             completed=out/'completed';completed.mkdir(exist_ok=True)
@@ -267,13 +279,13 @@ def run_campaign(campaign_path,campaign_sha):
                         record=dict(case_id=cell['id'],assessment=dict(path=str(grade_root/'assessment.json'),sha256=sha(grade_root/'assessment.json')))
                         verify_completed(record,cell,entry,plan,plan_sha,acquisition,a_sha);write(record_path,record)
                         event(out,'CASE_PASS',case_id=cell['id'],completed=len(list(completed.glob('*.json'))));admitted=True
-            if len(list(completed.glob('*.json')))!=48:raise ValueError('Complete unique48 required; no qualification')
+            if len(list(completed.glob('*.json')))!=len(plan['cells']):raise ValueError('Every registered whole drive required; no qualification')
             # Final trusted issuer regrades every original whole drive. It is
             # daytime analysis if necessary; captures retain the morning cutoff.
             while True:
                 require_source(campaign['source_revision'])
                 if not fits_window(local_now(),FINAL_BUDGET_S) or not host_ready():
-                    event(out,'ALL48_CAPTURED_WAITING_FOR_FINAL_ANALYSIS',qualification_issued=False);time.sleep(30);continue
+                    event(out,'ALL_REGISTERED_DRIVES_CAPTURED_WAITING_FOR_FINAL_ANALYSIS',qualification_issued=False);time.sleep(30);continue
                 with nightly_lock() as acquired:
                     if not acquired:time.sleep(30);continue
                     if not fits_window(local_now(),FINAL_BUDGET_S):continue

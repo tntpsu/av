@@ -338,6 +338,7 @@ class VehicleState:
     ego_applied_indication_json: str = ""
     response_departure_experiment_json: str = ""
     response_qualification_json: str = ""
+    response_operating_support_json: str = ""
     traffic_driver_response_observation_json: str = ""
     traffic_driver_response_audit_json: str = ""
     traffic_actor_reaction: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)

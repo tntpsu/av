@@ -1,8 +1,8 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-26 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
+**Last updated:** 2026-12-27 — display-on runtime candidate. Previous: 2026-12-26 — display-on qualification plan.
 
-**Current user-authorized scope:** Active: implement the explicit display-on qualification profile in registration/collector/receipt and Python/native admission, including loss-of-support safety handoff; then run affected code/awake design checks before a new independent freeze. The user authorized 24 independent awake response cases and all 59 existing awake release rows plus new coordination families. Preserve the four current awake passes and defer screen-off coverage. Do not restart the stopped old queue or treat its missing asleep passes as successful. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-26.md).
+**Current implementation checkpoint:** The explicit display-on qualification path is implemented in an isolated candidate: scoped registration/collector/v3 receipt and Python/native admission; actual read-only host monitoring; separate source-bound operating-support recording/audit; and active-maneuver ownership retained under support loss. Native296 and569current affected checks pass; earlier stage results remain retained. Complete current-source Mac/CI, new private build/probe and fresh four-awake designs remain pending before independent24, current exit integration and the full scoped B05 release. Earlier four awake passes remain on source5bc; no new drive/model receipt/default promotion or higher-speed credit is claimed. [Implementation and evidence](../../data/reports/o4_display_on_runtime_2026_12_27/README.md) · [Controlling plan](../plans/c31-display-on-qualification-2026-12-26.md).
 
 Earlier dated checkpoints below retain their original sources, verdicts and display scopes.
 

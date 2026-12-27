@@ -15,6 +15,10 @@ from behavior.coordination_evidence import (
     MODEL_SOURCES, digest, file_sha, model_config, production_model_config, production_model_identity,
 )
 from behavior.response_policy import ORIGINAL_POLICY
+from behavior.response_operating_profile import (
+    REGISTRATION_SCHEMA, DESIGN_SCHEMA, PROFILE_FIELDS, registered_profile,
+    required_core, verify_scoped_cells,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,6 +100,9 @@ def _load_registration(path, expected_sha256, *, root=None, _selective_design=Fa
             'native_tree', 'native_operating_probe', 'source_sha256',
             'development_recording_sha256', 'development_case_ids', 'cells'}
     schema='driver_response_selective_design_v1' if _selective_design else 'driver_response_holdout_registration_v1'
+    scoped_schema=DESIGN_SCHEMA if _selective_design else REGISTRATION_SCHEMA
+    if type(p) is dict and p.get('schema')==scoped_schema:
+        schema=scoped_schema;keys.update(PROFILE_FIELDS)
     partition='development' if _selective_design else 'independent_holdout'
     if (type(p) is not dict or set(p) != keys
             or p['schema'] != schema
@@ -103,6 +110,7 @@ def _load_registration(path, expected_sha256, *, root=None, _selective_design=Fa
             or p['policy'] != ORIGINAL_POLICY
             or p['prospective_policy_sha256'] != digest(ORIGINAL_POLICY)):
         raise ValueError('Complete prospective registration with its original purpose and error policy required')
+    profile=registered_profile(p)
     _time(p['created_at'])
     if (not _unique(p['development_recording_sha256'], hashes=True)
             or not _unique(p['development_case_ids']) or not (isinstance(p['native_tree'],str) and len(p['native_tree'])==40 and all(c in '0123456789abcdef' for c in p['native_tree']))):
@@ -152,7 +160,10 @@ def _load_registration(path, expected_sha256, *, root=None, _selective_design=Fa
     coverage = set();design_coverage=set()
     case_hashes = set()
     for cell in cells:
-        coverage.add(coverage_key(cell))
+        key=coverage_key(cell)
+        if key not in required_core(profile):
+            raise ValueError('Cell display regime is outside the registered operating profile')
+        coverage.add(key)
         negative=_selective_design and cell.get('design_kind')=='off_no_request'
         if _selective_design:design_coverage.add(selective_design_key(cell))
         case = _read_ref(cell['validation_case'], pins)
@@ -247,15 +258,18 @@ def _load_registration(path, expected_sha256, *, root=None, _selective_design=Fa
             if kind == 'return' and permission.get('departure_manifest_sha256') != permissions['departure']['sha256']:
                 raise ValueError('Return permission parent differs')
     if _selective_design:
-        if len(cells)!=8 or design_coverage!=SELECTIVE_DESIGN_COVERAGE:
+        expected={(r,k) for r,k in SELECTIVE_DESIGN_COVERAGE if profile is None or r=='awake'}
+        if len(cells)!=len(expected) or design_coverage!=expected:
             raise ValueError('All eight original selective display/mechanism/control cases required')
         for cell in cells:
             if cell['design_kind']=='off_no_request':
                 match=next(c for c in cells if c['regime']==cell['regime'] and c['design_kind']=='behind_recovery')
                 if cell['world']!=match['world']:
                     raise ValueError('Off/no-request control must use its exact positive matched world')
-    elif coverage != REQUIRED_COVERAGE:
+    elif coverage != required_core(profile):
         raise ValueError('All 36 mode/role/trajectory/display coverage keys are required')
+    if not _selective_design and profile is not None:
+        verify_scoped_cells(cells,profile)
     return p
 
 
@@ -327,6 +341,9 @@ def verify_recording(registration, registration_sha256, case, case_sha256, confi
     schemas={'development':'driver_response_selective_design_v1',
         'independent_holdout':'driver_response_holdout_registration_v1'}
     partition=registration.get('partition')
+    if registration.get('schema') in (REGISTRATION_SCHEMA,DESIGN_SCHEMA):
+        registered_profile(registration)
+        schemas={'development':DESIGN_SCHEMA,'independent_holdout':REGISTRATION_SCHEMA}
     if partition not in schemas or registration.get('schema')!=schemas[partition] or case.get('partition')!=partition:
         raise ValueError('Original case and registration data partitions must agree')
     matches = [c for c in registration['cells'] if c['id'] == case['id']]
@@ -341,6 +358,9 @@ def verify_recording(registration, registration_sha256, case, case_sha256, confi
     if provenance.get('duration_target_s') != case['duration_s']:
         raise ValueError('Original recording duration target differs from the prospective case')
     settings = configuration.get('behavior', {}).get('route_intent', {}).get('response_prediction', {})
+    profile=registered_profile(registration)
+    if profile is not None and settings.get('operating_profile')!=profile['name']:
+        raise ValueError('Actual producer operating profile differs from registration')
     if settings.get('mode') != 'shadow' or digest(model_config(configuration)) != digest(cell['model_configuration']):
         raise ValueError('Actual producer differs from the registered shadow experiment')
     for kind, ref in cell['permissions'].items():

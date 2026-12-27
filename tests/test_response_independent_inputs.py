@@ -8,6 +8,7 @@ from tools import response_independent_inputs as inputs
 from tools.response_native_input_probe import sha,verify_probe
 from tools.response_independent_scenes import matrix,scene_key
 from tests.test_response_design_inputs import physical_worlds
+from behavior.response_operating_profile import DISPLAY_ON_NAME
 
 
 @pytest.fixture
@@ -50,8 +51,8 @@ def test_native_input_or_response_or_authority_drift_is_rejected(native_probe,mu
     with pytest.raises(ValueError):verify_probe(manifest,report)
 
 
-@pytest.mark.parametrize('spec',matrix())
-def test_all48_independent_cases_load_real_permissions_without_model_authority(tmp_path,physical_worlds,spec):
+@pytest.mark.parametrize('spec,profile',[(s,None) for s in matrix()]+[(s,DISPLAY_ON_NAME) for s in matrix() if s['regime']=='awake'])
+def test_registered_independent_cases_load_real_permissions_without_model_authority(tmp_path,physical_worlds,spec,profile):
     from av_stack.config import load_config
     from av_stack.exit_route import ExitRouteRuntime
     from behavior.coordination_evidence import production_model_config,production_model_identity
@@ -64,11 +65,12 @@ def test_all48_independent_cases_load_real_permissions_without_model_authority(t
     checkpoint=tmp_path/'never-executed';checkpoint.write_text('synthetic checkpoint; never loaded')
     cid='synthetic_'+spec['regime']+'_'+scene_key(spec);pins={}
     cell,actual_cfg=inputs.assemble_independent_case(tmp_path/'case',cid,spec['regime'],spec,worlds[kind]['assets'],
-        domain,scope,common,common_cfg,'a'*40,pins,dict(path=str(checkpoint),sha256=sha(checkpoint)),4*1024**3)
+        domain,scope,common,common_cfg,'a'*40,pins,dict(path=str(checkpoint),sha256=sha(checkpoint)),4*1024**3,operating_profile=profile)
     runtime=ExitRouteRuntime(actual_cfg,cell['world']['path'])
     try:
         rt=runtime.coordination_runtime
         assert rt.qualification is None and runtime.cfg['requested'] is False
+        assert rt.settings.get('operating_profile')==profile
         assert rt.activation_experiment.value['initial_relative_role']==spec['initial_relative_role']
         assert (rt.return_experiment is not None)==(spec['family']=='recovery')
         assert cell['collection']['coupled']==spec['coupled']
@@ -79,6 +81,19 @@ def test_all48_independent_cases_load_real_permissions_without_model_authority(t
             assert value['partition']=='development' and value['case_id']==cid
         assert all(sha(p)==h for p,h in pins.items())
     finally:runtime.close()
+
+
+def test_profile_selection_preserves_every_awake_world_and_fresh_disjoint_case_id():
+    rows=[dict(id='old_'+s['regime']+'_'+scene_key(s),coverage_key=s,scene_key=scene_key(s)) for s in matrix()]
+    manifest=dict(cases=rows)
+    original=deepcopy(manifest)
+    selected=inputs.prospective_cases(manifest,'fresh_awake',operating_profile=DISPLAY_ON_NAME)
+    assert len(selected)==24 and manifest==original
+    assert {c['scene_key'] for c in selected}=={c['scene_key'] for c in rows}
+    assert all(c['coverage_key']['regime']=='awake' and c['id'].startswith('fresh_awake_awake_') for c in selected)
+    assert not {c['id'] for c in rows}&{c['id'] for c in selected}
+    assert len(inputs.prospective_cases(manifest))==48
+    with pytest.raises(ValueError):inputs.prospective_cases(manifest,operating_profile='unrestricted')
 
 
 def test_independent_draft_is_rejected_by_original_registration_reader(tmp_path):

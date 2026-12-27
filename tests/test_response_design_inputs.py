@@ -14,6 +14,7 @@ from behavior.coordination_evidence import production_model_config,production_mo
 from tools import response_design_inputs as inputs
 from tools.response_design_scenes import export_design_worlds
 from tools.response_holdout_registration import SELECTIVE_DESIGN_SPECS
+from behavior.response_operating_profile import DISPLAY_ON_NAME
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -39,16 +40,16 @@ def physical_worlds(tmp_path_factory):
     return folder,worlds,dict(path=str(domain_path),sha256=file_sha(domain_path)),scope
 
 
-@pytest.mark.parametrize('kind',list(SELECTIVE_DESIGN_SPECS))
-@pytest.mark.parametrize('regime',['awake','asleep'])
-def test_assembled_case_loads_real_world_and_owners_without_qualification(tmp_path,physical_worlds,kind,regime):
+@pytest.mark.parametrize('kind,regime,profile',[(k,r,None) for k in SELECTIVE_DESIGN_SPECS for r in ('awake','asleep')]+[(k,'awake',DISPLAY_ON_NAME) for k in SELECTIVE_DESIGN_SPECS])
+def test_assembled_case_loads_real_world_and_owners_without_qualification(tmp_path,physical_worlds,kind,regime,profile):
     _,worlds,domain,scope=physical_worlds
     cfg=load_config();cfg['behavior']['route_intent']=dict(response_prediction=dict(mode='shadow',domain_path=domain['path'],domain_sha256=domain['sha256']))
     common_cfg=production_model_config(cfg);common=production_model_identity(cfg)
     checkpoint=tmp_path/'synthetic-checkpoint.bin';checkpoint.write_bytes(b'Never loaded or executed')
     pins={};cell,cfg=inputs.assemble_case(tmp_path/'case','synthetic_'+regime+'_'+kind,regime,kind,
         worlds[kind]['assets'],domain,scope,common,common_cfg,'a'*40,pins,
-        dict(path=str(checkpoint),sha256=file_sha(checkpoint)),6*1024**3)
+        dict(path=str(checkpoint),sha256=file_sha(checkpoint)),6*1024**3,operating_profile=profile)
+    assert cfg['behavior']['route_intent']['response_prediction'].get('operating_profile')==profile
     actual=ExitRouteRuntime(cfg,cell['world']['path'])
     try:
         assert actual.cfg['requested'] is False and actual.cfg['yield_behind'] is False

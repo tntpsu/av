@@ -1,8 +1,8 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-26 — display-on qualification plan. Previous: 2026-12-25 — application-epoch response geometry.
+**Last updated:** 2026-12-27 — display-on runtime candidate. Previous: 2026-12-26 — display-on qualification plan.
 
-**Current user-authorized scope:** B05 coordinated exits at current speeds now use the user-authorized display-on profile. Four current awake designs pass; asleep support is deferred. Required next gates are an explicitly scoped receipt/runtime safety handoff, 24 fresh independent awake response cases, matching current exit integration, all remaining causal/preparation families and the complete scoped release (59 retained awake inventory rows plus registered additions). B05 remains open; B06 on-ramps follows it and B12 higher speeds remains separate. [Controlling qualification plan](../plans/c31-display-on-qualification-2026-12-26.md).
+**Current implementation checkpoint:** The explicit display-on qualification path is implemented in an isolated candidate: scoped registration/collector/v3 receipt and Python/native admission; actual read-only host monitoring; separate source-bound operating-support recording/audit; and active-maneuver ownership retained under support loss. Native296 and569current affected checks pass; earlier stage results remain retained. Complete current-source Mac/CI, new private build/probe and fresh four-awake designs remain pending before independent24, current exit integration and the full scoped B05 release. Earlier four awake passes remain on source5bc; no new drive/model receipt/default promotion or higher-speed credit is claimed. [Implementation and evidence](../../data/reports/o4_display_on_runtime_2026_12_27/README.md) · [Controlling plan](../plans/c31-display-on-qualification-2026-12-26.md).
 
 Earlier dated checkpoints below retain their original sources, verdicts and display scopes.
 

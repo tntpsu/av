@@ -2605,6 +2605,7 @@ class VehicleState(BaseModel):
     egoAppliedIndicationJson: str = ""
     responseDepartureExperimentJson: str = ""
     responseQualificationJson: str = ""
+    responseOperatingSupportJson: str = ""
     trafficDriverResponseObservationJson: str = ""
     trafficDriverResponseAuditJson: str = ""
     trafficActorReaction: list[float] = []

@@ -1,8 +1,9 @@
 # B05 / C31 — qualification with the display on
 
-**Last updated:** 2026-12-26 — user-authorized display-on scope.
+**Last updated:** 2026-12-27 — operating-profile implementation candidate. Previous: 2026-12-26 — user-authorized display-on scope.
 
-Status: **plan updated; implementation and qualification pending**. The user
+Status: **operating-profile candidate implemented; complete validation and qualification pending**.
+[Implementation and native evidence](../../data/reports/o4_display_on_runtime_2026_12_27/README.md). The user
 disabled automatic display sleep/locking, requested deferring screen-off checks,
 and asked to update qualification accordingly. This prospectively narrows B05's
 supported operating conditions; it does not mark omitted tests as passing.
@@ -182,8 +183,11 @@ higher speeds and on-ramps receive no credit from that statement.
 
 ## Immediate next implementation step
 
-Implement and test the explicit scoped receipt and live admission/safety handoff
-in an isolated candidate, then audit which awake design evidence remains reusable.
+The isolated candidate implements the scoped receipt, live admission/safety
+handoff and original-row operating-support audit. Complete its remaining code/CI
+checks and new source-bound private build/probe, then prospectively register four
+fresh awake designs. The new native/model-source identity prevents transferring
+the four historical 5bc passes to this candidate.
 The old waiting-for-Jump dependency is retired for this new scope. Neither this
 plan edit nor its inventory mapping starts a capture, installs a job, changes a
 runtime default or completes B05.

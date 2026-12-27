@@ -13119,6 +13119,7 @@ class AVStack:
             ego_applied_indication_json=str(vehicle_state_dict.get('egoAppliedIndicationJson', '') or ''),
             response_departure_experiment_json=str(vehicle_state_dict.get('responseDepartureExperimentJson', '') or ''),
             response_qualification_json=str(vehicle_state_dict.get('responseQualificationJson', '') or ''),
+            response_operating_support_json=str(vehicle_state_dict.get('responseOperatingSupportJson', '') or ''),
             traffic_driver_response_observation_json=str(vehicle_state_dict.get('trafficDriverResponseObservationJson', '') or ''),
             traffic_driver_response_audit_json=str(vehicle_state_dict.get('trafficDriverResponseAuditJson', '') or ''),
             traffic_actor_reaction=actor_array(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor

@@ -95,7 +95,7 @@ class ResponseYieldRuntime:
 class ResponseCoordinationRuntime(ExitCoordinationRuntime):
     """The original staging/worker interface with a complete response union."""
     def __init__(self,route):
-        from behavior.coordination_evidence import model_config,model_identity
+        from behavior.coordination_evidence import model_config,model_identity,digest
         self.route=route;self.settings=config(route.cfg['response_prediction'])
         self.domain=route.yield_runtime.domain;self.response_history=ResponseHistory(self.domain)
         self.history_capture=dict(receipts=0,accepted=0,unique_body_epochs=0,last_source_time_s=None,last_source_unity_frame=None,last_error=None)
@@ -133,6 +133,10 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             from behavior.response_native_qualification import NativeQualification
             self.native_qualification=NativeQualification.from_verified_receipt(
                 self.qualification_packet.encode(),self.qualification,self.domain,route.yield_runtime.lanes)
+            profile=self.native_qualification.operating_profile
+            if profile is not None and (os.getenv('AV_RESPONSE_OPERATING_PROFILE')!=profile['name'] or
+                    os.getenv('AV_RESPONSE_OPERATING_PROFILE_SHA256')!=digest(profile)):
+                raise ValueError('Matching native/Python operating profile environment required')
             from av_stack.coordination_recovery_worker import InitialRecoveryWorker
             self.recovery_worker=InitialRecoveryWorker()
 

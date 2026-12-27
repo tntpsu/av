@@ -9,9 +9,13 @@ from behavior.response_hypotheses import ResponseDomain
 
 def config(raw):
     if raw is None:return dict(mode='off')
-    allowed={'mode','domain_path','domain_sha256','qualification_path','qualification_sha256','signal_experiment_path','signal_experiment_sha256','preparation_experiment_path','preparation_experiment_sha256','departure_experiment_path','departure_experiment_sha256','return_experiment_path','return_experiment_sha256','activation_experiment_path','activation_experiment_sha256'}
+    allowed={'mode','domain_path','domain_sha256','qualification_path','qualification_sha256','signal_experiment_path','signal_experiment_sha256','preparation_experiment_path','preparation_experiment_sha256','departure_experiment_path','departure_experiment_sha256','return_experiment_path','return_experiment_sha256','activation_experiment_path','activation_experiment_sha256','operating_profile'}
     if not isinstance(raw,dict) or set(raw)-allowed or raw.get('mode') not in ('off','shadow','enabled'):
         raise ValueError('Explicit response prediction mode required')
+    if 'operating_profile' in raw:
+        from behavior.response_operating_profile import DISPLAY_ON_NAME
+        if raw['operating_profile'] != DISPLAY_ON_NAME:
+            raise ValueError('Explicit supported response operating profile required')
     experiments=[]
     for kind in ('signal','preparation','departure'):
         pair={kind+'_experiment_path',kind+'_experiment_sha256'}

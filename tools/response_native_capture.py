@@ -114,7 +114,7 @@ def launch_command(registration,cell,entry,execution,duration):
     return ['caffeinate',*(['-d','-u','-i'] if cell['regime']=='awake' else ['-i']),*command]
 
 
-def launch_environment(cell,execution,duration,command):
+def launch_environment(cell,execution,duration,command,*,operating_profile=None):
     # Preserve ordinary system setup without inheriting an old experiment or
     # qualification. Only these public capture values are written to evidence.
     env={k:v for k,v in os.environ.items() if not k.startswith('AV_')}
@@ -122,6 +122,13 @@ def launch_environment(cell,execution,duration,command):
         OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',AV_REQUIRE_ACTOR_KERNEL='1',
         AV_DURATION_TARGET_S=str(duration),AV_RUN_COMMAND=json.dumps(command),AV_TRACK_ID=cell['id'],
         AV_CONNECTED_ROAD_MANIFEST=execution['native_manifest']['path'])
+    if operating_profile is not None:
+        from behavior.response_operating_profile import verify_profile
+        from behavior.coordination_evidence import digest
+        verify_profile(operating_profile)
+        if cell['regime']!='awake':raise ValueError('Display-on profile cannot capture an asleep case')
+        public.update(AV_RESPONSE_OPERATING_PROFILE=operating_profile['name'],
+            AV_RESPONSE_OPERATING_PROFILE_SHA256=digest(operating_profile))
     if cell.get('design_kind')=='off_no_request':
         if cell['permissions']!={}:raise ValueError('No-request control cannot carry an experimental owner')
         # Source-bound negative-control declaration. This installs a native
@@ -282,7 +289,9 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     out.mkdir(parents=True,exist_ok=False);pool.mkdir(exist_ok=False)
     if console is not None:write(out/'console-session-before.json',console)
     control=Path(control);control.mkdir(parents=True,exist_ok=True)
-    command=launch_command(registration,cell,entry,execution,duration);env,public=launch_environment(cell,execution,duration,command)
+    from behavior.response_operating_profile import registered_profile
+    command=launch_command(registration,cell,entry,execution,duration)
+    env,public=launch_environment(cell,execution,duration,command,operating_profile=registered_profile(registration))
     write(out/'command.json',command);write(out/'environment.json',public)
     write(out/'storage-admission.json',dict(snapshot,reservation_bytes=budget))
     if not fits_window(now(),duration+600):raise RuntimeError('Preparation exhausted the complete protected-job reservation')

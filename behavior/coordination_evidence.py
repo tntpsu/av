@@ -69,6 +69,8 @@ MODEL_SOURCES = C23_MODEL_SOURCES + (
     "av_stack/response_capture.py",
     "behavior/response_evidence.py",
     "behavior/response_native_qualification.py",
+    "behavior/response_operating_profile.py",
+    "unity/AVSimulation/Assets/Scripts/ResponseDisplaySupport.cs",
     "unity/AVSimulation/Assets/Scripts/ResponseQualification.cs",
     "response_prediction_contract.py",
     "indication_contract.py",

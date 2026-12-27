@@ -1020,6 +1020,7 @@ private float? lastCarT = null;
     {
         UpdateDriverGapResponses();
         UpdateReactiveTrafficLeaders();
+        if(responseOperatingSupport!=null)responseOperatingSupport.Observe(ResponseDisplaySupport.Capture());
         ObserveDepartureExperiment();
         ObserveResponseQualification();
         if (!useFixedUpdateBridgeLoop)
@@ -2793,6 +2794,7 @@ private float? lastCarT = null;
             if(connectedReportingRoad==null)connectedReportingRoad=FindFirstObjectByType<ConnectedRoadRuntime>();
             departureExperiment=ResponseDepartureExperiment.Load(trackCfg,connectedReportingRoad,carController);
             responseQualification=ResponseQualification.Load(trackCfg,carController);
+            responseOperatingSupport=responseQualification!=null ? responseQualification.DisplaySupport : ResponseDisplaySupport.LoadEnvironment();
             string noRequestDeclaration = Environment.GetEnvironmentVariable(ResponseNoRequestControl.EnvironmentName);
             // Default startup must not read an uninstalled reporting runtime.
             responseNoRequestControl = String.IsNullOrEmpty(noRequestDeclaration) ? null :
@@ -2872,6 +2874,7 @@ private float? lastCarT = null;
     private ConnectedRoadRuntime connectedReportingRoad;
     private ResponseDepartureExperiment departureExperiment;
     private ResponseQualification responseQualification;
+    private ResponseDisplaySupport responseOperatingSupport;
     private ResponseNoRequestControl responseNoRequestControl;
     private int responsePhysicalLane=-1;
 
@@ -2883,6 +2886,7 @@ private float? lastCarT = null;
         bool supported=body!=null&&!body.isKinematic&&body.interpolation==RigidbodyInterpolation.None&&
             carController.WheelPhysicsReady&&!carController.groundTruthMode&&
             trafficActors.Count==departureExperiment.Pin.actor_lanes.Length;
+        supported &= responseOperatingSupport==null||responseOperatingSupport.Supported(Time.realtimeSinceStartupAsDouble);
         float heading,curve,relative,offset,station;
         supported &= groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carController.transform.position,
             carController.transform.forward,out heading,out curve,out relative,out offset,out station);
@@ -3116,6 +3120,8 @@ private float? lastCarT = null;
         if(departureExperiment!=null)state.responseDepartureExperimentJson=JsonUtility.ToJson(DepartureReceipt());
         if(responseQualification!=null)state.responseQualificationJson=JsonUtility.ToJson(responseQualification.Current(
             Time.fixedTimeAsDouble,Time.frameCount,connectedReportingRoad!=null&&connectedReportingRoad.IsRootReportingChart));
+        if(responseOperatingSupport!=null)state.responseOperatingSupportJson=JsonUtility.ToJson(responseOperatingSupport.Current(
+            Time.fixedTimeAsDouble,Time.frameCount,Time.realtimeSinceStartupAsDouble));
         if(carController!=null && (carController.AppliedIndication.EverRequested || responseNoRequestControl != null))
             state.egoAppliedIndicationJson=carController.AppliedIndication.Snapshot(Time.fixedTimeAsDouble,state.unityFrameCount);
         if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null) return;

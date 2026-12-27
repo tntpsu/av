@@ -88,7 +88,7 @@ def test_real_route_factory_uses_kinematics_adapter_and_emits_applied_intent(sce
     assert before==pickle.dumps((o.controller,o.acc_controller,o.acc_sensor,r.yield_runtime.planner))
 
 
-@pytest.mark.parametrize('fault',[None,'private_poison','source_changed','wrong_command','camera_bound','expired','no_request','native_missing','native_stale','native_bounds'])
+@pytest.mark.parametrize('fault',[None,'private_poison','source_changed','wrong_command','camera_bound','expired','no_request','native_missing','native_stale','native_bounds','display_scoped_valid','display_support_lost','display_observation_stale','display_profile_foreign'])
 def test_qualified_unit_candidate_uses_staging_and_fails_closed(scene,legacy_scene,fault):
     r,o,raw,gov,obs=setup(scene,legacy_scene);runtime=r.coordination_runtime
     # Synthetic receipt is unit-test-only. The constructor still requires the
@@ -101,6 +101,17 @@ def test_qualified_unit_candidate_uses_staging_and_fails_closed(scene,legacy_sce
         domain_sha256=runtime.settings['domain_sha256'],model_config_sha256=runtime.model_identity['config_sha256'],
         model_sources_sha256=digest(runtime.model_identity['source_sha256']),actor_speed_upper_mps=[15.1]*24))
     raw['responseQualificationJson']=json.dumps(native_packet(runtime.native_qualification))
+    if fault and fault.startswith('display_'):
+        from dataclasses import replace
+        from behavior.response_operating_profile import DISPLAY_ON_PROFILE
+        runtime.native_qualification=replace(runtime.native_qualification,operating_profile=DISPLAY_ON_PROFILE)
+        p=json.loads(raw['responseQualificationJson'])
+        p.update(operating_profile_sha256=digest(DISPLAY_ON_PROFILE),operating_support_valid=True,
+            operating_observation_seq=2,operating_observation_age_s=.02)
+        if fault=='display_support_lost':p['operating_support_valid']=False
+        elif fault=='display_observation_stale':p['operating_observation_age_s']=.200001
+        elif fault=='display_profile_foreign':p['operating_profile_sha256']='0'*64
+        raw['responseQualificationJson']=json.dumps(p)
     first=FirstControl(12.,0.,'FREE_FLOW',0.,False)
     keep=runtime.snapshot(o,obs,SimpleNamespace(state='keep',reason='keep'),gov,raw,first)
     command=actual_first(keep);source=lambda:True;deadline=time.monotonic()+10
@@ -116,12 +127,21 @@ def test_qualified_unit_candidate_uses_staging_and_fails_closed(scene,legacy_sce
     elif fault=='native_bounds':
         p=json.loads(raw['responseQualificationJson']);p['bounds_valid']=False;raw['responseQualificationJson']=json.dumps(p)
     result=runtime.admission(o,obs,gov,raw,None,None,True,first_control=first,actual_command=command,current_source=source,deadline_wall_s=deadline)
-    if fault in (None,'private_poison'):
+    if fault in (None,'private_poison','display_scoped_valid'):
         assert runtime.assessment['result']=='pass',json.dumps(runtime.assessment,indent=2)
         assert result.coordinated_timing is not None and set(runtime.assessment['branches'])=={'open','hold','close'}
     else:
         assert runtime.assessment['result']!='pass' and result.coordinated_timing is None
         assert result.coordinated_departure_required
+
+
+@pytest.mark.parametrize('state',['changing','abort'])
+def test_display_loss_does_not_replace_the_existing_active_maneuver_owner(scene,legacy_scene,state):
+    r,owner,raw,gov,observation=setup(scene,legacy_scene)
+    owner._lane_change_decision=SimpleNamespace(state=state)
+    raw['responseQualificationJson']=''
+    result=r.coordination_runtime.admission(owner,observation,gov,raw,None,None,True)
+    assert result is observation and owner._lane_change_decision.state==state
 
 
 def test_advice_cannot_start_when_actual_signal_history_is_missing(scene,legacy_scene):

@@ -14,6 +14,9 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from behavior.response_operating_profile import (
+    DISPLAY_ON_NAME, DESIGN_DRAFT_SCHEMA, DESIGN_SCHEMA, registered_profile, profile_fields,
+)
 
 ROOT=Path(__file__).resolve().parents[1]
 DRAFT_SCHEMA='driver_response_selective_design_draft_v1'
@@ -83,7 +86,7 @@ def development_ledger(roots,output,previous=None):
     write(output,value);return value
 
 
-def assemble_case(folder,cid,regime,kind,assets,domain_ref,scope,common,common_config,native_tree,pins,checkpoint,reservation):
+def assemble_case(folder,cid,regime,kind,assets,domain_ref,scope,common,common_config,native_tree,pins,checkpoint,reservation,*,operating_profile=None):
     """Build one actual config/permission/case chain, without acquiring data."""
     import yaml
     from av_stack.config import load_config
@@ -96,6 +99,9 @@ def assemble_case(folder,cid,regime,kind,assets,domain_ref,scope,common,common_c
     branch,role,family,coupled=SELECTIVE_DESIGN_SPECS[kind];negative=kind=='off_no_request'
     overlay=yaml.safe_load(Path(assets['overlay']).read_bytes())
     settings=dict(mode='off') if negative else dict(mode='shadow',domain_path=domain_ref['path'],domain_sha256=domain_ref['sha256'])
+    if operating_profile is not None:
+        if operating_profile!=DISPLAY_ON_NAME or regime!='awake':raise ValueError('Supported awake design profile required')
+        settings['operating_profile']=operating_profile
     overlay['behavior']['route_intent'].update(yield_behind=False,coordination_mode='off',response_prediction=settings)
     permissions={}
     if not negative:
@@ -137,7 +143,8 @@ def assemble_case(folder,cid,regime,kind,assets,domain_ref,scope,common,common_c
         producer_model_identity=model_identity(cfg),collection=dict(coupled=coupled,execution=execution)),cfg
 
 
-def prepare_draft(output,prefix,native_directory,checkpoint,ledger,*,source_revision=None,reservation_bytes=6*1024**3):
+def prepare_draft(output,prefix,native_directory,checkpoint,ledger,*,source_revision=None,reservation_bytes=6*1024**3,operating_profile=None):
+    if operating_profile not in (None,DISPLAY_ON_NAME):raise ValueError('Explicit supported operating profile required')
     from tools.response_native_capture import exclusive_host
     exclusive_host()
     from av_stack.config import load_config
@@ -183,6 +190,7 @@ def prepare_draft(output,prefix,native_directory,checkpoint,ledger,*,source_revi
         prospective_policy_sha256=digest(ORIGINAL_POLICY),production_model_configuration=common_config,production_model_identity=common,
         domain=domain_ref,native_tree=tree,native_operating_probe=probe_ref,source_sha256=pins,
         development_recording_sha256=ledger_value['recording_sha256'],development_case_ids=ledger_value['case_ids'],cells=[])
+    if operating_profile is not None:plan.update(schema=DESIGN_DRAFT_SCHEMA,**profile_fields())
     scope=_native_scope(plan,domain,lanes);_player_context(plan,dict(private_player=player_ref,native_preparation=process_ref))
     worlds=export_design_worlds(template,specification,out/'worlds',domain,scope)
     for value in worlds.values():
@@ -197,10 +205,10 @@ def prepare_draft(output,prefix,native_directory,checkpoint,ledger,*,source_revi
     registry['levels']['response_lab24']=dict(actor_count=24,nearby_radius_m=75,minimum_nearby_cars=0,
         minimum_nearby_fraction=0,minimum_moving_preparation_s=10,minimum_responding_actors=0,
         minimum_response_duration_s=.5,speed_response_mps=.25,minimum_response_decel_mps2=.05,require_idm=True)
-    for regime in ('awake','asleep'):
+    for regime in (('awake',) if operating_profile is not None else ('awake','asleep')):
         for kind in ('behind_recovery','ahead_departure','coupled_keep','off_no_request'):
             cid=prefix+'_'+regime+'_'+kind;assets=worlds[kind]['assets']
-            cell,_=assemble_case(out/'cases'/cid,cid,regime,kind,assets,domain_ref,scope,common,common_config,tree,pins,checkpoint_ref,reservation_bytes)
+            cell,_=assemble_case(out/'cases'/cid,cid,regime,kind,assets,domain_ref,scope,common,common_config,tree,pins,checkpoint_ref,reservation_bytes,operating_profile=operating_profile)
             cell['collection'].update(schema=COLLECTION_SCHEMA,physical_case_id=cid,private_player=player_ref,native_preparation=process_ref,
                 source_revision=revision,source_capture_schema='current_no_request_native_history_v1' if kind=='off_no_request' else 'independent_common_native_input_v1',
                 surface=pin(Path(assets['native_manifest']).parent/'surface.json',pins))
@@ -212,7 +220,7 @@ def prepare_draft(output,prefix,native_directory,checkpoint,ledger,*,source_revi
     # Self-hashing registration files are deliberately excluded from pins.
     write(out/'draft.json',plan)
     write(out/'draft-receipt.json',dict(schema='response_design_draft_assembly_v1',draft_sha256=sha(out/'draft.json'),
-        case_count=8,source_revision=revision,native_tree=tree,validation_complete=False,acquisition_frozen=False,
+        case_count=len(plan['cells']),source_revision=revision,native_tree=tree,validation_complete=False,acquisition_frozen=False,
         model_qualification_issued=False,driving_release_complete=False))
     return plan
 
@@ -297,9 +305,10 @@ def freeze_draft(draft_path,readiness_path,plan_path,acquisition_path,capture_ro
     for p in (plan_path,acquisition_path,Path(str(plan_path)+'.freeze.json')):
         if Path(p).exists():raise ValueError('Freeze outputs must be new; preserve all original drafts/freezes')
     draft=json.loads(Path(draft_path).read_bytes())
-    if draft.get('schema')!=DRAFT_SCHEMA or draft.get('partition')!='development':raise ValueError('Original rejected development draft required')
+    profile=registered_profile(draft)
+    if draft.get('schema')!=(DESIGN_DRAFT_SCHEMA if profile is not None else DRAFT_SCHEMA) or draft.get('partition')!='development':raise ValueError('Original rejected development draft required')
     ready=json.loads(Path(readiness_path).read_bytes());assessment=verify_readiness(ready,draft)
-    plan=deepcopy(draft);plan.update(schema='driver_response_selective_design_v1',created_at=datetime.now(timezone.utc).isoformat())
+    plan=deepcopy(draft);plan.update(schema=DESIGN_SCHEMA if profile is not None else 'driver_response_selective_design_v1',created_at=datetime.now(timezone.utc).isoformat())
     pin(readiness_path,plan['source_sha256'])
     for row in ready['checks'].values():pin(row['log']['path'],plan['source_sha256'])
     pin(ready['ci']['path'],plan['source_sha256'])
@@ -319,7 +328,7 @@ def freeze_draft(draft_path,readiness_path,plan_path,acquisition_path,capture_ro
     with plan_path.open('xb') as stream:stream.write(temporary.read_bytes())
     with acquisition_path.open('xb') as stream:stream.write(acquisition_temporary.read_bytes())
     receipt=dict(schema='response_selective_freeze_v1',plan_sha256=sha(plan_path),acquisition_sha256=sha(acquisition_path),
-        original_draft_sha256=sha(draft_path),readiness_sha256=sha(readiness_path),readiness=assessment,case_count=8,
+        original_draft_sha256=sha(draft_path),readiness_sha256=sha(readiness_path),readiness=assessment,case_count=len(plan['cells']),
         source_bound_preflight=True,fresh_drives=0,model_qualification_issued=False,driving_release_complete=False)
     write(str(plan_path)+'.freeze.json',receipt);return receipt
 
@@ -331,11 +340,12 @@ if __name__=='__main__':
     a=sub.add_parser('draft')
     for name in ('output','prefix','native_directory','checkpoint','ledger'):a.add_argument('--'+name.replace('_','-'),required=True)
     a.add_argument('--source-revision');a.add_argument('--reservation-bytes',type=int,default=6*1024**3)
+    a.add_argument('--operating-profile',choices=[DISPLAY_ON_NAME])
     a=sub.add_parser('freeze')
     for name in ('draft','readiness','plan','acquisition','capture_root'):a.add_argument('--'+name.replace('_','-'),required=True)
     args=p.parse_args()
     if args.action=='ledger':result=development_ledger(args.root,args.output,args.previous)
     elif args.action=='draft':result=prepare_draft(args.output,args.prefix,args.native_directory,args.checkpoint,args.ledger,
-        source_revision=args.source_revision,reservation_bytes=args.reservation_bytes)
+        source_revision=args.source_revision,reservation_bytes=args.reservation_bytes,operating_profile=args.operating_profile)
     else:result=freeze_draft(args.draft,args.readiness,args.plan,args.acquisition,args.capture_root)
     print(json.dumps(dict(action=args.action,qualification_issued=False)))

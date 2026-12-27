@@ -15,6 +15,7 @@ from tools.response_holdout_qualification import (
     COLLECTION_KEYS,COLLECTION_SCHEMA,EARLY_POLICY,_source_closure,_player_context,
     laboratory_context,laboratory_world,_acquisition_manifest,verify_acquisition,original_recording,grade_case,_write,
 )
+from behavior.response_operating_profile import registered_profile
 
 
 def validate_design_sources(plan):
@@ -24,6 +25,7 @@ def validate_design_sources(plan):
     from tools.response_native_capture import execution_contract
     import yaml
     pins=plan['source_sha256'];domain,lanes,scope=laboratory_context(plan)
+    profile=registered_profile(plan)
     own_path=str(Path(__file__).resolve())
     if pins.get(own_path)!=file_sha(own_path):raise ValueError('Actual selective capture/grader helper must be frozen')
     revisions=set();players=set()
@@ -69,6 +71,8 @@ def validate_design_sources(plan):
             raise ValueError('Separate experimental owner requires ordinary gap/coordination authority off')
         if settings.get('mode')!=('off' if negative else 'shadow'):
             raise ValueError('Actual positive shadow/off-control mode differs from the design')
+        if profile is not None and settings.get('operating_profile')!=profile['name']:
+            raise ValueError('Actual design operating profile differs from registration')
         runtime=None
         try:
             runtime=ExitRouteRuntime(cfg,cell['world']['path'])
@@ -81,7 +85,7 @@ def validate_design_sources(plan):
             if runtime is not None:runtime.close()
         key=value['private_player']['sha256']
         if key not in players:_player_context(plan,value);players.add(key)
-    return dict(schema='response_selective_source_preflight_v1',status='PASS',case_count=8,
+    return dict(schema='response_selective_source_preflight_v1',status='PASS',case_count=len(plan['cells']),
         executable_revisions=sorted(revisions),native_players=len(players),independent_qualification_credit=False)
 
 
@@ -217,6 +221,15 @@ def grade_off_control(plan,plan_sha,cell,entry,acquisition,acquisition_sha,outpu
             from tools.response_native_observation_truth import load_native_truth
             native_truth=load_native_truth(f,case,domain,scope=scope)
         audit=assess_off_control(f,domain,lanes,scope,**({'native_truth':native_truth} if native_truth is not None else {}))
+        operating=None;profile=registered_profile(plan)
+        if profile is not None:
+            from tools.response_operating_support import assess_operating_support
+            if settings.get('operating_profile')!=profile['name']:
+                raise ValueError('Actual off-control operating profile differs from registration')
+            operating=assess_operating_support(f,profile)
+            _write(out/'operating-support-assessment.json',operating)
+            if operating['status']!='PASS':
+                audit['failures'].append('operating_support');audit['status']='NOT_MET'
         network=recorded_network(f);root=network.curves[network.topology.root_road_id];frame=root.frame(0.)
         offset=(np.asarray(f['vehicle/position'][:],float)-frame.point)@frame.right
         center=list(root.road.section(0.).layout(0.).values())[1][0]
@@ -239,6 +252,7 @@ def grade_off_control(plan,plan_sha,cell,entry,acquisition,acquisition_sha,outpu
         source=audit,physical=physical,recording_sha256=before,prospective_case_sha256=cell['validation_case']['sha256'],
         acquisition_receipt_sha256=file_sha(entry['receipt_path']),physical_assessment_sha256=file_sha(physical_report),model_predictions_scored=0,
         model_qualification_issued=False,independent_qualification_credit=False,driving_release_complete=False)
+    if operating is not None:result['operating_assessment_sha256']=file_sha(out/'operating-support-assessment.json')
     _write(out/'assessment.json',result)
     return dict(result,assessment_sha256=file_sha(out/'assessment.json'))
 

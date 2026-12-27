@@ -2264,6 +2264,7 @@ public class VehicleState
     public string egoAppliedIndicationJson = "";
     public string responseDepartureExperimentJson = "";
     public string responseQualificationJson = "";
+    public string responseOperatingSupportJson = "";
     public string trafficDriverResponseObservationJson = "";
     public string trafficDriverResponseAuditJson = "";
     public float[] trafficActorReaction = new float[0];

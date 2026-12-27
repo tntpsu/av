@@ -17,6 +17,9 @@ import tarfile
 from behavior.coordination_evidence import digest,file_sha,model_config,production_model_identity
 from behavior.response_policy import ORIGINAL_POLICY
 from tools.response_holdout_registration import load_registration,_read_ref,_json,_sha,_time,REQUIRED_COVERAGE,ROOT
+from behavior.response_operating_profile import (
+    QUALIFICATION_SCHEMA, registered_profile, required_core, required_coupled,
+)
 
 COLLECTION_SCHEMA='response_whole_drive_collection_case_v1'
 COLLECTION_KEYS=frozenset(('schema','physical_registry','physical_case_id','surface','private_player',
@@ -189,6 +192,7 @@ def laboratory_world(world,cell,case,parent,domain,lanes,scope):
 def collection_contract(registration):
     """Freeze every selection/grader/physical input before any futures are read."""
     pins=registration['source_sha256']
+    profile=registered_profile(registration)
     domain,lanes,scope=laboratory_context(registration)
     coupled=set();core=set();players={};physical={};revisions=set()
     for cell in registration['cells']:
@@ -230,9 +234,9 @@ def collection_contract(registration):
         physical[cell['id']]=dict(registry=registry,case=physical_case)
         key=value['private_player']['sha256']
         if key not in players:players[key]=_player_context(registration,value)
-    if core!=REQUIRED_COVERAGE:
+    if core!=required_core(profile):
         raise ValueError('All 36 original non-coupled core keys are required; extra coupled controls cannot replace them')
-    if coupled!=COUPLED_KEYS:
+    if coupled!=required_coupled(profile):
         raise ValueError('All twelve prebound coupled display/mode/initial-role controls are required')
     return dict(players=players,physical=physical)
 
@@ -353,7 +357,7 @@ def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,a
     if command!=expected_command:
         raise ValueError('Actual complete launch differs from the frozen native/camera/world/duration inputs')
     environment=_json(Path(r['capture_environment']['path']).read_bytes())
-    if environment!=launch_environment(cell,execution,duration,expected_command)[1]:
+    if environment!=launch_environment(cell,execution,duration,expected_command,operating_profile=registered_profile(registration))[1]:
         raise ValueError('Actual public capture environment differs from original duration/permission/source inputs')
     start=_time(r['started_at']);finish=_time(r['finished_at'])
     if cell['regime']=='asleep':
@@ -420,6 +424,12 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
         source=assess_earliest_activation(f,child,cell['permissions']['activation']['sha256'],parent,
             cell['permissions']['departure']['sha256'],domain,root_road_id=network.topology.root_road_id)
         returns=assess_registered_returns(f,cell)
+        operating=None
+        profile=registered_profile(registration)
+        if profile is not None:
+            from tools.response_operating_support import assess_operating_support
+            operating=assess_operating_support(f,profile)
+            _write(out/'operating-support-assessment.json',operating)
     _write(out/'source-assessment.json',source);_write(out/'physical-return-assessment.json',returns)
     physical=physical_grade(path,case_id=cell['collection']['physical_case_id'],
         surface_path=cell['collection']['surface']['path'],regime=cell['regime'],output=out/'physical',
@@ -446,6 +456,7 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
     from behavior.coordinated_assessment import ErrorEnvelope
     violations=grade_errors(errors,ErrorEnvelope(**ORIGINAL_POLICY))
     failures=[]
+    if operating is not None and operating['status']!='PASS':failures.append('operating_support')
     for name,value in (('source',source),('physical',physical),('prediction',prediction),('mechanism',mechanism),('physical_return',returns)):
         if value['status']!='PASS':failures.append(name)
     if violations or not errors or prediction['envelope_violations']!=len(violations):failures.append('original_future_errors')
@@ -466,6 +477,9 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
         source_assessment_sha256=file_sha(out/'source-assessment.json'),mechanism_assessment_sha256=file_sha(out/'mechanism-assessment.json'),
         errors_sha256=file_sha(out/'prediction/errors.json'),prediction_assessment_sha256=file_sha(out/'prediction/response-assessment.json'),
         original_policy=ORIGINAL_POLICY,raw_unchanged=True,driving_release_complete=False)
+    if registered_profile(registration) is not None:
+        result['coupled']=cell['collection']['coupled']
+        result['operating_assessment_sha256']=file_sha(out/'operating-support-assessment.json')
     _write(out/'assessment.json',result)
     return dict(result,assessment_sha256=file_sha(out/'assessment.json'))
 
@@ -525,12 +539,18 @@ def qualify(registration_path,registration_sha256,acquisition_path,acquisition_s
     cfg={k:common[k] for k in ('control','acc','trajectory','safety')}
     cfg['behavior']=dict(lane_change=common['lane_change'],route_intent=dict(response_prediction=dict(mode='enabled',
         domain_path=registration['domain']['path'],domain_sha256=registration['domain']['sha256'])))
+    profile=registered_profile(registration)
+    if profile is not None:
+        cfg['behavior']['route_intent']['response_prediction']['operating_profile']=profile['name']
     receipt=dict(schema_version='driver_response_holdout_qualification_v2',status='PASS',partition='independent_holdout',
         driving_release_complete=False,model_identity=registration['production_model_identity'],domain_sha256=registration['domain']['sha256'],
         response_domain=json.loads(json.dumps(asdict(domain))),policy=ORIGINAL_POLICY,prospective_policy_sha256=digest(ORIGINAL_POLICY),
         registration_json=raw.decode(),registration_sha256=registration_sha256,
         native_operating_probe_json=Path(registration['native_operating_probe']['path']).read_text(),native_scope=_native_scope(registration,domain,lanes),
         prospective_cell_ids=[c['id'] for c in registration['cells']],development_recording_sha256=registration['development_recording_sha256'],cells=results)
+    if profile is not None:
+        receipt.update(schema_version=QUALIFICATION_SCHEMA,operating_profile=profile,
+            operating_profile_sha256=registration['operating_profile_sha256'])
     encoded=(json.dumps(receipt,indent=2,allow_nan=False)+'\n').encode()
     verify_qualification(encoded,cfg,domain)
     with (out/'qualification.json').open('xb') as stream:stream.write(encoded)
