@@ -1,0 +1,209 @@
+{
+  "status": "NOT_MET",
+  "runtime": "54dd337e8f6c3780005d3d4fc939178bcab7c247",
+  "observed_at": "2026-12-15T01:10:05.330562-05:00",
+  "model_status": "PASS",
+  "model_cells": 6,
+  "model_scored_future_points": 33489,
+  "model_envelope_violations": 0,
+  "ci_runtime": "CI289_PASS",
+  "enabled": {
+    "acquisition_valid": true,
+    "failures": [
+      "body_not_in_exit_lane_before_no_cross_boundary",
+      "missing_blockage_yield_or_commit",
+      "physical_exit_not_completed",
+      "exactly_one_commit_required"
+    ],
+    "physical": {
+      "schema_version": "physical_exit_grade_v1",
+      "case": "traffic_exit",
+      "status": "FAIL",
+      "failures": [
+        "body_not_in_exit_lane_before_no_cross_boundary",
+        "physical_exit_not_completed"
+      ],
+      "frames": 2571,
+      "moving_frames": 2531,
+      "native_moving_camera_availability_pct": 99.05175819834058,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.010040072092231133,
+      "physical_exit_completed": false,
+      "body_prepared_before_boundary": false,
+      "end_root_station_m": 1185.6029258129165,
+      "end_branch_station_m": null,
+      "gore_entry_frames": [],
+      "off_pavement_frames": [],
+      "prohibited_crossing_frames": [],
+      "assistance": [
+        "ideal simulator GNSS scalar map station",
+        "simulated own sensors",
+        "gt_lane_table front/side/rear"
+      ],
+      "body_dimensions_m": {
+        "width": 1.9,
+        "length": 4.43
+      },
+      "route_states": {
+        "unavailable": 5,
+        "approach": 723,
+        "prepare_exit": 76,
+        "missed_exit": 1767
+      },
+      "scenario_evidence": {
+        "commit_frames": [],
+        "abort_frames": [],
+        "unsafe_gap_frames": [],
+        "moving_nearby_front_traffic": true,
+        "moving_nearby_rear_traffic": true
+      }
+    },
+    "decision": {
+      "status": "ok",
+      "violations": [],
+      "n_commits": 0,
+      "n_aborts": 0,
+      "n_commit_past": 0,
+      "enabled": true,
+      "threshold_mps2": 0.3,
+      "max_duration_s": 6.0,
+      "in_lane_fraction_source": "lane_geometry",
+      "in_time_prediction": "idm_following",
+      "in_time_margin_s": 0.5,
+      "events": []
+    },
+    "layers": {
+      "Perception": 100.0,
+      "Trajectory": 99.73420639755314,
+      "Control": 100.0,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "LaneCompliance": 100.0
+    }
+  },
+  "diagnosis": {
+    "current_safe_supported_assessment_run": {
+      "first_frame": 671,
+      "last_frame": 803,
+      "frames": 133,
+      "duration_s": 10.059996435657595
+    },
+    "passing_candidates": 70,
+    "blocked_candidates": 129,
+    "longest_continuous_full_candidate_pass_s": 0.6399997732426286,
+    "failed_primary_checks": {
+      "traffic_braking": 106,
+      "target_lane_time": 23
+    },
+    "issue": "Future candidate blocks reset the existing measured-gap confirmation through a shared permitted flag. No complete pass run reaches1s, so no commit."
+  },
+  "raw_recordings": [
+    {
+      "cell": "awake_yield_behind",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-decision-target-c11-20261215/model-holdout-20261215-c11/awake_yield_behind/recordings/recording_20261215_003707.h5",
+      "sha256": "9eb6ed407bd6c2dced749598e026d2e83cececab276fb440454535c5f5c606ed"
+    },
+    {
+      "cell": "awake_available_gap",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-decision-target-c11-20261215/model-holdout-20261215-c11/awake_available_gap/recordings/recording_20261215_003918.h5",
+      "sha256": "ebbc6c3e90914a84ac6e3b8315e9f8207ad1b33ffa397052bcd4f3a4d07fd0b9"
+    },
+    {
+      "cell": "awake_braking_follow",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-decision-target-c11-20261215/model-holdout-20261215-c11/awake_braking_follow/recordings/recording_20261215_004117.h5",
+      "sha256": "fe56cf695a0ecead0b822a9bfaf46ad2022bbbc140cd05c998b045babfaba207"
+    },
+    {
+      "cell": "asleep_yield_behind",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-decision-target-c11-20261215/model-holdout-20261215-c11/asleep_yield_behind/recordings/recording_20261215_004302.h5",
+      "sha256": "6d9c1517af45d8c5baa12c5c3c3906135d96ec958197c385bff7dea2c4a2efd9"
+    },
+    {
+      "cell": "asleep_available_gap",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-decision-target-c11-20261215/model-holdout-20261215-c11/asleep_available_gap/recordings/recording_20261215_004514.h5",
+      "sha256": "7ea78139858af78b38e7ee5117e2f9cf5bf6640c2eaf26a040ed99386ed6bd78"
+    },
+    {
+      "cell": "asleep_braking_follow",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-decision-target-c11-20261215/model-holdout-20261215-c11/asleep_braking_follow/recordings/recording_20261215_004717.h5",
+      "sha256": "e4c7d53606e9cead7953524d8594c7774d78b92d1abd53d539773678e47bc51b"
+    },
+    {
+      "cell": "awake_enabled",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-decision-target-c11-20261215/enabled-exit-20261215-c11/awake_enabled/recordings/recording_20261215_005027.h5",
+      "sha256": "75a6858cac26589f003e86efc23322f074c6e389cb393b79470cbb5a11da5a01"
+    }
+  ],
+  "evidence_manifest": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/artifacts/holdout-traffic-exit-c11/plan.json",
+      "sha256": "617febe791c223301981bbe87ddc2578283acda13d33818bcbd57e7091394177",
+      "published": "model-plan.json"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/artifacts/holdout-traffic-exit-c11/independent-qualification/qualification.json",
+      "sha256": "1d09f67ba78e1abbd50ba3ff1cd08128caca4c6bf5e7bb4cc0da0c271834bcd9",
+      "published": "qualification.json"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/six-model-summary.json",
+      "sha256": "5067d4fcaca6741a38200627fcaa8b69d8d6164f5e70b02443c2155b61b34d74",
+      "published": "six-model-summary.json"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/artifacts/admission-traffic-exit-c11/plan.json",
+      "sha256": "93059a1c16ddb4cc7ce57005ce6bc8ebee5531db3ffadd731d57d2196d17cbcd",
+      "published": "enabled-plan.json"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/artifacts/admission-traffic-exit-c11/awake_enabled/receipt.json",
+      "sha256": "a03f1f45b8decd6b051049be6baf633a07327cbe298f3b51537d5ff860c7cf1c",
+      "published": "enabled-receipt.json"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/artifacts/admission-traffic-exit-c11/awake_enabled/assessment/report.json",
+      "sha256": "dd268fb2d52b4ac01cb17f2f194343cf59a3437e2b4cc380b446b921f8c976d9",
+      "published": "enabled-report.json"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/artifacts/admission-traffic-exit-c11/awake_enabled/assessment/lint.json",
+      "sha256": "cf28356fc11e4f37676361ff53a133ae8542bfecec606c14a5833bd35f8843b2",
+      "published": "enabled-lint.json"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/readiness-diagnosis-c11.json",
+      "sha256": "44256a7b990df5d9521eb4bafad1b9890058f57581e3be4f77ade8ee49dc818c",
+      "published": "readiness-diagnosis.json"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/ci-receipt.json",
+      "sha256": "febff7875ceada31335aba09d12ab0d11c99206f2e1b97c2a299d1c6a8492c1c",
+      "published": "ci-runtime.json"
+    }
+  ],
+  "remaining_comparisons": [
+    {
+      "id": "awake_off",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_enabled",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_off",
+      "status": "UNRUN"
+    }
+  ],
+  "recording_fix_live_commit_exercised": false,
+  "production_promoted": false,
+  "full_release_status": "PENDING",
+  "next": "Separate current measured-gap confirmation from a fresh full-trajectory departure gate; preserve1s confirmation, every current/forecast safety bar and original failed verdict."
+}

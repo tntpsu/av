@@ -1,0 +1,45 @@
+{
+  "source_revision": "020ce4b3264ce0437ad64f81617e24894f0dc559",
+  "cases": [
+    {
+      "id": "c31n20261219_awake_behind_recovery",
+      "original_verdict": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-inactive-startup-design-20261219/c31n20261219_awake_behind_recovery/recordings/recording_20261219_195000.h5",
+        "sha256": "dd728c973fad8b73aa1a6d94105c7d48b00f0ceafc84e8014c1b94e828b6f629",
+        "bytes": 1403726139
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-inactive-startup-20261219/c31n20261219_awake_behind_recovery/design-report.json",
+        "sha256": "8be5d1e851c1cf6cad360dfd42ff325d39ff966ab7359944cfcb1d2f3d634b77"
+      },
+      "receipt_sha256": "62773cc2ea8344d650e482617b75b88a183ae37b8c0fa4150b268c20b8b6c68b"
+    },
+    {
+      "id": "c31n20261219_awake_ahead_departure",
+      "original_verdict": "NOT_MET",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-inactive-startup-design-20261219/c31n20261219_awake_ahead_departure/recordings/recording_20261219_195852.h5",
+        "sha256": "76d6307ef12719578e3a0eb7fa37017e9e03dd7a243245c67c0baba06546b953",
+        "bytes": 1388142009
+      },
+      "grade": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-design-grading-inactive-startup-20261219/c31n20261219_awake_ahead_departure/design-report.json",
+        "sha256": "d3c950fd48d422de53ab8029ff9ad5694e4f9dfa7fa0f895c01e88b7ca058198"
+      },
+      "receipt_sha256": "52f6de8d9aae980af98a86263039167302d63a8fe3a7a838a3ee6ae9b145e517"
+    }
+  ],
+  "remaining_cases": "SIX_UNRUN",
+  "source_sha256": {
+    "tools/physical_returns.py": "319075d6e059ffa84967a8b8bacbb3dbd69c22c852cd57ea08f20426fd8c48a9",
+    "tools/return_experiment_validation.py": "54bf0e31754b1b83df484826b1d237b654e7fcc6a9cf2a94d3d7eca793f8f2df",
+    "tools/response_holdout_qualification.py": "30102c9df2eb45f9fc7e4c8a7c9de8b863af27b7c9715efd1556bd4ed35d4ab9",
+    "tools/response_mechanism_validation.py": "58c022a856f0212c17439e659f21c6544075d1030550e2a5ba748ebbe867f56d",
+    "tests/test_physical_returns.py": "3b9598d3448ae6a5f629906fcbc00103246652042950c86b21789be117f90e05",
+    "tests/test_response_holdout_qualification.py": "cffd625f82e55490743e5797764374b4f94c93fe3de94dc734472705a4fbd003"
+  },
+  "original_results_preserved": true,
+  "archived_controller_pickles_loaded": false,
+  "driving_release_complete": false
+}

@@ -1,0 +1,250 @@
+{
+  "all_copies_hash_identical": false,
+  "files": [
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/completed-design/summary.json",
+      "published": "summary.json",
+      "sha256": "9e27232761e7853eb4959d118dc03a68b23c8086e4107538aee0d6fbb3cd4125"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/completed-design/artifact-hashes.json",
+      "published": "artifact-hashes.json",
+      "sha256": "9a2681e8627b6f0b80f89915362a5f1bf0ac2d98b7037502ff23f21b8e25df03"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_on_c29_metric_limit/design-report.json",
+      "published": "cases/awake_open_on_c29_metric_limit/design-report.json",
+      "sha256": "2d75be058ec9fa3f82d3a66c853e246922e9fcf6edcbeedc015bf45b5f97f2be"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_on_c29_metric_limit/physical-assessment/report.json",
+      "published": "cases/awake_open_on_c29_metric_limit/physical-report.json",
+      "sha256": "ee624f93a95f4161ee9e0674b7eee52a477f80987d2f96bcfe503e32c80f9b2b"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_on_c29_metric_limit/physical-assessment/lint.json",
+      "published": "cases/awake_open_on_c29_metric_limit/lint.json",
+      "sha256": "309cb814e811815f0b31f759ac338d4114e87eb0151556b2172b5643f6486727"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_on_c29_metric_limit/prediction-assessment/report.json",
+      "published": "cases/awake_open_on_c29_metric_limit/prediction-report.json",
+      "sha256": "2ab9a1191d9b3cd9a0e9d2f2f143a656a718dcc21714b936b4beb4339278f734"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_on_c29_metric_limit/prediction-assessment/response-assessment.json",
+      "published": "cases/awake_open_on_c29_metric_limit/response-assessment.json",
+      "sha256": "6fd5ab8899891596af6eee20b8b45351fa1050a8250ef20504006f09779aea74"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_hold_on_c29_metric_limit/design-report.json",
+      "published": "cases/awake_hold_on_c29_metric_limit/design-report.json",
+      "sha256": "bbd98d0cb8766b1e27df2163f383abd23b1b67b3fc40bcd9e63545fb2f8a33f1"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_hold_on_c29_metric_limit/physical-assessment/report.json",
+      "published": "cases/awake_hold_on_c29_metric_limit/physical-report.json",
+      "sha256": "110c2d39a3d9c2b8b1e7ef715420b90a347c755f6e3d65b3172599fffc41fc28"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_hold_on_c29_metric_limit/physical-assessment/lint.json",
+      "published": "cases/awake_hold_on_c29_metric_limit/lint.json",
+      "sha256": "1f13a11341153bf9ab44569ad933ffea4d843daa28560186b10164b3bb93b4f3"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_hold_on_c29_metric_limit/prediction-assessment/report.json",
+      "published": "cases/awake_hold_on_c29_metric_limit/prediction-report.json",
+      "sha256": "cf196fa74297cf7d973188b60cb2e5b17d6c8f9f1a86ffc568f1dcff91f47267"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_hold_on_c29_metric_limit/prediction-assessment/response-assessment.json",
+      "published": "cases/awake_hold_on_c29_metric_limit/response-assessment.json",
+      "sha256": "a6d88ff21d0ca9b43fe74ccb80b1c5f41fddddc1fd62c0ecbc58eb8b8415355d"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_off_c29_metric_limit/design-report.json",
+      "published": "cases/awake_open_off_c29_metric_limit/design-report.json",
+      "sha256": "46f8e7c9a66564d069d6e6461f612c6d901392954a8603b560b34fbb80074d32"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_off_c29_metric_limit/physical-assessment/report.json",
+      "published": "cases/awake_open_off_c29_metric_limit/physical-report.json",
+      "sha256": "135de9e4288f9a40f1571f1309aec8a4e6a8f6b988c1c4f4ec8e4293569d8159"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_off_c29_metric_limit/physical-assessment/lint.json",
+      "published": "cases/awake_open_off_c29_metric_limit/lint.json",
+      "sha256": "363f67c400225496e2f67334c863e13c5d9ac84740f5ef04b2dc1269d0bee52c"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_off_c29_metric_limit/prediction-assessment/report.json",
+      "published": "cases/awake_open_off_c29_metric_limit/prediction-report.json",
+      "sha256": "78cf6cb95e5f0ad13cc6708a1c136c5f2331b8d7fd0806f2f4f518ab51d85b6d"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/awake_open_off_c29_metric_limit/prediction-assessment/response-assessment.json",
+      "published": "cases/awake_open_off_c29_metric_limit/response-assessment.json",
+      "sha256": "7945a3ce0a0ac2ccf51520159f1b01c098caaa4a7b471d51f9688462ef5b95da"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_on_c29_metric_limit/design-report.json",
+      "published": "cases/asleep_open_on_c29_metric_limit/design-report.json",
+      "sha256": "61e8551fef56cc741f4fb186e474fa90ee1bb04fd8a939aabde0991fb9fdf229"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_on_c29_metric_limit/physical-assessment/report.json",
+      "published": "cases/asleep_open_on_c29_metric_limit/physical-report.json",
+      "sha256": "7cb8c81be8c25f5a5a8c01aff55467effda91c833c0e6d191329542b01dd46cc"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_on_c29_metric_limit/physical-assessment/lint.json",
+      "published": "cases/asleep_open_on_c29_metric_limit/lint.json",
+      "sha256": "2aada9ae5d0beed3d4290209ef18f959b079f59fc99c0c2c30d609e1c84887d4"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_on_c29_metric_limit/prediction-assessment/report.json",
+      "published": "cases/asleep_open_on_c29_metric_limit/prediction-report.json",
+      "sha256": "996140b8f7d4eb67c70697a97efe725725fbf122f60893b0f1de2e43baf12395"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_on_c29_metric_limit/prediction-assessment/response-assessment.json",
+      "published": "cases/asleep_open_on_c29_metric_limit/response-assessment.json",
+      "sha256": "653721fd3f38a543cfa622e77d66b2de802f26a3bd42eb80d65c2ae8853d993b"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_hold_on_c29_metric_limit/design-report.json",
+      "published": "cases/asleep_hold_on_c29_metric_limit/design-report.json",
+      "sha256": "c664119b0e74cd78edd87552ec775cdef34a051046e2c502d0ccd4888aff4a19"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_hold_on_c29_metric_limit/physical-assessment/report.json",
+      "published": "cases/asleep_hold_on_c29_metric_limit/physical-report.json",
+      "sha256": "ff6517dfb8ba2ac6406eb2e01d19092f33f61bf1fd440c3ecd26ff30d9d7806f"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_hold_on_c29_metric_limit/physical-assessment/lint.json",
+      "published": "cases/asleep_hold_on_c29_metric_limit/lint.json",
+      "sha256": "bfde0c643ea632bcd8533df7c819f87dae12da42e440818969fbcff201ef0d6a"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_hold_on_c29_metric_limit/prediction-assessment/report.json",
+      "published": "cases/asleep_hold_on_c29_metric_limit/prediction-report.json",
+      "sha256": "76eaf7b9c184ab50483ff3ac4e561fe2b1db946161cecbe3312f830606f1239c"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_hold_on_c29_metric_limit/prediction-assessment/response-assessment.json",
+      "published": "cases/asleep_hold_on_c29_metric_limit/response-assessment.json",
+      "sha256": "19572ce308bb01ef2fea30e3f2d977504d113893ada85dda71aaafa9ebf8779b"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_off_c29_metric_limit/design-report.json",
+      "published": "cases/asleep_open_off_c29_metric_limit/design-report.json",
+      "sha256": "ab1a3aa338533ec558c93d74d7903a5cde3066e8b3fbb4f4868fd597661ce90a"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_off_c29_metric_limit/physical-assessment/report.json",
+      "published": "cases/asleep_open_off_c29_metric_limit/physical-report.json",
+      "sha256": "12ac38a81262e2877688a403580adf12b2dbd81846ef6b32cb1507d74bde0dcf"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_off_c29_metric_limit/physical-assessment/lint.json",
+      "published": "cases/asleep_open_off_c29_metric_limit/lint.json",
+      "sha256": "2c2d2087be1514c3393480a5c322f3b0a3f8c828aa8ec8dcbfa55dcc17a0556f"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_off_c29_metric_limit/prediction-assessment/report.json",
+      "published": "cases/asleep_open_off_c29_metric_limit/prediction-report.json",
+      "sha256": "5810eb08829f79210f539371b2ac2fd2d53cc9e20334291f9dc2c7d1c9fd59bc"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessments/asleep_open_off_c29_metric_limit/prediction-assessment/response-assessment.json",
+      "published": "cases/asleep_open_off_c29_metric_limit/response-assessment.json",
+      "sha256": "e558135299bb7e409a0c7f009fe1d17fd26aebc38ad75a88ecb4fcaaa54ee1cb"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-metric-limit-20261218/artifacts/departure-design/plan.json",
+      "published": "source/original-acquisition-plan.json",
+      "sha256": "07f3aa8662296dc9889b783fa235487fd68aaba1bf5325cd2210e1a2c3e5c9b1"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-metric-limit-20261218/artifacts/departure-design/freeze-receipt.json",
+      "published": "source/runtime-freeze.json",
+      "sha256": "5a7af6efcd20f0baaab282781b8ad6b9de1da579f1256f668433e039f21ca871"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-metric-limit-20261218/artifacts/departure-design/frozen-source-bundle-manifest.json",
+      "published": "source/runtime-source-manifest.json",
+      "sha256": "c199d0eeeb25fb610973752352ee06cfe1c69461d9e5031c4649c5064e3830a5"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/assessment-plan.json",
+      "published": "source/assessment-plan.json",
+      "sha256": "f9e5bd6a5da2cedc00153e21d8e3091a8519e64de12382a5f9d53851a6615c78"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/freeze-receipt.json",
+      "published": "source/grader-freeze.json",
+      "sha256": "65d44e1d3f9454976979fa93be5105f0d3c02a5301cb71153265cdf71d7ff8f3"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/frozen-grader-source-manifest.json",
+      "published": "source/grader-source-manifest.json",
+      "sha256": "8ed8479e30af1d0a7edb5eaa0f7988d2748d5777359ed60b9026e2eecf44f754"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/runtime-ci-pass.json",
+      "published": "validation/grader-ci.json",
+      "sha256": "0b3430b62814ff0d2c737d3cd3b332c587a488f101b19f543108cecd2f031c3a",
+      "source_sha256": "71681a9fed968c50f3c92ff54ab73998c5f113758a5df334ec4f8027d9160e86",
+      "publication_normalization": "Remove trailing blank line only; JSON value unchanged."
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-metric-limit-20261218/runtime-ci-pass.json",
+      "published": "validation/runtime-ci.json",
+      "sha256": "beb1ed92c58f5178194baac9307312b7930a1b952a62236d60aee456b6c5e9e4",
+      "source_sha256": "5f8643fb5d2da4959b95f2570a83c3337aaf40efae481618ce9f881df43960fe",
+      "publication_normalization": "Remove trailing blank line only; JSON value unchanged."
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/local-validation-receipt.json",
+      "published": "validation/local-validation.json",
+      "sha256": "b23a9347f738e7ea62a7a691e520904ba1427ac32a7859e9f99a9db8c866e6d7"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/full-r2.log",
+      "published": "validation/full-python.log",
+      "sha256": "7cbbb1d88d9a82afd7392ee5294ab794da7fe68a5dbadb89a260ee0daa71a237"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/isolated-timing-r1.log",
+      "published": "validation/isolated-timing.log",
+      "sha256": "38e9070dd44b9a685ddfa214ba4e59b725ea7cc0d382c9981b8d74bd4e3ba6ed"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/golden-r2.log",
+      "published": "validation/scoring-comfort-witness.log",
+      "sha256": "80f3cea5120f054576cb5c30da5d08205e7ddfd63205ba2c5a3a929753d50a94"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-score-c29-20261218/compatibility-r1.log",
+      "published": "validation/focused.log",
+      "sha256": "80a1cd7fb992ad7b668282eb58f890342cffa7fc1fa560b72fcf7268a42f8ba2"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/helper-guards-r2.log",
+      "published": "validation/campaign-guards.log",
+      "sha256": "206921827e2a25f2e99db819c79d09455492d59658bb09d3cb649773d3dbdaba"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-metric-limit-20261218/native-editmode-r1.xml",
+      "published": "validation/native-reused.xml",
+      "sha256": "d61857f36d184bc986621bf96182c00fbc1753895505180171e9f9a516f53f0b"
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-metric-limit-20261218/artifacts/native-source-audit.json",
+      "published": "source/native-source-audit.json",
+      "sha256": "54c50615d9d38e44cc93f2cd7192887fabc2e2e8d8318c51cd832e5e0a8791db"
+    }
+  ],
+  "normalization_note": "Only the two CI receipts have their trailing blank line removed. Original source hashes and unchanged JSON values are retained."
+}

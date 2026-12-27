@@ -1,0 +1,9 @@
+{
+  "status": "REGISTERED_BEFORE_CAPTURE",
+  "previous_helper_sha256": "431969ed5d75eaa0866f971e7ea9962454bc8f3a20a2b304587a5ab6bc8c4bfd",
+  "current_helper_sha256": "27b8ef5727dc220c1ba37a033024e24b4ffdcdf7c236489a283dc7b1a358295b",
+  "all_grading_function_asts_equal": true,
+  "evaluation_sources_sha256": "3e569f46eef6d8bd11e6d45dfad731fa11c53ff36eb7fb9540073a33760c8c9c",
+  "model_qualification_sha256": "34d6d27b7395a905096a1ae8a562f32b40152c98ab314d85781174e35c605dbc",
+  "grader_and_domain_tests_passed": 90
+}

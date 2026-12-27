@@ -1,0 +1,52 @@
+{
+  "schema": "driver_response_prediction_assessment_v1",
+  "status": "PASS",
+  "case": {
+    "schema": "driver_response_validation_case_v1",
+    "partition": "development",
+    "id": "c30_native_body_disabled",
+    "truth_branch": "open",
+    "signal_origin": "accepted_command",
+    "track_sha256": "1561fb826c6803bfe85610fe0616b201aea4c56453b5a208d4410b3118bf3526",
+    "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+    "duration_s": 210,
+    "departure_experiment_sha256": "167d487ee860ad44c47aff04c26c37c55cbe6f615c1f5649c80f76afe2146c62",
+    "return_experiment_sha256": "f2fb8e5e50177ac9cc8790bcd837cac7d6f9342b4d9b927eebfbca81add33dd5",
+    "source_selection": "current_source_selected_departure_return_or_continuation",
+    "return_source_policy": "independently_verified_external_purpose_v1",
+    "return_motion_expectation": "continuation"
+  },
+  "prospective_case_sha256": "c62223a7f11949f092b79d4238a78738ca682519003b6606208a5c508bb464f8",
+  "recording_sha256": "c6448029bfc8272c6e5c28bd8e3c478deebc5e80a68503492777ebb337a8a4b6",
+  "policy": {
+    "horizon_s": 12,
+    "own_station_m": 0.1,
+    "own_station_rate_mps": 0.4,
+    "own_station_accel_mps2": 0,
+    "own_speed_mps": 1.2,
+    "own_speed_rate_mps2": 0,
+    "actor_station_m": 1,
+    "actor_station_rate_mps": 0.05,
+    "actor_station_accel_mps2": 0,
+    "actor_speed_mps": 0.15,
+    "actor_speed_rate_mps2": 0.01
+  },
+  "physical_return_report": {
+    "status": "PASS",
+    "accepted": [],
+    "declined": [],
+    "failures": [],
+    "physical_return_verified": false,
+    "model_qualified": false,
+    "comfort_policy": "ordinary planned maneuver; no evasive waiver"
+  },
+  "recovery_future_coverage": [],
+  "primary_recovery_source": null,
+  "source_domain_failures": [],
+  "scored_future_points": 2312,
+  "envelope_violations": 0,
+  "violations": [],
+  "truth_branch_policy": "One prebound branch for every future point; other branches retained in original hashed artifacts",
+  "command_authority": false,
+  "qualified_for_admission": false
+}

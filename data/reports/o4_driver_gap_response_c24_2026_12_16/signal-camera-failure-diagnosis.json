@@ -1,0 +1,81 @@
+{
+  "status": "ORIGINAL_FAILURE_RETAINED_GEOMETRY_DEFECT_IDENTIFIED",
+  "recording": "/Volumes/KINGSTON/AV/captures/driver-gap-response-c24-20261216/mechanism-design-spawnfix/awake_response_off_spawnfix/recordings/recording_20261216_165529.h5",
+  "sha256": "1f542ffbaca321d73fea5f17353e79e98411d618ab3b38f017429a4d10430c4b",
+  "rows": 2706,
+  "actor_count_every_row": 3,
+  "original_failures": [
+    "independent_moving_estimate_coverage",
+    "native_moving_camera_availability",
+    "scored_layer_below95"
+  ],
+  "original_native_camera_available_pct": 86.99400299850075,
+  "original_speed_compliance": 39.206758,
+  "mean_loop_hz": 22.59471441942301,
+  "severe_loop_stalls": 0,
+  "grouped_native_observation_epoch_diagnostic": {
+    "before_signal": {
+      "rows": 1669,
+      "other_image_reason": 1,
+      "source_unavailable": 5,
+      "image_updated": 1668,
+      "source_available": 1664
+    },
+    "signal_lit": {
+      "rows": 515,
+      "other_image_reason": 406,
+      "source_available": 353,
+      "source_unavailable": 162,
+      "image_updated": 109
+    },
+    "signal_dark": {
+      "rows": 522,
+      "other_image_reason": 36,
+      "source_available": 497,
+      "image_updated": 486,
+      "source_unavailable": 25
+    }
+  },
+  "epoch_caveat": "Native signal telemetry is at the own-sensor epoch, a little later than the camera capture; aggregate lit/dark grouping is correlation only.",
+  "original_image_examples": [
+    {
+      "row": 1726,
+      "time_s": 76.399972930839,
+      "signal_lit": false,
+      "reason": "image_updated",
+      "measurement_age_s": 0.059999978741501536,
+      "right_fit_points_in_visible_lamp_box": []
+    },
+    {
+      "row": 1745,
+      "time_s": 77.17997265447846,
+      "signal_lit": true,
+      "reason": "no_accepted_image_hypothesis",
+      "measurement_age_s": 0.4399998441043209,
+      "right_fit_points_in_visible_lamp_box": [
+        [
+          425.5,
+          358.0
+        ],
+        [
+          442.5,
+          353.0
+        ],
+        [
+          438.0,
+          348.0
+        ]
+      ]
+    }
+  ],
+  "images": [
+    "camera-signal-contact.png",
+    "signal-paint-evidence.png"
+  ],
+  "defect": "All six faces of each amber cube emit, including inward and top surfaces seen by the own camera. Original image row1745 has right-lane fit points on the amber lamp; adjacent dark row1726 updates normally.",
+  "correction": "Keep dimensions/positions/material color/timing/physics unchanged; emit only from the exterior side and front/rear wraparound lens faces with explicit back-face culling.",
+  "regression": "Actual scaled prefab, both sides, yaw0/37/-90: every luminous triangle faces external traffic and away from the actual own camera; no luminous top. Existing exterior clearance/footprint tests retained.",
+  "fresh_driving_credit": false,
+  "prediction_qualification_credit": false,
+  "changed_thresholds": false
+}

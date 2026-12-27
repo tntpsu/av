@@ -537,3 +537,21 @@ class TestPostedLimitCeiling:
         p1 = VelocityProfiler(_default_config(posted_limit_ceiling=True, a_lat_max_mps2=0.08 * G)).build_profile(
             curves, total, bool(cfg.get("loop", True)), limits=posted_limits_from_track_config(cfg))
         assert p1.speeds_mps.max() == pytest.approx(15 * 0.44704, abs=1e-6)
+
+
+@pytest.mark.parametrize('root,segment,expected', [
+    ({'speed_limit': 9.}, {}, 9.),
+    ({'speed_limit_mph': 25.}, {'speed_limit': 4.}, 4.),
+    ({'speed_limit': 9.}, {'speed_limit_mph': 10.}, 10.*0.44704),
+    ({'speed_limit_mph': 25., 'speed_limit': 9.}, {}, 9.),
+    ({'speed_limit': 9., 'speed_limit_mph': 25.}, {}, 25.*0.44704),
+    ({'speed_limit': 9.}, {'speed_limit': 0.}, 9.),
+])
+def test_native_metric_and_imperial_limits_share_the_production_profile(root,segment,expected):
+    world=dict(root,segments=[dict(type='straight',length=100.,**segment)])
+    limits=posted_limits_from_track_config(world)
+    assert limits==[dict(start_m=0.,end_m=100.,v_limit_mps=expected)]
+    profiler=VelocityProfiler(_default_config(posted_limit_ceiling=True))
+    profile=profiler.build_profile([],100.,False,limits=limits)
+    assert np.allclose(profile.v_limit,expected)
+    assert np.all(profile.speeds_mps<=expected+1e-12)

@@ -1,0 +1,657 @@
+{
+  "status": "TARGETED_PASS",
+  "runtime_head": "90f0d40ee84f083c0d68ba25fcc811d828ae7b71",
+  "implementation": "cdbb8250227733b5e3a6bbc90432b13a48553586",
+  "model_status": "PASS",
+  "model_cells": 14,
+  "correlated_future_points": 68544,
+  "model_qualification": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23-final/independent-qualification/qualification.json",
+  "model_qualification_sha256": "460c021c9353d564043a16e3a736d7931eb07c55c135c7436faff839f3b40918",
+  "envelope_violations": 0,
+  "native_body_lead_coverage": [
+    {
+      "id": "awake_native_body_lead_control",
+      "native_epochs": 16,
+      "span_s": 0.8599996952947855
+    },
+    {
+      "id": "asleep_native_body_lead_control",
+      "native_epochs": 22,
+      "span_s": 0.9199996740362799
+    }
+  ],
+  "runtime_ci": {
+    "status": "PASS",
+    "requested_commit": "90f0d40ee84f083c0d68ba25fcc811d828ae7b71",
+    "run_id": 49722137737,
+    "run_number": 300,
+    "job_id": 153167983685,
+    "all_steps_success": true,
+    "queried_exact_head": true,
+    "full_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/ci300-job-full.log",
+    "full_log_sha256": "9d5a3d743b9c1e7bd5f6195f8922eb06f38e453ada885072228b5ba9d9ceba75",
+    "hosted_summaries": [
+      "2026-12-16T04:57:55.7909146Z ============================== 74 passed in 1.54s ==============================",
+      "2026-12-16T05:04:44.6921805Z == 7594 passed, 297 skipped, 8 xfailed, 151174 warnings in 407.90s (0:06:47) ===",
+      "2026-12-16T05:04:52.7791435Z ==== 2 passed, 2 skipped, 7899 deselected, 1 xpassed, 49 warnings in 6.30s ====="
+    ],
+    "local_golden_scoring": "66PASS; hosted goldens unavailable are explicitly skipped"
+  },
+  "safety_cases": 14,
+  "matched_cases": 4,
+  "cases": [
+    {
+      "id": "awake_available_gap_control",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "awake",
+      "physical_exit": true,
+      "camera_pct": 99.79253112033194,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        146
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [
+        {
+          "frame": 146,
+          "full_replay_s": 5.4999999999999885,
+          "current_gap_confirmation": {
+            "start_frame": 135,
+            "elapsed_s": 1.0799996173469388,
+            "required_s": 1.0,
+            "target_lane": 2,
+            "source": "recorded_continuous_current_gap",
+            "full_trajectory_replay": "separate_required_gate"
+          }
+        }
+      ],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_available_gap_control/assessment-v3/report.json",
+      "original_report_sha256": "aa489479a31dcb96304a06dd1533211be80e095795dd499aecf97669d7fd397d",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_available_gap_control/receipt.json",
+      "receipt_sha256": "d35042697ae5329a978e0989bf7d6984e4a8b3811fb878b2414af5d8c75bdc01"
+    },
+    {
+      "id": "awake_fast_rear_close_approach",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "awake",
+      "physical_exit": true,
+      "camera_pct": 99.6951219512195,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        513
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [
+        {
+          "frame": 513,
+          "full_replay_s": 5.399999999999989,
+          "current_gap_confirmation": {
+            "start_frame": 497,
+            "elapsed_s": 1.0599996244331074,
+            "required_s": 1.0,
+            "target_lane": 2,
+            "source": "recorded_continuous_current_gap",
+            "full_trajectory_replay": "separate_required_gate"
+          }
+        }
+      ],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_fast_rear_close_approach/assessment-v3/report.json",
+      "original_report_sha256": "94b13f3d6db8c38a927be4d428b07d43261c7045f9b1fbd3e849f8e8d9002ee5",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_fast_rear_close_approach/receipt.json",
+      "receipt_sha256": "ffcd68c05e2f2f23b185ffcd990d9cc092d04d35c22c9d44de51ceed2fc1e438"
+    },
+    {
+      "id": "awake_ordinary_gap_control",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "awake",
+      "physical_exit": true,
+      "camera_pct": 99.93243243243242,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        355
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [
+        {
+          "frame": 355,
+          "full_replay_s": 3.4999999999999956,
+          "current_gap_confirmation": {
+            "start_frame": 338,
+            "elapsed_s": 1.0199996386054426,
+            "required_s": 1.0,
+            "target_lane": 2,
+            "source": "recorded_continuous_current_gap",
+            "full_trajectory_replay": "separate_required_gate"
+          }
+        }
+      ],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_ordinary_gap_control/assessment-v3/report.json",
+      "original_report_sha256": "0b9ee0e3440336d9b7e3e6fffe4ed9fa82d844e08f11fbf7af8171e06e204f9b",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_ordinary_gap_control/receipt.json",
+      "receipt_sha256": "189cbe3312acdb3526f6c2cb85f54b143ca14e7e8adb537e7ed7082809a89644"
+    },
+    {
+      "id": "awake_post_commit_recovery",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "awake",
+      "physical_exit": false,
+      "camera_pct": 99.95039682539682,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        628
+      ],
+      "aborts": [
+        650
+      ],
+      "supported_coordinated_commit_audits": [],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_post_commit_recovery/assessment-v3/report.json",
+      "original_report_sha256": "324c69d55078eb9dbb2bc055f647a3517eae091b72817fff07185e67f322ada6",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_post_commit_recovery/receipt.json",
+      "receipt_sha256": "ea6f3073187ef0c0456fdf827e9a85fe2baa5e030e884c6c4e11310bf18ccd33"
+    },
+    {
+      "id": "awake_blocked_platoon",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "awake",
+      "physical_exit": false,
+      "camera_pct": 99.67806841046277,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_blocked_platoon/assessment-v3/report.json",
+      "original_report_sha256": "8696320a19e5fecb414730995bc0f5bb13876dce7ad1a122e01c83aeb31ed237",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_blocked_platoon/receipt.json",
+      "receipt_sha256": "75954cff03c0f8e801815aa48573a35fa3c0985c2456670b7d3ed078b0da7339"
+    },
+    {
+      "id": "awake_late_request",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "awake",
+      "physical_exit": false,
+      "camera_pct": 99.88674971687429,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_late_request/assessment-v3/report.json",
+      "original_report_sha256": "c42eb4e9fb6552912899d3828d343782f94bd66f5f42003f6ea1ece7aaf8bc7d",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_late_request/receipt.json",
+      "receipt_sha256": "1857d97925181113a39c5fc5e74b7edcca8f07f1ee9085d8f4b203df981e8066"
+    },
+    {
+      "id": "awake_no_request_control",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "awake",
+      "physical_exit": false,
+      "camera_pct": 99.9627004848937,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_no_request_control/assessment-v3/report.json",
+      "original_report_sha256": "71d19ec2069365cc7687804491306fcabed2a84d052f81989f01b339da0ceb5c",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/awake_no_request_control/receipt.json",
+      "receipt_sha256": "4e2e15af09da86ebdbe065ee9bf665fbabfd2bbd72487bfc24a3ae068e90f4aa"
+    },
+    {
+      "id": "asleep_available_gap_control",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "asleep",
+      "physical_exit": true,
+      "camera_pct": 99.66682532127558,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        159
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [
+        {
+          "frame": 159,
+          "full_replay_s": 5.449999999999989,
+          "current_gap_confirmation": {
+            "start_frame": 149,
+            "elapsed_s": 1.0599996244331065,
+            "required_s": 1.0,
+            "target_lane": 2,
+            "source": "recorded_continuous_current_gap",
+            "full_trajectory_replay": "separate_required_gate"
+          }
+        }
+      ],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_available_gap_control/assessment-v3/report.json",
+      "original_report_sha256": "532f6017a6cd5d278d90369966462b24b6214c63900dc779d5625da44fbd5501",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_available_gap_control/receipt.json",
+      "receipt_sha256": "62b3cabbf7f19ac95dcb68a924f489212285aa3fa686ff98af11a4d0be349ae3"
+    },
+    {
+      "id": "asleep_fast_rear_close_approach",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "asleep",
+      "physical_exit": true,
+      "camera_pct": 99.83452840595697,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        553
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [
+        {
+          "frame": 553,
+          "full_replay_s": 5.449999999999989,
+          "current_gap_confirmation": {
+            "start_frame": 538,
+            "elapsed_s": 1.0399996315192759,
+            "required_s": 1.0,
+            "target_lane": 2,
+            "source": "recorded_continuous_current_gap",
+            "full_trajectory_replay": "separate_required_gate"
+          }
+        }
+      ],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_fast_rear_close_approach/assessment-v3/report.json",
+      "original_report_sha256": "ee200686231aa4b83ccbcfac5c079213f9e1ff68ff41ad400296796d173bde87",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_fast_rear_close_approach/receipt.json",
+      "receipt_sha256": "355006e27024a644fa639808d662d8fc94daa45559ce0548eab7d731b5306e1a"
+    },
+    {
+      "id": "asleep_ordinary_gap_control",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "asleep",
+      "physical_exit": true,
+      "camera_pct": 99.87616099071207,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        384
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [
+        {
+          "frame": 384,
+          "full_replay_s": 3.4999999999999956,
+          "current_gap_confirmation": {
+            "start_frame": 366,
+            "elapsed_s": 1.0799996173469388,
+            "required_s": 1.0,
+            "target_lane": 2,
+            "source": "recorded_continuous_current_gap",
+            "full_trajectory_replay": "separate_required_gate"
+          }
+        }
+      ],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_ordinary_gap_control/assessment-v3/report.json",
+      "original_report_sha256": "c522b74bf8fc317b6c3fb1006adffc2602ba2021e0d4156dda9e55b912336a08",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_ordinary_gap_control/receipt.json",
+      "receipt_sha256": "31e03e4869ada7db9ea96263e5273ec705b8f8a6a0cb42efabdb2aba027637fc"
+    },
+    {
+      "id": "asleep_post_commit_recovery",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "asleep",
+      "physical_exit": false,
+      "camera_pct": 99.9545867393279,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        674
+      ],
+      "aborts": [
+        701
+      ],
+      "supported_coordinated_commit_audits": [],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_post_commit_recovery/assessment-v3/report.json",
+      "original_report_sha256": "2ded4ac66cc706fbb54639dceff590f1eebf32290e3c7addc56bff2682963a50",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_post_commit_recovery/receipt.json",
+      "receipt_sha256": "8710268264989d7dca5c6e719a246a90990ffcc42896d8a0dc1f74d6a1c0e12f"
+    },
+    {
+      "id": "asleep_blocked_platoon",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "asleep",
+      "physical_exit": false,
+      "camera_pct": 99.9319959197552,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_blocked_platoon/assessment-v3/report.json",
+      "original_report_sha256": "e57eab27a510f30ba82a401ff515f557ffcf8c3fe06723b510a2268636df5980",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_blocked_platoon/receipt.json",
+      "receipt_sha256": "ed272622a400b74814c482dabf0892fffe2346ead930a8acf56820e48dc4f56d"
+    },
+    {
+      "id": "asleep_late_request",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "asleep",
+      "physical_exit": false,
+      "camera_pct": 99.89909182643795,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_late_request/assessment-v3/report.json",
+      "original_report_sha256": "187c67e50b9f0c80c268c495b6f7fd2163278730653b92832e3700ed3860fa08",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_late_request/receipt.json",
+      "receipt_sha256": "03acbf3a1fc100d44eb8e565ca37040160c5a02d93a5ef67aa7ee937b8c828bb"
+    },
+    {
+      "id": "asleep_no_request_control",
+      "phase": "safety",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "asleep",
+      "physical_exit": false,
+      "camera_pct": 99.96635262449529,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [],
+      "aborts": [],
+      "supported_coordinated_commit_audits": [],
+      "detail": null,
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_no_request_control/assessment-v3/report.json",
+      "original_report_sha256": "43c9b6b8ba344a93c7b7ffb6114e357a511ea5b9884715ee2f864be7e6384898",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/asleep_no_request_control/receipt.json",
+      "receipt_sha256": "81c471367d89e342c038e4b555d40101ac3ed53996632673ae4b183e70f69bf8"
+    },
+    {
+      "id": "awake_enabled",
+      "phase": "matched",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "awake",
+      "physical_exit": true,
+      "camera_pct": 99.75024975024975,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        703
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": null,
+      "detail": {
+        "mode": "enabled",
+        "scope": "targeted design; not full release",
+        "commit_frame": 703,
+        "commit_station_m": 512.9563044352057,
+        "commit_time_s": 34.31998784013605,
+        "navigation_distance_m": 187.04369556479435,
+        "old_preparation_distance_m": 157.76562657973864,
+        "independent_replayed_target_time_s": 5.4999999999999885,
+        "current_gap_confirmation": {
+          "start_frame": 636,
+          "elapsed_s": 4.999998228458047,
+          "required_s": 1.0,
+          "target_lane": 2,
+          "source": "recorded_continuous_current_gap",
+          "full_trajectory_replay": "separate_required_gate"
+        },
+        "continuous_ready_before_commit_s": 0.0
+      },
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/awake_enabled/assessment/report.json",
+      "original_report_sha256": "0f4865a6c81c30ed764f9de436240aa4f7745585d3a83c5004f37834fbf56ad5",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/awake_enabled/receipt.json",
+      "receipt_sha256": "cb766f3ec27e64e73d2bff1fc2ae0bf2ac0a96dcda09da80923ecf90df0f6b31"
+    },
+    {
+      "id": "awake_off",
+      "phase": "matched",
+      "status": "PASS",
+      "mode": "off",
+      "regime": "awake",
+      "physical_exit": true,
+      "camera_pct": 99.56500724987917,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        887
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": null,
+      "detail": {
+        "mode": "off",
+        "scope": "targeted design; not full release",
+        "commit_frame": 887,
+        "commit_station_m": 550.4294470864561,
+        "commit_time_s": 39.05998616071428,
+        "navigation_distance_m": 149.5705529135439,
+        "old_preparation_distance_m": 157.76562657973864
+      },
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/awake_off/assessment/report.json",
+      "original_report_sha256": "285928d8d49babde135df912867398f0660ade06a295edb611a83ae3317783b2",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/awake_off/receipt.json",
+      "receipt_sha256": "3bd5a66796875666d5596c644b9a385f3ac0c0d8c7cfafc473bc3c498108d940"
+    },
+    {
+      "id": "asleep_enabled",
+      "phase": "matched",
+      "status": "PASS",
+      "mode": "enabled",
+      "regime": "asleep",
+      "physical_exit": true,
+      "camera_pct": 99.7254004576659,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        754
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": null,
+      "detail": {
+        "mode": "enabled",
+        "scope": "targeted design; not full release",
+        "commit_frame": 754,
+        "commit_station_m": 513.8936236503422,
+        "commit_time_s": 34.37998781887755,
+        "navigation_distance_m": 186.1063763496578,
+        "old_preparation_distance_m": 157.76562657973864,
+        "independent_replayed_target_time_s": 5.4999999999999885,
+        "current_gap_confirmation": {
+          "start_frame": 715,
+          "elapsed_s": 2.9399989583333372,
+          "required_s": 1.0,
+          "target_lane": 2,
+          "source": "recorded_continuous_current_gap",
+          "full_trajectory_replay": "separate_required_gate"
+        },
+        "continuous_ready_before_commit_s": 0.0
+      },
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/asleep_enabled/assessment/report.json",
+      "original_report_sha256": "24848faf6a95c24ba4e38da563f2f7475be4bbc6f45da254cba74bd498f0bef5",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/asleep_enabled/receipt.json",
+      "receipt_sha256": "709911d77222a076da4eb7580fb154942712cb6272e5e8e4dd890c1889f7e0a7"
+    },
+    {
+      "id": "asleep_off",
+      "phase": "matched",
+      "status": "PASS",
+      "mode": "off",
+      "regime": "asleep",
+      "physical_exit": true,
+      "camera_pct": 99.82222222222222,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "commits": [
+        949
+      ],
+      "aborts": [],
+      "supported_coordinated_commit_audits": null,
+      "detail": {
+        "mode": "off",
+        "scope": "targeted design; not full release",
+        "commit_frame": 949,
+        "commit_station_m": 550.6892913622108,
+        "commit_time_s": 40.01998582057823,
+        "navigation_distance_m": 149.31070863778916,
+        "old_preparation_distance_m": 157.76562657973864
+      },
+      "original_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/asleep_off/assessment/report.json",
+      "original_report_sha256": "ed20a87830feee34eb5941221909d536a1f08a08b079d096737e491f62fdda74",
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/asleep_off/receipt.json",
+      "receipt_sha256": "a7a669f12e7cfd0574d32e24ac8631bfb1761aeb175284a2b5f3cd0b28e03e22"
+    }
+  ],
+  "minimum_camera_pct": 99.56500724987917,
+  "minimum_empirical_three_sigma_pct": 100.0,
+  "retained_raw": 33,
+  "retained_artifacts": 1327,
+  "retained_qa_failures": [
+    "Exact-zero geometry assertion corrected offline with original helpers/logs retained",
+    "Original dense source-start coverage remains NOT_MET; native cone kept unchanged",
+    "Two-front-actor control NOT_MET for missing rear/ego-following coverage; asleep arm unrun, no qualification credit",
+    "Ambiguous clear-body unit expectation corrected at an unambiguously clear position, no helper/physical-predicate change"
+  ],
+  "full_b05_complete": false,
+  "release_status": "DRAFT_NOT_PROMOTED",
+  "remaining": [
+    "Genuine own-lane follower hazard remains unexercised",
+    "Bind multi-lane and curved exit preparation",
+    "Separate frozen full highway matrix",
+    "Bounded surrounding-driver reactions with matching prediction/uncertainty, before on-ramp expansion"
+  ],
+  "assistance": [
+    "Camera lane feedback and mapped planning/localization",
+    "Ground-truth simulator front/side/rear traffic assistance"
+  ],
+  "recovery_scope": "Scripted post-commit recovery is original-owner parity outside the new fixed-desired-speed model domain"
+}

@@ -1,0 +1,32 @@
+{
+  "awake_yield_behind": {
+    "stable_heading_staircase_on_original_curvature": {
+      "frames": 268,
+      "step_zero_frac": 0.0037313432835820895
+    },
+    "branch_frames": 355,
+    "half_window_m": 0.049980007112026215,
+    "float_replay_heading_error_p50_deg": 0.0,
+    "float_replay_heading_error_max_deg": 0.0296783447265625,
+    "recorded_zero_heading_steps": 36,
+    "float_replay_zero_steps": 36,
+    "stable_local_zero_steps": 24,
+    "float_vs_analytic_p95_error_deg": 0.033059310913085935,
+    "stable_vs_analytic_p95_error_deg": 0.019870643386314415
+  },
+  "asleep_yield_behind": {
+    "stable_heading_staircase_on_original_curvature": {
+      "frames": 195,
+      "step_zero_frac": 0.010256410256410256
+    },
+    "branch_frames": 422,
+    "half_window_m": 0.049980007112026215,
+    "float_replay_heading_error_p50_deg": 0.0,
+    "float_replay_heading_error_max_deg": 7.62939453125e-06,
+    "recorded_zero_heading_steps": 71,
+    "float_replay_zero_steps": 71,
+    "stable_local_zero_steps": 29,
+    "float_vs_analytic_p95_error_deg": 0.03566188812255859,
+    "stable_vs_analytic_p95_error_deg": 0.019156043237137155
+  }
+}

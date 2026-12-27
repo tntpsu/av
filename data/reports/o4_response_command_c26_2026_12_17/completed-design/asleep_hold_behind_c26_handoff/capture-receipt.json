@@ -1,0 +1,313 @@
+{
+  "cell": {
+    "id": "asleep_hold_behind_c26_handoff",
+    "case": {
+      "id": "response_hold_behind_c26_handoff",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/artifacts/signal-design/hold_behind.yml",
+      "duration_s": 120,
+      "expected": "mainline",
+      "physical_case": "stay_mainline",
+      "requested": false,
+      "yield_behind": false,
+      "level": "risk3",
+      "request_station_m": 0,
+      "require_ego_response": true,
+      "mode": "hold",
+      "initial_relative_role": -1,
+      "response_actor_index": 1,
+      "families": [
+        "controlled_driver_gap_response",
+        "accepted_command_signal_only",
+        "read_only_prediction"
+      ]
+    },
+    "regime": "asleep",
+    "duration_s": 120,
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/artifacts/signal-design/assets-hold_behind/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/artifacts/signal-design/assets-hold_behind/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/artifacts/signal-design/hold_behind.yml",
+      "track_sha256": "e5151c1018ec6f22d925e5cbc398aa884cb7ff4881031b77d9b4f65441163dd5",
+      "surface_sha256": "bf951de15df7599535dd00c97376563b37b72b0d4dc55c7dd3fd7333c2b5100a",
+      "geometry_sha256": "f9485753c49460dadfe29d144666d6485ac38c8f0810db73c075e2c07410a34a",
+      "physical_exit_qualified": false
+    },
+    "validation_case": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/artifacts/signal-design/validation-hold_behind.json",
+    "validation_case_sha256": "98b7ceb3e14f1c063f2291fe94b95cd7aa9e75e98a5ec532812efbf7c61f64f4",
+    "signal_experiment_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/artifacts/signal-design/experiment-hold_behind.json",
+    "signal_experiment_sha256": "fe04b025a406fa0058c22aa4fd5c4d448b3993421ddb98e8942bffa2547c454c"
+  },
+  "started_at": "2026-12-17T20:49:02.368048-05:00",
+  "finished_at": "2026-12-17T20:51:10.667177-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.h5",
+      "sha256": "7f5d3acd13a57357eef73b63fd416dae7aeb203a978abe5acd5a71af5df909f6"
+    }
+  ],
+  "sidecar_artifacts": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-1.json",
+      "sha256": "060743c1bb0b53bc029b735ad2d9e3ab7948e4c06464ddf9b551a64be37ce2d3"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-1.pickle",
+      "sha256": "1969b3bf07508cddd264b7f0414bef44889c32ce30d9d52690fe1134ecc64e3c"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-10.json",
+      "sha256": "a9c29fc6d17791c3b9c3db68bf2b44d94180ce10d5c4450d33aaf31e98eaad0e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-10.pickle",
+      "sha256": "e5d89596e585652d55f422e7ca677e701afefbfc6813912de6180f01fceb43f7"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-11.json",
+      "sha256": "47d7e47be8f4ab810e5ab8d5af150e97d3338cdba86a20d66fa45ae12c044f0d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-11.pickle",
+      "sha256": "46bb618b32098ddd73668fee0b24706dc192e07f0aa7dd9b3edb447f44ac8802"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-12.json",
+      "sha256": "967f1dd405c6e9fda8f8fbead84c92490aa3629069fa7d2023b2104004a93fd8"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-12.pickle",
+      "sha256": "3221e963db5d75f42a8f734b7f9648e8346feca49ff150d3fad6b5de18eed599"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-13.json",
+      "sha256": "56da16df7ed505a3204bd9715af605f11b524da7cad6a1d5b56bedd9bec2b4d5"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-13.pickle",
+      "sha256": "17eaa952a002db8e407ac64f4c631c56d61b547b64a1c2d8350fe9b1ed9dbd90"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-14.json",
+      "sha256": "198cebec7f89cbd416674e62edd4bf9ff08862ee4ddb280079ca0e7ea8913ef8"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-14.pickle",
+      "sha256": "3e146eaa6142a885e70f21a4c927a1b9e9667964ef4e1b5ea49698c31d85de78"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-15.json",
+      "sha256": "30f28f0251fcc59cd30bef86fbe4f0005f433da1a96760d61a2452ce4288205e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-15.pickle",
+      "sha256": "fb6a01aa964b1c1518759ea16699cb08f0d865442993f1f1faaef23e91fe777d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-16.json",
+      "sha256": "573d8d430fc32aaffcfc51bc7991fc95082f531a54178fcc7b86785b3f19ef66"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-16.pickle",
+      "sha256": "a683a3a76db47cf39b6fad66d6c4df3234e23cbd76c26ffef2c56713daa736a7"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-17.json",
+      "sha256": "7f1f3c7ad08154b2c85a4c47c9300b2791c77d934ca4a6ea22fcdc55cf099632"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-17.pickle",
+      "sha256": "eec0cb76edf5e06246d79627fb77da739f864b01e05a8ba07668903e0508cbed"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-18.json",
+      "sha256": "59e17be27a3ffb7e82378772a439bb5dfb8730492a0957eaa189136793a15c7b"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-18.pickle",
+      "sha256": "0b1cdf807b23d401e5063a74e4f0b9d5958b0bd674d00759241b8c65f5efaba8"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-19.json",
+      "sha256": "7a8d4f126ce2d1f71fb8cff09c1fe0238b93d266e24dabbd2bcecff5360c5688"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-19.pickle",
+      "sha256": "da360d7930d4ce65909667e0dd940944d6a72a8d6d54e101ba90b03939bc5a85"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-2.json",
+      "sha256": "fadfb5fe56c32383387a990b883813e10d9015b75a1f0d2b31772ea1ff56ab55"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-2.pickle",
+      "sha256": "e90b3fd10614646cd808e06d6dc7168ee547f288c22ae04292dfcde5326a00d4"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-20.json",
+      "sha256": "6ccfbd0f75481888a6d47d0790f5c387c0d397acea72e199a1a9bde8631a23fc"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-20.pickle",
+      "sha256": "31cd01c014af405506f51886ed769b52f7f22fff30914f0ea1e7d38bdba8a249"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-21.json",
+      "sha256": "54f59df9c0d455a1bea40bc949f17f89291f55b6865a9f1d43e6ded8b509da3d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-21.pickle",
+      "sha256": "b222e1401d8f1f1410af60abd804ab1e4108253c243261552a2bf95cefc46eca"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-22.json",
+      "sha256": "669086f8c1ccd740bede81fe11d42e8a21eaaea1287cd4c4cda8bcd76034430a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-22.pickle",
+      "sha256": "f8c9bf7fea2de68725b7f6059e3fdecda93033fa2e355a6a41f244774f7b9c0f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-23.json",
+      "sha256": "71d777984c280c3d1816b93af36e64541f3f3f5a574087b8fab135953770fd49"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-23.pickle",
+      "sha256": "d6e045d1bba4aeb925aef9aa185f0ff37d209e9496261b8e918a7d503131146d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-24.json",
+      "sha256": "e9cce51dc9cef9bfcf0070d4cda5e9df61ae42c4ee096fed5c7aa4f040c7d816"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-24.pickle",
+      "sha256": "057dd7f107073be16bc86df485af4dd74359cf9c1548455f6c336045a58eb254"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-25.json",
+      "sha256": "bc8be2191192f5c339bc0ae048287acc2698aea4c7995b6a35f6034ed1d2254d"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-25.pickle",
+      "sha256": "9e8d5b9d5fa219ff7a38b4f5e36a07c73e71462ca2541865ee7c6c4c50cd9210"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-26.json",
+      "sha256": "7331835e8d8efc212dd8d80ea3bddf19ca1e4748e6df93492e5edf0b95a5cc8f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-26.pickle",
+      "sha256": "d1e92b370987a2b76db2ab4b1ac35e23c5d9774a9b2034d2066c487b8477ae41"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-27.json",
+      "sha256": "977dd5429bc3999b7795f267f17f9ea45ae054dd712c8a7e867bc7ccd82f0d09"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-27.pickle",
+      "sha256": "e41d0ecaaf0f78611a3c5843dea653fb7bc8fb3634a865edc9a662e81f46dc57"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-28.json",
+      "sha256": "6b66ff1a07df83906ea1805ce828f1daff463a849d68e52db3f2bd3e5ec1873a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-28.pickle",
+      "sha256": "24c0ff1a5a4afccbbfe283cfd2104b39a7c1d9de10ce6fbce24990ae877404b7"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-29.json",
+      "sha256": "59f178999955a3e10729f0091dca0109bdb5ac70aadd53d1cb916c249732f89a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-29.pickle",
+      "sha256": "de334a55193fa3c3e0d0efadc61fe09ed0db49f258112c4febafaab055f2570a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-3.json",
+      "sha256": "14449fb172436def7703d2de1f020b1cd7a5aa25c8992e0fce5dc0937028fb2f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-3.pickle",
+      "sha256": "25f2bf4b581f8986dbea8b16071561a43a118bb07c4e18f45b1df71fb8a018dc"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-30.json",
+      "sha256": "0fb245c693aae90ba93088dbed2f5cd0e1b7d7e3cebca60b9185fcb613f74f35"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-30.pickle",
+      "sha256": "2498f3a0885f4d56f5cb8dabf751e963382bb8fb98db56089bdc4535f7e300c5"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-31.json",
+      "sha256": "4a13132b100eb7d2a01863d86f4854996472e0c1e402cdf3541b64cd8b5d1605"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-31.pickle",
+      "sha256": "2c18ca750dbd9b4afd34f91833fc9686f14d101eaa96205c043cf9bbc1e5b28f"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-4.json",
+      "sha256": "1d3c04ba6fc16f8c1a77296b2b5ce6692696385c3cc42280877932f2e1c1cbd7"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-4.pickle",
+      "sha256": "03ada140039525ff700269ffdd4979244658807344c1630ea60039ebae0da983"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-5.json",
+      "sha256": "6ff53c39cbcfed02cf2918dd9abae619e17b41177b2744218586e980ab36fece"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-5.pickle",
+      "sha256": "ae1d6d0345ca8f1746b263e9f568545c1b6696c34acaa4fad35399d80e02ff02"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-6.json",
+      "sha256": "6d4a0baaacb0b8279b50ffef7894a95be44c1fbfbcc7603bff97f97b1635776b"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-6.pickle",
+      "sha256": "95294ec7806d3eb5c272cc98d24c978c1eee8e6a15fdbd7a98077750a9840108"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-7.json",
+      "sha256": "4a12171b6b01585f5eb772723d6acaf94270b4631163a885bae4eaba3a83d97e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-7.pickle",
+      "sha256": "e5328851abd2f997586d5aafeab73d0f148dcb21a201e3854155663365f95cf7"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-8.json",
+      "sha256": "aa7750854aa018d4997f67a9d4b2a898e24459d25f11b0e406999fe2419ead09"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-8.pickle",
+      "sha256": "06307a809fb15acde508afc24afec639060423441b125e86b9c20d1d18678b17"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-9.json",
+      "sha256": "147484cf1160d8cb7b75f58777dea88fca40b9e1177fd4af2b4cdd69d775428e"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/asleep_hold_behind_c26_handoff/recordings/recording_20261217_204904.coordination/805c40326b3048d6b6bbfa95decc899b-9.pickle",
+      "sha256": "b03633f75438b73e2426a6da6466df14dce307f6efdc5ca16530dfbd19055c49"
+    }
+  ],
+  "purpose": "Selective actual-command keep/cancel/resignal development, not independent model or departure qualification",
+  "qualifying_full_milestone": false,
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "storage_stop_reason": null,
+  "storage_final": {
+    "device": 16777237,
+    "external_free": 326917947392,
+    "internal_free": 189240221696,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}

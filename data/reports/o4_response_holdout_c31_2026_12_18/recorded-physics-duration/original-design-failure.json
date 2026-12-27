@@ -1,0 +1,8 @@
+{
+  "id": "c31j20261219_awake_behind_recovery",
+  "status": "NOT_MET",
+  "failures": [
+    "original_selective_drive_prerequisite_or_grade"
+  ],
+  "error": "Whole registered drive must cover its duration under the original source sampling bound"
+}

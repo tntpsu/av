@@ -1,0 +1,62 @@
+{
+  "schema_version": "traffic_exit_candidate6_checkpoint_v1",
+  "runtime_head": "f4fc34556e6032b392318b7fe14099e04acdde4c",
+  "status": "PHYSICAL_EXIT_AND_REPLAY_PASS_CAMERA_NOT_MET",
+  "goal_complete": false,
+  "model_status": "PASS",
+  "fresh_model_cells": 6,
+  "model_scored_future_points": 33519,
+  "envelope_violations": 0,
+  "enabled_captures": 1,
+  "enabled_commits": 1,
+  "physical_exit_completed": true,
+  "camera_availability_pct": 98.0142566191446,
+  "feedback_expirations": 57,
+  "empirical_three_sigma_pct": {
+    "station": 100.0,
+    "lateral": 100.0,
+    "body": 100.0,
+    "lateral_velocity": 100.0,
+    "course": 100.0
+  },
+  "enabled_failures": [
+    "native_moving_camera_availability"
+  ],
+  "complete_candidates": 67,
+  "passing_candidates": 15,
+  "commit_evidence": {
+    "mode": "enabled",
+    "scope": "targeted design; not full release",
+    "commit_frame": 715,
+    "commit_station_m": 516.0141810061617,
+    "commit_time_s": 35.35998747165533,
+    "navigation_distance_m": 183.98581899383828,
+    "old_preparation_distance_m": 157.76562657973864,
+    "independent_replayed_target_time_s": 5.449999999999989,
+    "continuous_ready_before_commit_s": 1.0799996173469424
+  },
+  "yield_causality": {
+    "initial_frame": 357,
+    "commit_frame": 715,
+    "selected_actor": 20,
+    "initial_actor_delta_m": -1.3930989190253058,
+    "initial_gap_independently_unsafe": true,
+    "initial_speed_mps": 8.125333786010742,
+    "minimum_precommit_speed_mps": 5.7678117752075195,
+    "selected_actor_ahead_at_commit_m": 24.984771403469267,
+    "route_owner_frames": 526,
+    "first_route_owner_frame": 362,
+    "same_selected_pair_through_commit": true,
+    "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+  },
+  "collisions": 0,
+  "comparisons_unrun": [
+    "awake_off",
+    "asleep_enabled",
+    "asleep_off"
+  ],
+  "full_release": "PENDING",
+  "raw_records_preserved_on_ssd": true,
+  "unchanged_retry": false,
+  "promoted": false
+}

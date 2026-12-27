@@ -1,0 +1,16 @@
+{
+  "status": "NATIVE_SOURCE_TESTED_REQUIRED_CODE_CHECKS_AND_FRESH_DRIVES_PENDING",
+  "prior_revision": "2b8654758844bb5150797a4d56e9af56e869b43d",
+  "prior_exact_head_ci": 345,
+  "native_tests_passed": 263,
+  "affected_python_passed": 96,
+  "full_mac_checks": "PENDING",
+  "exact_head_ci": "PENDING",
+  "changed_native_build_probe": "PENDING",
+  "original_350s_failure_preserved": true,
+  "old_other_seven_cases_unrun": true,
+  "original_registered_duration_s": 350,
+  "original_error_gates_unchanged": true,
+  "model_qualification_issued": false,
+  "full_exit_goal_complete": false
+}

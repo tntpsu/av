@@ -1,0 +1,292 @@
+{
+  "schema": "prospective_response_exit_world_assets_v1",
+  "status": "WORLD_ASSETS_ONLY",
+  "created_at": "2026-12-23T04:42:10.051404+00:00",
+  "worlds": {
+    "open": {
+      "track": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/c31exitdensity20261222_open.yml",
+        "sha256": "7eb003a464ba08580c2b01b2b2556a2cd33430732fcbdc15cc143b613b73f4a4"
+      },
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/open-assets/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/open-assets/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/c31exitdensity20261222_open.yml",
+        "track_sha256": "7eb003a464ba08580c2b01b2b2556a2cd33430732fcbdc15cc143b613b73f4a4",
+        "surface_sha256": "7c9ae145aac589deaedf1802599d8b911a9e3983ea4f43018b64227eeab288f1",
+        "geometry_sha256": "f93c55498978437669a7c2b347c6f7cd5db9cd8fdb7075f39f028ebd6cc880d0",
+        "physical_exit_qualified": false
+      },
+      "readiness": {
+        "schema": "response_exit_world_readiness_v1",
+        "status": "PROSPECTIVE_INPUTS_ONLY",
+        "duration_s": 120.0,
+        "root_length_m": 3100.0,
+        "required_open_root_length_m": 2718.895084971875,
+        "minimum_initial_same_lane_body_gap_m": 20.0,
+        "initial_nearby_actor_count": 10,
+        "traffic_preparation": {
+          "schema": "prospective_exit_density_context_v1",
+          "status": "NECESSARY_INPUTS_ONLY",
+          "source_registry": {
+            "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-density-20261222/repo/tracks/exits/traffic_levels.json",
+            "sha256": "3f34f49d073d8aa017a2e005e84941dd26be3f56b3d24cbcad337b8d70c8d58d"
+          },
+          "unchanged_heavy_density_thresholds": {
+            "actor_count": 24,
+            "nearby_radius_m": 75,
+            "minimum_nearby_cars": 10,
+            "minimum_nearby_fraction": 0.5,
+            "minimum_moving_preparation_s": 10,
+            "minimum_responding_actors": 12,
+            "minimum_response_duration_s": 0.5,
+            "speed_response_mps": 0.25,
+            "minimum_response_decel_mps2": 0.05
+          },
+          "station_projection_bound_m": 1.0,
+          "source_preparation_end_station_m": 700,
+          "station_translation_m": 700.0,
+          "preparation_end_station_m": 1400.0,
+          "initial_definitely_nearby_actor_ids": [
+            "traffic/2",
+            "traffic/3",
+            "traffic/4",
+            "traffic/5",
+            "traffic/6",
+            "traffic/8",
+            "traffic/9",
+            "traffic/20",
+            "traffic/21",
+            "traffic/22"
+          ],
+          "initial_definitely_nearby_actor_count": 10,
+          "initial_nearby_lanes": [
+            0,
+            1,
+            2
+          ],
+          "all_lane_neighbours_present": true,
+          "actual_moving_density_verified": false,
+          "native_reactive_interaction_verified": false
+        },
+        "blocker_actor_id": "traffic/20",
+        "blocker_initial_station_m": 1000.0,
+        "own_initial_station_m": 1000.0,
+        "exit_station_m": 1500.0,
+        "original_approach_distance_m": 500,
+        "original_no_cross_length_m": 100,
+        "compatibility": {
+          "status": "COMPATIBLE_INPUTS_ONLY",
+          "failures": [],
+          "native_parse_verified": false,
+          "model_qualification_issued": false
+        },
+        "actual_initial_blocking_verified": false,
+        "moving_traffic_density_verified": false,
+        "same_blocker_passage_verified": false,
+        "actual_exit_verified": false,
+        "camera_and_native_feasibility_proven": false,
+        "model_qualification_issued": false,
+        "driving_release_complete": false
+      }
+    },
+    "hold": {
+      "track": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/c31exitdensity20261222_hold.yml",
+        "sha256": "9ec712d52adf3b03670dd3c7eb635c08ec111a6ccd5a61011e3200ed33785e32"
+      },
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/hold-assets/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/hold-assets/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/c31exitdensity20261222_hold.yml",
+        "track_sha256": "9ec712d52adf3b03670dd3c7eb635c08ec111a6ccd5a61011e3200ed33785e32",
+        "surface_sha256": "7e45f99d2b8522a4cea81d3e65e7ae7aba926ae5ccf7ef7601ee23823315321f",
+        "geometry_sha256": "b673e8fd8e34d48ebf6de17c241dbc07d0ef725d1389773e84dbff56f31bf488",
+        "physical_exit_qualified": false
+      },
+      "readiness": {
+        "schema": "response_exit_world_readiness_v1",
+        "status": "PROSPECTIVE_INPUTS_ONLY",
+        "duration_s": 120.0,
+        "root_length_m": 3100.0,
+        "required_open_root_length_m": 2718.895084971875,
+        "minimum_initial_same_lane_body_gap_m": 20.0,
+        "initial_nearby_actor_count": 10,
+        "traffic_preparation": {
+          "schema": "prospective_exit_density_context_v1",
+          "status": "NECESSARY_INPUTS_ONLY",
+          "source_registry": {
+            "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-density-20261222/repo/tracks/exits/traffic_levels.json",
+            "sha256": "3f34f49d073d8aa017a2e005e84941dd26be3f56b3d24cbcad337b8d70c8d58d"
+          },
+          "unchanged_heavy_density_thresholds": {
+            "actor_count": 24,
+            "nearby_radius_m": 75,
+            "minimum_nearby_cars": 10,
+            "minimum_nearby_fraction": 0.5,
+            "minimum_moving_preparation_s": 10,
+            "minimum_responding_actors": 12,
+            "minimum_response_duration_s": 0.5,
+            "speed_response_mps": 0.25,
+            "minimum_response_decel_mps2": 0.05
+          },
+          "station_projection_bound_m": 1.0,
+          "source_preparation_end_station_m": 700,
+          "station_translation_m": 700.0,
+          "preparation_end_station_m": 1400.0,
+          "initial_definitely_nearby_actor_ids": [
+            "traffic/2",
+            "traffic/3",
+            "traffic/4",
+            "traffic/5",
+            "traffic/6",
+            "traffic/8",
+            "traffic/9",
+            "traffic/20",
+            "traffic/21",
+            "traffic/22"
+          ],
+          "initial_definitely_nearby_actor_count": 10,
+          "initial_nearby_lanes": [
+            0,
+            1,
+            2
+          ],
+          "all_lane_neighbours_present": true,
+          "actual_moving_density_verified": false,
+          "native_reactive_interaction_verified": false
+        },
+        "blocker_actor_id": "traffic/20",
+        "blocker_initial_station_m": 1000.0,
+        "own_initial_station_m": 1000.0,
+        "exit_station_m": 1500.0,
+        "original_approach_distance_m": 500,
+        "original_no_cross_length_m": 100,
+        "compatibility": {
+          "status": "COMPATIBLE_INPUTS_ONLY",
+          "failures": [],
+          "native_parse_verified": false,
+          "model_qualification_issued": false
+        },
+        "actual_initial_blocking_verified": false,
+        "moving_traffic_density_verified": false,
+        "same_blocker_passage_verified": false,
+        "actual_exit_verified": false,
+        "camera_and_native_feasibility_proven": false,
+        "model_qualification_issued": false,
+        "driving_release_complete": false
+      }
+    },
+    "close": {
+      "track": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/c31exitdensity20261222_close.yml",
+        "sha256": "d47b67a38f5ee3dec834659a4fd9a668e8845e12e6da7cb4fa8e4e4a614e706c"
+      },
+      "assets": {
+        "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/close-assets/native-manifest.json",
+        "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/close-assets/route-overlay.yaml",
+        "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r2/c31exitdensity20261222_close.yml",
+        "track_sha256": "d47b67a38f5ee3dec834659a4fd9a668e8845e12e6da7cb4fa8e4e4a614e706c",
+        "surface_sha256": "23c4db9a0aa6837311a675cfcdf6c4aaf70ecf3b3123dcadd1a93028ad8ce39d",
+        "geometry_sha256": "86dc18cb5cd978299b836f080a43bd492910f1495f6e68aa1c9211cef0a4a635",
+        "physical_exit_qualified": false
+      },
+      "readiness": {
+        "schema": "response_exit_world_readiness_v1",
+        "status": "PROSPECTIVE_INPUTS_ONLY",
+        "duration_s": 120.0,
+        "root_length_m": 3100.0,
+        "required_open_root_length_m": 2718.895084971875,
+        "minimum_initial_same_lane_body_gap_m": 20.0,
+        "initial_nearby_actor_count": 10,
+        "traffic_preparation": {
+          "schema": "prospective_exit_density_context_v1",
+          "status": "NECESSARY_INPUTS_ONLY",
+          "source_registry": {
+            "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-density-20261222/repo/tracks/exits/traffic_levels.json",
+            "sha256": "3f34f49d073d8aa017a2e005e84941dd26be3f56b3d24cbcad337b8d70c8d58d"
+          },
+          "unchanged_heavy_density_thresholds": {
+            "actor_count": 24,
+            "nearby_radius_m": 75,
+            "minimum_nearby_cars": 10,
+            "minimum_nearby_fraction": 0.5,
+            "minimum_moving_preparation_s": 10,
+            "minimum_responding_actors": 12,
+            "minimum_response_duration_s": 0.5,
+            "speed_response_mps": 0.25,
+            "minimum_response_decel_mps2": 0.05
+          },
+          "station_projection_bound_m": 1.0,
+          "source_preparation_end_station_m": 700,
+          "station_translation_m": 700.0,
+          "preparation_end_station_m": 1400.0,
+          "initial_definitely_nearby_actor_ids": [
+            "traffic/2",
+            "traffic/3",
+            "traffic/4",
+            "traffic/5",
+            "traffic/6",
+            "traffic/8",
+            "traffic/9",
+            "traffic/20",
+            "traffic/21",
+            "traffic/22"
+          ],
+          "initial_definitely_nearby_actor_count": 10,
+          "initial_nearby_lanes": [
+            0,
+            1,
+            2
+          ],
+          "all_lane_neighbours_present": true,
+          "actual_moving_density_verified": false,
+          "native_reactive_interaction_verified": false
+        },
+        "blocker_actor_id": "traffic/20",
+        "blocker_initial_station_m": 1000.0,
+        "own_initial_station_m": 1000.0,
+        "exit_station_m": 1500.0,
+        "original_approach_distance_m": 500,
+        "original_no_cross_length_m": 100,
+        "compatibility": {
+          "status": "COMPATIBLE_INPUTS_ONLY",
+          "failures": [],
+          "native_parse_verified": false,
+          "model_qualification_issued": false
+        },
+        "actual_initial_blocking_verified": false,
+        "moving_traffic_density_verified": false,
+        "same_blocker_passage_verified": false,
+        "actual_exit_verified": false,
+        "camera_and_native_feasibility_proven": false,
+        "model_qualification_issued": false,
+        "driving_release_complete": false
+      }
+    }
+  },
+  "authoring_source": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-density-20261222/repo/tools/response_exit_scenes.py",
+    "sha256": "542a5e29b058cee28c2fba1785e466d5deddd79140c942ea869da6895072149c"
+  },
+  "template": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-density-20261222/repo/tests/fixtures/response_signal_keep.yml",
+    "sha256": "788ed1c8ba9456f4c3b521c913c5ce391a8cada8bc5dd1a6a1ba90f5b379e99e"
+  },
+  "surface_specification": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-density-20261222/repo/tests/fixtures/o4_junction_mounted_surface_spec.yml",
+    "sha256": "0f105ca771d34874c6abde2c3f3d1bf20aa79037965b0dbd1a07f08f0bbff1e6"
+  },
+  "base_registration": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-awake-session-focused-inputs-20261221-r1/registration.json",
+    "sha256": "d9851bee0568b6f32d938dba2f1f86702b62d96c87c0e6817fef52c3c775ad46"
+  },
+  "intended_supported_domain": "C31 straight flat root;24constant-base9 IDM actors;one traffic/20 responder;native own limit13mps",
+  "historical_exit_fixtures_modified": false,
+  "staging_overlays_request_exit": false,
+  "enabled_runtime_config_assembled": false,
+  "matching_qualification_required": true,
+  "capture_started": false,
+  "qualification_issued": false,
+  "driving_release_complete": false
+}

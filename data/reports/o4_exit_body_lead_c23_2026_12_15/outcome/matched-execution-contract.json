@@ -1,0 +1,8 @@
+{
+  "created_at": "2026-12-16T01:10:09.526429-05:00",
+  "plan_sha256": "def3be13c33735d570541178e24c96325cf21aaf3b54ce8be23545686b5f1af2",
+  "supervisor_sha256": "246d0062891a2f1c283d94364f2a6228a6e65b145dd60b013d1b785f56f875be",
+  "stop_on_first_functional_failure": true,
+  "protected_window": "01:30\u201305:30 America/New_York",
+  "unchanged_original_c12_matched_gates": true
+}

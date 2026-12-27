@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "source_pins_match_completed_full_suite": true,
+  "unchanged_numeric_defaults_request_source_and_future_readers": [
+    "tools/scoring_registry.py",
+    "config/av_stack_config.yaml",
+    "behavior/return_support.py",
+    "av_stack/return_experiment.py",
+    "tools/return_experiment_validation.py",
+    "tools/response_prediction_validation.py"
+  ],
+  "fresh_native_captures_on_candidate": 0,
+  "old_native_recordings_remain_unqualified_for_new_body_source": true
+}

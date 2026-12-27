@@ -1,0 +1,14 @@
+{
+  "schema": "response_return_experiment_v1",
+  "partition": "development",
+  "scope": "monitored_development_purpose_withdrawal_no_model_authority",
+  "case_id": "c30_native_body_disabled",
+  "departure_manifest_sha256": "167d487ee860ad44c47aff04c26c37c55cbe6f615c1f5649c80f76afe2146c62",
+  "track_sha256": "1561fb826c6803bfe85610fe0616b201aea4c56453b5a208d4410b3118bf3526",
+  "surface_sha256": "402fd353bd8c809d4c4f2e83b2e42da66de60419e95547cd68067d325083ac24",
+  "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+  "model_config_sha256": "3002c10fe8c9a3508c7f2107b9a81aaf9e75c8dc53399d13573c2be3ae0c45e5",
+  "model_sources_sha256": "1905121d7363d5a43c0cf4b7c4ef2ca2468cc0dee8fa3a672e16b7bf67908d7a",
+  "native_tree": "55c42e0a0d9f85be7556e79b91f9ac8944d85a32",
+  "request_condition": "disabled"
+}

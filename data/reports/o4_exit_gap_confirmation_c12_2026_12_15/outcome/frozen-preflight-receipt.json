@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "runtime": "dd5b6cc0e8232998978beab93664d742156459f9",
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/artifacts/holdout-traffic-exit-c12/plan.json",
+  "plan_sha256": "bc29acdb2bce749b7534e44549f0078bb64ff43654cf8e6e2a313dc18fa265ce",
+  "source_pins": 1440,
+  "frozen_bundle_entries": 1440,
+  "excluded_recordings": 1212,
+  "native_captures": 0,
+  "cells": [
+    "awake_yield_behind",
+    "awake_available_gap",
+    "awake_braking_follow",
+    "asleep_yield_behind",
+    "asleep_available_gap",
+    "asleep_braking_follow"
+  ],
+  "storage": {
+    "device": 16777237,
+    "external_free": 380735848448,
+    "internal_free": 179836780544,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  },
+  "supervisor_sha256": "d729a2115c551c1f261b8f6eb23d30ce0759473a3e38d816570fdcabcb16e412"
+}

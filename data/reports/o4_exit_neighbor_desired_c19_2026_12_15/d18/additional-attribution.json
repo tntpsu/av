@@ -1,0 +1,220 @@
+{
+  "schema": "named_fast_rear_attribution_v1",
+  "status": "NOT_MET",
+  "failures": [
+    "named_fast_rear_future_risk_not_exercised"
+  ],
+  "actor_id": "traffic/1",
+  "generic_future_unsafe_frames": [
+    524,
+    529,
+    533,
+    536,
+    555,
+    576,
+    596,
+    616,
+    637,
+    657,
+    677,
+    697,
+    718,
+    738,
+    756,
+    776,
+    796
+  ],
+  "named_current_rear_future_unsafe_frames": [],
+  "details": [
+    {
+      "frame": 524,
+      "source_time_s": 23.319991737528344,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "ef4cddda2315af244619ab7ba1b8caf0be8f3e93e95783a5e598b739b27c7f1a",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 529,
+      "source_time_s": 23.599991638321995,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "465e5e73df0c64dfb2bc25476af65bded563dd3986af6e83e40117e179343295",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 533,
+      "source_time_s": 23.83999155328798,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "286f427ed65cb651eeb684882acc15b48addee0ce633c186a18d286ebce7da32",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 536,
+      "source_time_s": 23.979991503684808,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "bda6ccedc4b5533b9d7ff88396ce98cd5ab5f9d814ce761d0313fd14dfa0e88a",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 555,
+      "source_time_s": 25.01999113520408,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "8fa02e50096c2aceb7871900b1710ab6facf64401751dcd3273d0cf92b85b043",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 576,
+      "source_time_s": 26.11999074546485,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "e7424f17d3e1dcc79f60937530de7a1daa58bb72f37a597c6c2f48205f1ac1e7",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 596,
+      "source_time_s": 27.139990384070295,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "3b793be15b0085bb140b782ee0131914e7793ebb078de0b4d26eb78a3221e31e",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 616,
+      "source_time_s": 28.179990015589567,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "e0a5ca4f09eeab74c0e987f2a9788a19d790729a1016f40d1e865a61307594a8",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 637,
+      "source_time_s": 29.259989632936506,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "e670af1157d2a22532bc1fa66bed8425a0c8088f337c6069205ec14df6a96e42",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 657,
+      "source_time_s": 30.27998927154195,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "2980c90b1233d57c3b1fae1a86fbdae7c77091319eb1d901903c2d8c63875f66",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 677,
+      "source_time_s": 31.339988895975054,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "38aaad3a4dac19999a1ca8b683948ec107a919c6fa04a0c1bfb73b3d87c22805",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 697,
+      "source_time_s": 32.359988534580495,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "4eaf29884772b17beb70ed656b4a5eab57f60d1fb2f8ebb66efb0847eb7d3ec5",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 718,
+      "source_time_s": 33.399988166099774,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "05b910500aa932ed546ded1b5cced21863027df80bf70fbc7bedd343c8920808",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 738,
+      "source_time_s": 34.419987804705215,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "eec6cbf70b91dc6439b742d26a8fcba44850f1435e8964edf0e4c0f797e6667a",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 756,
+      "source_time_s": 35.35998747165533,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "aa7c3b1f235cdd555f8978db33d19ce5b777e92a2b768166201627b0266332d2",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 776,
+      "source_time_s": 36.37998711026077,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "e2a7b01a26f68d6dfaa28998e20f738cd7d6d7b5e99d8c2d7760a16006b7e270",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 796,
+      "source_time_s": 37.41998674178004,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "20d727c1f2bdda653a06b9baa5fae2b0c5b511996b8e4347e6f13fe6c59ac004",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    }
+  ],
+  "scope": "Additional attribution only; every original source/whole-drive/physical/uncertainty/comfort/scoring gate remains",
+  "diagnostic_only": false,
+  "qualification_credit": false
+}

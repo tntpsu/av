@@ -1,0 +1,53 @@
+{
+  "status": "NOT_MET_RETAINED_LEGACY_VELOCITY_SOURCE_FAILURE",
+  "runtime_head": "c3be603ec3769ea83f67f508a2d2ba6f4871bda2",
+  "ci": 333,
+  "source_request_replay": "PASS: one independently replayed request",
+  "physical_return": {
+    "status": "NOT_MET",
+    "failures": [
+      "independent_physical_purpose_audit_not_met",
+      "registered_physical_return_count"
+    ],
+    "physical": {
+      "status": "FAIL",
+      "accepted": [],
+      "declined": [],
+      "failures": [
+        "Actual native outward departure had not begun at the request"
+      ],
+      "physical_return_verified": false,
+      "model_qualified": false,
+      "comfort_policy": "ordinary planned maneuver; no evasive waiver"
+    },
+    "independent_qualification_credit": false
+  },
+  "model": {
+    "status": "NOT_MET",
+    "evaluation_complete": false,
+    "failures": [
+      "response_validation_prerequisite_or_contract"
+    ],
+    "error": "Complete physical return/continuation proof required",
+    "independent_qualification_credit": false
+  },
+  "remaining_seven_cells_unrun": true,
+  "qualification_credit": false,
+  "unchanged_native_retry": false,
+  "artifact_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/artifacts/return-design/plan.json": "4d3be103675d7215e3f60c9fc50cab8b1067a33c0f74b68142b9fa6bd137696b",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/artifacts/return-design/freeze-receipt.json": "a881d99666466b5357789bb3a7040ca5dce655480853192d75701f423009e251",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/artifacts/return-design/frozen-source-bundle-manifest.json": "f26d88895bc2182885fd6e4482293e3746200bf5d76064a9493ae79345e953ff",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/artifacts/return-design/awake_reachable_c30_source_order/receipt.json": "7ad379ab13c45e2e12f77879cc8f04985bab03a3f64c71f07636068593dd37f2",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/awake_reachable_c30_source_order-capture.log": "b571b793c68038a5f54ff81fe4712b2e62fb4e376a201ff7e42c3cb479fa55dd",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/awake_reachable_c30_source_order-grade.log": "b2c2c8ee7c886b75c77ddf63d7916bd954dfcdc1f8c4697df210e5856c1a2f71",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/assessments/awake_reachable_c30_source_order/design-report.json": "42e300c095026bafdee6ba7c457064275108c0a60ddad99da52f4e8c2b191f33",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/assessments/awake_reachable_c30_source_order/physical-assessment/command-clock.json": "04b94a417cce73ba20381fe7b58870b8727eb421a6c5856d61df928b97755a78",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/assessments/awake_reachable_c30_source_order/physical-assessment/summary.json": "22a3b502b58bef17898d76d17b6b281d64dc32c10c94f8e0d0fd230e6740607b",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/assessments/awake_reachable_c30_source_order/physical-assessment/report.json": "6d5e083d8480a9783152a87ca5dfb077d0229ded0fa9fa762ea1b4be4bfa0b9f",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/assessments/awake_reachable_c30_source_order/physical-assessment/lint.json": "2ee7820631877306b8054fd166651dbe0f8d723cfcdb199121f89ea51d8236fc",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/assessments/awake_reachable_c30_source_order/physical-assessment/physical.json": "e2e7b9a3ae44d22a2c69df51b8dfe2d7f7981956e6ba41d8e5bed485cf5ae416",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/assessments/awake_reachable_c30_source_order/physical-assessment/cadence.json": "b5130aa16d858bf43917319e95d4836b7d122b9489a963e6dd701ce9580fe10a"
+  },
+  "cause": "Recorder writes vehicle/velocity=[0,0,speed]; physical grader incorrectly projected this legacy placeholder as native world velocity. Actual source row projects -5.41677m/s while native positions advance outward and camera interval is +0.24235..0.52464m/s. Do not reuse the placeholder or infer raw vector from it."
+}
