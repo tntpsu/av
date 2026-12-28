@@ -94,9 +94,9 @@ def execution_contract(registration,cell):
     return execution
 
 
-def launch_command(registration,cell,entry,execution,duration):
+def launch_command(registration,cell,entry,execution,duration,*,source_root=None):
     player=json.loads(Path(cell['collection']['private_player']['path']).read_bytes())
-    command=[str(ROOT/'start_av_stack.sh'),'--run-unity-player','--skip-unity-build-if-clean',
+    command=[str(Path(source_root or ROOT)/'start_av_stack.sh'),'--run-unity-player','--skip-unity-build-if-clean',
         '--unity-build-path',player['source'],'--track-yaml',cell['world']['path'],
         '--render-clock','display' if cell['regime']=='awake' else 'software',
         '--duration',str(duration),'--duration-clock','recorded_physics','--camera-stride','1','--config',execution['overlay']['path'],

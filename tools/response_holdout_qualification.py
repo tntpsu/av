@@ -50,8 +50,9 @@ def _source_closure(root,revision):
             for e in archive.getmembers() if e.isfile() and e.name in wanted}
 
 
-def _player_context(registration,collection):
+def _player_context(registration,collection,*,source_root=None):
     """Verify actual binary files, loaded source pins, probe and build evidence."""
+    source_root=Path(source_root) if source_root is not None else ROOT
     pins=registration['source_sha256'];player=_read_ref(collection['private_player'],pins)
     process=_read_ref(collection['native_preparation'],pins)
     if (player.get('schema')!='source_bound_private_player_v1' or player.get('status')!='PASS'
@@ -89,10 +90,10 @@ def _player_context(registration,collection):
     native=player.get('native_inputs')
     if type(native) is not dict or not native:
         raise ValueError('Complete native build input pins required')
-    expected={n for n in subprocess.check_output(['git','ls-files','unity/AVSimulation'],cwd=ROOT,text=True).splitlines() if (ROOT/n).is_file()}
+    expected={n for n in subprocess.check_output(['git','ls-files','unity/AVSimulation'],cwd=source_root,text=True).splitlines() if (source_root/n).is_file()}
     if set(native)!=expected:raise ValueError('Original native build input inventory differs')
     for name,value in native.items():
-        if pins.get(str(ROOT/name))!=value or file_sha(ROOT/name)!=value:
+        if pins.get(str(source_root/name))!=value or file_sha(source_root/name)!=value:
             raise ValueError('Native build input changed: '+name)
     for stage in process['stages']:
         log=Path(stage['log'])
@@ -189,8 +190,9 @@ def laboratory_world(world,cell,case,parent,domain,lanes,scope):
         required_open_root_length_m=required,all_actor_domain_checked=True,authority=False)
 
 
-def collection_contract(registration):
+def collection_contract(registration,*,source_root=None):
     """Freeze every selection/grader/physical input before any futures are read."""
+    source_root=Path(source_root) if source_root is not None else ROOT
     pins=registration['source_sha256']
     profile=registered_profile(registration)
     domain,lanes,scope=laboratory_context(registration)
@@ -203,7 +205,7 @@ def collection_contract(registration):
             raise ValueError('Complete prospective whole-drive collection case required')
         revision=value['source_revision']
         if revision not in revisions:
-            expected=_source_closure(ROOT,revision)
+            expected=_source_closure(source_root,revision)
             if any(pins.get(n)!=h or file_sha(n)!=h for n,h in expected.items()):
                 raise ValueError('Complete original executable/grader source closure differs from the frozen revision')
             revisions.add(revision)
@@ -226,14 +228,14 @@ def collection_contract(registration):
         matches=[c for c in registry.get('cases',[]) if c.get('id')==value['physical_case_id']]
         if len(matches)!=1:raise ValueError('Unique original physical case required')
         physical_case=matches[0]
-        world=Path(physical_case['track']);world=world if world.is_absolute() else ROOT/world
+        world=Path(physical_case['track']);world=world if world.is_absolute() else source_root/world
         if str(world)!=cell['world']['path'] or file_sha(world)!=cell['world']['sha256'] or physical_case.get('requested') is not False:
             raise ValueError('Physical grader case differs from the registered laboratory world')
         from tools.response_native_capture import execution_contract
         execution_contract(registration,cell)
         physical[cell['id']]=dict(registry=registry,case=physical_case)
         key=value['private_player']['sha256']
-        if key not in players:players[key]=_player_context(registration,value)
+        if key not in players:players[key]=_player_context(registration,value,source_root=source_root)
     if core!=required_core(profile):
         raise ValueError('All 36 original non-coupled core keys are required; extra coupled controls cannot replace them')
     if coupled!=required_coupled(profile):
@@ -241,7 +243,8 @@ def collection_contract(registration):
     return dict(players=players,physical=physical)
 
 
-def _acquisition_manifest(path,sha256,registration,registration_sha256):
+def _acquisition_manifest(path,sha256,registration,registration_sha256,*,source_root=None):
+    source_root=Path(source_root) if source_root is not None else ROOT
     if not _sha(sha256) or file_sha(path)!=sha256:raise ValueError('Exact prospective acquisition contract required')
     p=_json(Path(path).read_bytes())
     if (type(p) is not dict or set(p)!={'schema','partition','registration_sha256','created_at','capture_root','capture_helper','cells'}
@@ -253,7 +256,7 @@ def _acquisition_manifest(path,sha256,registration,registration_sha256):
         raise ValueError('Complete separately frozen independent acquisition roster required')
     helper=p['capture_helper']
     if (type(helper) is not dict or set(helper)!={'path','sha256'}
-            or helper['path']!=str(ROOT/'tools/response_native_capture.py')
+            or helper['path']!=str(source_root/'tools/response_native_capture.py')
             or registration['source_sha256'].get(helper['path'])!=helper['sha256']
             or file_sha(helper['path'])!=helper['sha256']):
         raise ValueError('Original acquisition helper source pin required')
@@ -328,7 +331,7 @@ def original_recording(entry,receipt):
     return path
 
 
-def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,acquisition_sha256):
+def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,acquisition_sha256,*,source_root=None):
     """Receipt claims are checked against original bytes and later raw metadata."""
     r=_json(Path(entry['receipt_path']).read_bytes());path=original_recording(entry,r)
     if (r.get('schema')!='driver_response_whole_drive_acquisition_v1' or r.get('case_id')!=cell['id']
@@ -353,7 +356,7 @@ def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,a
     command=_json(Path(r['launch_command']['path']).read_bytes())
     from tools.response_native_capture import execution_contract,launch_command,launch_environment,display_events,active_remote
     execution=execution_contract(registration,cell)
-    expected_command=launch_command(registration,cell,entry,execution,duration)
+    expected_command=launch_command(registration,cell,entry,execution,duration,**({'source_root':source_root} if source_root is not None else {}))
     if command!=expected_command:
         raise ValueError('Actual complete launch differs from the frozen native/camera/world/duration inputs')
     environment=_json(Path(r['capture_environment']['path']).read_bytes())
@@ -367,7 +370,7 @@ def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,a
         if item.get('path')!=str(expected_path) or file_sha(expected_path)!=item.get('sha256'):
             raise ValueError('Original pre-controller sleeping-display receipt required')
         witness=_json(expected_path.read_bytes())
-        stamp,_=verify_witness(witness,expected_helper_sha256=file_sha(ROOT/'tools/response_display_bootstrap.py'))
+        stamp,_=verify_witness(witness,expected_helper_sha256=file_sha(Path(source_root or ROOT)/'tools/response_display_bootstrap.py'))
         if stamp!=start:raise ValueError('Capture must start at its original sleeping-display witness')
         verify_recording_start(path,witness)
         history=r.get('startup_display_events',{})
@@ -396,7 +399,7 @@ def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,a
     return r
 
 
-def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisition_sha256,output):
+def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisition_sha256,output,*,source_root=None):
     """Execute every grader on original data, retaining all detailed outputs."""
     import h5py
     from tools.exit_traffic import analyze as physical_grade
@@ -407,7 +410,7 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
     from tools.exit_execution import recorded_network
     from response_prediction_contract import load_domain
     pins=registration['source_sha256'];out=Path(output);out.mkdir(parents=True,exist_ok=False)
-    receipt=verify_acquisition(cell,entry,acquisition,registration,registration_sha256,acquisition_sha256)
+    receipt=verify_acquisition(cell,entry,acquisition,registration,registration_sha256,acquisition_sha256,**({'source_root':source_root} if source_root is not None else {}))
     path=original_recording(entry,receipt);raw_sha=file_sha(path);case=_read_ref(cell['validation_case'],pins)
     domain,lanes=load_domain(dict(domain_path=registration['domain']['path'],domain_sha256=registration['domain']['sha256']))
     parent=_read_ref(cell['permissions']['departure'],pins);child=_read_ref(cell['permissions']['activation'],pins)
@@ -439,7 +442,8 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
     binding=(dict(registration_path=registration['_original_path'],registration_sha256=registration_sha256)
         if case['partition']=='independent_holdout' else {})
     prediction=prediction_grade(path,out/'prediction',cell['validation_case']['path'],
-        case_sha256=cell['validation_case']['sha256'],**binding)
+        case_sha256=cell['validation_case']['sha256'],**binding,
+        **({'registration_source_root':source_root} if source_root is not None else {}))
     report=_json((out/'prediction/report.json').read_bytes());errors=_json((out/'prediction/errors.json').read_bytes())
     from tools.response_holdout_registration import verify_producer_contexts
     verify_producer_contexts(report,cell)
@@ -501,11 +505,19 @@ def _native_scope(registration,domain,lanes):
     return verify_scope(scope,registration,probe,domain,identity,lanes)
 
 
-def qualify(registration_path,registration_sha256,acquisition_path,acquisition_sha256,output):
+def qualify(registration_path,registration_sha256,acquisition_path,acquisition_sha256,output,*,continuation_path=None,continuation_sha256=None):
     """Only complete independent whole drives can produce a v2 receipt."""
-    raw=Path(registration_path).read_bytes();registration=load_registration(registration_path,registration_sha256)
-    collection_contract(registration)
-    acquisition=_acquisition_manifest(acquisition_path,acquisition_sha256,registration,registration_sha256)
+    continuation=None;source_root=None;kwargs={}
+    if continuation_path is not None or continuation_sha256 is not None:
+        from tools.response_grader_continuation import load_continuation
+        continuation=load_continuation(continuation_path,continuation_sha256)
+        if (continuation['registration']!={'path':str(Path(registration_path).resolve()),'sha256':registration_sha256}
+                or continuation['acquisition']!={'path':str(Path(acquisition_path).resolve()),'sha256':acquisition_sha256}):
+            raise ValueError('Continuation cannot replace the original registration/acquisition')
+        source_root=continuation['producer_root'];kwargs={'source_root':source_root}
+    raw=Path(registration_path).read_bytes();registration=load_registration(registration_path,registration_sha256,**({'root':source_root} if source_root is not None else {}))
+    collection_contract(registration,**kwargs)
+    acquisition=_acquisition_manifest(acquisition_path,acquisition_sha256,registration,registration_sha256,**kwargs)
     out=Path(output);out.mkdir(parents=True,exist_ok=False)
     entries={e['id']:e for e in acquisition['cells']};results=[];used=set()
     # Private in-memory path is never written back into the frozen registration.
@@ -517,7 +529,7 @@ def qualify(registration_path,registration_sha256,acquisition_path,acquisition_s
             if raw_sha in used or raw_sha in registration['development_recording_sha256']:
                 raise ValueError('Every independent whole recording must be unique and development-disjoint')
             used.add(raw_sha)
-            value=grade_case(context,registration_sha256,cell,entries[cell['id']],acquisition,acquisition_sha256,out/cell['id'])
+            value=grade_case(context,registration_sha256,cell,entries[cell['id']],acquisition,acquisition_sha256,out/cell['id'],**kwargs)
         except (ValueError,KeyError,TypeError,IndexError,OverflowError,OSError) as error:
             value=dict(id=cell['id'],status='NOT_MET',failures=['original_whole_drive_prerequisite_or_grade'],error=str(error))
             failure=out/cell['id'];failure.mkdir(exist_ok=True);_write(failure/'failure.json',value)
@@ -526,11 +538,14 @@ def qualify(registration_path,registration_sha256,acquisition_path,acquisition_s
     summary=dict(schema='response_whole_drive_collection_v1',status='PASS' if passed else 'NOT_MET',
         registration_sha256=registration_sha256,acquisition_contract_sha256=acquisition_sha256,cells=results,
         qualification_issued=False,driving_release_complete=False)
+    amendment=dict(path=str(Path(continuation_path).resolve()),sha256=continuation_sha256) if continuation is not None else None
+    if amendment is not None:summary['grader_continuation']=amendment
     _write(out/'collection-report.json',summary)
     if not passed:return summary
     # Recheck all source pins after analysis and validate the receiver on the
     # exact prospective receipt bytes before publishing them.
-    load_registration(registration_path,registration_sha256)
+    load_registration(registration_path,registration_sha256,**({'root':source_root} if source_root is not None else {}))
+    if continuation is not None:load_continuation(continuation_path,continuation_sha256)
     from response_prediction_contract import load_domain
     from dataclasses import asdict
     from behavior.response_evidence import verify_qualification
@@ -551,6 +566,7 @@ def qualify(registration_path,registration_sha256,acquisition_path,acquisition_s
     if profile is not None:
         receipt.update(schema_version=QUALIFICATION_SCHEMA,operating_profile=profile,
             operating_profile_sha256=registration['operating_profile_sha256'])
+    if amendment is not None:receipt['grader_continuation']=dict(amendment,contract=continuation)
     encoded=(json.dumps(receipt,indent=2,allow_nan=False)+'\n').encode()
     verify_qualification(encoded,cfg,domain)
     with (out/'qualification.json').open('xb') as stream:stream.write(encoded)
@@ -565,6 +581,8 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ('registration','registration_sha256','acquisition','acquisition_sha256','output'):
         parser.add_argument('--'+key.replace('_','-'),required=True)
+    parser.add_argument('--continuation-path')
+    parser.add_argument('--continuation-sha256')
     args=parser.parse_args()
     result=qualify(args.registration,args.registration_sha256,args.acquisition,args.acquisition_sha256,args.output)
     print(json.dumps(dict(status=result['status'],qualification_issued=result['qualification_issued'])))
