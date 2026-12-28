@@ -14,6 +14,7 @@ from behavior.response_hypotheses import ResponseHistory,forecast_all_modes
 from behavior.lane_change import CoordinatedTiming,change_duration_s,mobil_terms,LaneTraffic
 from response_prediction_contract import config,load_domain
 from behavior.return_support import capture_source as capture_return_source, assess_source as assess_return_source
+from behavior.route_intent import adjacent_preparation_lane
 
 
 class ResponseYieldRuntime:
@@ -37,7 +38,7 @@ class ResponseYieldRuntime:
         self.planner=ExitYieldPlanner(route.lane_cfg,reference_accel_mps2=lon['speed_loop_max_mps2'],reference_jerk_mps3=lon['max_jerk'],max_epoch_gap_s=route.settings.max_unobserved_s)
         self.control_enabled=settings['mode']=='enabled' and route.cfg['yield_behind']
         self.preparation_experiment=None;self.preparation_context=None
-        self.current_observation=None;self.decision_observation=None
+        self.current_observation=None;self.decision_observation=None;self.lane_step=None
         self.last=dict(state='idle',reason='initial',cap_mps=None);self.unsupported_model_lanes=set()
 
     @property
@@ -45,7 +46,7 @@ class ResponseYieldRuntime:
         return self.control_enabled or self.preparation_experiment is not None
 
     def unavailable(self,reason):
-        self.current_observation=self.decision_observation=None;self.preparation_context=None;self.planner.reset()
+        self.current_observation=self.decision_observation=None;self.preparation_context=None;self.lane_step=None;self.planner.reset()
         self.last=dict(state='unavailable',reason=str(reason),cap_mps=None,speed_constraint_only=True,lane_change_authority=False)
         return self.last
 
@@ -70,11 +71,24 @@ class ResponseYieldRuntime:
             actors=tuple(YieldActor(a.id,a.lane,a.station_m,a.speed_mps,base,True) for a,(_,base) in zip(o.actors,self.domain.base_preferences))
             preparation=row.get('preparation') or {};distance=preparation.get('lane_sequence_distance_m')
             decision=getattr(owner,'_lane_change_decision',None);state=getattr(decision,'state','')
-            self.current_observation=YieldObservation(o.time_s,o.own_station_m,o.own_speed_mps,float(free_flow),o.physical_lane,r.required_lane,
+            path=getattr(decision,'path',None)
+            if state=='changing':
+                if path is None:return self.unavailable('active_preparation_path_unavailable')
+                target=path.to_lane;step=(path.from_lane,path.to_lane)
+            else:
+                target=adjacent_preparation_lane(o.physical_lane,r.required_lane,o.lane_count)
+                step=(o.physical_lane,target)
+            if self.lane_step is not None and self.lane_step!=step:
+                # A completed hop gets a fresh gap search in the next lane.
+                # Keep the active hop's pair/cap when the body crosses its divider.
+                self.planner.reset()
+            self.lane_step=step
+            self.current_observation=YieldObservation(o.time_s,o.own_station_m,o.own_speed_mps,float(free_flow),o.physical_lane,target,
                 r.connection.decision_station_m-o.own_station_m,float(distance or 0.),actors,
                 1.+3*math.sqrt(float(owner._camera_lane_snapshot['covariance'][0][0])),requested=bool(row.get('requested')),
                 supported=bool(owner._lane_model.lane_change_permitted),changing=state=='changing',desired_speed_schema=0,
-                finished=bool(r.committed or r.missed or r.aborted or state=='abort'))
+                finished=bool(r.committed or r.missed or r.aborted or state=='abort'
+                    or o.physical_lane==r.required_lane and state!='changing'))
             if self.preparation_experiment is not None:
                 experiment=self.preparation_experiment
                 self.preparation_context=experiment.context(r.coordination_runtime,owner,self.current_observation)
@@ -88,6 +102,7 @@ class ResponseYieldRuntime:
             elif not self.control_enabled:
                 self.last=dict(state='idle',reason='response_model_observation_only',cap_mps=None,speed_constraint_only=True,lane_change_authority=False)
             else:self.last=self.planner.step(self.current_observation,normal_target)
+            self.last.update(exit_goal_lane=r.required_lane,preparation_target_lane=target)
             return self.last
         except (ValueError,KeyError,TypeError,IndexError) as error:return self.unavailable(error)
 
@@ -270,7 +285,7 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             if state=='changing' and path is not None:
                 target=path.to_lane;side=1 if path.to_lane>path.from_lane else -1
             elif physical!=r.required_lane:
-                target=physical+(1 if r.required_lane>physical else -1);side=1 if target>physical else -1
+                target=adjacent_preparation_lane(physical,r.required_lane,count);side=1 if target>physical else -1
         return dict(schema='lane_indication_request_v1',target_lane=int(target),side=side,lane_count=count)
 
     def planner_traffic(self,raw):
@@ -293,6 +308,14 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         allowed=('gtLaneLeaderGapM','gtLaneLeaderSpeedMps','gtLaneFollowerGapM','gtLaneFollowerSpeedMps')
         kinematics={k:raw.get(k) for k in allowed}
         return LaneTraffic.from_gt_lane_table(kinematics,range_offset_m=self.route.config['acc']['radar_range_offset_m'])
+
+    def departure_target(self,observation):
+        return adjacent_preparation_lane(observation.physical_lane,self.route.required_lane,observation.lane_count)
+
+    def navigation_allows_staging(self):
+        row=self.route.last_intent
+        return (row.get('state')=='approach' or row.get('state')=='prepare_exit'
+            and row.get('reason')=='within_derived_preparation_distance')
 
     def admission(self,owner,observation,gov,raw,reference,frame_values,road_permitted,
                   *,first_control=None,actual_command=None,current_source=None,deadline_wall_s=None):
@@ -325,10 +348,20 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             return result
         if self.qualification is None:return blocked
         self.assessment['reason']='outside_supported_response_admission'
+        try:target=self.departure_target(o)
+        except ValueError:return blocked
         if (not road_permitted or not r.last_intent.get('requested') or not r.last_intent.get('source_available')
             or r.committed or r.missed or r.aborted or o.current_target!=o.physical_lane
-            or abs(r.required_lane-o.physical_lane)!=1 or o.speed_mps<r.lane_cfg.min_speed_ratio*o.free_flow_speed_mps
-            or not mobil_terms(r.lane_cfg,o.speed_mps,o.free_flow_speed_mps,o.physical_lane,r.required_lane,o.traffic).safe):return blocked
+            or abs(target-o.physical_lane)!=1 or o.speed_mps<r.lane_cfg.min_speed_ratio*o.free_flow_speed_mps
+            or not mobil_terms(r.lane_cfg,o.speed_mps,o.free_flow_speed_mps,o.physical_lane,target,o.traffic).safe):return blocked
+        changes=abs(r.required_lane-o.physical_lane)
+        if changes>1:
+            budget=r.last_intent.get('preparation') or {};distance=budget.get('lane_sequence_distance_m')
+            if (not self.navigation_allows_staging()
+                    or type(budget.get('required_changes')) is not int or budget['required_changes']!=changes
+                    or type(distance) not in (int,float) or not math.isfinite(distance) or distance<=0
+                    or r.connection.decision_station_m-o.station_m<distance):
+                self.assessment['reason']='remaining_exit_sequence_not_feasible';return blocked
         if max(float(getattr(owner,'_track_ego_initial_speed_mps',0.) or 0.),float(raw.get('egoInitialSpeedMps',0.) or 0.))>0:
             self.assessment['reason']='cold_rolling_camera_initialization_not_qualified';return blocked
         try:
@@ -344,9 +377,9 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             duration,_=change_duration_s(r.lane_cfg,o.lane_width_m,design,o.kappa_horizon)
             if not math.isfinite(duration) or duration>r.lane_cfg.max_duration_s:raise ValueError('Production path budget unavailable')
             path=LaneChangePath.minimum_jerk(o.station_m,lane_center_offset(o.physical_lane,o.lane_count,o.lane_width_m),
-                lane_center_offset(r.required_lane,o.lane_count,o.lane_width_m),duration*design,o.physical_lane,r.required_lane,
+                lane_center_offset(target,o.lane_count,o.lane_width_m),duration*design,o.physical_lane,target,
                 design_speed_mps=design,t0=o.t)
-            job['input']=replace(job['input'],path=path,target_lane=r.required_lane)
+            job['input']=replace(job['input'],path=path,target_lane=target)
             if not self.qualification.supports(job['input']):raise ValueError('Outside qualified speed domain')
             covariance=owner._camera_lane_snapshot['covariance']
             envelope=self.qualification.envelope(3*math.sqrt(float(covariance[0][0])))
@@ -366,9 +399,10 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
                 source_unity_frame_count=raw['unityFrameCount'],source_recording_frame=job['source_recording_frame'],
                 lateral_bound_m=lateral,assessment_wall_ms=1000*(time.monotonic()-started),
                 confirmation_basis='current_measured_gap_then_fresh_trajectory',retained_modes=['open','hold','close'])
-            prepared=replace(blocked,permitted=True,mandatory_target_lane=r.required_lane)
+            self.assessment.update(exit_goal_lane=r.required_lane,preparation_target_lane=target)
+            prepared=replace(blocked,permitted=True,mandatory_target_lane=target)
             if not passed:return prepared
-            timing=CoordinatedTiming(o.t,o.station_m,o.speed_mps,o.free_flow_speed_mps,o.physical_lane,r.required_lane,
+            timing=CoordinatedTiming(o.t,o.station_m,o.speed_mps,o.free_flow_speed_mps,o.physical_lane,target,
                 o.lane_count,o.lane_width_m,path.length_m,result['target_lane_time_s'],self.qualification.receipt_sha256)
             r.last_intent.update(state='prepare_exit',reason='qualified_response_union_candidate')
             return replace(prepared,coordinated_timing=timing)

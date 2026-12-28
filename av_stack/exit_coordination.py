@@ -648,17 +648,23 @@ class StagedAdmission:
 
     @staticmethod
     def eligible(owner, route, observation, road_permitted):
-        return bool(getattr(owner, '_admission_cycle_token', None) is not None
+        if not (getattr(owner, '_admission_cycle_token', None) is not None
             and road_permitted and observation.physical_lane == observation.current_target
             and getattr(owner, '_lane_change_path', None) is None
             and getattr(owner, '_gt_control_override', None) is None
             and not getattr(getattr(owner, '_steering_injection', None), 'enabled', False)
             and observation.regime_is_lmpc
-            and observation.speed_mps >= route.lane_cfg.min_speed_ratio * observation.free_flow_speed_mps
-            and abs(route.required_lane - observation.physical_lane) == 1
+            and observation.speed_mps >= route.lane_cfg.min_speed_ratio * observation.free_flow_speed_mps):return False
+        runtime=getattr(route,'coordination_runtime',None)
+        choose=getattr(runtime,'departure_target',None)
+        try:target=choose(observation) if choose is not None else route.required_lane
+        except ValueError:return False
+        requested=getattr(runtime,'navigation_allows_staging',None)
+        navigation_ready=requested() if requested is not None else route.last_intent.get('state')=='approach'
+        return bool(abs(target - observation.physical_lane) == 1
             and mobil_terms(route.lane_cfg, observation.speed_mps, observation.free_flow_speed_mps,
-                            observation.physical_lane, route.required_lane, observation.traffic).safe
-            and route.last_intent.get('state') == 'approach'
+                            observation.physical_lane, target, observation.traffic).safe
+            and navigation_ready
             and route.last_intent.get('requested') and route.last_intent.get('source_available')
             and not (route.committed or route.missed or route.aborted)
             and getattr(owner, '_camera_lane_snapshot', {}).get('local_candidate_eligible'))

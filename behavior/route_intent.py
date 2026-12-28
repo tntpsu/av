@@ -54,6 +54,17 @@ class RouteObservation:
     execution_state: str | None = None
 
 
+def adjacent_preparation_lane(current_lane, exit_lane, lane_count):
+    """The next lane toward the route goal; never request a skipped lane."""
+    if (type(lane_count) is not int or lane_count < 1
+            or any(type(lane) is not int or not 0 <= lane < lane_count
+                   for lane in (current_lane, exit_lane))):
+        raise ValueError("Exit preparation requires known lanes in the current topology")
+    if current_lane == exit_lane:
+        return current_lane
+    return current_lane + (1 if exit_lane > current_lane else -1)
+
+
 def preparation_budget(observation, section, sequence, cfg):
     speed = max(observation.speed_mps, observation.design_speed_mps, .5)
     distance = 0.0

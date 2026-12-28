@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-27 — console-property snapshot candidate. Previous: 2026-12-27 — display-on runtime candidate.
+**Last updated:** 2026-12-27 — C32 sequential exit behavior candidate. Previous: 2026-12-27 — console-property snapshot candidate.
+
+**C32 behavior candidate (2026-12-27):** Implemented coordinated lane-by-lane exit preparation: shared adjacent target for yield/signal/admission/path, preserved final exit goal, active-hop ownership, fresh gap search after completion, and staging inside the derived navigation window. Forbidden navigation waits and all qualification/source/three-mode/body/braking/confirmation/dwell gates remain. Final focused62pass includes35new tests; prior affected146/staging87pass.211native inputs exactly match315-pass evidence. Full current Mac/CI and new source-bound driving are pending; no physical multi-lane exit or old584qualification credit. The user's development-first instruction holds the zero-start older capture worker. [Evidence](../../data/reports/o4_sequential_exit_preparation_c32_2026_12_27/README.md).
 
 **Current console-property candidate (2026-12-27):** The user-authorized Jump-present stationary preflight remains NOT_MET at31.58584Hz, with sampled native support/fresh camera PASS and an actual60Hz display. The new host monitor's whole-Root copy costs7.8245ms median. An isolated candidate now reads only the two console properties twice, rejects mixed snapshots and preserves all typed lock/login/freshness/authority rules.315native checks pass, including19fault/parity cases; a component probe reduces8.9805ms whole-Root mean to0.2962ms for complete Capture. Full Mac/CI, new private player, actual connected pacing and fresh driving remain pending. No guard removal or B05 credit. [Evidence](../../data/reports/o4_console_property_snapshot_2026_12_27/README.md).
 
