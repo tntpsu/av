@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "qualification": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-decision-target-c11-20261215/artifacts/holdout-traffic-exit-c11/independent-qualification/qualification.json",
+  "cells": [
+    {
+      "id": "awake_yield_behind",
+      "status": "PASS",
+      "scored_future_points": 5014,
+      "envelope_violations": 0
+    },
+    {
+      "id": "awake_available_gap",
+      "status": "PASS",
+      "scored_future_points": 6439,
+      "envelope_violations": 0
+    },
+    {
+      "id": "awake_braking_follow",
+      "status": "PASS",
+      "scored_future_points": 5343,
+      "envelope_violations": 0
+    },
+    {
+      "id": "asleep_yield_behind",
+      "status": "PASS",
+      "scored_future_points": 4877,
+      "envelope_violations": 0
+    },
+    {
+      "id": "asleep_available_gap",
+      "status": "PASS",
+      "scored_future_points": 6450,
+      "envelope_violations": 0
+    },
+    {
+      "id": "asleep_braking_follow",
+      "status": "PASS",
+      "scored_future_points": 5366,
+      "envelope_violations": 0
+    }
+  ],
+  "total_scored_future_points": 33489,
+  "scope": "Six whole drives; future observations within drives correlated. Model checks, not full release."
+}

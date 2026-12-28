@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "requested_commit": "cf8128de34c6140c61443024e66a915abb181eb9",
+  "full_python": {
+    "passed": 7590,
+    "skipped": 16,
+    "xfail": 8,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c4-20261213/full-python.log"
+  },
+  "isolated_timing": {
+    "passed": 4,
+    "existing_xpass": 1,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c4-20261213/isolated-timing.log"
+  },
+  "scoring_comfort_passed": 66,
+  "affected_passed": 145,
+  "new_worker_admission_tests": 30,
+  "native": {
+    "reused_passes": 49,
+    "all_129_dependencies_equal": true,
+    "audit": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c4-20261213/artifacts/native-source-reuse-audit.json"
+  },
+  "source_parity": {
+    "snapshots": 30,
+    "status": "PASS",
+    "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c4-20261213/production-worker-replay.json"
+  },
+  "storage_guards_passed": 5,
+  "native_tree": "19543f5e0c117578554727f006907887b2fcc999"
+}

@@ -21,6 +21,7 @@ public sealed class ConnectedRoadRuntime : MonoBehaviour
     private readonly Dictionary<string,TrackConfig> configs = new Dictionary<string,TrackConfig>();
     public string CurrentRoadId { get; private set; }
     public string TrackSha256 => manifest.track_sha256;
+    public string SurfaceSha256 => manifest.surface_sha256;
     public bool IsRootReportingChart => CurrentRoadId==geometry.RootRoadId;
     public int ReportingActorLane(int declaredRootLane,float lateralOffset,float halfWidth,float halfLength,float headingDeltaDeg) {
         // Root actor ordinals keep their established meaning. On a branch the

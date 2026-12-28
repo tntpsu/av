@@ -1,0 +1,36 @@
+"""Present actual final-candidate traffic; no synthetic or new qualifying frames."""
+from pathlib import Path
+import hashlib,json,sys
+D=Path(__file__).resolve().parent
+C=D/'repo'
+sys.path.insert(0,str(C))
+from tools.drive_video import Clip,export_video
+
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+base=D/'artifacts/round5-available-slots'
+specs=[
+ ('awake_moderate_exit',12,36,'Moderate: 12 reactive cars | 130 m insertion slots'),
+ ('awake_moderate_exit',53,65,'Moderate: follow the physical exit | simulator traffic'),
+ ('awake_heavy_blocked_exit',20,40,'Heavy: 24 reactive cars | tight exit lane - stay on highway'),
+ ('awake_heavy_exit',38,55,'Heavy: 24 reactive cars | 140 m exit-lane slot'),
+ ('awake_heavy_exit',66,82,'Heavy: follow the physical exit | fixed-lane reactive cars'),
+]
+clips=[];sources=[]
+for name,start,end,label in specs:
+ report=json.loads((base/name/'assessment/report.json').read_text())
+ receipt=json.loads((base/name/'receipt.json').read_text())
+ record=Path(receipt['recordings'][0]['path'])
+ assert report['status']=='PASS' and sha(record)==report['recording_sha256']
+ clips.append(Clip(record,start,end,label))
+ sources.append({'case':name,'recording':str(record),'sha256':sha(record),'start_s':start,'end_s':end,'density':report['density']})
+out=D/'media/two-traffic-levels-v2.mp4'
+out.parent.mkdir(exist_ok=True)
+last=[-1]
+def progress(v):
+ n=int(v*10)
+ if n!=last[0]:print('VIDEO',n*10,'%',flush=True);last[0]=n
+result=export_video(clips,out,view='split',labels=True,fps=30,progress=progress)
+proof={'purpose':'Actual recorded simulated traffic presentation; no new qualification credit','sources':sources,'video_sha256':sha(out),'exporter_sha256':sha(C/'tools/drive_video.py'),'result':result,'limits':'Positive exits use explicitly constructed large gaps; fixed-lane IDM and simulator rear/side assistance; no cut-in/tight-gap/real-road qualification.'}
+(out.parent/'two-traffic-levels-v2-proof.json').write_text(json.dumps(proof,indent=2)+'\n')
+print('VIDEO_COMPLETE',out,result,flush=True)

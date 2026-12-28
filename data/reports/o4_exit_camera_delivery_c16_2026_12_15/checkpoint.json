@@ -1,0 +1,69 @@
+{
+  "status": "LOCAL_CHECKPOINT_NATIVE_PENDING",
+  "affected_python_passes": 135,
+  "recorder_passes": 29,
+  "new_shutdown_regressions": 2,
+  "old_source_shutdown_failures": 2,
+  "fresh_native_editmode_passes": 51,
+  "new_native_cases": 2,
+  "bit_exact_projection_cases": 3600,
+  "synthetic_component_median_reduction_percent": 8.4383968654,
+  "synthetic_component_only": true,
+  "broader_checks": "IN_PROGRESS",
+  "hosted_ci": "PENDING",
+  "fresh_six_model_checks": "UNRUN",
+  "enabled_safety_cases": "UNRUN",
+  "prior_c15_status": "NOT_MET_RETAINED",
+  "full_B05_qualification": "PENDING",
+  "source_sha256": {
+    "data/recorder.py": "d0b0efe1400bc4ae498f5911a79d9470d722645fbf6ba928928fea4ff058f6c1",
+    "perception/lane_geometry.py": "3386e9756b2d838e6f6481181f6790d4634eb79c63782c32d75802026340fed5",
+    "tests/test_recorder_shutdown.py": "abfb7177900a136bc80e8f259da1d561ac82bd7004559f6a530fe3391bdc0dad",
+    "unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs": "71a8ba005749d1d3d6845836cdee384ea666db562d50cae1c5f68b50af30df64",
+    "unity/AVSimulation/Assets/Editor/Tests/ControlCommandTraceTests.cs": "c92b1df786ae136a250a66e0c9f654fc4a2c250b1f11051f0b44be69705fd780"
+  },
+  "logs": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/shutdown-before.log",
+      "original_sha256": "17b2c09ed17f1b470ba8621bc650c508cd930e9ff20410911d8e403bfdafc7e5",
+      "published": "shutdown-before.log",
+      "published_sha256": "17b2c09ed17f1b470ba8621bc650c508cd930e9ff20410911d8e403bfdafc7e5",
+      "transformation": "ANSI and trailing whitespace only"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/recorder-affected-r1.log",
+      "original_sha256": "f61322bd31b8604e8d6afa49df89bfaa1435c659f7d296935c569ae525fd4e6b",
+      "published": "recorder-affected-r1.log",
+      "published_sha256": "f61322bd31b8604e8d6afa49df89bfaa1435c659f7d296935c569ae525fd4e6b",
+      "transformation": "ANSI and trailing whitespace only"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/all-affected-final.log",
+      "original_sha256": "46e01a91d47fd97790750fe6f3c02cf2e78aad87e6c7a8da32abaef98aef87a0",
+      "published": "all-affected-final.log",
+      "published_sha256": "46e01a91d47fd97790750fe6f3c02cf2e78aad87e6c7a8da32abaef98aef87a0",
+      "transformation": "ANSI and trailing whitespace only"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/native-editmode-r1-console.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "native-editmode-r1-console.log",
+      "published_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "transformation": "ANSI and trailing whitespace only"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/native-player-build-r1.log",
+      "original_sha256": "3b2a14810e9429af0b48b6bc802343e48e2fbd4ac65694cf97c9cada29e7a1b9",
+      "published": "native-player-build-r1.log",
+      "published_sha256": "66af50df395c4ba5b5310aaac9649b5f08420ed4d3beea7c83c671c8d2f7472a",
+      "transformation": "ANSI and trailing whitespace only"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c16-20261215/projection-benchmark-r2.log",
+      "original_sha256": "4e4877f865fc86263e9457978c2ca0a62f0f5eeb2270c3aed5751c9238a1353b",
+      "published": "projection-benchmark-r2.log",
+      "published_sha256": "4e4877f865fc86263e9457978c2ca0a62f0f5eeb2270c3aed5751c9238a1353b",
+      "transformation": "ANSI and trailing whitespace only"
+    }
+  ]
+}

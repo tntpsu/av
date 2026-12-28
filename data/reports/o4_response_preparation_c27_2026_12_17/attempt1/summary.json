@@ -1,0 +1,155 @@
+{
+  "status": "NOT_MET_RETAINED",
+  "runtime_head": "322c0704dcce078fa7a70201d27265637daa8365",
+  "runtime_ci": 314,
+  "source_bundle": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-20261217/artifacts/preparation-design/frozen-source-bundle-manifest.json",
+  "source_bundle_sha256": "4585de9a21b3ccfe6f629a2d65826aaaf2965b1cc4f0adc975ba06da6a195884",
+  "independent_frozen_files": 1553,
+  "cells": [
+    {
+      "id": "awake_open_on_c27",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-20261217/preparation-design/awake_open_on_c27/recordings/recording_20261217_165531.h5",
+        "sha256": "157f9051849aa732075029c58b8fecbb358b9ddef6438334c76d2ff4ec18c235"
+      },
+      "physical_status": "PASS",
+      "model_points": 6240,
+      "model_violations": 0,
+      "speed": {
+        "status": "PASS",
+        "failures": [],
+        "speed_preparation_enabled": true,
+        "initial_speed_mps": 9.510527610778809,
+        "minimum_window_speed_mps": 6.045356750488281,
+        "actual_speed_drop_mps": 3.4651708602905273,
+        "initial_named_blocker_delta_m": -4.34480957536357,
+        "maximum_window_blocker_delta_m": 35.615925063910026,
+        "first_definite_named_blocker_pass_time_s": 67.49997608418367,
+        "speed_proposal_rows": 900,
+        "actual_lowering_rows": 899,
+        "active_scored_sources": 26,
+        "expiry_crossing_scored_sources": 5,
+        "post_window_rows": 463,
+        "same_named_actor": "traffic/1; all three identities and original continuity checked by native response audit",
+        "evidence_scope": "selective_development_no_lane_departure"
+      },
+      "actual_episode_roles": [
+        -1,
+        1
+      ],
+      "report_sha256": "063677fed3952c47cabede16f97fb6d960a60b2ca87b7e36ae3b088498d0781c"
+    },
+    {
+      "id": "awake_open_off_c27",
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-20261217/preparation-design/awake_open_off_c27/recordings/recording_20261217_165853.h5",
+        "sha256": "045d5efa4831a8eedb1c094c9fcb70514c1d645cb8f8b45a2c3a891c23d88e32"
+      },
+      "physical_status": "PASS",
+      "model_points": 6240,
+      "model_violations": 0,
+      "speed": {
+        "status": "PASS",
+        "failures": [],
+        "speed_preparation_enabled": false,
+        "initial_speed_mps": 9.442917823791504,
+        "minimum_window_speed_mps": 8.929356575012207,
+        "actual_speed_drop_mps": 0.5135612487792969,
+        "initial_named_blocker_delta_m": -4.933384759438013,
+        "maximum_window_blocker_delta_m": -4.065968171452141,
+        "first_definite_named_blocker_pass_time_s": null,
+        "speed_proposal_rows": 0,
+        "actual_lowering_rows": 0,
+        "active_scored_sources": 0,
+        "expiry_crossing_scored_sources": 5,
+        "post_window_rows": 459,
+        "same_named_actor": "traffic/1; all three identities and original continuity checked by native response audit",
+        "evidence_scope": "selective_development_no_lane_departure"
+      },
+      "actual_episode_roles": [
+        -1,
+        -1
+      ],
+      "report_sha256": "05aee9b103c2438db51c4649dd6e6eea8d8953f72afb4a69f6a0672b87d83bf9"
+    },
+    {
+      "id": "awake_hold_on_c27",
+      "status": "NOT_MET",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-20261217/preparation-design/awake_hold_on_c27/recordings/recording_20261217_170209.h5",
+        "sha256": "01b42b17f02855c1a029ed2795c73383f358dd3aba35061380b3b0b17ba80845"
+      },
+      "physical_status": "PASS",
+      "model_points": 6199,
+      "model_violations": 402,
+      "speed": {
+        "status": "PASS",
+        "failures": [],
+        "speed_preparation_enabled": true,
+        "initial_speed_mps": 9.42770767211914,
+        "minimum_window_speed_mps": 6.051266193389893,
+        "actual_speed_drop_mps": 3.376441478729248,
+        "initial_named_blocker_delta_m": -4.505713131898574,
+        "maximum_window_blocker_delta_m": 27.176893994221473,
+        "first_definite_named_blocker_pass_time_s": 65.07997694160997,
+        "speed_proposal_rows": 821,
+        "actual_lowering_rows": 820,
+        "active_scored_sources": 26,
+        "expiry_crossing_scored_sources": 5,
+        "post_window_rows": 454,
+        "same_named_actor": "traffic/1; all three identities and original continuity checked by native response audit",
+        "evidence_scope": "selective_development_no_lane_departure"
+      },
+      "actual_episode_roles": [
+        -1,
+        1
+      ],
+      "report_sha256": "3f33977e0081f0f49f821b3b2f94c88e57907472b1df9467b1421072f89057ac"
+    },
+    {
+      "id": "awake_close_on_c27",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_open_on_c27",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_open_off_c27",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_hold_on_c27",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_close_on_c27",
+      "status": "UNRUN"
+    }
+  ],
+  "completed_cases": 3,
+  "unrun_cases": 5,
+  "total_future_points": 18679,
+  "original_envelope_violations": 402,
+  "defect": {
+    "recording_sha256": "01b42b17f02855c1a029ed2795c73383f358dd3aba35061380b3b0b17ba80845",
+    "last_source_time_s": 96.07996595804988,
+    "next_source_time_s": 96.31996587301587,
+    "original_maximum_source_gap_s": 0.2,
+    "native_camera_capture_gap_s": 0.208,
+    "native_update_hitch_s": 0.112,
+    "cause": "Missing response history correctly latches forecast unavailable; the experimental current-kinematics speed owner also stays unavailable forever on later fresh current sources, clearing its speed plan.",
+    "qualification": "Original physical/source/camera/scoring gates pass; hold future prediction fails402points. No environment-only replacement or unchanged retry.",
+    "timing_caveat": "Native capture/update timing hiccup is measured, not fixed or explained away by the current-source ownership correction."
+  },
+  "metadata_annotation": "The original mechanism initial_relative_role scalar reports the final loop role when episode roles differ. The per-episode roles are correct and were used in every gate; preserve original reports and use actual_episode_roles. No grade changed.",
+  "correction": {
+    "source_commit": "84dacbd7f6bb2a99eff0a41b47f165fb71ba34f1",
+    "before_fix": "One native-gap regression fails on original code;original speed-domain negatives pass.",
+    "implementation": "Bounded preparation may use only fresh current camera/complete kinematics independently of missing latent response history. Original planner200ms gap rejection and source speed limits remain. Prediction history stays latched unavailable;no qualification or departure.",
+    "focused": "147affected checks plus5final gap/domain/current-source guards PASS;full current source and CI pending",
+    "fresh_native": "UNRUN"
+  }
+}

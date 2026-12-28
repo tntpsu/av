@@ -194,7 +194,12 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         clock = _pose_clock().pose_clock(f, n)
         connected_errors=connected_widths=None;chart_changes=set()
         from tools.exit_execution import active_config,independent_target_errors,verified_coordinate_changes
-        if active_config(f) is not None and scored:
+        route_configuration=active_config(f)
+        purpose_report=None
+        if ((route_configuration or {}).get('response_prediction') or {}).get('return_experiment_path'):
+            from tools.physical_returns import analyze_returns
+            purpose_report=analyze_returns(f)
+        if route_configuration is not None and scored:
             connected_errors,connected_widths=independent_target_errors(f,n)
             chart_changes=verified_coordinate_changes(f)
     if any(a is None for a in (t, v, sel_idx, ego_idx, sel_off, ct_sel)) or (scored and tgt is None):
@@ -223,8 +228,13 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     abort_returns: List[Dict] = []; return_windows: List[tuple] = []; last_justified_abort = None          # Phase 4 (2026-11-14)
     T_MAX = float(reg.LANE_CHANGE_T_MAX_S); HOLD = float(reg.LANE_CHANGE_HOLD_S)
     censor_run_end = str(getattr(reg, "LANE_CHANGE_RUN_END_CENSORING", "failed")) == "incomplete"
+    purpose_returns={v['revert_frame']:v for v in (purpose_report or {}).get('accepted',[])
+        if purpose_report.get('status')=='PASS' and v.get('physical_return_verified') is True}
+    consumed_purpose_returns=set()
     idx_changes = [i for i in np.where(np.diff(target) != 0)[0] + 1 if i not in chart_changes]
     for i in idx_changes:
+        if i in consumed_purpose_returns:
+            continue  # the independently verified return is the same maneuver
         if not eligible[i]:
             continue
         prev_lane = int(target[i - 1]); new_lane = int(target[i])
@@ -258,6 +268,14 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
             j_end = n - 1
         if j_end is None:
             j_end = min(n - 1, int(np.searchsorted(t, t_start + T_MAX)))
+        if outcome=="aborted" and j_end in purpose_returns:
+            proof=purpose_returns[j_end]
+            if (proof['return_path']['from_lane']==new_lane and proof['return_path']['to_lane']==prev_lane
+                    and proof['settled_frame']<n):
+                consumed_purpose_returns.add(j_end)
+                outcome="cancelled_verified"
+                t_done=float(proof['completion_s'])
+                j_end=proof['settled_frame']
         justified = False
         if outcome == "aborted" and str(getattr(reg, "LANE_CHANGE_ABORT_SCORING", "legacy")) == "justified_unpenalised" and reason is not None:
             # Phase 4 (2026-11-14): the planner aborted because its safety term failed mid-change (an accelerating follower / a braking leader) —
@@ -288,6 +306,11 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET, LANE_CHANGE_ABORT_WINDOW_SCORING "safety"): once a justified abort has reverted the target to the
     # ORIGIN lane, the body must stay in it — the crossing test runs inside that part of the window (and the return window) against the origin lane
     abort_safety = np.zeros(n, dtype=bool)
+    purpose_safety = np.zeros(n,dtype=bool)
+    for c,(a,b) in zip(changes,windows):
+        if c['outcome']=='cancelled_verified':
+            proof=next(v for v in purpose_returns.values() if a<=v['revert_frame']<=b)
+            purpose_safety[proof['revert_frame']:b+1]=True
     abort_window_safety = str(getattr(reg, "LANE_CHANGE_ABORT_WINDOW_SCORING", "comfort")) == "safety"
     if abort_window_safety:
         for c, (a, b) in zip(changes, windows):
@@ -295,7 +318,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
                 abort_safety[a:b + 1] |= (target[a:b + 1] == int(c["from"]))
         for (a, b) in return_windows:
             abort_safety[a:b + 1] = True
-    out = eligible & ~in_target & (~in_window | abort_safety)
+    out = eligible & ~in_target & (~in_window | abort_safety | purpose_safety)
     stable = np.ones(n, dtype=bool); stable[1:] = target[1:] == target[:-1]
     out &= stable
     # a crossing is a departure FROM the target lane: the car must have been in the target lane since the last target change
@@ -341,7 +364,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     _tit_mask = eligible.copy()
     if str(getattr(reg, "LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE", "legacy")) == "successful_changes":
         for c, (a, b) in zip(changes, windows):
-            if c["outcome"] in ("success", "aborted_justified", "incomplete"):
+            if c["outcome"] in ("success", "aborted_justified", "incomplete", "cancelled_verified"):
                 _tit_mask[a:b + 1] = False
         for (a, b) in return_windows:                                       # the returns of justified aborts
             _tit_mask[a:b + 1] = False
@@ -351,6 +374,8 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         "in_band_m": float(np.nanmin(in_band)) if np.ndim(in_band) else in_band, "n_eligible": n_el, "eligible_pct": 100.0 * n_el / n,
         "time_in_target_lane_frac": tit, "ct_target_abs_p95_m": float(np.percentile(np.abs(ct_target[eligible]), 95)),
         "lane_changes": changes, "n_changes": len(changes),
+        **({"n_cancelled_verified":sum(c['outcome']=='cancelled_verified' for c in changes),
+            "purpose_cancellation_physical":purpose_report} if purpose_report is not None else {}),
         "n_success": sum(c["outcome"] == "success" for c in changes),
         "n_aborted_justified": sum(c["outcome"] == "aborted_justified" for c in changes), "abort_returns": abort_returns,
         "n_failed": sum(c["outcome"] in ("failed", "superseded") for c in changes),
@@ -389,7 +414,8 @@ def score_lane_compliance(s: Optional[Dict]) -> Optional[Dict]:
          "observed": f"{tit_pct:.1f}% ({s['n_eligible']} eligible frames; |ct| p95 {s['ct_target_abs_p95_m']:.2f} m)"},
         {"name": "Lane changes failed / aborted", "value": pen_chg, "limit": "0",
          "observed": f"{s['n_success']} success / {s['n_failed']} failed / {s['n_aborted']} aborted of {s['n_changes']}" + (f" (+ {s['n_aborted_justified']} justified abort(s), unpenalised)" if s.get("n_aborted_justified") else "")
-                     + (f" (+ {s['n_incomplete']} incomplete at the run end, unscored)" if s.get("n_incomplete") else "")},
+                     + (f" (+ {s['n_incomplete']} incomplete at the run end, unscored)" if s.get("n_incomplete") else "")
+                     + (f" (+ {s['n_cancelled_verified']} physically verified purpose cancellation(s), ordinary comfort)" if s.get("n_cancelled_verified") else "")},
         {"name": "Lateral accel P95 during lane changes", "value": pen_acc, "limit": f"<={reg.LANE_CHANGE_LATERAL_ACCEL_P95_MAX:.1f} m/s² (10 Hz grid)",
          "observed": (f"{acc:.2f} m/s² (jerk {jerk:.1f} m/s³ report-only — needs an IMU-grade lateral signal, Phase 1)" if np.isfinite(acc) else "n/a (no manoeuvre)")},
         {"name": "Unintended lane crossings", "value": pen_cross, "limit": "0", "observed": f"{s['n_unintended_crossings']}"},
@@ -414,7 +440,8 @@ def format_summary(s: Optional[Dict]) -> str:
     return (f"   Lane Compliance [{tag}]: target = {s['target_source']}; in target lane {100 * s['time_in_target_lane_frac']:.1f}% of "
             f"{s['n_eligible']} eligible frames (|ct| p95 {s['ct_target_abs_p95_m']:.2f} m, lane width {s['lane_width_m']:.2f}, "
             f"{s['lane_count']} lanes) · changes {s['n_changes']} ({s['n_success']} ok / {s['n_failed']} failed / {s['n_aborted']} aborted"
-            f"{' / %d incomplete at the run end' % s['n_incomplete'] if s.get('n_incomplete') else ''}) · "
+            f"{' / %d incomplete at the run end' % s['n_incomplete'] if s.get('n_incomplete') else ''}"
+            f"{' / %d verified purpose cancellation(s), ordinary comfort' % s['n_cancelled_verified'] if s.get('n_cancelled_verified') else ''}) · "
             f"unintended crossings {s['n_unintended_crossings']} · lateral accel P95 during changes "
             f"{'%.2f m/s²' % acc if np.isfinite(acc) else 'n/a'} (jerk {'%.1f m/s³' % jerk if np.isfinite(jerk) else 'n/a'}, report-only; "
             f"pose clock {s.get('lateral_rate_clock', 'render_stamp')}) · "

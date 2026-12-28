@@ -1,0 +1,3170 @@
+{
+  "purpose": "DIAGNOSIS_ONLY_ORIGINAL_ACQUISITION_REMAINS_FAILED",
+  "model_qualification_issued": false,
+  "physical_returns": {
+    "status": "PASS",
+    "accepted": [],
+    "declined": [],
+    "failures": [],
+    "physical_return_verified": false,
+    "model_qualified": false,
+    "comfort_policy": "ordinary planned maneuver; no evasive waiver"
+  },
+  "lane_change_reason_counts": {
+    "": 5,
+    "not_permitted": 4823
+  },
+  "activation": {
+    "schema": "response_earliest_activation_assessment_v1",
+    "status": "NOT_MET",
+    "failures": [
+      "invalid_native_applied_indication:Rejected command cannot create intention"
+    ],
+    "first_application": {
+      "schema": "response_activation_assessment_v1",
+      "status": "NOT_MET",
+      "failures": [
+        "invalid_native_applied_indication:Rejected command cannot create intention"
+      ],
+      "manifest_sha256": "41969453cdad44ad40b3fc71c4a0d5517ce3d1555839f5d286c8eb3287478533",
+      "initial_relative_role": -1,
+      "receipt": {
+        "schema": "response_activation_receipt_v1",
+        "manifest_sha256": "41969453cdad44ad40b3fc71c4a0d5517ce3d1555839f5d286c8eb3287478533",
+        "first_applied_event": {
+          "event_seq": 1,
+          "physics_time_s": 76.31997295918367,
+          "unity_frame_count": 2818,
+          "target_lane": 2,
+          "side": 1,
+          "accepted": true,
+          "trace_session": "54e2d34b3e02404e90d5c13d5973b10d",
+          "reason": "accepted_command",
+          "trace_seq": 2122,
+          "feedback_deadline_physics_s": 76.31997303004535
+        }
+      },
+      "source_sha256": "5918739f3525b81d71e63bf74b888a5b21de1c616b4b9e9a519dca9a8b70a5cf",
+      "source": {
+        "schema": "response_activation_source_v1",
+        "manifest_sha256": "41969453cdad44ad40b3fc71c4a0d5517ce3d1555839f5d286c8eb3287478533",
+        "departure_manifest_sha256": "278afcd2d17ea865a603d347039260c7882b23ae9aeee9c1c2a697e4723098a8",
+        "time_s": 76.21997299461451,
+        "unity_frame_count": 2814,
+        "feedback_deadline_physics_s": 76.31997303004535,
+        "responder_id": "traffic/20",
+        "initial_relative_role": -1,
+        "relative_station_interval_m": [
+          -4.74802818078019,
+          -0.19402725518548422
+        ],
+        "observation": {
+          "time_s": 76.21997299461451,
+          "unity_frame": 2814,
+          "fixed_dt_s": 0.019999992102384567,
+          "own_station_m": 1842.3492484233043,
+          "own_speed_mps": 12.018681526184082,
+          "physical_lane": 1,
+          "lane_count": 3,
+          "actors": [
+            {
+              "id": "traffic/0",
+              "lane": 0,
+              "station_m": 2970.02587890625,
+              "speed_mps": 8.991019248962402
+            },
+            {
+              "id": "traffic/1",
+              "lane": 0,
+              "station_m": 3220.038818359375,
+              "speed_mps": 8.991013526916504
+            },
+            {
+              "id": "traffic/2",
+              "lane": 0,
+              "station_m": 3470.0498046875,
+              "speed_mps": 8.99101734161377
+            },
+            {
+              "id": "traffic/3",
+              "lane": 0,
+              "station_m": 3720.062744140625,
+              "speed_mps": 8.991015434265137
+            },
+            {
+              "id": "traffic/4",
+              "lane": 0,
+              "station_m": 3970.075439453125,
+              "speed_mps": 8.991012573242188
+            },
+            {
+              "id": "traffic/5",
+              "lane": 0,
+              "station_m": 4220.0791015625,
+              "speed_mps": 8.991011619567871
+            },
+            {
+              "id": "traffic/6",
+              "lane": 0,
+              "station_m": 4470.080078125,
+              "speed_mps": 8.991156578063965
+            },
+            {
+              "id": "traffic/7",
+              "lane": 0,
+              "station_m": 4721.0810546875,
+              "speed_mps": 9.0
+            },
+            {
+              "id": "traffic/8",
+              "lane": 1,
+              "station_m": 2970.02587890625,
+              "speed_mps": 8.991019248962402
+            },
+            {
+              "id": "traffic/9",
+              "lane": 1,
+              "station_m": 3220.038818359375,
+              "speed_mps": 8.991013526916504
+            },
+            {
+              "id": "traffic/10",
+              "lane": 1,
+              "station_m": 3470.0498046875,
+              "speed_mps": 8.99101734161377
+            },
+            {
+              "id": "traffic/11",
+              "lane": 1,
+              "station_m": 3720.062744140625,
+              "speed_mps": 8.991015434265137
+            },
+            {
+              "id": "traffic/12",
+              "lane": 1,
+              "station_m": 3970.075439453125,
+              "speed_mps": 8.991012573242188
+            },
+            {
+              "id": "traffic/13",
+              "lane": 1,
+              "station_m": 4220.0791015625,
+              "speed_mps": 8.991011619567871
+            },
+            {
+              "id": "traffic/14",
+              "lane": 1,
+              "station_m": 4470.080078125,
+              "speed_mps": 8.991156578063965
+            },
+            {
+              "id": "traffic/15",
+              "lane": 1,
+              "station_m": 4721.0810546875,
+              "speed_mps": 9.0
+            },
+            {
+              "id": "traffic/16",
+              "lane": 2,
+              "station_m": 2970.02587890625,
+              "speed_mps": 8.991019248962402
+            },
+            {
+              "id": "traffic/17",
+              "lane": 2,
+              "station_m": 3220.038818359375,
+              "speed_mps": 8.991013526916504
+            },
+            {
+              "id": "traffic/18",
+              "lane": 2,
+              "station_m": 3470.0498046875,
+              "speed_mps": 8.991031646728516
+            },
+            {
+              "id": "traffic/19",
+              "lane": 2,
+              "station_m": 3720.062744140625,
+              "speed_mps": 8.99781322479248
+            },
+            {
+              "id": "traffic/20",
+              "lane": 2,
+              "station_m": 1840.001220703125,
+              "speed_mps": 8.999597549438477
+            },
+            {
+              "id": "traffic/21",
+              "lane": 2,
+              "station_m": 4220.0791015625,
+              "speed_mps": 8.991011619567871
+            },
+            {
+              "id": "traffic/22",
+              "lane": 2,
+              "station_m": 4470.080078125,
+              "speed_mps": 8.991156578063965
+            },
+            {
+              "id": "traffic/23",
+              "lane": 2,
+              "station_m": 4721.0810546875,
+              "speed_mps": 9.0
+            }
+          ],
+          "indication": {
+            "time_s": 76.21997299461451,
+            "unity_frame": 2814,
+            "target_lane": -1,
+            "side": 0,
+            "episode_start_s": null,
+            "change_time_s": 0.0,
+            "origin": "accepted_command",
+            "trace_session": "54e2d34b3e02404e90d5c13d5973b10d",
+            "trace_seq": 2119,
+            "feedback_deadline_s": 76.27997304421768,
+            "last_event_seq": 0,
+            "dropped_before_seq": 0,
+            "events": []
+          }
+        },
+        "native_permission": {
+          "schema": "native_departure_permission_v1",
+          "manifest_sha256": "278afcd2d17ea865a603d347039260c7882b23ae9aeee9c1c2a697e4723098a8",
+          "case_id": "c31d20261219_awake_behind_recovery",
+          "native_tree": "8c5058ef8789009b7bf3a6b5957cef1dd42710b9",
+          "reason": "clearance_or_window_or_single_departure_owner",
+          "operating_contract": "source_bound_monitored_physics_not_general_plant_proof",
+          "physics_time_s": 76.21997299461451,
+          "maximum_own_speed_mps": 13.0,
+          "maximum_observed_own_speed_mps": 12.000000953674316,
+          "minimum_clearance_m": -131.17018093007766,
+          "commit_physics_time_s": -1.0,
+          "unity_frame_count": 2814,
+          "native_samples": 3538,
+          "violations": 0,
+          "actor_speed_upper_mps": [
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344,
+            10.540000915527344
+          ],
+          "bounds_valid": true,
+          "new_departure_allowed": false,
+          "committed": false,
+          "completed": false,
+          "commit_trace_session": "",
+          "commit_trace_seq": 0
+        },
+        "source_input": {
+          "unityFrameCount": 2814,
+          "physicsClockJson": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":2814,\"simulation_time_s\":76.23609399801588,\"physics_time_s\":76.21997299461451,\"fixed_delta_time_s\":0.019999992102384568,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "speed": 12.018681526184082,
+          "trafficActorStationM": [
+            2970.02587890625,
+            3220.038818359375,
+            3470.0498046875,
+            3720.062744140625,
+            3970.075439453125,
+            4220.0791015625,
+            4470.080078125,
+            4721.0810546875,
+            2970.02587890625,
+            3220.038818359375,
+            3470.0498046875,
+            3720.062744140625,
+            3970.075439453125,
+            4220.0791015625,
+            4470.080078125,
+            4721.0810546875,
+            2970.02587890625,
+            3220.038818359375,
+            3470.0498046875,
+            3720.062744140625,
+            1840.001220703125,
+            4220.0791015625,
+            4470.080078125,
+            4721.0810546875
+          ],
+          "trafficActorSpeedMps": [
+            8.991019248962402,
+            8.991013526916504,
+            8.99101734161377,
+            8.991015434265137,
+            8.991012573242188,
+            8.991011619567871,
+            8.991156578063965,
+            9.0,
+            8.991019248962402,
+            8.991013526916504,
+            8.99101734161377,
+            8.991015434265137,
+            8.991012573242188,
+            8.991011619567871,
+            8.991156578063965,
+            9.0,
+            8.991019248962402,
+            8.991013526916504,
+            8.991031646728516,
+            8.99781322479248,
+            8.999597549438477,
+            8.991011619567871,
+            8.991156578063965,
+            9.0
+          ],
+          "trafficActorReaction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "egoAppliedIndicationJson": "{\"schema\":\"native_applied_indication_v1\",\"origin\":\"accepted_command\",\"trace_session\":\"54e2d34b3e02404e90d5c13d5973b10d\",\"reason\":\"command_cancel\",\"physics_time_s\":76.21997299461451,\"state_change_physics_s\":0.0,\"episode_start_physics_s\":-1.0,\"feedback_deadline_physics_s\":76.27997304421769,\"unity_frame_count\":2814,\"target_lane\":-1,\"side\":0,\"accepted\":true,\"source_fresh\":true,\"trace_seq\":2119,\"last_event_seq\":0,\"dropped_before_seq\":0,\"events\":[]}",
+          "responseDepartureExperimentJson": "{\"schema\":\"native_departure_permission_v1\",\"manifest_sha256\":\"278afcd2d17ea865a603d347039260c7882b23ae9aeee9c1c2a697e4723098a8\",\"case_id\":\"c31d20261219_awake_behind_recovery\",\"native_tree\":\"8c5058ef8789009b7bf3a6b5957cef1dd42710b9\",\"reason\":\"clearance_or_window_or_single_departure_owner\",\"operating_contract\":\"source_bound_monitored_physics_not_general_plant_proof\",\"physics_time_s\":76.21997299461451,\"maximum_own_speed_mps\":13.0,\"maximum_observed_own_speed_mps\":12.000000953674317,\"minimum_clearance_m\":-131.17018093007767,\"commit_physics_time_s\":-1.0,\"unity_frame_count\":2814,\"native_samples\":3538,\"violations\":0,\"actor_speed_upper_mps\":[10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344,10.540000915527344],\"bounds_valid\":true,\"new_departure_allowed\":false,\"committed\":false,\"completed\":false,\"commit_trace_session\":\"\",\"commit_trace_seq\":0}"
+        }
+      },
+      "source_capture_basis": "independent_common_native_input_v1",
+      "authority": false,
+      "timing": "Actual physics application within original command deadline; receipt may arrive later",
+      "assistance": [
+        "complete simulator GT actor kinematics",
+        "assisted own map station",
+        "camera-supported own physical lane; no real rear/side sensor qualification"
+      ]
+    },
+    "earliest_eligible_source": {
+      "session": "54e2d34b3e02404e90d5c13d5973b10d",
+      "command_seq": 2122,
+      "source_time_s": 76.21997299461451,
+      "source_sha256": "5918739f3525b81d71e63bf74b888a5b21de1c616b4b9e9a519dca9a8b70a5cf",
+      "unity_frame_count": 2814
+    },
+    "eligible_sources": [
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2122,
+        "source_time_s": 76.21997299461451,
+        "source_sha256": "5918739f3525b81d71e63bf74b888a5b21de1c616b4b9e9a519dca9a8b70a5cf",
+        "unity_frame_count": 2814
+      }
+    ],
+    "unavailable_sources": [
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1663,
+        "source_time_s": 60.03997872732426,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1664,
+        "source_time_s": 60.099978706065755,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1665,
+        "source_time_s": 60.11997869897959,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1666,
+        "source_time_s": 60.17997867772109,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1667,
+        "source_time_s": 60.19997867063492,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1668,
+        "source_time_s": 60.23997865646258,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1669,
+        "source_time_s": 60.23997865646258,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1670,
+        "source_time_s": 60.29997863520408,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1671,
+        "source_time_s": 60.31997862811791,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1672,
+        "source_time_s": 60.37997860685941,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1673,
+        "source_time_s": 60.41997859268707,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1674,
+        "source_time_s": 60.459978578514736,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1675,
+        "source_time_s": 60.4999785643424,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1676,
+        "source_time_s": 60.53997855017007,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1677,
+        "source_time_s": 60.599978528911564,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1678,
+        "source_time_s": 60.619978521825395,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1679,
+        "source_time_s": 60.65997850765306,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1680,
+        "source_time_s": 60.69997849348072,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1681,
+        "source_time_s": 60.69997849348072,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1682,
+        "source_time_s": 60.75997847222222,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1683,
+        "source_time_s": 60.799978458049885,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1684,
+        "source_time_s": 60.83997844387755,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1685,
+        "source_time_s": 60.87997842970521,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1686,
+        "source_time_s": 60.919978415532874,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1687,
+        "source_time_s": 60.979978394274376,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1688,
+        "source_time_s": 60.99997838718821,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1689,
+        "source_time_s": 61.03997837301587,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1690,
+        "source_time_s": 61.03997837301587,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1691,
+        "source_time_s": 61.099978351757365,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1692,
+        "source_time_s": 61.139978337585035,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1693,
+        "source_time_s": 61.139978337585035,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1694,
+        "source_time_s": 61.19997831632653,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1695,
+        "source_time_s": 61.23997830215419,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1696,
+        "source_time_s": 61.23997830215419,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1697,
+        "source_time_s": 61.29997828089569,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1698,
+        "source_time_s": 61.31997827380952,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1699,
+        "source_time_s": 61.37997825255102,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1700,
+        "source_time_s": 61.39997824546485,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1701,
+        "source_time_s": 61.459978224206345,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1702,
+        "source_time_s": 61.49997821003401,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1703,
+        "source_time_s": 61.53997819586168,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1704,
+        "source_time_s": 61.53997819586168,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1705,
+        "source_time_s": 61.59997817460317,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1706,
+        "source_time_s": 61.619978167517004,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1707,
+        "source_time_s": 61.6799781462585,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1708,
+        "source_time_s": 61.69997813917233,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1709,
+        "source_time_s": 61.739978125,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1710,
+        "source_time_s": 61.739978125,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1711,
+        "source_time_s": 61.799978103741495,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1712,
+        "source_time_s": 61.83997808956916,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1713,
+        "source_time_s": 61.83997808956916,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1714,
+        "source_time_s": 61.91997806122449,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1715,
+        "source_time_s": 61.91997806122449,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1716,
+        "source_time_s": 61.959978047052154,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1717,
+        "source_time_s": 61.99997803287982,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1718,
+        "source_time_s": 62.03997801870748,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1719,
+        "source_time_s": 62.07997800453514,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1720,
+        "source_time_s": 62.11997799036281,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1721,
+        "source_time_s": 62.159977976190476,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1722,
+        "source_time_s": 62.19997796201814,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1723,
+        "source_time_s": 62.25997794075963,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1724,
+        "source_time_s": 62.299977926587296,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1725,
+        "source_time_s": 62.339977912414966,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1726,
+        "source_time_s": 62.339977912414966,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1727,
+        "source_time_s": 62.39997789115646,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1728,
+        "source_time_s": 62.41997788407029,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1729,
+        "source_time_s": 62.459977869897955,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1730,
+        "source_time_s": 62.459977869897955,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1731,
+        "source_time_s": 62.49997785572562,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1732,
+        "source_time_s": 62.53997784155329,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1733,
+        "source_time_s": 62.57997782738095,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1734,
+        "source_time_s": 62.619977813208614,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1735,
+        "source_time_s": 62.67997779195011,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1736,
+        "source_time_s": 62.69997778486394,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1737,
+        "source_time_s": 62.75997776360544,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1738,
+        "source_time_s": 62.799977749433104,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1739,
+        "source_time_s": 62.83997773526077,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1740,
+        "source_time_s": 62.87997772108843,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1741,
+        "source_time_s": 62.9199777069161,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1742,
+        "source_time_s": 62.979977685657595,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1743,
+        "source_time_s": 62.979977685657595,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1744,
+        "source_time_s": 63.01997767148526,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1745,
+        "source_time_s": 63.05997765731292,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1746,
+        "source_time_s": 63.09997764314059,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1747,
+        "source_time_s": 63.09997764314059,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1748,
+        "source_time_s": 63.13997762896825,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1749,
+        "source_time_s": 63.19997760770975,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1750,
+        "source_time_s": 63.21997760062358,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1751,
+        "source_time_s": 63.25997758645124,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1752,
+        "source_time_s": 63.25997758645124,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1753,
+        "source_time_s": 63.29997757227891,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1754,
+        "source_time_s": 63.339977558106575,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1755,
+        "source_time_s": 63.39997753684807,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1756,
+        "source_time_s": 63.4199775297619,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1757,
+        "source_time_s": 63.479977508503396,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1758,
+        "source_time_s": 63.499977501417234,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1759,
+        "source_time_s": 63.55997748015873,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1760,
+        "source_time_s": 63.59997746598639,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1761,
+        "source_time_s": 63.639977451814055,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1762,
+        "source_time_s": 63.699977430555556,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1763,
+        "source_time_s": 63.71997742346939,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1764,
+        "source_time_s": 63.75997740929705,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1765,
+        "source_time_s": 63.75997740929705,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1766,
+        "source_time_s": 63.799977395124714,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1767,
+        "source_time_s": 63.83997738095238,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1768,
+        "source_time_s": 63.89997735969388,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1769,
+        "source_time_s": 63.91997735260771,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1770,
+        "source_time_s": 63.999977324263035,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1771,
+        "source_time_s": 64.0399773100907,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1772,
+        "source_time_s": 64.0399773100907,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1773,
+        "source_time_s": 64.09997728883219,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1774,
+        "source_time_s": 64.09997728883219,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1775,
+        "source_time_s": 64.13997727465986,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1776,
+        "source_time_s": 64.17997726048752,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1777,
+        "source_time_s": 64.2199772463152,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1778,
+        "source_time_s": 64.27997722505668,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1779,
+        "source_time_s": 64.29997721797052,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1780,
+        "source_time_s": 64.35997719671201,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1781,
+        "source_time_s": 64.35997719671201,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1782,
+        "source_time_s": 64.39997718253969,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1783,
+        "source_time_s": 64.43997716836735,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1784,
+        "source_time_s": 64.47997715419501,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1785,
+        "source_time_s": 64.51997714002268,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1786,
+        "source_time_s": 64.57997711876418,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1787,
+        "source_time_s": 64.599977111678,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1788,
+        "source_time_s": 64.599977111678,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1789,
+        "source_time_s": 64.6599770904195,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1790,
+        "source_time_s": 64.69997707624717,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1791,
+        "source_time_s": 64.73997706207483,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1792,
+        "source_time_s": 64.77997704790249,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1793,
+        "source_time_s": 64.81997703373015,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1794,
+        "source_time_s": 64.87997701247166,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1795,
+        "source_time_s": 64.87997701247166,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1796,
+        "source_time_s": 64.89997700538548,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1797,
+        "source_time_s": 64.95997698412698,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1798,
+        "source_time_s": 64.95997698412698,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1799,
+        "source_time_s": 64.99997696995464,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1800,
+        "source_time_s": 65.03997695578231,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1801,
+        "source_time_s": 65.07997694160997,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1802,
+        "source_time_s": 65.11997692743763,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1803,
+        "source_time_s": 65.11997692743763,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1804,
+        "source_time_s": 65.17997690617914,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1805,
+        "source_time_s": 65.17997690617914,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1806,
+        "source_time_s": 65.2199768920068,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1807,
+        "source_time_s": 65.25997687783446,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1808,
+        "source_time_s": 65.29997686366212,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1809,
+        "source_time_s": 65.35997684240363,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1810,
+        "source_time_s": 65.35997684240363,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1811,
+        "source_time_s": 65.39997682823129,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1812,
+        "source_time_s": 65.39997682823129,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1813,
+        "source_time_s": 65.45997680697279,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1814,
+        "source_time_s": 65.45997680697279,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1815,
+        "source_time_s": 65.53997677862812,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1816,
+        "source_time_s": 65.53997677862812,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1817,
+        "source_time_s": 65.59997675736962,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1818,
+        "source_time_s": 65.59997675736962,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1819,
+        "source_time_s": 65.63997674319728,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1820,
+        "source_time_s": 65.67997672902494,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1821,
+        "source_time_s": 65.7199767148526,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1822,
+        "source_time_s": 65.75997670068027,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1823,
+        "source_time_s": 65.79997668650793,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1824,
+        "source_time_s": 65.85997666524943,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1825,
+        "source_time_s": 65.85997666524943,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1826,
+        "source_time_s": 65.8999766510771,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1827,
+        "source_time_s": 65.93997663690476,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1828,
+        "source_time_s": 65.97997662273242,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1829,
+        "source_time_s": 66.01997660856009,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1830,
+        "source_time_s": 66.05997659438775,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1831,
+        "source_time_s": 66.05997659438775,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1832,
+        "source_time_s": 66.09997658021541,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1833,
+        "source_time_s": 66.13997656604307,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1834,
+        "source_time_s": 66.19997654478458,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1835,
+        "source_time_s": 66.19997654478458,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1836,
+        "source_time_s": 66.21997653769841,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1837,
+        "source_time_s": 66.25997652352608,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1838,
+        "source_time_s": 66.29997650935374,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1839,
+        "source_time_s": 66.29997650935374,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1840,
+        "source_time_s": 66.3399764951814,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1841,
+        "source_time_s": 66.41997646683673,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1842,
+        "source_time_s": 66.41997646683673,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1843,
+        "source_time_s": 66.45997645266439,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1844,
+        "source_time_s": 66.49997643849206,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1845,
+        "source_time_s": 66.55997641723356,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1846,
+        "source_time_s": 66.55997641723356,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1847,
+        "source_time_s": 66.59997640306122,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1848,
+        "source_time_s": 66.63997638888888,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1849,
+        "source_time_s": 66.63997638888888,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1850,
+        "source_time_s": 66.69997636763038,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1851,
+        "source_time_s": 66.71997636054421,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1852,
+        "source_time_s": 66.71997636054421,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1853,
+        "source_time_s": 66.77997633928571,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1854,
+        "source_time_s": 66.81997632511337,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1855,
+        "source_time_s": 66.85997631094104,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1856,
+        "source_time_s": 66.93997628259638,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1857,
+        "source_time_s": 66.93997628259638,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1858,
+        "source_time_s": 66.97997626842404,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1859,
+        "source_time_s": 67.0199762542517,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1860,
+        "source_time_s": 67.05997624007937,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1861,
+        "source_time_s": 67.05997624007937,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1862,
+        "source_time_s": 67.13997621173469,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1863,
+        "source_time_s": 67.13997621173469,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1864,
+        "source_time_s": 67.19997619047619,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1865,
+        "source_time_s": 67.21997618339002,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1866,
+        "source_time_s": 67.27997616213152,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1867,
+        "source_time_s": 67.29997615504534,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1868,
+        "source_time_s": 67.35997613378684,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1869,
+        "source_time_s": 67.35997613378684,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1870,
+        "source_time_s": 67.39997611961451,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1871,
+        "source_time_s": 67.43997610544217,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1872,
+        "source_time_s": 67.49997608418367,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1873,
+        "source_time_s": 67.49997608418367,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1874,
+        "source_time_s": 67.53997607001133,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1875,
+        "source_time_s": 67.59997604875284,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1876,
+        "source_time_s": 67.61997604166666,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1877,
+        "source_time_s": 67.67997602040816,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1878,
+        "source_time_s": 67.69997601332199,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1879,
+        "source_time_s": 67.73997599914966,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1880,
+        "source_time_s": 67.77997598497733,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1881,
+        "source_time_s": 67.81997597080499,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1882,
+        "source_time_s": 67.87997594954648,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1883,
+        "source_time_s": 67.91997593537414,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1884,
+        "source_time_s": 67.97997591411564,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1885,
+        "source_time_s": 68.0199758999433,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1886,
+        "source_time_s": 68.05997588577097,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1887,
+        "source_time_s": 68.09997587159863,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1888,
+        "source_time_s": 68.13997585742631,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1889,
+        "source_time_s": 68.1999758361678,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1890,
+        "source_time_s": 68.23997582199546,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1891,
+        "source_time_s": 68.27997580782312,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1892,
+        "source_time_s": 68.27997580782312,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1893,
+        "source_time_s": 68.3199757936508,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1894,
+        "source_time_s": 68.35997577947846,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1895,
+        "source_time_s": 68.39997576530612,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1896,
+        "source_time_s": 68.39997576530612,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1897,
+        "source_time_s": 68.43997575113379,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1898,
+        "source_time_s": 68.49997572987527,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1899,
+        "source_time_s": 68.49997572987527,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1900,
+        "source_time_s": 68.51997572278911,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1901,
+        "source_time_s": 68.57997570153061,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1902,
+        "source_time_s": 68.59997569444444,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1903,
+        "source_time_s": 68.67997566609976,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1904,
+        "source_time_s": 68.71997565192744,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1905,
+        "source_time_s": 68.71997565192744,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1906,
+        "source_time_s": 68.77997563066893,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1907,
+        "source_time_s": 68.79997562358277,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1908,
+        "source_time_s": 68.79997562358277,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1909,
+        "source_time_s": 68.85997560232425,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1910,
+        "source_time_s": 68.89997558815192,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1911,
+        "source_time_s": 68.9399755739796,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1912,
+        "source_time_s": 68.9399755739796,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1913,
+        "source_time_s": 68.99997555272108,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1914,
+        "source_time_s": 69.01997554563492,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1915,
+        "source_time_s": 69.05997553146258,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1916,
+        "source_time_s": 69.05997553146258,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1917,
+        "source_time_s": 69.13997550311791,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1918,
+        "source_time_s": 69.17997548894557,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1919,
+        "source_time_s": 69.17997548894557,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1920,
+        "source_time_s": 69.21997547477324,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1921,
+        "source_time_s": 69.2599754606009,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1922,
+        "source_time_s": 69.2599754606009,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1923,
+        "source_time_s": 69.29997544642856,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1924,
+        "source_time_s": 69.33997543225624,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1925,
+        "source_time_s": 69.39997541099773,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1926,
+        "source_time_s": 69.39997541099773,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1927,
+        "source_time_s": 69.41997540391156,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1928,
+        "source_time_s": 69.47997538265305,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1929,
+        "source_time_s": 69.49997537556689,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1930,
+        "source_time_s": 69.55997535430839,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1931,
+        "source_time_s": 69.59997534013606,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1932,
+        "source_time_s": 69.61997533304988,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1933,
+        "source_time_s": 69.61997533304988,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1934,
+        "source_time_s": 69.67997531179138,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1935,
+        "source_time_s": 69.71997529761904,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1936,
+        "source_time_s": 69.71997529761904,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1937,
+        "source_time_s": 69.7599752834467,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1938,
+        "source_time_s": 69.79997526927437,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1939,
+        "source_time_s": 69.85997524801587,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1940,
+        "source_time_s": 69.89997523384353,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1941,
+        "source_time_s": 69.89997523384353,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1942,
+        "source_time_s": 69.9399752196712,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1943,
+        "source_time_s": 69.9999751984127,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1944,
+        "source_time_s": 70.01997519132652,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1945,
+        "source_time_s": 70.05997517715419,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1946,
+        "source_time_s": 70.05997517715419,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1947,
+        "source_time_s": 70.09997516298186,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1948,
+        "source_time_s": 70.13997514880953,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1949,
+        "source_time_s": 70.19997512755101,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1950,
+        "source_time_s": 70.21997512046485,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1951,
+        "source_time_s": 70.25997510629252,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1952,
+        "source_time_s": 70.25997510629252,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1953,
+        "source_time_s": 70.29997509212018,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1954,
+        "source_time_s": 70.33997507794784,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1955,
+        "source_time_s": 70.33997507794784,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1956,
+        "source_time_s": 70.39997505668934,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1957,
+        "source_time_s": 70.439975042517,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1958,
+        "source_time_s": 70.47997502834467,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1959,
+        "source_time_s": 70.51997501417233,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1960,
+        "source_time_s": 70.57997499291383,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1961,
+        "source_time_s": 70.59997498582766,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1962,
+        "source_time_s": 70.59997498582766,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1963,
+        "source_time_s": 70.65997496456916,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1964,
+        "source_time_s": 70.69997495039682,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1965,
+        "source_time_s": 70.73997493622448,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1966,
+        "source_time_s": 70.79997491496599,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1967,
+        "source_time_s": 70.81997490787981,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1968,
+        "source_time_s": 70.81997490787981,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1969,
+        "source_time_s": 70.87997488662131,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1970,
+        "source_time_s": 70.87997488662131,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1971,
+        "source_time_s": 70.91997487244898,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1972,
+        "source_time_s": 70.97997485119048,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1973,
+        "source_time_s": 70.9999748441043,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1974,
+        "source_time_s": 71.03997482993196,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1975,
+        "source_time_s": 71.03997482993196,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1976,
+        "source_time_s": 71.1199748015873,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1977,
+        "source_time_s": 71.1199748015873,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1978,
+        "source_time_s": 71.15997478741497,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1979,
+        "source_time_s": 71.19997477324263,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1980,
+        "source_time_s": 71.2399747590703,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1981,
+        "source_time_s": 71.2999747378118,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1982,
+        "source_time_s": 71.31997473072562,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1983,
+        "source_time_s": 71.35997471655328,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1984,
+        "source_time_s": 71.39997470238094,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1985,
+        "source_time_s": 71.39997470238094,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1986,
+        "source_time_s": 71.47997467403628,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1987,
+        "source_time_s": 71.47997467403628,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1988,
+        "source_time_s": 71.51997465986395,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1989,
+        "source_time_s": 71.57997463860544,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1990,
+        "source_time_s": 71.59997463151927,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1991,
+        "source_time_s": 71.65997461026076,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1992,
+        "source_time_s": 71.65997461026076,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1993,
+        "source_time_s": 71.69997459608844,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1994,
+        "source_time_s": 71.7399745819161,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1995,
+        "source_time_s": 71.77997456774376,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1996,
+        "source_time_s": 71.81997455357143,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1997,
+        "source_time_s": 71.87997453231293,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1998,
+        "source_time_s": 71.89997452522675,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 1999,
+        "source_time_s": 71.89997452522675,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2000,
+        "source_time_s": 71.95997450396825,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2001,
+        "source_time_s": 71.99997448979592,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2002,
+        "source_time_s": 72.03997447562358,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2003,
+        "source_time_s": 72.09997445436508,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2004,
+        "source_time_s": 72.09997445436508,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2005,
+        "source_time_s": 72.1199744472789,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2006,
+        "source_time_s": 72.17997442602041,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2007,
+        "source_time_s": 72.17997442602041,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2008,
+        "source_time_s": 72.19997441893423,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2009,
+        "source_time_s": 72.2399744047619,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2010,
+        "source_time_s": 72.2999743835034,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2011,
+        "source_time_s": 72.2999743835034,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2012,
+        "source_time_s": 72.33997436933106,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2013,
+        "source_time_s": 72.37997435515872,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2014,
+        "source_time_s": 72.41997434098639,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2015,
+        "source_time_s": 72.47997431972789,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2016,
+        "source_time_s": 72.47997431972789,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2017,
+        "source_time_s": 72.51997430555555,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2018,
+        "source_time_s": 72.55997429138321,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2019,
+        "source_time_s": 72.59997427721088,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2020,
+        "source_time_s": 72.63997426303854,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2021,
+        "source_time_s": 72.69997424178004,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2022,
+        "source_time_s": 72.71997423469388,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2023,
+        "source_time_s": 72.75997422052154,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2024,
+        "source_time_s": 72.7999742063492,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2025,
+        "source_time_s": 72.83997419217687,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2026,
+        "source_time_s": 72.89997417091837,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2027,
+        "source_time_s": 72.9199741638322,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2028,
+        "source_time_s": 72.9799741425737,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2029,
+        "source_time_s": 72.99997413548752,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2030,
+        "source_time_s": 73.05997411422902,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2031,
+        "source_time_s": 73.09997410005668,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2032,
+        "source_time_s": 73.09997410005668,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2033,
+        "source_time_s": 73.13997408588435,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2034,
+        "source_time_s": 73.19997406462585,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2035,
+        "source_time_s": 73.21997405753967,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2036,
+        "source_time_s": 73.21997405753967,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2037,
+        "source_time_s": 73.27997403628117,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2038,
+        "source_time_s": 73.29997402919501,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2039,
+        "source_time_s": 73.33997401502268,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2040,
+        "source_time_s": 73.33997401502268,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2041,
+        "source_time_s": 73.43997397959184,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2042,
+        "source_time_s": 73.43997397959184,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2043,
+        "source_time_s": 73.4799739654195,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2044,
+        "source_time_s": 73.51997395124717,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2045,
+        "source_time_s": 73.51997395124717,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2046,
+        "source_time_s": 73.57997392998865,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2047,
+        "source_time_s": 73.59997392290249,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2048,
+        "source_time_s": 73.659973901644,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2049,
+        "source_time_s": 73.69997388747166,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2050,
+        "source_time_s": 73.69997388747166,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2051,
+        "source_time_s": 73.75997386621314,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2052,
+        "source_time_s": 73.79997385204081,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2053,
+        "source_time_s": 73.83997383786848,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2054,
+        "source_time_s": 73.83997383786848,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2055,
+        "source_time_s": 73.87997382369615,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2056,
+        "source_time_s": 73.91997380952381,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2057,
+        "source_time_s": 73.91997380952381,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2058,
+        "source_time_s": 73.9799737882653,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2059,
+        "source_time_s": 73.99997378117914,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2060,
+        "source_time_s": 74.05997375992064,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2061,
+        "source_time_s": 74.0999737457483,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2062,
+        "source_time_s": 74.11997373866213,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2063,
+        "source_time_s": 74.15997372448979,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2064,
+        "source_time_s": 74.19997371031745,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2065,
+        "source_time_s": 74.23997369614513,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2066,
+        "source_time_s": 74.29997367488662,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2067,
+        "source_time_s": 74.31997366780045,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2068,
+        "source_time_s": 74.37997364654194,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2069,
+        "source_time_s": 74.41997363236962,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2070,
+        "source_time_s": 74.41997363236962,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2071,
+        "source_time_s": 74.4799736111111,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2072,
+        "source_time_s": 74.49997360402494,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2073,
+        "source_time_s": 74.49997360402494,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2074,
+        "source_time_s": 74.53997358985261,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2075,
+        "source_time_s": 74.5999735685941,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2076,
+        "source_time_s": 74.61997356150793,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2077,
+        "source_time_s": 74.67997354024943,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2078,
+        "source_time_s": 74.69997353316326,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2079,
+        "source_time_s": 74.79997349773242,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2080,
+        "source_time_s": 74.79997349773242,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2081,
+        "source_time_s": 74.83997348356009,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2082,
+        "source_time_s": 74.89997346230159,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2083,
+        "source_time_s": 74.91997345521541,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2084,
+        "source_time_s": 74.97997343395691,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2085,
+        "source_time_s": 74.97997343395691,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2086,
+        "source_time_s": 75.01997341978458,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2087,
+        "source_time_s": 75.05997340561224,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2088,
+        "source_time_s": 75.05997340561224,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2089,
+        "source_time_s": 75.0999733914399,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2090,
+        "source_time_s": 75.13997337726757,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2091,
+        "source_time_s": 75.13997337726757,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2092,
+        "source_time_s": 75.19997335600907,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2093,
+        "source_time_s": 75.2199733489229,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2094,
+        "source_time_s": 75.25997333475057,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2095,
+        "source_time_s": 75.29997332057823,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2096,
+        "source_time_s": 75.29997332057823,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2097,
+        "source_time_s": 75.3399733064059,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2098,
+        "source_time_s": 75.39997328514738,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2099,
+        "source_time_s": 75.39997328514738,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2100,
+        "source_time_s": 75.43997327097506,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2101,
+        "source_time_s": 75.47997325680272,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2102,
+        "source_time_s": 75.51997324263039,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2103,
+        "source_time_s": 75.55997322845805,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2104,
+        "source_time_s": 75.59997321428571,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2105,
+        "source_time_s": 75.63997320011337,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2106,
+        "source_time_s": 75.69997317885488,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2107,
+        "source_time_s": 75.73997316468254,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2108,
+        "source_time_s": 75.79997314342404,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2109,
+        "source_time_s": 75.81997313633786,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2110,
+        "source_time_s": 75.87997311507937,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2111,
+        "source_time_s": 75.87997311507937,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2112,
+        "source_time_s": 75.89997310799319,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2113,
+        "source_time_s": 75.95997308673469,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2114,
+        "source_time_s": 75.95997308673469,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2115,
+        "source_time_s": 75.99997307256236,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2116,
+        "source_time_s": 76.03997305839002,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2117,
+        "source_time_s": 76.09997303713152,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2118,
+        "source_time_s": 76.09997303713152,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2119,
+        "source_time_s": 76.11997303004534,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2120,
+        "source_time_s": 76.17997300878685,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2121,
+        "source_time_s": 76.17997300878685,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2123,
+        "source_time_s": 76.25997298044217,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2124,
+        "source_time_s": 76.29997296626983,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      },
+      {
+        "session": "54e2d34b3e02404e90d5c13d5973b10d",
+        "command_seq": 2125,
+        "source_time_s": 76.29997296626983,
+        "reason": "Requested initial role/range not certain through the original application deadline"
+      }
+    ],
+    "examined_pre_application_sources": 463,
+    "already_applied_same_epoch_sources": [],
+    "source_selection": "Every current published source before first actual application, original role/range/deadline proof only",
+    "future_motion_used_for_selection": false,
+    "authority": false
+  }
+}

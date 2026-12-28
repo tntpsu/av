@@ -1,0 +1,53 @@
+{
+  "cell": {
+    "id": "asleep_off",
+    "case": {
+      "id": "yield_behind",
+      "track": "tracks/exits/o4_yield_behind_exit.yml",
+      "expected": "exit",
+      "physical_case": "traffic_exit",
+      "duration_s": 120,
+      "requested": true,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 400.0,
+      "require_ego_response": true
+    },
+    "regime": "asleep",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/assets/off/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/matched-exit-c23/assets/off/route-overlay.yaml",
+      "track": "/Users/philtullai/.codex/worktrees/exit-body-lead-c23-20261215/av/tracks/exits/o4_yield_behind_exit.yml",
+      "track_sha256": "21c1a7617fc06bfac0030d4fd512e6aaa53ccf8f3b5618f568226edb42ca8f87",
+      "surface_sha256": "95c06e2b3ad368412d942ecdeeb7be24bdf64e42267e1921d6ce376af7785dcf",
+      "geometry_sha256": "8d6874a26d2b3217eba94759451c8026fba69f778e259e1137a31c231aa6d722",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 120,
+    "coordination_mode": "off"
+  },
+  "started_at": "2026-12-16T01:16:36.848937-05:00",
+  "finished_at": "2026-12-16T01:18:17.937342-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-body-lead-c23-20261215/matched-exit-c23/asleep_off/recordings/recording_20261216_011639.h5",
+      "sha256": "28f9bdcb103bd25b22627894c9519f80887999b73061ea10a27f6e7ef7635017"
+    }
+  ],
+  "sidecar_artifacts": [],
+  "purpose": "Fresh enabled traffic exit after measured-gap confirmation and fresh complete departure authority and parallel recovery qualification; targeted design only",
+  "qualifying_full_milestone": false,
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "storage_stop_reason": null,
+  "storage_final": {
+    "device": 16777237,
+    "external_free": 343534731264,
+    "internal_free": 199657472000,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}

@@ -1,0 +1,46 @@
+"""A supplemental result must retain the evaluator identity, including old raw input."""
+import json
+import types
+import pytest
+import causal_grader as g
+
+
+@pytest.fixture
+def frozen(tmp_path, monkeypatch):
+    repo = tmp_path / 'repo'
+    repo.mkdir()
+    source = repo / 'production.py'
+    source.write_text('RULE = 3\n')
+    helper = tmp_path / 'helper.py'
+    helper.write_text('# unchanged offline helper\n')
+    plan = tmp_path / 'plan.json'
+    plan.write_text(json.dumps(dict(baseline_head='frozen-head', source_sha256={str(source): g.sha(source)})))
+    monkeypatch.setattr(g.subprocess, 'check_output', lambda *a, **kw: 'frozen-head\n')
+    return dict(plan_path=plan, expected_plan_sha256=g.sha(plan), repo=repo,
+                helper_path=helper, helper_sha256=g.sha(helper)), source
+
+
+def test_evaluation_receipt_records_unchanged_source_identity(frozen):
+    args, source = frozen
+    result = g.verify_evaluation_sources(**args)
+    assert result['runtime_head'] == 'frozen-head'
+    assert result['production_python_source_sha256'] == {str(source): g.sha(source)}
+
+
+@pytest.mark.parametrize('change', ['helper', 'plan', 'production', 'head', 'unregistered_module'])
+def test_source_drift_cannot_produce_a_passing_evaluation_receipt(frozen, monkeypatch, change):
+    args, source = frozen
+    if change == 'helper':
+        args['helper_path'].write_text('# modified while evaluating\n')
+    elif change == 'plan':
+        args['plan_path'].write_text('{}')
+    elif change == 'production':
+        source.write_text('RULE = 4\n')
+    elif change == 'head':
+        monkeypatch.setattr(g.subprocess, 'check_output', lambda *a, **kw: 'different-head\n')
+    else:
+        module = types.ModuleType('unregistered_application_module')
+        module.__file__ = str(args['repo'] / 'unpinned.py')
+        monkeypatch.setitem(g.sys.modules, module.__name__, module)
+    with pytest.raises(ValueError):
+        g.verify_evaluation_sources(**args)

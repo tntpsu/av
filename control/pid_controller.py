@@ -5,6 +5,23 @@ Handles both lateral (steering) and longitudinal (throttle/brake) control.
 
 import numpy as np
 
+try:
+    # NumPy's same numeric clipping kernel, without generic array dispatch
+    # on every scalar controller update. Keep the public implementation when
+    # this optional internal layout is unavailable.
+    from numpy._core.umath import clip as _numeric_clip
+except ImportError:
+    _numeric_clip = np.clip
+
+
+def _clip_scalar(value, minimum, maximum):
+    if minimum is None or maximum is None:
+        return np.clip(value, minimum, maximum)
+    result = _numeric_clip(value, minimum, maximum)
+    # Keep double precision while using ordinary float arithmetic in the
+    # scalar controller. Other NumPy dtypes retain their original values.
+    return float(result) if type(result) is np.float64 else result
+
 # Stanley normalizes its radian command by the same 30° Pure Pursuit uses (stanley_output_units: radians).
 STANLEY_MAX_STEER_RAD = float(np.radians(30.0))
 from control.steer_interface import resolve_max_steer_rad, steer_rad_to_normalized  # noqa: E402
@@ -200,7 +217,7 @@ class PIDController:
         # Integral term
         self.integral += error * dt
         if self.integral_limit is not None:
-            self.integral = np.clip(self.integral, -self.integral_limit, self.integral_limit)
+            self.integral = _clip_scalar(self.integral, -self.integral_limit, self.integral_limit)
         i_term = self.ki * self.integral
         
         # Derivative term
@@ -215,7 +232,7 @@ class PIDController:
         
         # Apply output limits
         if self.output_limit is not None:
-            output = np.clip(output, self.output_limit[0], self.output_limit[1])
+            output = _clip_scalar(output, self.output_limit[0], self.output_limit[1])
         
         # Update state
         self.prev_error = error
@@ -5144,9 +5161,9 @@ class LongitudinalController:
                                                                 # an arc every ~10 s — a reset there never lets the drag term build)
             elif self.speed_loop_ki > 0.0 and not getattr(self, '_speed_loop_clipped_last', False):
                 i_lim = self.speed_loop_integral_limit_mps2 / self.speed_loop_ki
-                self._speed_loop_integral = float(np.clip(self._speed_loop_integral + e_v * dt, -i_lim, i_lim))
+                self._speed_loop_integral = float(_clip_scalar(self._speed_loop_integral + e_v * dt, -i_lim, i_lim))
             a_speed = e_v / self.speed_loop_tau_s + self.speed_loop_ki * self._speed_loop_integral
-            a_speed = float(np.clip(a_speed, -self.speed_loop_max_mps2, self.speed_loop_max_mps2))
+            a_speed = float(_clip_scalar(a_speed, -self.speed_loop_max_mps2, self.speed_loop_max_mps2))
             self.last_speed_loop_accel_mps2 = a_speed
         else:
             self._speed_loop_integral = 0.0
@@ -5203,7 +5220,7 @@ class LongitudinalController:
         if _in_emergency_state:
             effective_max_decel = max(effective_max_decel, abs(emergency_decel_floor))
         _pre_clip_desired_accel = desired_accel
-        desired_accel = np.clip(desired_accel, -effective_max_decel, effective_max_accel)
+        desired_accel = _clip_scalar(desired_accel, -effective_max_decel, effective_max_accel)
         # Anti-windup for the outer speed loop: do not integrate while the command sits on the accel/decel clamp.
         self._speed_loop_clipped_last = bool(
             _pre_clip_desired_accel is not None
@@ -5212,7 +5229,7 @@ class LongitudinalController:
         self._effective_max_accel = effective_max_accel
         self._effective_max_decel = effective_max_decel
         if self.accel_target_smoothing_alpha is not None:
-            accel_alpha = np.clip(self.accel_target_smoothing_alpha, 0.0, 1.0)
+            accel_alpha = _clip_scalar(self.accel_target_smoothing_alpha, 0.0, 1.0)
             self.smoothed_desired_accel = (
                 accel_alpha * self.smoothed_desired_accel
                 + (1.0 - accel_alpha) * desired_accel
@@ -5262,7 +5279,7 @@ class LongitudinalController:
                     else 0.0
                 )
                 if self.jerk_error_max > self.jerk_error_min:
-                    jerk_ratio = np.clip(
+                    jerk_ratio = _clip_scalar(
                         (speed_error_mag - self.jerk_error_min)
                         / (self.jerk_error_max - self.jerk_error_min),
                         0.0,
@@ -5280,7 +5297,7 @@ class LongitudinalController:
                 # ACC emergency-state jerk ceiling widening.
                 if _in_emergency_state:
                     dynamic_max_jerk = max(dynamic_max_jerk, emergency_jerk_max)
-                accel_cmd = np.clip(
+                accel_cmd = _clip_scalar(
                     accel_cmd,
                     self.last_accel_cmd - (dynamic_max_jerk * dt),
                     self.last_accel_cmd + (dynamic_max_jerk * dt),
@@ -5309,7 +5326,7 @@ class LongitudinalController:
             if accel_cmd >= 0.0:
                 throttle = (accel_cmd / self._effective_max_accel) if self._effective_max_accel > 0.0 else 0.0
                 if self.throttle_curve_gamma != 1.0:
-                    throttle = np.clip(throttle, 0.0, 1.0)
+                    throttle = _clip_scalar(throttle, 0.0, 1.0)
                     throttle = throttle ** float(self.throttle_curve_gamma)
                 if self.throttle_curve_min > 0.0:
                     throttle = max(throttle, self.throttle_curve_min)
@@ -5317,7 +5334,7 @@ class LongitudinalController:
                     accel_feedforward > 0.0
                     and not (startup_cap_active and self.startup_disable_accel_feedforward)
                 ):
-                    throttle = np.clip(throttle + accel_feedforward, 0.0, 1.0)
+                    throttle = _clip_scalar(throttle + accel_feedforward, 0.0, 1.0)
                 if not startup_cap_active:
                     if raw_speed_error > 0.2 and current_speed < reference_velocity:
                         throttle = max(throttle, self.min_throttle_when_accel)
@@ -5342,7 +5359,7 @@ class LongitudinalController:
                 throttle = 0.0
                 brake = (abs(accel_cmd) / self._effective_max_decel) if self._effective_max_decel > 0.0 else 0.0
                 if brake_feedforward > 0.0:
-                    brake = np.clip(brake + brake_feedforward, 0.0, 1.0)
+                    brake = _clip_scalar(brake + brake_feedforward, 0.0, 1.0)
                 self.longitudinal_mode = "brake" if brake > 0.0 else "coast"
 
             self.pid_throttle.reset()
@@ -5443,7 +5460,7 @@ class LongitudinalController:
                     # Normal operation - full throttle
                     throttle = base_throttle
                 if accel_feedforward > 0.0:
-                    throttle = np.clip(throttle + accel_feedforward, 0.0, 1.0)
+                    throttle = _clip_scalar(throttle + accel_feedforward, 0.0, 1.0)
                 if (
                     current_curvature is not None
                     and abs(current_curvature) <= self.straight_curvature_threshold
@@ -5458,7 +5475,7 @@ class LongitudinalController:
                 else:
                     brake = self.pid_brake.update(-speed_error, dt)
                 if brake_feedforward > 0.0:
-                    brake = np.clip(brake + brake_feedforward, 0.0, 1.0)
+                    brake = _clip_scalar(brake + brake_feedforward, 0.0, 1.0)
             else:  # Coast/hold: avoid braking and only allow light throttle correction
                 throttle = 0.0
                 if speed_error > 0.0:
@@ -5471,7 +5488,7 @@ class LongitudinalController:
             if self.last_filtered_speed is None:
                 filtered_speed = current_speed
             else:
-                alpha = np.clip(self.speed_for_jerk_alpha, 0.0, 1.0)
+                alpha = _clip_scalar(self.speed_for_jerk_alpha, 0.0, 1.0)
                 filtered_speed = (alpha * self.last_filtered_speed) + ((1.0 - alpha) * current_speed)
             measured_accel = (filtered_speed - self.last_filtered_speed) / dt if self.last_filtered_speed is not None else 0.0
             if measured_accel > 0.0 and self.max_accel > 0.0 and measured_accel > self.max_accel:
@@ -5516,7 +5533,7 @@ class LongitudinalController:
         if self.max_jerk > 0.0 and dt > 0.0 and not self.continuous_accel_control:
             speed_error = abs(float(reference_velocity) - float(current_speed)) if reference_velocity is not None else 0.0
             if self.jerk_error_max > self.jerk_error_min:
-                jerk_ratio = np.clip(
+                jerk_ratio = _clip_scalar(
                     (speed_error - self.jerk_error_min) / (self.jerk_error_max - self.jerk_error_min),
                     0.0,
                     1.0,
@@ -5525,7 +5542,7 @@ class LongitudinalController:
                 jerk_ratio = 1.0 if speed_error > 0.0 else 0.0
             dynamic_max_jerk = self.max_jerk_min + jerk_ratio * (self.max_jerk_max - self.max_jerk_min)
             accel_cmd = (throttle * self.max_accel) - (brake * self.max_decel)
-            accel_cmd_limited = np.clip(
+            accel_cmd_limited = _clip_scalar(
                 accel_cmd,
                 self.last_accel_cmd - (dynamic_max_jerk * dt),
                 self.last_accel_cmd + (dynamic_max_jerk * dt),
@@ -5554,7 +5571,7 @@ class LongitudinalController:
         ):
             overspeed = abs(raw_speed_error) - self.overspeed_brake_threshold
             brake_target = self.overspeed_brake_min + (self.overspeed_brake_gain * overspeed)
-            brake_target = np.clip(
+            brake_target = _clip_scalar(
                 brake_target,
                 self.overspeed_brake_min,
                 self.overspeed_brake_max
@@ -5637,16 +5654,16 @@ class LongitudinalController:
         self.last_brake_before_limits = brake
 
         if self.throttle_smoothing_alpha is not None:
-            alpha = np.clip(self.throttle_smoothing_alpha, 0.0, 1.0)
+            alpha = _clip_scalar(self.throttle_smoothing_alpha, 0.0, 1.0)
             throttle = (alpha * throttle) + ((1.0 - alpha) * self.last_throttle)
         if self.throttle_rate_limit > 0.0:
-            throttle = np.clip(
+            throttle = _clip_scalar(
                 throttle,
                 self.last_throttle - self.throttle_rate_limit,
                 self.last_throttle + self.throttle_rate_limit
             )
         if self.brake_rate_limit > 0.0:
-            brake = np.clip(
+            brake = _clip_scalar(
                 brake,
                 self.last_brake - self.brake_rate_limit,
                 self.last_brake + self.brake_rate_limit

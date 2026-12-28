@@ -1,0 +1,22 @@
+{
+  "display_mode": {
+    "main_display_id": 3,
+    "available": true,
+    "refresh_rate_hz": 60.0,
+    "width": 1280,
+    "height": 720
+  },
+  "complete_root_snapshot": {
+    "median_ms": 7.824521511793137,
+    "max_ms": 9.22795943915844,
+    "samples": 30
+  },
+  "two_selected_host_properties": {
+    "median_ms": 0.011708121746778488,
+    "max_ms": 0.024042092263698578,
+    "samples": 30
+  },
+  "component_only": true,
+  "simulator_launched": false,
+  "source_changed": false
+}

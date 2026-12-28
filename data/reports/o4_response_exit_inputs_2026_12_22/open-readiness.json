@@ -1,0 +1,28 @@
+{
+  "schema": "response_exit_world_readiness_v1",
+  "status": "PROSPECTIVE_INPUTS_ONLY",
+  "duration_s": 120.0,
+  "root_length_m": 3100.0,
+  "required_open_root_length_m": 2995.075205821484,
+  "minimum_initial_same_lane_body_gap_m": 20.0,
+  "initial_nearby_actor_count": 12,
+  "blocker_actor_id": "traffic/20",
+  "blocker_initial_station_m": 1000.0,
+  "own_initial_station_m": 1000.0,
+  "exit_station_m": 1500.0,
+  "original_approach_distance_m": 500,
+  "original_no_cross_length_m": 100,
+  "compatibility": {
+    "status": "COMPATIBLE_INPUTS_ONLY",
+    "failures": [],
+    "native_parse_verified": false,
+    "model_qualification_issued": false
+  },
+  "actual_initial_blocking_verified": false,
+  "moving_traffic_density_verified": false,
+  "same_blocker_passage_verified": false,
+  "actual_exit_verified": false,
+  "camera_and_native_feasibility_proven": false,
+  "model_qualification_issued": false,
+  "driving_release_complete": false
+}

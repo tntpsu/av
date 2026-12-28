@@ -1,0 +1,15 @@
+{
+  "created_at": "2026-12-16T00:14:57.831236-05:00",
+  "original_plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23/plan.json",
+  "original_plan_sha256": "78ea225b411197e20f13c8fe83cb6f33ed7f37fc8ebbe1015d18fcc44dc1c944",
+  "original_exception": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/awake_lead_retention_control-model-check.log",
+  "failed_incremental": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23/incremental-checks-v2/awake_lead_retention_control.json",
+  "failed_incremental_sha256": "e934127caea0828f80415ff5cffe2dc894a0fecbce9b5cb250a1d75ec63f64fe",
+  "original_extra_verdict": "NOT_MET native_occupied_old_lane_lead_retained",
+  "base_physical_model_checks": "PASS6419qualifiedfuturepoints/zero violations",
+  "observed_reason": "Lane-index diagnostic is authored metadata (-1 for metre-offset actors), while measured target offset is source-bound geometry. In the exact dense scene only source898 is fresh and inside the unchanged12-degree cone; source920 is already outside. It cannot supply two qualifying fresh epochs over0.5s. Preserve that unmet extra requirement, no native repeat.",
+  "correction": "Map the measured candidate road offset into the original lane geometry. Add two independently registered two-actor controls at440/540m, same original road and actor9 desired-speed/IDM response. The original dense model arms and enabled24-actor failure remain separate; same0.5s/count/freshness/visibility/numerical gates.",
+  "supplemental_plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23-visibility/plan.json",
+  "supplemental_plan_sha256": "ea8459ca6d1061b4cce4e225e1cd9dede0249bc811bd30652f8f5cb9f79e3ef1",
+  "required_positive_binding": "body_lead_visibility_control"
+}

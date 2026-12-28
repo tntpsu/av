@@ -1,0 +1,127 @@
+{
+  "status": "NOT_MET",
+  "runtime": "325475ba19b598344e7c3bbb7b4399f45a88c023",
+  "observed_at": "2026-12-15T00:17:46.376677-05:00",
+  "model_status": "PASS",
+  "model_cells": 6,
+  "model_scored_future_points": 33576,
+  "model_envelope_violations": 0,
+  "ci_runtime": "CI287_PASS",
+  "enabled": {
+    "acquisition_valid": true,
+    "failures": [
+      "lane_change_decision_contract",
+      "recording_lint:['lane_change_reference_replay']",
+      "coordinated_commit_replay:Admitted and executed path differ"
+    ],
+    "physical": {
+      "schema_version": "physical_exit_grade_v1",
+      "case": "traffic_exit",
+      "status": "PASS",
+      "failures": [],
+      "frames": 2041,
+      "moving_frames": 2003,
+      "native_moving_camera_availability_pct": 99.50074887668498,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.01822704792175056,
+      "physical_exit_completed": true,
+      "body_prepared_before_boundary": true,
+      "end_root_station_m": 1031.1608849304257,
+      "end_branch_station_m": 240.29234539427785,
+      "gore_entry_frames": [],
+      "off_pavement_frames": [],
+      "prohibited_crossing_frames": [],
+      "assistance": [
+        "ideal simulator GNSS scalar map station",
+        "simulated own sensors",
+        "gt_lane_table front/side/rear"
+      ],
+      "body_dimensions_m": {
+        "width": 1.9,
+        "length": 4.43
+      },
+      "route_states": {
+        "unavailable": 5,
+        "approach": 724,
+        "prepare_exit": 125,
+        "exit_selected": 687,
+        "exit_following": 500
+      },
+      "scenario_evidence": {
+        "commit_frames": [
+          760
+        ],
+        "abort_frames": [],
+        "unsafe_gap_frames": [],
+        "moving_nearby_front_traffic": true,
+        "moving_nearby_rear_traffic": true
+      }
+    },
+    "expired_feedback_commands": 17,
+    "commit_event": {
+      "frame": 760,
+      "kind": "commit",
+      "reason": "committed",
+      "t_s": 36.73,
+      "from": 1,
+      "to": 1,
+      "incentive_mps2": -0.2844255864620209,
+      "safety_margin_mps2": 3.297926664352417,
+      "duration_s": 5.1471357345581055,
+      "length_m": 61.765625,
+      "speed_mps": 7.778708457946777,
+      "lane_width_m": 3.6000001430511475,
+      "regime_before": 1.0,
+      "permitted": 1,
+      "abort_clearance_m": NaN,
+      "abort_turnaround_m": NaN,
+      "progress": NaN,
+      "in_lane_predicted_s": 5.449999809265137,
+      "in_lane_time_s": 5.156411741394235,
+      "in_lane_fraction": 0.6493939570018017,
+      "in_lane_predicted_replay_s": 4.199999999999993
+    },
+    "yield_causality": {
+      "initial_frame": 371,
+      "commit_frame": 760,
+      "selected_actor": 20,
+      "initial_actor_delta_m": -2.1989423828407553,
+      "initial_gap_independently_unsafe": true,
+      "initial_speed_mps": 8.085245132446289,
+      "minimum_precommit_speed_mps": 5.967048645019531,
+      "selected_actor_ahead_at_commit_m": 23.528314229823877,
+      "route_owner_frames": 571,
+      "first_route_owner_frame": 373,
+      "same_selected_pair_through_commit": true,
+      "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+    },
+    "recording": {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-command-stage-c10-20261214/enabled-exit-20261214-c10/awake_enabled/recordings/recording_20261215_001026.h5",
+      "sha256": "79a566b192959952b654efef01796e5da32b71aef9b06789970a08d7aee2e95b"
+    }
+  },
+  "diagnosis": "Original command target1 was recorded as the logical decision destination, producing event1\u21921. The source-bound actual decision path equals the admitted1\u21922path exactly; diagnostic event-only replay gives5.45s. Original failed raw and verdict unchanged.",
+  "remaining_comparisons": [
+    {
+      "id": "awake_off",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_enabled",
+      "status": "UNRUN"
+    },
+    {
+      "id": "asleep_off",
+      "status": "UNRUN"
+    }
+  ],
+  "production_promoted": false,
+  "full_release_status": "PENDING",
+  "next": "Separate actual command target and logical decision target; exact writer/reader regressions and fresh required validation."
+}

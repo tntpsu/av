@@ -1,0 +1,171 @@
+{
+  "status": "NOT_MET",
+  "runtime_head": "94d2835ac3531ebf5793f8c0c0f3c41a43f8b9de",
+  "model_status": "NOT_MET",
+  "ci_status": "FAIL",
+  "cells": [
+    {
+      "id": "awake_yield_behind",
+      "status": "PASS",
+      "failures": [],
+      "future_points": 5020,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.66216216216216,
+      "physical_exit": true,
+      "additional_checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-radar-prediction-20261215/holdout-radar-actor15-v2/awake_yield_behind/recordings/recording_20261215_162149.h5",
+        "sha256": "ba6733b50878f16230120f88b0970294559f954b455cb6a94717823b05202117"
+      }
+    },
+    {
+      "id": "awake_available_gap",
+      "status": "PASS",
+      "failures": [],
+      "future_points": 6045,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.94678020223523,
+      "physical_exit": true,
+      "additional_checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-radar-prediction-20261215/holdout-radar-actor15-v2/awake_available_gap/recordings/recording_20261215_162359.h5",
+        "sha256": "3797a502efc040fdbfd8128bed2088b7de214876a9ae3a6877c1e04a5547539a"
+      }
+    },
+    {
+      "id": "awake_braking_follow",
+      "status": "PASS",
+      "failures": [],
+      "future_points": 5690,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.74457215836526,
+      "physical_exit": true,
+      "additional_checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true,
+        "actual_fast_actor_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-radar-prediction-20261215/holdout-radar-actor15-v2/awake_braking_follow/recordings/recording_20261215_162559.h5",
+        "sha256": "111bcab0bda5ce93ee29177ee0ef5909ce6c5e1767bf8fd8ad1ffbccefc47018"
+      }
+    },
+    {
+      "id": "asleep_yield_behind",
+      "status": "PASS",
+      "failures": [],
+      "future_points": 5075,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.86766651962947,
+      "physical_exit": true,
+      "additional_checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-radar-prediction-20261215/holdout-radar-actor15-v2/asleep_yield_behind/recordings/recording_20261215_162744.h5",
+        "sha256": "bcdfee1b8772afbb965331bfef8144e8534861b3e372ecac4471b271059a0995"
+      }
+    },
+    {
+      "id": "asleep_available_gap",
+      "status": "PASS",
+      "failures": [],
+      "future_points": 6022,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.90324141267537,
+      "physical_exit": true,
+      "additional_checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-radar-prediction-20261215/holdout-radar-actor15-v2/asleep_available_gap/recordings/recording_20261215_162955.h5",
+        "sha256": "b7367b3d8b0696402fe2988330de048d003065bdb1e9e9ed579a6601a2834aaa"
+      }
+    },
+    {
+      "id": "asleep_braking_follow",
+      "status": "NOT_MET",
+      "failures": [
+        "physical_source_contract",
+        "future_error_envelope"
+      ],
+      "future_points": 5484,
+      "envelope_violations": 181,
+      "camera_availability_pct": 98.41456253669995,
+      "physical_exit": true,
+      "additional_checks": {
+        "physical_source_contract": false,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": false,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true,
+        "actual_fast_actor_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-radar-prediction-20261215/holdout-radar-actor15-v2/asleep_braking_follow/recordings/recording_20261215_163158.h5",
+        "sha256": "5c903862949ca28a738d76397483ee5a0f93dc845c84fabde30ebd405e38186d"
+      }
+    }
+  ],
+  "correlated_future_points": 33336,
+  "envelope_violations": 181,
+  "retained_artifacts": 412,
+  "all_retained_hashes_verified": true,
+  "qualification_sha256": "686fe0605287f6febc9ea3c1d37261765f2e5efc2e693bf5aa28292857395071",
+  "ci_log": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-radar-prediction-20261215/ci293-job-full.log",
+    "sha256": "4248adbc9f5cebc70f5a8a1248eea8a26e0276ab89a414149d721f6c618a3b5c",
+    "job": 152907781901,
+    "run": 49646636320
+  },
+  "enabled_safety_captures": 0,
+  "production_promoted": false,
+  "next_step": "Fix recording shutdown ordering and diagnose camera-to-command delivery cost before another independently frozen qualification"
+}

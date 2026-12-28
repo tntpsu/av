@@ -1,0 +1,97 @@
+[
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/artifacts/preparation-design/plan.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/source/plan.json",
+    "sha256": "d75c3273db8b2dbd1a6371aa33aae8a67b4285b79422330ba831191ab754545c"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/artifacts/preparation-design/freeze-receipt.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/source/freeze-receipt.json",
+    "sha256": "2df81763e926c7b4f3b60349cb81e773a8652dfec0bc4a078d69a3d4a4c6a7b1"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/artifacts/preparation-design/frozen-source-bundle-manifest.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/source/frozen-source-bundle-manifest.json",
+    "sha256": "2b9b48c9dc96e27a376e31bf920484c33897e366a64bdb96eaf3efdf7efdd51a"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/runtime-ci-pass.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/source/runtime-ci-pass.json",
+    "sha256": "5922b4209b65b2e42211a1fb996862946afc38bd5e1ff76b57db1bcfd8e8a0c5"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/local-validation-receipt.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/source/local-validation-receipt.json",
+    "sha256": "a978a975c18eb0cf52f550f3d4e0ed1cda80d1447bc35fbf2cce35edccf362d0"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/helper-acceptance-identity.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/source/helper-acceptance-identity.json",
+    "sha256": "fcb4fa268451967cce41beb6d91d26e40d4f77286bedff22a5c4b55f4c826417"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-buffered-history-20261217/diagnostic-grader-registration.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/source/diagnostic-grader-registration.json",
+    "sha256": "8f5857cc88c273a112473cc1c2e0e20235ad7748b189fb75df8413b79ae9164e"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_on_c27_buffered_history/receipt.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_open_on_c27_buffered_history/capture-receipt.json",
+    "sha256": "c7bca8bfec4cdd244d9d5ca16a1d75b89875272adc2ac3b6a9a653ba4ae33893"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_on_c27_buffered_history/assessment/design-report.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_open_on_c27_buffered_history/design-report.json",
+    "sha256": "3ad37f58f57a655dd5eb6d2b76d6d8e1a1e6ddfb6c64603aca6b3a404e73a611"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_on_c27_buffered_history/assessment/physical-assessment/report.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_open_on_c27_buffered_history/physical-report.json",
+    "sha256": "e68d1a7ca0f13d93af020fcefa895bf72a96f0c68eb9b15909dfb23be4dd46cd"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_on_c27_buffered_history/assessment/prediction-assessment/report.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_open_on_c27_buffered_history/prediction-report.json",
+    "sha256": "7d093ce2ab7e3b6a4013ff8ee57a71994d3401f2cebefe14ff718020e91e8aee"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_hold_on_c27_buffered_history/receipt.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_hold_on_c27_buffered_history/capture-receipt.json",
+    "sha256": "8f112a247d6d881cb886f0afa14658ed96bcea3f7aa0499c443255a905a4bb81"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_hold_on_c27_buffered_history/assessment/design-report.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_hold_on_c27_buffered_history/design-report.json",
+    "sha256": "e1b1a8b2302459ff05884c0283fcd4465a712a4e8110bb95355540c78b3086ea"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_hold_on_c27_buffered_history/assessment/physical-assessment/report.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_hold_on_c27_buffered_history/physical-report.json",
+    "sha256": "535f160ceb2628ed5f5fb11ce572896b87f9e98751453a75c02dc69adba5f2d0"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_hold_on_c27_buffered_history/assessment/prediction-assessment/report.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_hold_on_c27_buffered_history/prediction-report.json",
+    "sha256": "69a25d45d1d6b6a9064820b9cad020f76cd57fb1435b3f9ea40733fa5dcb893f"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/receipt.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_open_off_c27_buffered_history/capture-receipt.json",
+    "sha256": "089abe4897a61967eddfdde35e4ab88ccf3328bfc5016700f5054c58311b26d5"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/design-report.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_open_off_c27_buffered_history/design-report.json",
+    "sha256": "b47c6c9954077bf1f94d9e6abe8a1202495cc1f55596eba29f43e20bdba30411"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/physical-assessment/report.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_open_off_c27_buffered_history/physical-report.json",
+    "sha256": "abbc29b779c430ffce2eb6092d3086d843ec975cb02bf4bb236b07f560897f09"
+  },
+  {
+    "original": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/diagnostic-assessment/prediction-assessment/report.json",
+    "published": "data/reports/o4_response_preparation_c27_2026_12_17/buffered-checkpoint/awake_open_off_c27_buffered_history/prediction-report.json",
+    "sha256": "0daab9b483c0ea0e253959f1ff7aa3b10298fc61f81a88482ac3e7d82f2ade0b"
+  }
+]

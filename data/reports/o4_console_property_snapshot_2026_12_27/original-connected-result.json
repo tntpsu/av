@@ -1,0 +1,62 @@
+{
+  "schema": "jump_present_stationary_preflight_result_v1",
+  "status": "NOT_MET",
+  "failures": [
+    "original_awake_render_cadence"
+  ],
+  "source_revision": "cda0edd523db0aefea4c85b92e89aae9955a02c4",
+  "plan": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-jump-connected-preflight-20261227-r1/plan.json",
+    "sha256": "9fb58e4114b64cd114a6be07ad9d68cadbf8ccbaccd8b802cccc5a6e403b32b5"
+  },
+  "observations": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-jump-connected-preflight-20261227-r1/observations.json",
+    "sha256": "96018253325917b680803f8d5083db1ac3e29f0f8cb304f22aafdb83920df9d7"
+  },
+  "operating": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-jump-connected-preflight-20261227-r1/operating-support-assessment.json",
+    "sha256": "f11847f98fd8cb2b3409bf145eb945c2e2419f98b31cd5a2fd76e0a04502c5d9"
+  },
+  "cadence": {
+    "pattern": "unknown",
+    "n_intervals": 0,
+    "dt_median_ms": null,
+    "dt_mean_ms": null,
+    "regular_fraction": null,
+    "regular_window_ms": [
+      47.0,
+      53.0
+    ],
+    "render_hz": 31.58584010063857,
+    "render_state": "free-running",
+    "render_frames_per_control": {
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "other": 1.0
+    }
+  },
+  "observed_wall_duration_s": 63.547577874735,
+  "initial_display_state": {
+    "main_display_id": 3,
+    "displays": [
+      {
+        "id": 3,
+        "asleep": false
+      }
+    ]
+  },
+  "initial_assertions": {
+    "Jump Desktop Connect virtual display active": 29,
+    "Jump Desktop Connect Remote Connection": 64,
+    "Codex Computer Use interaction": 0
+  },
+  "final_assertions": {
+    "Jump Desktop Connect virtual display active": 29,
+    "Jump Desktop Connect Remote Connection": 64,
+    "Codex Computer Use interaction": 0
+  },
+  "controller_started": false,
+  "recording_started": false,
+  "driving_qualification_credit": false
+}

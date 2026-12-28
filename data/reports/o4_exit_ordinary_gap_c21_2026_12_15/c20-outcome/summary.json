@@ -1,0 +1,104 @@
+{
+  "runtime_head": "1cc133a9373fdb88a87783da90a6b15dc840c4d6",
+  "model_status": "PASS",
+  "qualified_correlated_future_points": 31577,
+  "envelope_violations": 0,
+  "ci_status": "PASS",
+  "ci_run": 49692047900,
+  "native": [
+    {
+      "id": "awake_fast_rear_close_approach",
+      "status": "PASS",
+      "failures": [],
+      "physical_exit": true,
+      "camera_pct": 99.94068801897983,
+      "all_five_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "layers": {
+        "Perception": 99.90451388888889,
+        "Trajectory": 99.5612862556467,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "commit_frames": [
+        548
+      ],
+      "commit_audits": [
+        {
+          "frame": 548,
+          "full_replay_s": 5.14999999999999,
+          "current_gap_confirmation": {
+            "start_frame": 523,
+            "elapsed_s": 1.3399995252267551,
+            "required_s": 1.0,
+            "target_lane": 2,
+            "source": "recorded_continuous_current_gap",
+            "full_trajectory_replay": "separate_required_gate"
+          }
+        }
+      ],
+      "named_rear_witness_frames": [
+        367
+      ]
+    },
+    {
+      "id": "awake_follower_limited_yield",
+      "status": "NOT_MET",
+      "failures": [
+        "scored_layer_below95",
+        "original_whole_drive_gates_not_passed",
+        "follower_limited_yield_not_reproduced"
+      ],
+      "physical_exit": true,
+      "camera_pct": 99.89029072956664,
+      "all_five_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "layers": {
+        "Perception": 99.92738031199569,
+        "Trajectory": 99.62784296099167,
+        "Control": 99.99999930594205,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 88.8114372358006,
+        "LaneCompliance": 100.0
+      },
+      "commit_frames": [
+        733
+      ],
+      "commit_audits": [
+        {
+          "frame": 733,
+          "full_replay_s": 5.4999999999999885,
+          "current_gap_confirmation": {
+            "start_frame": 709,
+            "elapsed_s": 1.439999489795916,
+            "required_s": 1.0,
+            "target_lane": 2,
+            "source": "recorded_continuous_current_gap",
+            "full_trajectory_replay": "separate_required_gate"
+          }
+        }
+      ]
+    }
+  ],
+  "remaining_registered_safety_cells_unrun": 12,
+  "retained_raw_recordings": 8,
+  "retained_artifacts": 518,
+  "all_hashes_verified": true,
+  "full_b05_complete": false
+}

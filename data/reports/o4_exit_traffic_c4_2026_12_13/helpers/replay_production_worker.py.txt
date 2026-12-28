@@ -1,0 +1,53 @@
+"""Trusted retained-source parity/performance; no native or admission credit."""
+from pathlib import Path
+import sys,json,pickle,hashlib,time,statistics
+import h5py
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'))
+from behavior.coordinated_options import evaluate,assessment_arguments
+from behavior.coordinated_assessment import ErrorEnvelope
+from av_stack.coordination_recovery_worker import InitialRecoveryWorker
+
+def main():
+ old=D.parent/'exit-traffic-coordination-c3-20261213';base=old/'artifacts/admission-traffic-exit-c3';record=json.loads((base/'awake_enabled/receipt.json').read_text())['recordings'][0];q=json.loads((old/'artifacts/holdout-traffic-exit-c3/independent-qualification/qualification.json').read_text());refs={};rows=[];passing=[]
+ with h5py.File(record['path'],'r') as f:
+  for raw in f['control/route_intent_json'][:]:
+   ref=json.loads(raw).get('coordination_prediction') or {}
+   if ref.get('state')=='shadow' and ref.get('role')=='counterfactual_commit_now':refs[ref['input_sha256']]=ref
+ worker=InitialRecoveryWorker()
+ try:
+  assert all(f.result(timeout=20) for f in worker.warmup)
+  for ref in refs.values():
+   p=Path(record['path']).parent/ref['input_relative_path'];a=Path(record['path']).parent/ref['artifact_relative_path'];blob=p.read_bytes();assert hashlib.sha256(blob).hexdigest()==ref['input_sha256'];assert hashlib.sha256(a.read_bytes()).hexdigest()==ref['artifact_sha256'];saved=json.loads(a.read_text());j=pickle.loads(blob);before=pickle.dumps(j);kw=dict(envelope=ErrorEnvelope(**q['policy']),**j['assessment_context']);args=assessment_arguments(j,**kw)
+   full=evaluate(j,**kw)
+   assert full['primary']==saved['common_assessment']['primary']
+   assert full['recovery']==saved['common_assessment']['recovery']
+   request=worker.prepare(j,args,deadline_wall_s=time.monotonic()+10)
+   try:
+    live=evaluate(j,**kw,skip_blocked_recovery=True,recovery_provider=lambda current,arguments,horizon:worker.finish(request,current,arguments,horizon))
+   finally:worker.discard(request)
+   assert live['primary']['result']==full['primary']['result']
+   if live['primary']['result']=='conditional_pass':
+    assert live['primary']==full['primary'] and live['recovery']==full['recovery']
+    assert live['prediction']==full['prediction']
+    assert live['recovery_delivery']['source_time_s']==j['input'].time_s
+    assert live['recovery_delivery']['source_unity_frame_count']==j['source_unity_frame_count']
+    assert live['recovery_delivery']['source_recording_frame']==j['source_recording_frame']
+    passing.append((j,kw,args))
+   else:assert live['recovery'] is None
+   assert pickle.dumps(j)==before
+   assert len(worker.pending)<=2
+   rows.append(dict(frame=j['source_recording_frame'],result=live['primary']['result'],all_original_full_results_equal=True,pending_bound_preserved=True))
+  timings=[]
+  for j,kw,args in passing:
+   serial=[];parallel=[]
+   for _ in range(3):
+    t=time.perf_counter();expected=evaluate(j,**kw,skip_blocked_recovery=True);serial.append(1000*(time.perf_counter()-t))
+    t=time.perf_counter();request=worker.prepare(j,args,deadline_wall_s=t+10)
+    try:actual=evaluate(j,**kw,skip_blocked_recovery=True,recovery_provider=lambda current,arguments,horizon:worker.finish(request,current,arguments,horizon))
+    finally:worker.discard(request)
+    parallel.append(1000*(time.perf_counter()-t));assert actual['primary']==expected['primary'] and actual['recovery']==expected['recovery']
+   timings.append(dict(frame=j['source_recording_frame'],serial_ms=serial,parallel_ms=parallel))
+ finally:worker.close()
+ out=dict(status='PASS',scope='Offline original-source parity and scheduling only; no native/driving/qualification credit',recording=record,source_snapshots=len(rows),all_full_primary_and_recovery_equal_original_json=True,all_pass_fail_decisions_equal=True,all_passing_full_motion_and_recovery_equal=True,all_live_owners_unchanged=True,all_current_epoch_bound=True,pending_limit=2,cases=rows,passing_timings=timings,serial_median_ms=statistics.median(v for row in timings for v in row['serial_ms']),parallel_median_ms=statistics.median(v for row in timings for v in row['parallel_ms']))
+ (D/'production-worker-replay.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))
+if __name__=='__main__':main()

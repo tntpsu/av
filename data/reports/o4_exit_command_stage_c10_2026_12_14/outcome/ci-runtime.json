@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "requested_commit": "325475ba19b598344e7c3bbb7b4399f45a88c023",
+  "event": "pull_request",
+  "run_id": 49463626116,
+  "job_id": 152266558467,
+  "url": "https://github.com/tntpsu/av/actions/runs/49463626116",
+  "actual_conclusion": "success",
+  "all_steps_success": true,
+  "new_admission_allowed": true,
+  "reason": "Actual CI287 completed success for exact325475b; all six independent model checks PASS. First enabled awake attempt allowed; stop on failure."
+}
