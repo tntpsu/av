@@ -23,7 +23,7 @@ while forbidden boundary/missing-budget/late navigation states cannot.
 ## Validation and qualification sequence
 
 1. Build the behavior in an isolated candidate; preserve the previously frozen
-584source/evidence. Done. Focused62pass including35new cases; affected146 and
+584source/evidence. Done. Focused63unique (62+1) pass including36new cases; affected146 and
 staging87pass. Real production software policies/planner are exercised with
 explicitly synthetic unit qualification, not a fabricated live receipt.
 2. Complete required full Mac/timing/scoring and original exact-tree CI on the

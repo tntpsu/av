@@ -203,6 +203,40 @@ def test_missing_active_path_cannot_be_reinterpreted_as_the_next_hop(scene,legac
     assert owner._lane_change_decision.state=='changing'
 
 
+def test_second_hop_retargets_the_real_causal_response_history_without_a_reset(scene,legacy_scene):
+    route,owner,raw,gov,observation=inputs(scene,legacy_scene)
+    runtime=route.coordination_runtime
+    first_path=LaneChangePath.minimum_jerk(100.,-3.6,0.,72.,0,1,design_speed_mps=12.,t0=10.)
+    original_positions=list(raw['trafficActorStationM'])
+    first_event=dict(transition(1,9.95,1,deadline=10.15),unity_frame_count=298)
+    for tick in range(1,123):
+        epoch=10.+tick*.05;frame=300+tick*3
+        station=100.+12.*(epoch-10.)
+        physical=0 if tick<60 else 1
+        target=1 if tick<120 else 2
+        changed=9.95 if tick<120 else 16.
+        events=[first_event]
+        if tick>=120:events.append(dict(transition(2,16.,2,deadline=16.2),unity_frame_count=660))
+        owner._lane_model.physical_lane_index=physical
+        owner._camera_lane_snapshot.update(input_physics_time_s=epoch,physical_lane_index=physical,
+            mean=[station,lane_center_offset(physical,3,3.6),0.,0.],state=dict(time_s=epoch))
+        owner._lane_change_decision=SimpleNamespace(state='changing' if tick<120 else 'cooldown',
+            path=first_path if tick<120 else None)
+        raw.update(unityFrameCount=frame,physicsClockJson=snapshot('vehicle',-1,frame,epoch))
+        raw['trafficActorStationM']=[s+v*(epoch-10.) for s,v in zip(original_positions,raw['trafficActorSpeedMps'])]
+        raw['egoAppliedIndicationJson']=json.dumps(dict(schema='native_applied_indication_v1',physics_time_s=epoch,
+            unity_frame_count=frame,target_lane=target,side=1,episode_start_physics_s=changed,state_change_physics_s=changed,
+            origin='accepted_command',accepted=True,source_fresh=True,trace_session='session',trace_seq=frame,
+            feedback_deadline_physics_s=epoch+.2,last_event_seq=1 if tick<120 else 2,dropped_before_seq=0,events=events))
+        assert route.speed_constraint(owner,raw,12.,12.)['reason']=='response_model_observation_only'
+        assert runtime.response_history.unavailable_reason is None
+        assert runtime.indication_request(owner)['target_lane']==target
+    seeds=runtime.response_history.freeze()
+    assert {seed.mode.name.lower() for seed in seeds}=={'open','hold','close'}
+    assert all(seed.target_lane==2 and seed.response.phase>0 for seed in seeds)
+    assert len(runtime.response_history.last.actors)==24
+
+
 def test_two_actual_planner_paths_keep_confirmation_dwell_and_fresh_timing_per_hop():
     from tests.test_lane_change_behavior import _cfg,_obs
     from behavior.lane_change import change_duration_s

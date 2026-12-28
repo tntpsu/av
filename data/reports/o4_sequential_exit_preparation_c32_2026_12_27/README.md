@@ -41,3 +41,11 @@ these consumer files are part of MODEL_SOURCES. Preserve the prior queue and
 register fresh C32 sources/IDs before driving; do not silently transfer credit.
 
 This is implemented software behavior, not physical multi-lane exit qualification.
+
+A further continuous122-observation causal-history check passes: the first
+applied signal targets lane1, the body reaches lane1, and the next accepted
+signal targets lane2. The same response history retains open/hold/close seeds
+and all24actors without a reset. Its first run passed all62other cases but
+used string labels against the actual ResponseMode enum; only that assertion
+was corrected, then the new test passed separately. Final unique focused
+coverage is63 (the62-pass run plus this1), including36new tests.
