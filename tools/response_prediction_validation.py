@@ -110,7 +110,7 @@ def project_truth_branch(packet,truth_branch,signal_origin,*,expected_experiment
     return result
 
 
-def analyze(recording,output,case_path,*,case_sha256,registration_path=None,registration_sha256=None):
+def analyze(recording,output,case_path,*,case_sha256,registration_path=None,registration_sha256=None,registration_source_root=None):
     """The frozen case file is required before reading any future motion."""
     raw=Path(case_path).read_bytes()
     if hashlib.sha256(raw).hexdigest()!=case_sha256:raise ValueError('Prospective response case changed')
@@ -123,8 +123,12 @@ def analyze(recording,output,case_path,*,case_sha256,registration_path=None,regi
         if registration_path is None or registration_sha256 is None:
             raise ValueError('Independent data requires its prospectively pinned complete registration')
         from tools.response_holdout_registration import load_registration
-        registration=load_registration(registration_path,registration_sha256)
-    elif registration_path is not None or registration_sha256 is not None:
+        # Offline scorer revalidation may verify an intact frozen producer in
+        # its original checkout. It does not rebaseline any source pins or
+        # issue qualification; the whole-drive collector still checks its own
+        # complete frozen executable/grader closure before qualification.
+        registration=load_registration(registration_path,registration_sha256,root=registration_source_root)
+    elif registration_path is not None or registration_sha256 is not None or registration_source_root is not None:
         raise ValueError('Development data cannot be relabeled through a holdout registration')
     mode={'open':1,'hold':2,'close':3}[case['truth_branch']]
     native_truth=None
@@ -282,6 +286,8 @@ def analyze(recording,output,case_path,*,case_sha256,registration_path=None,regi
     result=dict(schema='driver_response_prediction_assessment_v1',status='PASS' if passed else 'NOT_MET',
         case=case,prospective_case_sha256=case_sha256,recording_sha256=report['source_sha256'],policy=ORIGINAL_POLICY,
         **({'independent_registration':binding} if binding is not None else {}),
+        **({'offline_revalidation':dict(frozen_registration_source_root=str(Path(registration_source_root).resolve()),
+            qualification_issued=False)} if registration_source_root is not None else {}),
         **({'physical_return_report':return_report,'recovery_future_coverage':recovery_coverage,'primary_recovery_source':primary_recovery_source,'source_domain_failures':source_domain_failures} if return_sha is not None else {}),
         **({'initial_role_activation':activation_report} if activation_report is not None else {}),
         scored_future_points=len(errors),envelope_violations=len(failures),violations=failures,

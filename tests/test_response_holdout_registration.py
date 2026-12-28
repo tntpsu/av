@@ -314,7 +314,8 @@ def test_independent_label_without_registration_is_rejected_before_opening_data(
 
 
 @pytest.mark.parametrize('fault', [None, 'producer', 'missing_producer', 'old_recording', 'unregistered_world'])
-def test_public_hdf_analysis_uses_registration_and_preserves_actual_permission_scope(registered, tmp_path, fault):
+@pytest.mark.parametrize('source_root', [None, ROOT])
+def test_public_hdf_analysis_uses_registration_and_preserves_actual_permission_scope(registered, tmp_path, fault, source_root):
     """Small analyzer fixture; it supplies no native or whole-drive qualification."""
     from tools.response_prediction_validation import analyze
     path, plan, cfg, _ = registered
@@ -349,7 +350,8 @@ def test_public_hdf_analysis_uses_registration_and_preserves_actual_permission_s
             recorded_at_utc='2026-12-17T12:00:00Z' if fault=='old_recording' else '2026-12-18T13:00:00Z',
             duration_target_s=350.)))
     before = file_sha(raw)
-    kw = dict(case_sha256=cell['validation_case']['sha256'],registration_path=path,registration_sha256=file_sha(path))
+    kw = dict(case_sha256=cell['validation_case']['sha256'],registration_path=path,registration_sha256=file_sha(path),
+        registration_source_root=source_root)
     if fault is not None:
         with pytest.raises(ValueError): analyze(raw,tmp_path/'out',cell['validation_case']['path'],**kw)
     else:
@@ -357,6 +359,10 @@ def test_public_hdf_analysis_uses_registration_and_preserves_actual_permission_s
         assert result['status']=='PASS' and result['scored_future_points']==2
         assert result['independent_registration']['registered_cell']['id']==cell['id']
         assert result['command_authority'] is False and result['qualified_for_admission'] is False
+        if source_root is not None:
+            assert result['offline_revalidation'] == dict(frozen_registration_source_root=str(ROOT), qualification_issued=False)
+        else:
+            assert 'offline_revalidation' not in result
         assert permission['partition']=='development'
     assert file_sha(raw)==before
 

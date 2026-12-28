@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from tests.test_physics_clock import snapshot
-from tools.coordinated_prediction_validation import analyze
+from tools.coordinated_prediction_validation import analyze, straight_truth_chart
 from tests import test_exit_runtime as exit_helpers
 from av_stack.road_network import RoadNetwork
 import yaml
@@ -97,6 +97,87 @@ def test_source_bound_body_pose_is_the_station_truth_on_the_physics_clock(tmp_pa
     assert report["horizon_bands"]["to_1s"]["station_error_m"]["maximum_abs"] == pytest.approx(
         0.5, abs=1e-5
     )
+
+
+@pytest.mark.parametrize('native_receipts', [False, True])
+@pytest.mark.parametrize('future_road', ['main', 'exit'])
+def test_body_truth_crosses_speed_only_split_but_preserves_road_gate(
+    tmp_path, assets, native_receipts, future_road
+):
+    from tools.response_native_observation_truth import NativeTruth
+
+    p = tmp_path / 'split.h5'
+    recording(p, 'executed_commit')
+    cfg = deepcopy(assets[0])
+    track = yaml.safe_load(assets[1].read_text())
+    # Keep the original geometry and total road length; only split its first
+    # straight at a speed change, between the forecast and its future truth.
+    track['segments'][:1] = [
+        dict(type='straight', length=100.5, speed_limit=12),
+        dict(type='straight', length=899.5, speed_limit=6.5),
+    ]
+    source = yaml.safe_dump(track)
+    network = RoadNetwork.from_track(track)
+    root = network.curves['main']
+    cfg['track'] = dict(route_topology=network.topology.snapshot(), connected_source_yaml=source)
+    cfg['behavior']['route_intent']['track_sha256'] = hashlib.sha256(source.encode()).hexdigest()
+    with h5py.File(p, 'r+') as f:
+        f['meta/runtime_config_json'] = [json.dumps(cfg)]
+        f['vehicle/position'] = [root.world_point(s, 0.) for s in (100., 100.8, 101.6)]
+        f['control/lane_feedback_json'][1:] = [
+            json.dumps(dict(road_id=future_road, local_candidate_eligible=True))
+        ] * 2
+    truth = None
+    if native_receipts:
+        times = np.linspace(10., 10.2, 5)
+        truth = NativeTruth(
+            times=times, frames=np.arange(5),
+            positions=np.array([root.world_point(100 + 8 * (t - 10), 0.) for t in times]),
+            speed=np.full(5, 8.),
+            actor_stations=np.array([[150 + 7 * (t - 10)] for t in times]),
+            actor_speeds=np.full((5, 1), 7.), counts=np.ones(5, int), source_packets=(),
+            original_camera_times=np.array([10., 10.1, 10.2]),
+            recording_path=str(p.resolve()), recording_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),
+            case_id='synthetic-chart-unit-only', recorded_receipts=5,
+        )
+    report = analyze(p, tmp_path / 'out', native_truth=truth)
+    assert report['truth_chart'] == dict(start_m=0., end_m=1000., straight_segments=2)
+    assert report['scored_future_points'] == (2 if future_road == 'main' else 0)
+    assert report['forecasts'][0]['outside_domain_points'] == (0 if future_road == 'main' else 2)
+    if future_road == 'main':
+        assert report['horizon_bands']['to_1s']['station_error_m']['maximum_abs'] == pytest.approx(.5)
+
+
+@pytest.mark.parametrize('boundary', ['curve', 'gap', 'offset', 'heading', 'grade'])
+def test_initial_truth_chart_does_not_bridge_geometric_boundaries(assets, boundary):
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    track = yaml.safe_load(assets[1].read_text())
+    root = RoadNetwork.from_track(track).curves['main']
+    first = replace(root.segments[0], end_m=100.)
+    second = replace(first, start_m=100., end_m=200., origin=(0., 0., 100.))
+    if boundary == 'curve':
+        second = replace(second, curvature_right_per_m=.001)
+    elif boundary == 'gap':
+        second = replace(second, start_m=101.)
+    elif boundary == 'offset':
+        second = replace(second, origin=(1., 0., 100.))
+    elif boundary == 'heading':
+        second = replace(second, heading_right_rad=.01)
+    else:
+        second = replace(second, origin=(0., 1., 100.))
+    # A later straight cannot reopen the chart after an intervening boundary.
+    later = replace(first, start_m=200., end_m=300., origin=(0., 0., 200.))
+    _, chart = straight_truth_chart(SimpleNamespace(segments=(first, second, later), frame=root.frame))
+    assert chart == dict(start_m=0., end_m=100., straight_segments=1)
+
+
+def test_graded_source_chart_remains_unsupported(assets):
+    track = yaml.safe_load(assets[1].read_text())
+    track['segments'][0]['grade'] = .01
+    with pytest.raises(ValueError, match='flat roads'):
+        RoadNetwork.from_track(track)
 
 
 def test_keep_prediction_is_censored_at_observed_commit_without_changing_input(tmp_path):

@@ -84,6 +84,37 @@ def completed_artifact(reference, recording):
     return prediction
 
 
+def straight_truth_chart(root):
+    """Return the initial straight chart, including geometry-identical splits.
+
+    A speed-limit boundary does not end a geometric chart. Stop at the first
+    curvature or geometric discontinuity; never bridge a later straight,
+    another road, or an unsupported grade. RoadCurve rejects graded roads.
+    """
+    from av_stack.road_network import EPS, wrap
+
+    first = root.segments[0]
+    if first.curvature_right_per_m != 0:
+        raise ValueError("Straight initial body-truth chart required")
+    previous = first
+    count = 1
+    for segment in root.segments[1:]:
+        if (
+            segment.curvature_right_per_m != 0
+            or abs(segment.start_m - previous.end_m) > EPS
+            or abs(wrap(segment.heading_right_rad - first.heading_right_rad)) > EPS
+            or not np.allclose(
+                segment.origin, previous.frame(previous.end_m).point, rtol=0, atol=EPS
+            )
+        ):
+            break
+        previous = segment
+        count += 1
+    return root.frame(0.0), dict(
+        start_m=first.start_m, end_m=previous.end_m, straight_segments=count
+    )
+
+
 def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sha256=None, native_truth=None):
     path = Path(recording)
     out = Path(output)
@@ -128,6 +159,7 @@ def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sh
             )
         }
         truth_basis = "legacy_native_station_diagnostic"
+        truth_chart = None
         if "vehicle/position" in f and "meta/runtime_config_json" in f:
             # Grade the direct body position on its native physics clock in the
             # independently source-bound chart. The separate station reporter
@@ -136,16 +168,13 @@ def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sh
 
             network = recorded_network(f)
             root = network.curves[network.topology.root_road_id]
-            segment = root.segments[0]
-            if segment.curvature_right_per_m != 0:
-                raise ValueError("Straight initial body-truth chart required")
-            frame = root.frame(0.0)
+            frame, truth_chart = straight_truth_chart(root)
             positions = np.asarray(f["vehicle/position"][:], float)
             stations = (positions - frame.point) @ frame.tangent
             eligible = np.array(
                 [r.get("road_id") == network.topology.root_road_id for r in feedback]
             )
-            eligible &= (stations >= segment.start_m) & (stations <= segment.end_m)
+            eligible &= (stations >= truth_chart['start_m']) & (stations <= truth_chart['end_m'])
             arrays["vehicle/gt_station_m"] = np.where(eligible, stations, np.nan)
             truth_basis = "native_body_position_in_source_bound_straight_root_chart"
         commands = {
@@ -191,8 +220,8 @@ def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sh
             if not np.array_equal(native_truth.original_camera_times, times):
                 raise ValueError('Receipt truth changed original camera-body source indices')
             truth_stations = (native_truth.positions - frame.point) @ frame.tangent
-            truth_stations = np.where((truth_stations >= segment.start_m)
-                & (truth_stations <= segment.end_m), truth_stations, np.nan)
+            truth_stations = np.where((truth_stations >= truth_chart['start_m'])
+                & (truth_stations <= truth_chart['end_m']), truth_stations, np.nan)
             truth_indices = np.r_[np.flatnonzero(np.diff(native_truth.times) > 0), len(native_truth.times)-1]
             unique_times = native_truth.times[truth_indices]
             values = {
@@ -462,6 +491,7 @@ def analyze(recording, output, *, project_prediction=None, purpose_withdrawal_sh
         producer_model_contexts=list(producer_contexts.values()),
         missing_model_context_forecasts=missing_contexts,
         truth_basis=truth_basis,
+        **({'truth_chart': truth_chart} if truth_chart is not None else {}),
         **({'native_observation_truth': native_truth.evidence()} if native_truth is not None else {}),
         **({'verified_external_purpose_boundaries':purpose_boundaries,
             'purpose_withdrawal_manifest_sha256':purpose_withdrawal_sha256} if purpose_withdrawal_sha256 is not None else {}),
