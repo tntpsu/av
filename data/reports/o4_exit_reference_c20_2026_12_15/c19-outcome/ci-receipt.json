@@ -1,0 +1,117 @@
+{
+  "status": "PASS",
+  "requested_commit": "124cf33a78177a87fcc68ec583734dad0149b81f",
+  "actual_run_status": "completed",
+  "run_id": 49689216839,
+  "run_number": 296,
+  "job_id": 153058309803,
+  "url": "https://github.com/tntpsu/av/actions/runs/49689216839",
+  "job_conclusion": "success",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@v3",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Set up Python",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Install shell test dependency",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Install dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Build exact actor motion kernel",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Enforce script runbook updates",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Verify platform guards before the full suite",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Run tests and coverage",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Run solve-timing tests in isolation",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Scoring regression check",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Config change report",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12
+    },
+    {
+      "name": "Upload coverage to Codecov",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13
+    },
+    {
+      "name": "Post Set up Python",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 25
+    },
+    {
+      "name": "Post Run actions/checkout@v3",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 27
+    }
+  ],
+  "full_python_summary": [
+    "7551",
+    "297",
+    "8"
+  ],
+  "full_log": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-neighbor-desired-c19-20261215/ci296-job-full.log",
+    "sha256": "5fc475291727ae5056ad0c4d8eb204e64220b07f507dc54b33731e191261233e"
+  }
+}

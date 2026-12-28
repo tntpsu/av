@@ -1,0 +1,145 @@
+{
+  "files": [
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_open_refinement/design-report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_open_refinement/design-report.json",
+      "sha256": "c47fdb328080281951bab743aaf18e0e99b9b6cb6c05a72c3bb02d301e200977"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_open_refinement/receipt.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_open_refinement/receipt.json",
+      "sha256": "866f81651742ca5edf71d8564462719892f68f2dfc1e64ce7304c9da21928226"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_open_refinement/physical-assessment/report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_open_refinement/physical-assessment/report.json",
+      "sha256": "feb313f84b9b250d314b5410c5f4d53a117b1de1aae01f226ad255367d96c54d"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_open_refinement/prediction-assessment/response-assessment.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_open_refinement/prediction-assessment/response-assessment.json",
+      "sha256": "1542d77d05b83584a2cb1819c95dbf4a1f3970c003995da34fb8b0d2f0eec4a6"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_hold_refinement/design-report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_hold_refinement/design-report.json",
+      "sha256": "632b2b780b131a877b12ff770111f8a89aab3c94613543e491ced86a733aeb83"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_hold_refinement/receipt.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_hold_refinement/receipt.json",
+      "sha256": "7cc90fc7a3873346c9a9bfa6b1538544926958dbd436020327961c5d2f4aed33"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_hold_refinement/physical-assessment/report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_hold_refinement/physical-assessment/report.json",
+      "sha256": "5f3f4b06c90a5f55c91ea171fa542fbca6b38014cfcbf8712fb0a2209064c263"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_hold_refinement/prediction-assessment/response-assessment.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_hold_refinement/prediction-assessment/response-assessment.json",
+      "sha256": "11a62bcfe1360c446a58aa1ce37f129f6611c39a8db5ab09448d240edf232980"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_close_refinement/design-report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_close_refinement/design-report.json",
+      "sha256": "7b149ddd8486e025255fe584026e1d6dc57f3786ab8f97f1d2c940da2e9d0d89"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_close_refinement/receipt.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_close_refinement/receipt.json",
+      "sha256": "c35454be6f8f8aa190d5244036d7c612b6c3e9f1f1e320213d8a2f4f5974c197"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_close_refinement/physical-assessment/report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_close_refinement/physical-assessment/report.json",
+      "sha256": "86951b927ceaae49709affb3ff27210f5078033e9c1953065267b857f421c30b"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/awake_response_close_refinement/prediction-assessment/response-assessment.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/awake_response_close_refinement/prediction-assessment/response-assessment.json",
+      "sha256": "b8b2c6795b002601ed5bce4590d08a27407caba99f324428ed9b4d2d65177887"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_open_refinement/design-report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_open_refinement/design-report.json",
+      "sha256": "7131ffb2a2bc1697a939422a58a989509316675b9be70fa8657e8ee2c90a8e96"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_open_refinement/receipt.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_open_refinement/receipt.json",
+      "sha256": "f2096e1604a2fa3b281e55ea3cb71bedb4587d7cb07df29e521d6cb1a3860fa6"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_open_refinement/physical-assessment/report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_open_refinement/physical-assessment/report.json",
+      "sha256": "ea25ad8f43b304717dd5af5a961132b2f421c7bc7d324e68128469526f9fa720"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_open_refinement/prediction-assessment/response-assessment.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_open_refinement/prediction-assessment/response-assessment.json",
+      "sha256": "0ff7386f49eef23a22edf2204df4a2fc0f2e1ed01b29f232d19c376c321edebe"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_hold_refinement/design-report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_hold_refinement/design-report.json",
+      "sha256": "60d82f15de30c51150cc518e7c75dd6b9e60276c0fbdc36f29dcf17ef5e9e81c"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_hold_refinement/receipt.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_hold_refinement/receipt.json",
+      "sha256": "c4c9d1aa2ed6a43083910452e54f769df61bb88df444538088bb240f890770dd"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_hold_refinement/physical-assessment/report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_hold_refinement/physical-assessment/report.json",
+      "sha256": "9ff72f5b7cf6aa5ffe017279e1647c6269f795a63f4854826b3666ccc1cb0cd9"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_hold_refinement/prediction-assessment/response-assessment.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_hold_refinement/prediction-assessment/response-assessment.json",
+      "sha256": "24c6fd412a7f7d2456c73f2939fbd58f5bbc527186a36332bd02d994f037c9c0"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_close_refinement/design-report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_close_refinement/design-report.json",
+      "sha256": "34c8ea622338d14bef2d5ae0560534a4d8b4fa8f725c509c17fcf94895e0f9e5"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_close_refinement/receipt.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_close_refinement/receipt.json",
+      "sha256": "c7a6decdd08b68eaffa50e1cb1c854ad3aa5fd4d3913cd9e7a2f895c53684be6"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_close_refinement/physical-assessment/report.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_close_refinement/physical-assessment/report.json",
+      "sha256": "e4702ab815db8a4e7b22be68f1a111497d78c685e46a53491f683c444ce187ea"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-refinement-20261216/keep-design/asleep_response_close_refinement/prediction-assessment/response-assessment.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/asleep_response_close_refinement/prediction-assessment/response-assessment.json",
+      "sha256": "374baa597b61eae9bd5136a2e97725918893ebce5708be060aa159a0fd4f2e6c"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-refinement-20261216/runtime-ci-pass.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/runtime-ci-pass.json",
+      "sha256": "81440fcecf18f010a74fcc48ac3f011c899de8aaa6dffe18a5f41e28863d8484"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-refinement-20261216/local-validation-receipt.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/local-validation-receipt.json",
+      "sha256": "ddbe5f0efa8d977e0f41cc5c5f40c4550bdc6127e262a83a6c8ba665fd42c2b2"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-refinement-20261216/artifacts/keep-design/freeze-receipt.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/freeze-receipt.json",
+      "sha256": "0cb352f5e09aceb4ce8a51a5d1a8becaeddde8a10a0ba5e703e2dca2712256ea"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-refinement-20261216/corrected-history-replay.json",
+      "published": "data/reports/o4_response_prediction_c25_2026_12_16/refinement/corrected-history-replay.json",
+      "sha256": "e29f222b9ca855c892ca2048bc09d37f1fd5071e4a11fbbbef0dcb10b60ade46"
+    }
+  ],
+  "all_copy_hashes_verified": true
+}

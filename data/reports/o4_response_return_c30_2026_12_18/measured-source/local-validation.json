@@ -1,0 +1,60 @@
+{
+  "status": "LOCAL_CODE_CHECKS_PASS",
+  "verified_at": "2026-12-18T22:03:35.079949+00:00",
+  "runtime_source_sha256": {
+    "av_stack/response_prediction.py": "bec926241060e7a78f6fbf5a08bf387ba65b0fe3f8434c0b9e1d46ab5f90d181",
+    "av_stack/prediction_worker.py": "c2c0f0998366ddd998b31b552709e5bf0fdd6e4d25ec67c77c6d0f557b2b140d",
+    "behavior/coordinated_assessment.py": "e7936d74f4d8af9365d085954d0c7af2e856569c73cada79b2c8c0477bc17ee4",
+    "behavior/coordination_evidence.py": "d395abde2b999fcb80ebf03d5d95c9d4e7078f03cb8973f0992a6b76b2558265",
+    "behavior/return_support.py": "0a9a63e471b96833ac4437301692a1a26514c9dccd96b0ea2426b3c696cf4f6d",
+    "tools/debug_visualizer/backend/invariant_lint.py": "8ae20013b0f9ef05de8ab7dbb0c8af817ae176dce5b35ef958eaa370f8396cc1",
+    "tests/test_return_support.py": "90051551410445a0434aea12e6111d88b66354190b9b275cada43bc7295ff661",
+    "tests/test_measured_return_lint.py": "c6b032dc8d0da57e0ac28d42f9462ce29e6d05d70cc03ceb28fef8121756ae5e",
+    "tests/test_response_runtime.py": "0fdba61fdc096d2918325c1386cbd91740e7a75554413ba1165e8f8b9d9258c0"
+  },
+  "checks": [
+    {
+      "kind": "full",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-full-r2.log",
+      "sha256": "014e5f6c3fccd132796f6ce0a45f8c10a3c7b90ee03ca151ebd38e1ca5bdbf5d",
+      "verified_result": "8519 passed, 16 skipped, 8 xfailed",
+      "tail": "=== 8519 passed, 16 skipped, 8 xfailed, 152214 warnings in 328.94s (0:05:28) ==="
+    },
+    {
+      "kind": "timing",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-timing-r1.log",
+      "sha256": "18aab5f2d3949ec61654c47278364c7038975913ec4f55ebfc7862a8e750e51b",
+      "verified_result": "4 passed, 8543 deselected, 1 xpassed",
+      "tail": "========= 4 passed, 8543 deselected, 1 xpassed, 174 warnings in 8.24s =========="
+    },
+    {
+      "kind": "golden",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-golden-r1.log",
+      "sha256": "b3f0ebae6436ab5f382ced81b66c6213bfd53d01176e1ee628f597d55e8f505d",
+      "verified_result": "83 passed",
+      "tail": "======================= 83 passed, 42 warnings in 18.52s ======================="
+    },
+    {
+      "kind": "focused",
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-final-focused-r1.log",
+      "sha256": "0cf633a4b976098af8e08898ac8ec4170cdb99fc5acdba9d72fd16c422f544ba",
+      "verified_result": "74 passed",
+      "tail": "\u001b[32m============================= \u001b[32m\u001b[1m74 passed\u001b[0m\u001b[32m in 10.11s\u001b[0m\u001b[32m ==============================\u001b[0m"
+    }
+  ],
+  "full_python_passes": 8519,
+  "skips": 16,
+  "known_xfails": 8,
+  "isolated_timing_passes": 4,
+  "existing_timing_xpass": 1,
+  "golden_scoring_comfort_witness_passes": 83,
+  "final_focused_passes": 74,
+  "initial_affected_passes": 154,
+  "development_replay_samples": 226,
+  "native_input_files": 225,
+  "native_editmode_passes_reused": 169,
+  "fresh_native_execution": false,
+  "physical_return_executed": false,
+  "full_B05_complete": false,
+  "final_head_ci": "Verify separately after commit/push"
+}

@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "checks": {
+    "full_python": {
+      "passed": 7904,
+      "skipped": 16,
+      "xfailed": 8,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/full-python-r5.log",
+      "sha256": "53f1f141cb9d134cb2f3298b29b5ff9a88c219ba144a8e1f12608c78af868df0"
+    },
+    "isolated_timing": {
+      "passed": 4,
+      "xpassed": 1,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/isolated-timing-r5.log",
+      "sha256": "4e4997d4b4688edd6ccd425d7e849d51b4a057f2010c8de05b036fc59e664c6f"
+    },
+    "golden_scoring_comfort": {
+      "passed": 66,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/golden-scoring-comfort-r5.log",
+      "sha256": "caa2d6ae7a86f0bfaa26dab54396fd09e6f443f7492b70d43cc838dccbc4039b"
+    },
+    "native_editmode": {
+      "passed": 127,
+      "xml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/native-editmode-r11.xml",
+      "sha256": "492807d1648bff226dcf928d4f731f320fd3aab0d47575e062fb038e2afcdf97"
+    },
+    "affected_python": {
+      "passed": 104,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/affected-r2.log",
+      "sha256": "60f790aea594b2ba61f96117bb086128936386246a8f9298b32c339ce0a9f5a9"
+    },
+    "mechanism_grader": {
+      "passed": 10,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/mechanism-grader-r2.log",
+      "sha256": "44ea6193b8300ae043ae1199b0b811bfc159db35a4f39e40ae97043cdb30f607"
+    },
+    "ssd_guards": {
+      "passed": 5,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/driver-gap-response-c24-20261216/ssd-guard-tests.log",
+      "sha256": "26dfca29e4c047069436026b27e0cb1b1fc0bbbbdc54cfb6ad4d25b014ec011a"
+    }
+  },
+  "native_drives": 8,
+  "fresh_prediction_qualification": false,
+  "new_exit_authority": false,
+  "signal_source": "native_station_probe_only",
+  "planner_signal_command_integration": false,
+  "native_build_inputs": 215,
+  "native_test_fixture_dependencies": 1,
+  "retained_failed_native_drives": 2,
+  "world_mechanism_status": "PASS",
+  "runtime_ci_run": 305,
+  "runtime_head": "1a400ed32f52a3a0c8d4d31c897eddd182d4c3ce",
+  "world_outcome": "outcome/summary.json"
+}

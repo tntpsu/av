@@ -1,0 +1,10 @@
+{
+  "schema": "owned_readiness_wait_superseded_stop_v1",
+  "source_revision": "ca62e24dc8ecc70b7706e2a168bebc97fb76f4e6",
+  "pid": 46755,
+  "process_group": 46755,
+  "local_required_checks": "ALL_PASS",
+  "readiness_issued": false,
+  "reason": "OFF collector embeds raw physical API with optional nonfinite tracking diagnostics; bind exact original canonical published physical report before capture. No change to physical gates/native/model.",
+  "signal": "SIGTERM"
+}

@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 91 items
+
+tests/test_coordinated_radar_visibility.py .....F...                     [  9%]
+tests/test_coordinated_prediction.py ....................                [ 31%]
+tests/test_coordinated_admission.py ...............                      [ 48%]
+tests/test_staged_exit_admission.py ...................................  [ 86%]
+tests/test_coordinated_prediction_validation.py ............             [100%]
+
+=================================== FAILURES ===================================
+____________ test_native_associated_cone_and_range[300.0-0.0-False] ____________
+tests/test_coordinated_radar_visibility.py:38: in test_native_associated_cone_and_range
+    assert raw['radar_fwd_detected'] is expected
+E   assert True is False
+=========================== short test summary info ============================
+FAILED tests/test_coordinated_radar_visibility.py::test_native_associated_cone_and_range[300.0-0.0-False]
+=================== 1 failed, 90 passed, 3 warnings in 9.76s ===================

@@ -1,0 +1,11 @@
+{
+  "schema": "c31_capture_window_followup_v1",
+  "parent_commit": "373dd2e90646a3cf671ce683a5edfd1e7e853577",
+  "reason": "Actual activation can be observed before a second publisher at the same native epoch; independently capture the entire registered activation window.",
+  "source_sha256": {
+    "av_stack/orchestrator.py": "0cc1b70348f019512391bd0f0cfcbf36e1c3f423b5fce87891ad0b2577c30199",
+    "tests/test_activation_source_capture.py": "bde912909930f38dc432113ebc5f89762b22ac13e36e851eac4fa78265568780"
+  },
+  "validation": "SYNTAX_PASS_ONLY_TESTS_PENDING",
+  "qualification_issued": false
+}

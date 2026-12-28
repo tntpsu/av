@@ -1,0 +1,47 @@
+FF.........F                                                             [100%]
+=================================== FAILURES ===================================
+_ test_closing_rear_triggers_gap_preparation_while_the_current_gap_is_still_safe[8.1] _
+
+normal = 8.1
+
+    @pytest.mark.parametrize('normal',[8.1,12.])
+    def test_closing_rear_triggers_gap_preparation_while_the_current_gap_is_still_safe(normal):
+        p=planner();o=source();target=(o.actors[1],)
+        assert p._safe(o,o.station_m,o.speed_mps,target).safe
+        r=p.step(o,normal)
+>       assert r['state']=='yielding' and r['pair']==['traffic/1',None]
+E       AssertionError: assert ('idle' == 'yielding'
+E
+E         - yielding
+E         + idle)
+
+../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/test_anticipated_gap.py:31: AssertionError
+_ test_closing_rear_triggers_gap_preparation_while_the_current_gap_is_still_safe[12.0] _
+
+normal = 12.0
+
+    @pytest.mark.parametrize('normal',[8.1,12.])
+    def test_closing_rear_triggers_gap_preparation_while_the_current_gap_is_still_safe(normal):
+        p=planner();o=source();target=(o.actors[1],)
+        assert p._safe(o,o.station_m,o.speed_mps,target).safe
+        r=p.step(o,normal)
+>       assert r['state']=='yielding' and r['pair']==['traffic/1',None]
+E       AssertionError: assert ('idle' == 'yielding'
+E
+E         - yielding
+E         + idle)
+
+../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/test_anticipated_gap.py:31: AssertionError
+_ test_anticipation_keeps_the_existing_continuous_braking_and_duplicate_epoch_rules _
+
+    def test_anticipation_keeps_the_existing_continuous_braking_and_duplicate_epoch_rules():
+        p=planner();o=source();r=p.step(o,8.1)
+>       assert r['cap_mps'] is not None
+E       assert None is not None
+
+../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/test_anticipated_gap.py:63: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/test_anticipated_gap.py::test_closing_rear_triggers_gap_preparation_while_the_current_gap_is_still_safe[8.1]
+FAILED ../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/test_anticipated_gap.py::test_closing_rear_triggers_gap_preparation_while_the_current_gap_is_still_safe[12.0]
+FAILED ../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-origin-lead-c22-20261215/test_anticipated_gap.py::test_anticipation_keeps_the_existing_continuous_braking_and_duplicate_epoch_rules
+3 failed, 9 passed in 1.61s

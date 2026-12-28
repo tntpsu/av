@@ -1,0 +1,20 @@
+{
+  "schema": "actual_unlocked_console_parser_comparison_v1",
+  "observed_at": "2026-12-23T17:54:11.549681+00:00",
+  "original_ioreg_payload_sha256": "3662ade337b41841048d31b6b0217e26f1a0b80ae6b8241d7742361e0ce86f24",
+  "original_parser_error": "Original current console session lock state unavailable",
+  "corrected_parser_result": {
+    "schema": "macos_console_session_v1",
+    "user_id": 501,
+    "on_console": true,
+    "locked": false,
+    "source": "ioreg Root IOConsoleLocked + current IOConsoleUsers",
+    "observed_at": "2026-12-23T17:54:11.548701+00:00"
+  },
+  "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-console-lock-evidence-20261223/repo",
+  "source_file_sha256": "afd06fef9a190dbd32b7f8211e18c7b64c8182486f4881a28d79de3ae50a3c58",
+  "no_missing_field_assumed_false": true,
+  "security_settings_changed": false,
+  "authentication_attempted": false,
+  "capture_started": false
+}

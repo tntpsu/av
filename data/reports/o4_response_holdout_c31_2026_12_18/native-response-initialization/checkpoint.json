@@ -1,0 +1,22 @@
+{
+  "schema": "native_response_initialization_checkpoint_v1",
+  "original_source": "fb5c7b8eb35f17c73e684f918a1ecef9704d670e",
+  "original_failed_raw_sha256": "fdd15f713ba3637a664e6193422a3a9a8c5f61b42bdfe29fac9e5352bc3f6397",
+  "original_verdict": "NOT_MET",
+  "other_original_cases_unrun": 7,
+  "original_gate_unchanged": true,
+  "native_tests_passed": 275,
+  "focused_reader_bridge_passed": 84,
+  "broader_passed": 428,
+  "broader_fixture_failure_retained": 1,
+  "corrected_capture_policy_tests_passed": 42,
+  "actual_native_python_hdf_interface": "PASS",
+  "prospective_observation_policy": "recorded_vehicle_get_receipts_v2",
+  "native_inputs_tested": 207,
+  "fresh_build_probe": "PENDING",
+  "full_current_mac_checks": "PENDING",
+  "current_exact_head_ci": "PENDING",
+  "fresh_v2_drives": 0,
+  "independent_model_qualification_issued": false,
+  "driving_release_complete": false
+}

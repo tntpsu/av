@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "requested_commit": "90f0d40ee84f083c0d68ba25fcc811d828ae7b71",
+  "run_id": 49722137737,
+  "run_number": 300,
+  "job_id": 153167983685,
+  "all_steps_success": true,
+  "queried_exact_head": true,
+  "full_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/ci300-job-full.log",
+  "full_log_sha256": "9d5a3d743b9c1e7bd5f6195f8922eb06f38e453ada885072228b5ba9d9ceba75",
+  "hosted_summaries": [
+    "2026-12-16T04:57:55.7909146Z ============================== 74 passed in 1.54s ==============================",
+    "2026-12-16T05:04:44.6921805Z == 7594 passed, 297 skipped, 8 xfailed, 151174 warnings in 407.90s (0:06:47) ===",
+    "2026-12-16T05:04:52.7791435Z ==== 2 passed, 2 skipped, 7899 deselected, 1 xpassed, 49 warnings in 6.30s ====="
+  ],
+  "local_golden_scoring": "66PASS; hosted goldens unavailable are explicitly skipped"
+}

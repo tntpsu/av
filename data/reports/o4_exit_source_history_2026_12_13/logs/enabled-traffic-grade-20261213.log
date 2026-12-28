@@ -1,0 +1,9 @@
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1317: RuntimeWarning: divide by zero encountered in divide
+  a = -(dx2) / (dx1 * (dx1 + dx2))
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1318: RuntimeWarning: divide by zero encountered in divide
+  b = (dx2 - dx1) / (dx1 * dx2)
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1319: RuntimeWarning: divide by zero encountered in divide
+  c = dx1 / (dx2 * (dx1 + dx2))
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1328: RuntimeWarning: invalid value encountered in add
+  out[tuple(slice1)] = a * f[tuple(slice2)] + b * f[tuple(slice3)] \
+GRADE awake_enabled NOT_MET ['body_not_in_exit_lane_before_no_cross_boundary', 'missing_blockage_yield_or_commit', 'native_moving_camera_availability', 'physical_exit_not_completed', 'exactly_one_commit_required'] {'mode': 'enabled', 'scope': 'targeted design; not full release'}

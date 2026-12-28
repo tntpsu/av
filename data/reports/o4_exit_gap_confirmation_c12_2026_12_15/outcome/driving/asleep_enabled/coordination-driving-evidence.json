@@ -1,0 +1,19 @@
+{
+  "mode": "enabled",
+  "scope": "targeted design; not full release",
+  "commit_frame": 753,
+  "commit_station_m": 514.6714075524494,
+  "commit_time_s": 34.47998778344671,
+  "navigation_distance_m": 185.3285924475506,
+  "old_preparation_distance_m": 157.76562657973864,
+  "independent_replayed_target_time_s": 5.4999999999999885,
+  "current_gap_confirmation": {
+    "start_frame": 709,
+    "elapsed_s": 3.2799988378684795,
+    "required_s": 1.0,
+    "target_lane": 2,
+    "source": "recorded_continuous_current_gap",
+    "full_trajectory_replay": "separate_required_gate"
+  },
+  "continuous_ready_before_commit_s": 0.0
+}

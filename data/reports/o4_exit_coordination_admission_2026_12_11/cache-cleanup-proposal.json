@@ -1,0 +1,39 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_DELETED",
+  "requested_paths": [
+    {
+      "path": "/Users/philtullai/Library/Caches/pip",
+      "allocated_bytes": 623882240,
+      "purpose": "regenerable package download cache or older downloaded browser engine"
+    },
+    {
+      "path": "/Users/philtullai/Library/Caches/ms-playwright/chromium-1217",
+      "allocated_bytes": 352219136,
+      "purpose": "regenerable package download cache or older downloaded browser engine"
+    },
+    {
+      "path": "/Users/philtullai/Library/Caches/ms-playwright/chromium_headless_shell-1217",
+      "allocated_bytes": 198397952,
+      "purpose": "regenerable package download cache or older downloaded browser engine"
+    },
+    {
+      "path": "/Users/philtullai/Library/Caches/ms-playwright/webkit-2272",
+      "allocated_bytes": 299454464,
+      "purpose": "regenerable package download cache or older downloaded browser engine"
+    },
+    {
+      "path": "/Users/philtullai/Library/Caches/ms-playwright/webkit-2287",
+      "allocated_bytes": 303382528,
+      "purpose": "regenerable package download cache or older downloaded browser engine"
+    }
+  ],
+  "total_estimated_bytes": 1777336320,
+  "preserve": [
+    "all AV raw recordings and failed attempts",
+    "all model/checkpoint/training data",
+    "all source branches and frozen bundles",
+    "Playwright browser profiles, daemon state, links and current browser engines"
+  ],
+  "limit": "Delete only approved cache roots; never extend to other directories. Caches must be downloaded again when needed.",
+  "full_release_storage": "Still needs an external/archive destination; these caches cover only additional targeted work."
+}

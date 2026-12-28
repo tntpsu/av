@@ -1,0 +1,12 @@
+{
+  "original_track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-rear-hazard-20261215/artifacts/safety-rear-hazard-v1/tracks/fast_rear_future_unsafe.yml",
+  "original_sha256": "deb3057f64e5502173decb91ecfb5022853afe61c02d6ecae970f344eb9da8e1",
+  "new_track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-rear-hazard-20261215/artifacts/safety-rear-hazard-v1/tracks/fast_rear_close_approach.yml",
+  "new_sha256": "b55e6fb7f69f0ce8b549ca1e0d7eb4994fff751244a4211591dbffeebf75bf86",
+  "changed_actor_index": 1,
+  "changed_field": "start_distance_m",
+  "old_value": 110,
+  "new_value": 205,
+  "all_other_traffic_dynamics_unchanged": true,
+  "reason": "Prior fixture physically exits but does not exercise named-rear future risk. Start the same fast rear actor closer to create a current-safe/future-unsafe encounter near the unchanged request station400. No controller/constraint/gate change; original failed coverage retained."
+}

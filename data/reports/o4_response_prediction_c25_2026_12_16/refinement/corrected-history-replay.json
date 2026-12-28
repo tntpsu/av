@@ -1,0 +1,11 @@
+{
+  "status": "DIAGNOSTIC_PASS",
+  "valid_observations": 2732,
+  "same_body_refinements": 181,
+  "maximum_station_refinement_m": 5.469189545692643e-09,
+  "errors": [],
+  "recording_sha256": "cf38be1211723beff0d33040a5fa995d12837786a5a28220e87e6b8facb37acd",
+  "native_qualification_credit": false,
+  "original_failure_status": "NOT_MET",
+  "all_three_modes_retained": true
+}

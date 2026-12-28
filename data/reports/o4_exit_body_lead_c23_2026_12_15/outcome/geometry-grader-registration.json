@@ -1,0 +1,51 @@
+{
+  "created_at": "2026-12-16T05:10:30.314717+00:00",
+  "status": "REGISTERED_OFFLINE_GRADING_CORRECTION",
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23/plan.json",
+  "plan_sha256": "78ea225b411197e20f13c8fe83cb6f33ed7f37fc8ebbe1015d18fcc44dc1c944",
+  "original_stop": {
+    "status": "STOPPED_RETAINED_FAILURE",
+    "runtime_head": "90f0d40ee84f083c0d68ba25fcc811d828ae7b71",
+    "model_status": "UNRUN",
+    "enabled_status": "UNRUN",
+    "native_captures": 6,
+    "ci_status": "PENDING",
+    "full_b05_complete": false,
+    "phase": "grade",
+    "active_native_cell": null,
+    "grading_cell": "awake_lead_retention_control",
+    "model_cells_passed": [
+      "awake_yield_behind",
+      "awake_available_gap",
+      "awake_braking_follow",
+      "awake_ordinary_gap_control",
+      "awake_anticipatory_gap_control"
+    ],
+    "supervisor_error": "CalledProcessError(1, ['/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/repo/venv/bin/python', '-B', '-u', 'check_model_cell.py', '/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23', 'awake_lead_retention_control'])"
+  },
+  "original_exception_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/awake_lead_retention_control-model-check.log",
+  "original_exception_sha256": "5c60ee7a80a9660d07c6e6b2e138a5df98583513f86481fccc2ddfc6e186b767",
+  "observed_native_lane_center_m": -2.220446049250313e-16,
+  "observed_width_m": 3.6,
+  "reason": "Exact-zero lane-centre assertion rejected normal computed geometry. Use the actual source-bound centre for the same physical overlap predicate. Only from_recording AST changes; coverage predicate/numeric gates unchanged. Frozen original helper, source/plan/raw and logs remain untouched.",
+  "original_helpers_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/body_lead_coverage.py": "d3d0d890e9093279c3eb7dd1ae63438571a90fa6f1e953539b6f1c284eac5dc7",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/check_model_cell.py": "52e1f9d3c1270d3c3eabf19f42b3ccd3e7662b307dd56543dff52597840cc16d",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_body_lead.py": "b5315b817c68e15e3906fb4f112f4857162d526cbce955d90cde6dad97de225b",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/finish_model_checks.py": "051751a0749328eab07872f8a904b8f4c9669c1b1c21d632db132133c2895f48"
+  },
+  "new_helpers_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/body_lead_coverage_geometry_v2.py": "6d2f78d6584e0f058e81ea84ae31e3d0817f5a73a2f12671a7392ad26bdf6cfe",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/check_model_cell_geometry_v2.py": "cf5233f031773fdc270c6286fde24fde2bec4e0289ba703d3e2130632c17035a",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_body_lead_geometry_v2.py": "5ad6d3ecd347e87340b58fad461954e26716d488f03313aef9af82edd16b0c30",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/continue_model_geometry.py": "4ce144903a0168b605e59d7f8f6c1a2171742d0819c9e11960193f2f24bd3887",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_geometry.py": "977e1414cedf32f3404ed763d2c983dff654e2babd4cb5043651d1b710e0b049",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_retained_fast_coverage.py": "7ca413e6a4915180fa400c85e0e6f3666193642fb992a2f3616e489d2683bd82",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_retained_fast_coverage.py": "414a37679a1eb8c11dd77203618983e7ab0eabc8751d65a08d929e9def459efd"
+  },
+  "grader_tests": 19,
+  "physical_grade_retained": "PASS",
+  "raw_recording_retained": true,
+  "native_retries": 0,
+  "policy": "Offline regrade of the already acquired sixth cell; continue only the six never-acquired asleep cells if every physical/model/extra gate passes. Original independent qualifier unchanged; no filtered future errors."
+}

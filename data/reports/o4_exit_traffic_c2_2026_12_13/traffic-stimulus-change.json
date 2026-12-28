@@ -1,0 +1,25 @@
+{
+  "left_before": [
+    200,
+    225,
+    250,
+    275,
+    325,
+    350,
+    375,
+    400
+  ],
+  "left_after": [
+    225,
+    250,
+    275,
+    300,
+    325,
+    350,
+    375,
+    400
+  ],
+  "target_lane_actor_states_unchanged": true,
+  "actor_count": 24,
+  "acceptance_thresholds_unchanged": true
+}

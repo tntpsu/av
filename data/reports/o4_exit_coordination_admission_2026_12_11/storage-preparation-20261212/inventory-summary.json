@@ -1,0 +1,43 @@
+{
+  "created_at": "2026-12-12T11:49:44.901782-05:00",
+  "action": "READ_ONLY_INVENTORY",
+  "source_roots": [
+    "/Users/philtullai/av/data",
+    "/Users/philtullai/av/tmp",
+    "/Users/philtullai/av_runtime/preflight_recordings",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project"
+  ],
+  "destination": null,
+  "disk_free_bytes": 16530653184,
+  "groups": {
+    "active_regression_and_recording_pool_preserve": {
+      "count": 225,
+      "logical_bytes": 34546094824
+    },
+    "training_and_validation_archive": {
+      "count": 429,
+      "logical_bytes": 98599888475
+    },
+    "development_evidence_review_references": {
+      "count": 22,
+      "logical_bytes": 5013540989
+    },
+    "legacy_startup_checks_review_before_retirement": {
+      "count": 154,
+      "logical_bytes": 3323987741
+    },
+    "source_bound_workspace_evidence_preserve": {
+      "count": 2436,
+      "logical_bytes": 485053749153
+    },
+    "current_failed_enabled_capture_preserve": {
+      "count": 1,
+      "logical_bytes": 348893644
+    }
+  },
+  "logical_bytes_are_not_reclaimable_bytes": true,
+  "source_deletions_authorized_by_this_manifest": false,
+  "whole_library_checksums_computed": false,
+  "full_inventory_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/ssd-migration-20261212/inventory.json",
+  "full_inventory_sha256": "1ceb67e339a62d8d20bc77adbc9482118af666fae48852dc82266441f56d744c"
+}

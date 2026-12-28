@@ -1,0 +1,61 @@
+{
+  "cell": {
+    "id": "awake_response_open_c25",
+    "case": {
+      "id": "response_open",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-20261216/artifacts/keep-design/response_open.yml",
+      "duration_s": 120,
+      "expected": "mainline",
+      "physical_case": "stay_mainline",
+      "requested": false,
+      "yield_behind": false,
+      "level": "risk3",
+      "request_station_m": 0,
+      "require_ego_response": true,
+      "mode": "open",
+      "response_actor_index": 1,
+      "signal_probe_station_m": 1000,
+      "families": [
+        "controlled_driver_gap_response",
+        "read_only_prediction"
+      ]
+    },
+    "regime": "awake",
+    "duration_s": 120,
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-20261216/artifacts/keep-design/assets-open/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-20261216/artifacts/keep-design/assets-open/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-20261216/artifacts/keep-design/response_open.yml",
+      "track_sha256": "72b05933c9d2ccb21fc442d5b53d194406566a8d5438fa2e796acf9b5dfcf154",
+      "surface_sha256": "f5b1419fb1942ffc0b80f705d0a5a714dcc0ba9dfe41b08ea2099f87613af504",
+      "geometry_sha256": "ba332c632b0d76e2c75aad4ebcb30053a97d15a8dae6fac6244cabb39513b73b",
+      "physical_exit_qualified": false
+    },
+    "validation_case": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-prediction-c25-20261216/artifacts/keep-design/validation-open.json",
+    "validation_case_sha256": "4219e07fbd4dfe3a8d598fc85b3292615b4120b7810a1428b5284da5c2b583c8"
+  },
+  "started_at": "2026-12-16T21:20:57.384819-05:00",
+  "finished_at": "2026-12-16T21:23:06.306463-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-prediction-c25-20261216/keep-design/awake_response_open_c25/recordings/recording_20261216_212100.h5",
+      "sha256": "cf38be1211723beff0d33040a5fa995d12837786a5a28220e87e6b8facb37acd"
+    }
+  ],
+  "sidecar_artifacts": [],
+  "purpose": "C25 selective read-only response prediction design; not independent model qualification",
+  "qualifying_full_milestone": false,
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "storage_stop_reason": null,
+  "storage_final": {
+    "device": 16777237,
+    "external_free": 339052855296,
+    "internal_free": 191729348608,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}

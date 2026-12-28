@@ -1,0 +1,10 @@
+{
+  "status": "PRESERVED_SOURCE_TEXT_WHITESPACE_REJECTED_BY_COMMIT_CHECK",
+  "driving_or_scoring_failure": false,
+  "original_data_changed": false,
+  "raw_check_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-publication-20261218/git-diff-check-r1.log",
+  "raw_check_log_sha256": "de938f328267bb6134f51b29d71dcbc8b7fe6f3c17f414fc344f42df14386046",
+  "host_logs_kept_external": 40,
+  "extra_lossless_archives": 1,
+  "correction": "Retain host power text at original hash-bound paths; use lossless compression for copied source text with original whitespace. No byte sanitizing or gate waiver."
+}

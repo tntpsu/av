@@ -1,0 +1,45 @@
+{
+    "schema": "unity_departure_operating_parameters_v1",
+    "engine_version": "6000.4.1f1",
+    "car_name": "Car",
+    "maximum_own_speed_mps": 13.0,
+    "physics_step_s": 0.019999992102384568,
+    "source_is_editor": true,
+    "play_mode": false,
+    "drive_started": false,
+    "corrected_input_native_parse_pass": true,
+    "files": [
+        {
+            "relative_path": "Assets/Scripts/CarController.cs",
+            "sha256": "253ca178256cb39b7fa8a11aaa86a42d112588c7d8e5bb206c2243ac8cff1790"
+        },
+        {
+            "relative_path": "Assets/Scripts/CarController.cs.meta",
+            "sha256": "3f0ad7e9217ccee3ea3fb5758ae7642b56acda2cd55668a929463611357eb5ae"
+        },
+        {
+            "relative_path": "Assets/Prefabs/CarPrefab.prefab",
+            "sha256": "a9328a01d9ff17ecac72d98fde7531d1f8d8a94f060c0414812ecf00235793f1"
+        },
+        {
+            "relative_path": "Assets/Prefabs/CarPrefab.prefab.meta",
+            "sha256": "0147182fdcffe0280628bff255143568396fc7704d6b143260631ecc6f14a3db"
+        },
+        {
+            "relative_path": "Assets/Scenes/OvalTrackScene.unity",
+            "sha256": "be94c3b239c3ce7027749e23add3fb83dfc312721659cee74adc9f1180cbdb4a"
+        },
+        {
+            "relative_path": "ProjectSettings/TimeManager.asset",
+            "sha256": "1a83e54adbbda7c9f4851103a0c6ab7f6448a3343d4ea5b7620452fa08416ecd"
+        },
+        {
+            "relative_path": "ProjectSettings/EditorBuildSettings.asset",
+            "sha256": "71ed281bf08b90f8911f8bb96653dbd68e1c620ec1266094c6e959b66bec40f0"
+        },
+        {
+            "relative_path": "ProjectSettings/ProjectVersion.txt",
+            "sha256": "1378d2e073601f5c7acf18b6f191225922c87c6a591aab460e503fe0b8d80f21"
+        }
+    ]
+}
