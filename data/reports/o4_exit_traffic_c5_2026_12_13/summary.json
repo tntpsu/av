@@ -1,0 +1,44 @@
+{
+  "schema_version": "traffic_exit_candidate5_checkpoint_v1",
+  "runtime_head": "716cd1b668c9d76e68a5aab15e529a9267eb123a",
+  "status": "PHYSICAL_EXIT_COMPLETED_QUALIFICATION_NOT_MET",
+  "goal_complete": false,
+  "model_status": "PASS",
+  "fresh_model_cells": 6,
+  "model_scored_future_points": 33518,
+  "envelope_violations": 0,
+  "enabled_captures": 1,
+  "enabled_commits": 1,
+  "physical_exit_completed": true,
+  "camera_availability_pct": 97.72612430520465,
+  "feedback_expirations": 65,
+  "empirical_three_sigma_pct": {
+    "station": 100.0,
+    "lateral": 100.0,
+    "body": 100.0,
+    "lateral_velocity": 100.0,
+    "course": 100.0
+  },
+  "enabled_failures": [
+    "lane_change_decision_contract",
+    "native_moving_camera_availability",
+    "coordinated_commit_replay:Recorded lane frame differs from source geometry"
+  ],
+  "complete_candidates": 64,
+  "passing_candidates": 15,
+  "commit_station_m": 520.0847709031331,
+  "commit_navigation_distance_m": 179.91522909686694,
+  "old_preparation_distance_m": 157.76562657973864,
+  "existing_confirmation_s": 1.0199996386054409,
+  "collisions": 0,
+  "yield_evidence": null,
+  "comparisons_unrun": [
+    "awake_off",
+    "asleep_enabled",
+    "asleep_off"
+  ],
+  "full_release": "PENDING",
+  "raw_records_preserved_on_ssd": true,
+  "unchanged_retry": false,
+  "promoted": false
+}

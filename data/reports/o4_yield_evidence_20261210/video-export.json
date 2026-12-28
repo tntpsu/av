@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "output": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/media/yield-behind-exit-final-continuous.mp4",
+  "fps": 30,
+  "frames": 2568,
+  "duration": 85.6,
+  "view": "split",
+  "labels": true,
+  "playback_rate": 1.0,
+  "width": 1280,
+  "height": 480,
+  "clips": [
+    {
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_yield_behind/recordings/recording_20261210_113027.h5",
+      "duration": 93.56714718,
+      "track": "o4_yield_behind_exit",
+      "time_base": "recorded_verified",
+      "cameras": {
+        "front": {
+          "real_frames": 2039,
+          "capture_fps": 20.00028000392162
+        },
+        "topdown": {
+          "real_frames": 677,
+          "capture_fps": 6.66666666666673
+        }
+      },
+      "maneuvers": [
+        {
+          "start": 35.8,
+          "end": 46.93,
+          "label": "Lane change 1 to 2"
+        }
+      ],
+      "start": 8.0,
+      "end": 93.56714718,
+      "output_frames": 2568,
+      "label": "Right-lane blocker: slow down, merge behind, exit | Continuous drive"
+    }
+  ]
+}

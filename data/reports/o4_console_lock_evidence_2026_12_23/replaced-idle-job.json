@@ -1,0 +1,20 @@
+{
+  "schema": "prospective_acquisition_replacement_v1",
+  "observed_at": "2026-12-23T17:56:26.280829+00:00",
+  "old_label": "com.philtullai.av-c31-awake-session-focused-20261221-r1",
+  "before": {
+    "status": "WAITING_FOR_AVAILABLE_HOST",
+    "case_id": "c31unlock20261221_awake_behind_recovery",
+    "regime": "awake",
+    "completed": 0,
+    "capture_started": false
+  },
+  "bootout_exit": 0,
+  "bootout_stdout": "",
+  "bootout_stderr": "",
+  "reason": "User unlocked; old parser rejects absent per-session marker despite explicit Root IOConsoleLocked=false. Replace idle source with tested explicit-evidence correction.",
+  "old_attempts": 0,
+  "raw_or_original_records_deleted": false,
+  "other_nightly_jobs_modified": false,
+  "unchanged_functional_retry_requested": false
+}

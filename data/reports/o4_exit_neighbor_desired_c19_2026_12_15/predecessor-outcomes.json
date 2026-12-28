@@ -1,0 +1,49 @@
+[
+  {
+    "candidate": "c17",
+    "original_whole_drive": "PASS",
+    "additional_named_rear": "NOT_MET",
+    "failures": [
+      "named_fast_rear_future_risk_not_exercised"
+    ],
+    "physical_exit": true,
+    "camera_availability_pct": 99.77678571428571,
+    "all_five_sigma_pct": {
+      "station": 100.0,
+      "lateral": 100.0,
+      "body": 100.0,
+      "lateral_velocity": 100.0,
+      "course": 100.0
+    },
+    "retained_artifacts": 463,
+    "all_retained_hashes_reverified": true,
+    "remaining_safety_cells_unrun": 13,
+    "model": "PASS",
+    "correlated_qualified_future_points": 31296,
+    "envelope_violations": 0,
+    "actual_ci": "PASS"
+  },
+  {
+    "candidate": "d18",
+    "original_whole_drive": "NOT_MET",
+    "additional_named_rear": "NOT_MET",
+    "failures": [
+      "body_not_in_exit_lane_before_no_cross_boundary",
+      "physical_exit_not_completed",
+      "original_whole_drive_gates_not_passed",
+      "named_fast_rear_future_risk_not_exercised"
+    ],
+    "physical_exit": false,
+    "camera_availability_pct": 99.77307110438728,
+    "all_five_sigma_pct": {
+      "station": 100.0,
+      "lateral": 100.0,
+      "body": 100.0,
+      "lateral_velocity": 100.0,
+      "course": 100.0
+    },
+    "retained_artifacts": 57,
+    "all_retained_hashes_reverified": true,
+    "remaining_safety_cells_unrun": 13
+  }
+]

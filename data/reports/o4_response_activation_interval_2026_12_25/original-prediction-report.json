@@ -1,0 +1,98 @@
+{
+  "schema_version": "coordinated_prediction_validation_v1",
+  "status": "OBSERVED",
+  "evidence_scope": "model_development_on_executed_paths_only",
+  "source_recording": "/Volumes/KINGSTON/AV/captures/c31-power-log-design-20261224-r1/c31power20261224r1_awake_behind_recovery/recordings/recording_20261224_053015.h5",
+  "source_sha256": "f96098d3e331c8d93c0e4d7dc3ec349167d37eba86ba725891248b8a03304216",
+  "command_authority": false,
+  "qualified_for_admission": false,
+  "state_counts": {
+    "not_sampled": 5,
+    "unavailable": 7475
+  },
+  "unavailable_and_unsampled_reasons": {
+    "no_completed_snapshot_at_this_recording_epoch": 5,
+    "current_kinematics_and_first_command_required": 5915,
+    "no_current_indication_or_response_episode": 1560
+  },
+  "forecasts": [],
+  "scored_future_points": 0,
+  "first_command_absolute_error": {
+    "count": 0
+  },
+  "producer_model_contexts": [],
+  "missing_model_context_forecasts": 0,
+  "truth_basis": "native_body_position_in_source_bound_straight_root_chart",
+  "native_observation_truth": {
+    "policy": "recorded_vehicle_get_and_post_history_v3",
+    "actual_receipts": 31989,
+    "recorded_receipts": 23912,
+    "recorded_history_observations": 8083,
+    "uninitialized_receipts": 26,
+    "outside_registered_interval_receipts": 6,
+    "first_physics_s": 0.7599997307256235,
+    "last_physics_s": 350.77987571570293,
+    "maximum_gap_s": 0.05999997874152996,
+    "original_camera_rows": 7480,
+    "recording_sha256": "f96098d3e331c8d93c0e4d7dc3ec349167d37eba86ba725891248b8a03304216",
+    "case_id": "c31power20261224r1_awake_behind_recovery",
+    "registered_interval": "original camera-body first through last epoch",
+    "actual_observations_only": true,
+    "command_authority": false
+  },
+  "verified_external_purpose_boundaries": [
+    {
+      "source_time_s": 286.9598983276644,
+      "request_id": "c31power20261224r1_awake_behind_recovery:17210",
+      "first_physics_time_s": 287.0398982993197,
+      "settled_time_s": 290.89989693168934
+    }
+  ],
+  "purpose_withdrawal_manifest_sha256": "0dafa0de826c35f05c8a3946bf059ab03ff580e8c8493bcb9bb3c4b220252cc0",
+  "horizon_bands": {
+    "to_1s": {
+      "station_error_m": {
+        "count": 0
+      },
+      "speed_error_mps": {
+        "count": 0
+      },
+      "max_actor_station_error_m": {
+        "count": 0
+      },
+      "max_actor_speed_error_mps": {
+        "count": 0
+      }
+    },
+    "1_to_3s": {
+      "station_error_m": {
+        "count": 0
+      },
+      "speed_error_mps": {
+        "count": 0
+      },
+      "max_actor_station_error_m": {
+        "count": 0
+      },
+      "max_actor_speed_error_mps": {
+        "count": 0
+      }
+    },
+    "3_to_end": {
+      "station_error_m": {
+        "count": 0
+      },
+      "speed_error_mps": {
+        "count": 0
+      },
+      "max_actor_station_error_m": {
+        "count": 0
+      },
+      "max_actor_speed_error_mps": {
+        "count": 0
+      }
+    }
+  },
+  "dependence": "Forecasts and horizon samples within each drive are correlated; counts are not independent trials.",
+  "truth": "Direct native body position/speed and complete simulator actor states; no lateral truth is fed to prediction."
+}

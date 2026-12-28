@@ -1,0 +1,201 @@
+{
+  "schema": "independent_acquisition_preparation_v1",
+  "status": "NATIVE_AND_NOMINAL_PREFLIGHT_PASS",
+  "original_eight_designs": "ALL_EIGHT_DESIGN_PASS; retained, no new driving credit",
+  "worlds": 24,
+  "prospective_cases": 48,
+  "native_mechanisms": 6,
+  "development_recordings": 1483,
+  "development_case_ids": 2839,
+  "development_ledger": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-development-ledger-independent-20261221.json",
+    "sha256": "b2449a2bb598ae4e760f0cc8d3a42eef58f483c1ed001f3b651c1220cfb8055f"
+  },
+  "full_native_camera_or_maneuver_feasibility_proven": false,
+  "acquisition_frozen": false,
+  "scheduled": false,
+  "qualification_issued": false,
+  "traffic_exit_goal_complete": false,
+  "archives": [
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-independent-input-preflight-20261221-r1/native-result.json",
+      "sha256": "0461634f76b28e1021f93eeaeebcd2e3d4f5748f522d68812a3c077aff42308d",
+      "bytes": 638197,
+      "archive": "00-native-result.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-independent-input-preflight-20261221-r1/process.json",
+      "sha256": "262a29782defb4482bcdc95d430cff6b8284127d686bc6dae15bac5318ecb6f1",
+      "bytes": 1014,
+      "archive": "01-process.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-independent-input-preflight-master.log",
+      "sha256": "d21a7ba57ad168ad79af63c4cc5d4ea836ff7cd66c0c9c2f301d8ef95e744040",
+      "bytes": 1309,
+      "archive": "02-c31-native-independent-input-preflight-master.log.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-independent-input-validation-20261221-r2/preflight.json",
+      "sha256": "6b21c058efc73f298fac039e5e9d0a739affafce8baa3804dad032fd312972d5",
+      "bytes": 30057,
+      "archive": "03-preflight.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/feasibility.json",
+      "sha256": "5e33161fbe098a5cbe622735fd2afa8520ee0b9c3d02231c06ce2c81945b74a6",
+      "bytes": 17630,
+      "archive": "04-feasibility.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-master.log",
+      "sha256": "a49dbdaea142b724d6d9553943e8154a1b82d6be80f0222ab40b60c9a87dd3c8",
+      "bytes": 5648,
+      "archive": "05-c31-independent-feasibility-master.log.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/close_ahead_departure_core.json",
+      "sha256": "ab57c5f1b14ce0cc2ffcd2070593cf11ac9060dafdc8bb38645fb5b08b40c9e9",
+      "bytes": 50040,
+      "archive": "06-close_ahead_departure_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/close_ahead_keep_core.json",
+      "sha256": "7d7e7f0ab9d631e3e9aca8b81ec5cee3fad64a10d16be8baf411ee0f1e374256",
+      "bytes": 50557,
+      "archive": "07-close_ahead_keep_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/close_ahead_recovery_core.json",
+      "sha256": "7e587c68bcab8c30c2851976c89340dde1845dcd7ecb7ceeab5664e3b3b0aa66",
+      "bytes": 50037,
+      "archive": "08-close_ahead_recovery_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/close_behind_departure_core.json",
+      "sha256": "3d3a827e71a78d343e3580e652235df31c9919c498a82b72a898a84363c892fc",
+      "bytes": 50125,
+      "archive": "09-close_behind_departure_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/close_behind_keep_core.json",
+      "sha256": "ce351261e77d0313ad80ed2fe4ccf2af180fa6b10b922acd4eada387722871ec",
+      "bytes": 50408,
+      "archive": "10-close_behind_keep_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/close_behind_recovery_core.json",
+      "sha256": "8d4ac2a5155db4f20b7821c662a978fea8ac7e2a8f2599d27ac2afbf65828281",
+      "bytes": 50122,
+      "archive": "11-close_behind_recovery_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/hold_ahead_departure_core.json",
+      "sha256": "39db31cde5190b169c4634cc397d1a1114cb408bfc55573fc081d978ef6c0ddc",
+      "bytes": 50129,
+      "archive": "12-hold_ahead_departure_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/hold_ahead_keep_core.json",
+      "sha256": "e82bddd99e6ac9f25a80be32d27c3ff91c52a2e19aee308613629f5187df80c2",
+      "bytes": 50559,
+      "archive": "13-hold_ahead_keep_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/hold_ahead_recovery_core.json",
+      "sha256": "0113d8736a1dc8b2106384d6e3ba73670abee7abdec6e6fae92540166cbdb25f",
+      "bytes": 50126,
+      "archive": "14-hold_ahead_recovery_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/hold_behind_departure_core.json",
+      "sha256": "10a15d610cb5d4898f84a69cb5cc8ba72e4bed07b97a297617960d27c3e20d66",
+      "bytes": 50063,
+      "archive": "15-hold_behind_departure_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/hold_behind_keep_core.json",
+      "sha256": "7d46321ec7adc1630a9e3bf3f3a3e378b6c832eba7e810daf78f454d38c18eaa",
+      "bytes": 50404,
+      "archive": "16-hold_behind_keep_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/hold_behind_recovery_core.json",
+      "sha256": "b706fa753f19ade07e03cdec79ee9627dcb770a988bc8ca4a07af15005da6f5a",
+      "bytes": 50060,
+      "archive": "17-hold_behind_recovery_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/open_ahead_departure_core.json",
+      "sha256": "5f6c7d46629da3a391acb0367f33997f4361b22b1e492d8efe48dd063d65b2e0",
+      "bytes": 50044,
+      "archive": "18-open_ahead_departure_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/open_ahead_keep_core.json",
+      "sha256": "0c818ce0daa033921dbdfe080f8ab41f0cdb5588278d88c5f30431858a8434bd",
+      "bytes": 50573,
+      "archive": "19-open_ahead_keep_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/open_ahead_recovery_core.json",
+      "sha256": "2605147d0ce3976d876e511a1c022fcc40171df0956361abd7ea01d2eaa03984",
+      "bytes": 50041,
+      "archive": "20-open_ahead_recovery_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/open_behind_departure_core.json",
+      "sha256": "0728db9c4d1565cb8d65bd3dc99861432ecb3e861d843ee21078eee27402453f",
+      "bytes": 50057,
+      "archive": "21-open_behind_departure_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/open_behind_keep_core.json",
+      "sha256": "ec27fcd5dcb3414bfe850544b3899f1307d14f70b99e9d7d3c89e5a3b9ae6373",
+      "bytes": 50399,
+      "archive": "22-open_behind_keep_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/open_behind_recovery_core.json",
+      "sha256": "402776d1de958845072d58f58cffef1e73ac033171c6f940d4f08e6e3ed1da4e",
+      "bytes": 50054,
+      "archive": "23-open_behind_recovery_core.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/close_ahead_keep_coupled.json",
+      "sha256": "4f3147123dcf149ddbe118d7f664a1c1e5caf3f0a3eda3acaa43cb08242779a2",
+      "bytes": 50536,
+      "archive": "24-close_ahead_keep_coupled.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/close_behind_keep_coupled.json",
+      "sha256": "3c38111cfcd60df9751484f79416045ff57d7a8eac3d2fba9cec715b24441bea",
+      "bytes": 50549,
+      "archive": "25-close_behind_keep_coupled.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/hold_ahead_keep_coupled.json",
+      "sha256": "df29a84c576f0585235ebdf5989969c2eec67d573e0c85de3ca6861d85bd6fbb",
+      "bytes": 50505,
+      "archive": "26-hold_ahead_keep_coupled.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/hold_behind_keep_coupled.json",
+      "sha256": "b98718cdd6a8fb5b069073b2a526565e302aacd66df24a215edf60a0d15519fc",
+      "bytes": 50528,
+      "archive": "27-hold_behind_keep_coupled.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/open_ahead_keep_coupled.json",
+      "sha256": "70c1d41d4a6402771da071b664950aed5c5aca7293ba15d213453401e1841d56",
+      "bytes": 50526,
+      "archive": "28-open_ahead_keep_coupled.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-feasibility-20261221-r1/open_behind_keep_coupled.json",
+      "sha256": "00e8ac5a060ab82ea10960fff71dc83d37c21f37d9f436eccbb81ac80afc9fe5",
+      "bytes": 50554,
+      "archive": "29-open_behind_keep_coupled.json.gz"
+    }
+  ]
+}

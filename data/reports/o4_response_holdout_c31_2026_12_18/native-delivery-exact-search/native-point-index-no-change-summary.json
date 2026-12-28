@@ -1,0 +1,153 @@
+{
+  "schema": "native_named_timing_summary_v1",
+  "purpose": "exact_query_diagnostic_no_lane_change_24_actors",
+  "wall_seconds": 42.200203583000004,
+  "render_frames": 2498,
+  "render_hz": 59.19402722991361,
+  "regions_are_inclusive_and_must_not_be_summed": true,
+  "qualification_credit": false,
+  "rows": [
+    {
+      "method": "CameraCapture.CaptureAndSend",
+      "calls": 1662,
+      "total_ms": 644.6979,
+      "max_ms": 1.7804,
+      "mean_ms": 0.3879048736462094,
+      "calls_per_s": 39.383696259454126,
+      "region_ms_per_wall_s": 15.277127721244243
+    },
+    {
+      "method": "CameraCapture.Update",
+      "calls": 4996,
+      "total_ms": 647.1713,
+      "max_ms": 1.7813,
+      "mean_ms": 0.1295378903122498,
+      "calls_per_s": 118.38805445982722,
+      "region_ms_per_wall_s": 15.335738812897754
+    },
+    {
+      "method": "TrackPath.ProjectToDistance",
+      "calls": 20661,
+      "total_ms": 18.3941,
+      "max_ms": 0.013,
+      "mean_ms": 0.0008902812061371667,
+      "calls_per_s": 489.5947944744776,
+      "region_ms_per_wall_s": 0.43587704414321615
+    },
+    {
+      "method": "GroundTruthReporter.FindTOnPath.segment",
+      "calls": 20661,
+      "total_ms": 21.2616,
+      "max_ms": 0.0139,
+      "mean_ms": 0.001029069260926383,
+      "calls_per_s": 489.5947944744776,
+      "region_ms_per_wall_s": 0.5038269533032551
+    },
+    {
+      "method": "CameraCapture.OnCompleteReadback",
+      "calls": 1661,
+      "total_ms": 2985.9283,
+      "max_ms": 3.5811,
+      "mean_ms": 1.7976690547862733,
+      "calls_per_s": 39.35999969130765,
+      "region_ms_per_wall_s": 70.75625344146103
+    },
+    {
+      "method": "TrajectoryVisualizer.Update",
+      "calls": 2498,
+      "total_ms": 24.668100000000006,
+      "max_ms": 0.6659,
+      "mean_ms": 0.009875140112089674,
+      "calls_per_s": 59.19402722991361,
+      "region_ms_per_wall_s": 0.5845493126942483
+    },
+    {
+      "method": "AVBridge.Update",
+      "calls": 2498,
+      "total_ms": 893.4185000000002,
+      "max_ms": 2.5017,
+      "mean_ms": 0.3576535228182547,
+      "calls_per_s": 59.19402722991361,
+      "region_ms_per_wall_s": 21.170952368578295
+    },
+    {
+      "method": "CameraCapture.FixedUpdate",
+      "calls": 4220,
+      "total_ms": 0.1671,
+      "max_ms": 0.0065,
+      "mean_ms": 3.9597156398104266e-05,
+      "calls_per_s": 99.9995175781567,
+      "region_ms_per_wall_s": 0.003959696537277247
+    },
+    {
+      "method": "GroundTruthReporter.FindTOnPath.sample",
+      "calls": 190198,
+      "total_ms": 131.65370000000001,
+      "max_ms": 0.0153,
+      "mean_ms": 0.0006921928726905647,
+      "calls_per_s": 4507.039868324703,
+      "region_ms_per_wall_s": 3.1197408737865806
+    },
+    {
+      "method": "AVBridge.UpdateDriverGapResponses",
+      "calls": 2110,
+      "total_ms": 44.701,
+      "max_ms": 0.1041,
+      "mean_ms": 0.021185308056872038,
+      "calls_per_s": 49.99975878907835,
+      "region_ms_per_wall_s": 1.05926029271592
+    },
+    {
+      "method": "AVBridge.UpdateReactiveTrafficLeaders",
+      "calls": 2110,
+      "total_ms": 122.28620000000004,
+      "max_ms": 0.7771,
+      "mean_ms": 0.0579555450236967,
+      "calls_per_s": 49.99975878907835,
+      "region_ms_per_wall_s": 2.897763271674405
+    },
+    {
+      "method": "AVBridge.FixedUpdate",
+      "calls": 2110,
+      "total_ms": 168.30399999999997,
+      "max_ms": 0.8003,
+      "mean_ms": 0.0797649289099526,
+      "calls_per_s": 49.99975878907835,
+      "region_ms_per_wall_s": 3.988227205325612
+    },
+    {
+      "method": "TrackWaypointFollower.SetArcDistanceInternal",
+      "calls": 50640,
+      "total_ms": 284.60870000000006,
+      "max_ms": 0.0485,
+      "mean_ms": 0.005620234992101107,
+      "calls_per_s": 1199.9942109378803,
+      "region_ms_per_wall_s": 6.744249454631832
+    },
+    {
+      "method": "TrackWaypointFollower.FixedUpdate",
+      "calls": 50640,
+      "total_ms": 304.9108,
+      "max_ms": 0.0599,
+      "mean_ms": 0.006021145339652449,
+      "calls_per_s": 1199.9942109378803,
+      "region_ms_per_wall_s": 7.225339550798536
+    }
+  ],
+  "comparison": {
+    "GroundTruthReporter.FindTOnPath.segment": {
+      "baseline_mean_ms": 0.06875660684270453,
+      "prototype_mean_ms": 0.001029069260926383,
+      "speedup": 66.81436269975535
+    },
+    "GroundTruthReporter.FindTOnPath.sample": {
+      "baseline_mean_ms": 0.07064797991817676,
+      "prototype_mean_ms": 0.0006921928726905647,
+      "speedup": 102.06400947696405
+    },
+    "render_hz": {
+      "baseline": 51.694754781291415,
+      "prototype": 59.19402722991361
+    }
+  }
+}

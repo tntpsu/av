@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "purpose": "read-only prerequisite; C30 physical goal NOT MET",
+  "exact_geometry_source_sha256": {
+    "behavior/lane_change.py": "da18d61444238f1c089bb706c42f1d3731c26888aa16d269144799eef9d30ab6",
+    "av_stack/lane_change_reference.py": "6b97387821246a3d097be70f3cdf780f887e880ffef6fa659ce1cebcfe1350d9",
+    "perception/lane_state.py": "6b50e858ba4b2f137f2a095cd9a52e623be642181ddc89c881471c6e132175c8",
+    "av_stack/response_prediction.py": "eb72b4bcdc5f23701b3183051b354daecddc9ebe0b78cc20e8df0468a03395a0"
+  },
+  "executables_unchanged": true,
+  "diagnostic_cases": 2,
+  "existing_recovery_checks": 20,
+  "source_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-heading-qualification-c29-20261218/completed-design/artifact-hashes.json",
+  "helper_sha256": "0d62018393b960354ed5eb7fc6af7a8b68d798fc7629315353e779c39ef129e6"
+}

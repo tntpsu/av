@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/exit-command-stage-c10-20261214/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 1 item
+
+tests/test_staged_exit_admission.py F                                    [100%]
+
+=================================== FAILURES ===================================
+__________ test_camera_command_is_sent_before_same_input_worker_wait ___________
+tests/test_staged_exit_admission.py:139: in test_camera_command_is_sent_before_same_input_worker_wait
+    assert d.events == ['pid', 'send', 'wait'], d.events
+E   AssertionError: ['wait', 'pid', 'send']
+E   assert ['wait', 'pid', 'send'] == ['pid', 'send', 'wait']
+E
+E     At index 0 diff: 'wait' != 'pid'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_staged_exit_admission.py::test_camera_command_is_sent_before_same_input_worker_wait
+============================== 1 failed in 2.73s ===============================

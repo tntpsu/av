@@ -1,0 +1,16 @@
+.................................................................        [100%]
+=============================== warnings summary ===============================
+tests/test_staged_exit_admission.py::test_real_camera_steering_hook_captures_before_live_pid_step
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:290: DeprecationWarning: "polish" is deprecated. Please use "polishing" instead.
+    warnings.warn(
+
+tests/test_staged_exit_admission.py::test_real_camera_steering_hook_captures_before_live_pid_step
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:290: DeprecationWarning: "warm_start" is deprecated. Please use "warm_starting" instead.
+    warnings.warn(
+
+tests/test_staged_exit_admission.py::test_real_camera_steering_hook_captures_before_live_pid_step
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:405: PendingDeprecationWarning: The default value of raise_error will change to True in the future.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+65 passed, 3 warnings in 9.98s

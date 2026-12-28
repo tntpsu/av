@@ -1,0 +1,34 @@
+{
+  "schema": "preserved_check_readiness_resumption_v1",
+  "assessment": {
+    "schema": "response_design_readiness_assessment_v1",
+    "status": "PASS",
+    "source_revision": "541bdf940b788b47d5b25a7a3d2d1f59334f3d44",
+    "native_tests_reused": 270,
+    "native_tree": "8b6b598f83f62ae6d69d210c2ade697e188543bf",
+    "model_qualification_issued": false
+  },
+  "original_runner": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/run_recorded_duration_mac_checks.py",
+  "original_runner_sha256": "95f307c50ff260bc047e40661ff6b74512873e2d81b0a7422c8bc255d92b6bba",
+  "reason": "Original CI waiter expired after all three local groups passed; only readiness was pending",
+  "original_wait_terminal": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-mac-required-recorded-duration-20261219-r1/readiness-wait-terminal.json",
+    "sha256": "0fbb903a857ef627e514cf68e47dbd1aa67391f55cbada0bfff8b210249c7743"
+  },
+  "original_receipts": {
+    "full_python": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-mac-required-recorded-duration-20261219-r1/full_python-process.json",
+      "sha256": "6da72a2d5cfdd341d314148a5ca86394a672d38e261f4e7905868ca1ccdff994"
+    },
+    "isolated_timing": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-mac-required-recorded-duration-20261219-r1/isolated_timing-process.json",
+      "sha256": "28c2d28e42981b16028daab34c99f198937c5375aaf3a168fb8a680c7c7ee8f0"
+    },
+    "scoring_comfort": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-mac-required-recorded-duration-20261219-r1/scoring_comfort-process.json",
+      "sha256": "6d65974ba92283d61c311fbfd46fdfd60c4091f342978205391785207287228e"
+    }
+  },
+  "rerun_local_checks": false,
+  "qualification_issued": false
+}

@@ -1,0 +1,1840 @@
+{
+  "schema_version": "exit_traffic_targeted_development_v1",
+  "status": "PASS",
+  "created_at": "2026-12-09T13:29:57.174353-05:00",
+  "purpose": "Two additional reactive traffic levels; targeted design validation",
+  "baseline_head": "d66c7b31be571aba27f1596f7f8174c651c27d09",
+  "required_cells": 12,
+  "passes": 12,
+  "full_original_matrix_requalified": false,
+  "release_ready": false,
+  "writer_changed": true,
+  "default_configuration_changed": false,
+  "native_source_changed": false,
+  "model": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+  "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+  "model_retrained": false,
+  "levels": {
+    "moderate": {
+      "actor_count": 12,
+      "nearby_radius_m": 75,
+      "minimum_nearby_cars": 4,
+      "minimum_nearby_fraction": 0.5,
+      "minimum_moving_preparation_s": 10,
+      "minimum_responding_actors": 6,
+      "minimum_response_duration_s": 0.5,
+      "speed_response_mps": 0.25,
+      "minimum_response_decel_mps2": 0.05,
+      "desired_flow_speed_mps": 12.0,
+      "platoon_head_desired_speed_mps": 9.0
+    },
+    "heavy": {
+      "actor_count": 24,
+      "nearby_radius_m": 75,
+      "minimum_nearby_cars": 10,
+      "minimum_nearby_fraction": 0.5,
+      "minimum_moving_preparation_s": 10,
+      "minimum_responding_actors": 12,
+      "minimum_response_duration_s": 0.5,
+      "speed_response_mps": 0.25,
+      "minimum_response_decel_mps2": 0.05,
+      "desired_flow_speed_mps": 9.0,
+      "platoon_head_desired_speed_mps": 7.5
+    }
+  },
+  "construction_scope": "Positive cases have explicitly constructed large insertion slots; heavy blocked retains its25m platoon. This is not tight-gap or arbitrary dense-traffic qualification.",
+  "minima": {
+    "native_camera_command_availability_pct": 99.68520461699894,
+    "layer": 98.89109993875498,
+    "empirical_three_sigma_pct": 100.0
+  },
+  "maxima": {
+    "lateral_estimation_error_m": 0.029497529879420892
+  },
+  "checks": {
+    "python_passed": 7302,
+    "python_skipped": 16,
+    "python_xfailed": 8,
+    "isolated_timing_passed": 4,
+    "existing_timing_xpass": 1,
+    "native_tests_reused": 44,
+    "native_dependencies_unchanged": 129,
+    "native_test_reuse_scope": "Unchanged native source; rebuilt private producer separately exercised by12fresh targeted drives",
+    "target_follower_braking_audit": {
+      "all_pass": true,
+      "results": [
+        {
+          "cell": "awake_moderate_exit",
+          "native_target_follower_seconds": 12.079995719954645,
+          "recorded_target_follower_braking_seconds": 10.919996130952377,
+          "min_target_follower_accel_mps2": -0.410681813955307,
+          "pass": true
+        },
+        {
+          "cell": "awake_heavy_exit",
+          "native_target_follower_seconds": 12.17999568452381,
+          "recorded_target_follower_braking_seconds": 1.1999995748299312,
+          "min_target_follower_accel_mps2": -0.3115122616291046,
+          "pass": true
+        },
+        {
+          "cell": "asleep_moderate_exit",
+          "native_target_follower_seconds": 12.179995684523806,
+          "recorded_target_follower_braking_seconds": 11.179996038832204,
+          "min_target_follower_accel_mps2": -0.3791314959526062,
+          "pass": true
+        },
+        {
+          "cell": "asleep_heavy_exit",
+          "native_target_follower_seconds": 12.099995712868477,
+          "recorded_target_follower_braking_seconds": 1.1799995819160998,
+          "min_target_follower_accel_mps2": -0.2950524091720581,
+          "pass": true
+        }
+      ],
+      "method": "Supplemental retrospective native root audit: configured exit-lane2 actor, reactionIDM, native ego leader, independent lateral body/lane overlap, original physics elapsed time; braking<-0.05m/s2 and desired-speed deficit>=0.25m/s for>=0.5s."
+    }
+  },
+  "results": [
+    {
+      "cell": "awake_moderate_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.82262544002232,
+        "Trajectory": 99.20418471855282,
+        "Control": 99.99999855357767,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1702,
+        "moving_frames": 1662,
+        "native_moving_camera_availability_pct": 99.69915764139591,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.02673437503138887,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1031.6627472355856,
+        "end_branch_station_m": 240.9145689816936,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 6,
+          "approach": 467,
+          "prepare_exit": 233,
+          "exit_selected": 510,
+          "exit_following": 486
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            375,
+            643
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 12,
+        "moving_preparation_s": 41.25998538123583,
+        "moving_preparation_frames": 928,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 4,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 0.9999999999999998,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          6.0,
+          8.0,
+          12.0,
+          12.0
+        ],
+        "responding_actors": 7,
+        "follower_ego_response_s": 41.25998538123582,
+        "minimum_ego_led_accel_mps2": -0.602109968662262,
+        "minimum_actor_pair_gap_bound_m": 16.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 19.318144379853813
+      }
+    },
+    {
+      "cell": "awake_moderate_mainline",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.55456053791532,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2040,
+        "moving_frames": 1998,
+        "native_moving_camera_availability_pct": 99.8998998998999,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.011888963208847692,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1107.7917877739926,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2035
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 12,
+        "moving_preparation_s": 42.81998482851474,
+        "moving_preparation_frames": 982,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 4,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          6.0,
+          8.0,
+          12.0,
+          12.0
+        ],
+        "responding_actors": 6,
+        "follower_ego_response_s": 42.81998482851474,
+        "minimum_ego_led_accel_mps2": -0.18528513610363007,
+        "minimum_actor_pair_gap_bound_m": 16.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 17.80429801518698
+      }
+    },
+    {
+      "cell": "awake_heavy_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.9075500770416,
+        "Trajectory": 99.62035123692924,
+        "Control": 99.99999838010267,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1947,
+        "moving_frames": 1906,
+        "native_moving_camera_availability_pct": 99.68520461699894,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.018430509239497184,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.153166811661,
+        "end_branch_station_m": 241.52319309907637,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 787,
+          "prepare_exit": 110,
+          "exit_selected": 531,
+          "exit_following": 514
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            814
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 49.39998249716553,
+        "moving_preparation_frames": 1123,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0000000000000002,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          10.0,
+          12.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 14,
+        "follower_ego_response_s": 49.39998249716554,
+        "minimum_ego_led_accel_mps2": -0.6202674508094788,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.138372322381866
+      }
+    },
+    {
+      "cell": "awake_heavy_blocked_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.78256655371564,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "blocked_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2691,
+        "moving_frames": 2650,
+        "native_moving_camera_availability_pct": 99.81132075471699,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.007242590247764564,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1186.4184952749833,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 777,
+          "prepare_exit": 69,
+          "missed_exit": 1840
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": [
+            782,
+            783,
+            784,
+            785,
+            786,
+            787,
+            788,
+            789,
+            790,
+            791,
+            792,
+            793,
+            794,
+            795,
+            796,
+            797,
+            798,
+            799,
+            800,
+            801,
+            802,
+            803,
+            804,
+            805,
+            806,
+            807,
+            808,
+            809,
+            810,
+            811,
+            812,
+            813,
+            814,
+            815,
+            816,
+            817,
+            818,
+            819,
+            820,
+            821,
+            822,
+            823,
+            824,
+            825,
+            826,
+            827,
+            828,
+            829,
+            830,
+            831,
+            832,
+            833,
+            834,
+            835,
+            836,
+            837,
+            838,
+            839,
+            840,
+            841,
+            842,
+            843,
+            844,
+            845,
+            846,
+            847,
+            848,
+            849,
+            850
+          ]
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.31998110827664,
+        "moving_preparation_frames": 1208,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          13.0,
+          17.0,
+          18.0,
+          18.0
+        ],
+        "responding_actors": 19,
+        "follower_ego_response_s": 53.31998110827664,
+        "minimum_ego_led_accel_mps2": -0.1083594411611557,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.005946351345294
+      }
+    },
+    {
+      "cell": "awake_heavy_mainline",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.77843264234555,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2746,
+        "moving_frames": 2709,
+        "native_moving_camera_availability_pct": 99.81543004798819,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.007330234608862264,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1186.2781426118077,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 4,
+          "approach": 2742
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.399981079931976,
+        "moving_preparation_frames": 1222,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 0.9999999999999999,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          10.0,
+          13.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 15,
+        "follower_ego_response_s": 53.39998107993197,
+        "minimum_ego_led_accel_mps2": -0.11181099712848663,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.014122281398688
+      }
+    },
+    {
+      "cell": "awake_light_exit_control",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.6011655527931,
+        "Trajectory": 98.89109993875498,
+        "Control": 99.99997225373534,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1547,
+        "moving_frames": 1508,
+        "native_moving_camera_availability_pct": 99.80106100795756,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.029497529879420892,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.390537340657,
+        "end_branch_station_m": 241.81789671606694,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 455,
+          "prepare_exit": 220,
+          "exit_selected": 408,
+          "exit_following": 459
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            365,
+            623
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 37.459986727607706,
+        "moving_preparation_frames": 860,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          0.0,
+          1.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 0.0,
+        "minimum_ego_led_accel_mps2": null,
+        "minimum_actor_pair_gap_bound_m": 253.4986572265625,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 51.09533680603385
+      }
+    },
+    {
+      "cell": "asleep_moderate_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.83709638877284,
+        "Trajectory": 99.29456342871762,
+        "Control": 99.9999969639563,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1883,
+        "moving_frames": 1839,
+        "native_moving_camera_availability_pct": 99.94562262098967,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.02290150219398468,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.2443858743582,
+        "end_branch_station_m": 241.63690949561501,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 500,
+          "prepare_exit": 258,
+          "exit_selected": 585,
+          "exit_following": 535
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            399,
+            693
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 12,
+        "moving_preparation_s": 41.299985367063485,
+        "moving_preparation_frames": 1020,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 4,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          6.0,
+          9.0,
+          12.0,
+          12.0
+        ],
+        "responding_actors": 7,
+        "follower_ego_response_s": 41.299985367063485,
+        "minimum_ego_led_accel_mps2": -0.5647399425506592,
+        "minimum_actor_pair_gap_bound_m": 16.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 19.032311748501083
+      }
+    },
+    {
+      "cell": "asleep_moderate_mainline",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.549778122269,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2237,
+        "moving_frames": 2195,
+        "native_moving_camera_availability_pct": 99.86332574031891,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.011828856911362262,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1108.4643491849365,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 2232
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 12,
+        "moving_preparation_s": 42.83998482142857,
+        "moving_preparation_frames": 1066,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 4,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          6.0,
+          10.0,
+          12.0,
+          12.0
+        ],
+        "responding_actors": 6,
+        "follower_ego_response_s": 42.83998482142857,
+        "minimum_ego_led_accel_mps2": -0.1859675794839859,
+        "minimum_actor_pair_gap_bound_m": 16.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 17.72564014776189
+      }
+    },
+    {
+      "cell": "asleep_heavy_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.91549295774648,
+        "Trajectory": 99.67636207698926,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2130,
+        "moving_frames": 2089,
+        "native_moving_camera_availability_pct": 99.95213020584012,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.016230476493162893,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.2834744679135,
+        "end_branch_station_m": 241.6856306432371,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 854,
+          "prepare_exit": 117,
+          "exit_selected": 574,
+          "exit_following": 580
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            883
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 49.29998253259637,
+        "moving_preparation_frames": 1222,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          10.0,
+          12.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 14,
+        "follower_ego_response_s": 49.29998253259637,
+        "minimum_ego_led_accel_mps2": -0.6080642938613892,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.17388596527822
+      }
+    },
+    {
+      "cell": "asleep_heavy_blocked_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.77603898376441,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "blocked_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2984,
+        "moving_frames": 2941,
+        "native_moving_camera_availability_pct": 99.89799387963278,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.007578069711418974,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1186.689182732717,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 860,
+          "prepare_exit": 77,
+          "missed_exit": 2042
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": [
+            865,
+            866,
+            867,
+            868,
+            869,
+            870,
+            871,
+            872,
+            873,
+            874,
+            875,
+            876,
+            877,
+            878,
+            879,
+            880,
+            881,
+            882,
+            883,
+            884,
+            885,
+            886,
+            887,
+            888,
+            889,
+            890,
+            891,
+            892,
+            893,
+            894,
+            895,
+            896,
+            897,
+            898,
+            899,
+            900,
+            901,
+            902,
+            903,
+            904,
+            905,
+            906,
+            907,
+            908,
+            909,
+            910,
+            911,
+            912,
+            913,
+            914,
+            915,
+            916,
+            917,
+            918,
+            919,
+            920,
+            921,
+            922,
+            923,
+            924,
+            925,
+            926,
+            927,
+            928,
+            929,
+            930,
+            931,
+            932,
+            933,
+            934,
+            935,
+            936,
+            937,
+            938,
+            939,
+            940,
+            941
+          ]
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.35998109410431,
+        "moving_preparation_frames": 1341,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          13.0,
+          17.0,
+          18.0,
+          18.0
+        ],
+        "responding_actors": 19,
+        "follower_ego_response_s": 53.35998109410431,
+        "minimum_ego_led_accel_mps2": -0.11258041858673096,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.007339732329008
+      }
+    },
+    {
+      "cell": "asleep_heavy_mainline",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.77780038815148,
+        "Control": 99.99999845962589,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 3017,
+        "moving_frames": 2972,
+        "native_moving_camera_availability_pct": 99.93270524899059,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.009094558035977836,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1187.0013145528321,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 3012
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.37998108701814,
+        "moving_preparation_frames": 1341,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          10.0,
+          13.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 15,
+        "follower_ego_response_s": 53.37998108701814,
+        "minimum_ego_led_accel_mps2": -0.11324775964021683,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 13.985291334553533
+      }
+    },
+    {
+      "cell": "asleep_light_exit_control",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.77030454709067,
+        "Trajectory": 99.03150619685067,
+        "Control": 99.99998557363594,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1690,
+        "moving_frames": 1647,
+        "native_moving_camera_availability_pct": 99.93928354584092,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.02754102062375763,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.4928116627798,
+        "end_branch_station_m": 241.94561253772957,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 488,
+          "prepare_exit": 241,
+          "exit_selected": 466,
+          "exit_following": 490
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            393,
+            672
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 3,
+        "moving_preparation_s": 37.319986777210886,
+        "moving_preparation_frames": 942,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          0.0,
+          1.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 0.0,
+        "minimum_ego_led_accel_mps2": null,
+        "minimum_actor_pair_gap_bound_m": 253.4986572265625,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 53.31161508148271
+      }
+    }
+  ],
+  "published_recordings": [
+    {
+      "cell": "awake_moderate_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_exit/recordings/recording_20261209_125446.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_125446.h5",
+      "sha256": "fe5d403d738a80436b7e7e120f5b22b1f4256d67bab0195085ea5affb0c6217a",
+      "bytes": 231043468,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "awake_moderate_mainline",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_mainline/recordings/recording_20261209_130903.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_130903.h5",
+      "sha256": "3f9e43cecc1d53a40a52cdf0cd25a2cb6fcdec61e471352dd6b98317e151658e",
+      "bytes": 259282356,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "awake_heavy_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_exit/recordings/recording_20261209_125612.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_125612.h5",
+      "sha256": "581faf0d4337718842ce7ac1656b765dad56a9bed67669a3c536ba394643e730",
+      "bytes": 270410467,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "awake_heavy_blocked_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_blocked_exit/recordings/recording_20261209_125747.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_125747.h5",
+      "sha256": "f95409b6cbb5042dd5791fc2e0179d1df049f5ea74ada7f138ca6a0018342a57",
+      "bytes": 371073628,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "awake_heavy_mainline",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_mainline/recordings/recording_20261209_131045.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_131045.h5",
+      "sha256": "281bd16bc51082a51e741d83ffb52dc4d70d7719d70a686c7677c21a0f441f05",
+      "bytes": 377408633,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "awake_light_exit_control",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_light_exit_control/recordings/recording_20261209_125956.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_125956.h5",
+      "sha256": "183d3c804add464cf4b77bf2fa130e47edfa13a164298934b47663dd096b57cd",
+      "bytes": 204150772,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "asleep_moderate_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_moderate_exit/recordings/recording_20261209_131256.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_131256.h5",
+      "sha256": "3c05522d6c6b01463eefe6e23f2468eacdef6913509872c745f860af765c4942",
+      "bytes": 250905153,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "asleep_moderate_mainline",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_moderate_mainline/recordings/recording_20261209_131423.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_131423.h5",
+      "sha256": "a4365b649d81c629d6f3dbf8bfb8fa5c2ad94e86d7063e353e177f8429653348",
+      "bytes": 284384214,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "asleep_heavy_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_exit/recordings/recording_20261209_131604.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_131604.h5",
+      "sha256": "2caa0975f8bbfcb947c9e04292d79227d20e86422af9dd0a6a523663c4749a48",
+      "bytes": 295858332,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "asleep_heavy_blocked_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_blocked_exit/recordings/recording_20261209_131742.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_131742.h5",
+      "sha256": "3eb12466665a2e91f01bc1d499951512809e7af28a363a83bbb9d1f092575e23",
+      "bytes": 404714370,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "asleep_heavy_mainline",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_mainline/recordings/recording_20261209_131954.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_131954.h5",
+      "sha256": "2582089bc6b40ce69734f162cb8012732d0c08f23b0ca616e8d4737c54e80b9d",
+      "bytes": 409477337,
+      "independent_apfs_clone": true
+    },
+    {
+      "cell": "asleep_light_exit_control",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_light_exit_control/recordings/recording_20261209_132206.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261209_132206.h5",
+      "sha256": "9b3daa028ce23f183bc9a6f40ed2168cc0775b29784d329fc58c8ac9fb15652c",
+      "bytes": 218371100,
+      "independent_apfs_clone": true
+    }
+  ],
+  "retained_attempts": [
+    {
+      "attempt": "round1-ready",
+      "kind": "interrupted_launcher_rebuild",
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round1-ready/awake_moderate_exit/recordings/recording_20261209_120143.h5",
+      "sha256": "2cdc4e547e84fc049d882c3fc7891baf16f010fb9958b293bb1028fa08733434",
+      "functional_status": "INTERRUPTED_NO_CREDIT"
+    },
+    {
+      "attempt": "round2-private",
+      "kind": "candidate1_rolling",
+      "cell": "awake_heavy_blocked_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round2-private/awake_heavy_blocked_exit/recordings/recording_20261209_122452.h5",
+          "sha256": "597b1e2f706e86a61315bb7b50886e00efa9c53e16edc95696d388e2d677b3e5"
+        }
+      ],
+      "functional_status": "NOT_MET"
+    },
+    {
+      "attempt": "round2-private",
+      "kind": "candidate1_rolling",
+      "cell": "awake_moderate_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round2-private/awake_moderate_exit/recordings/recording_20261209_122132.h5",
+          "sha256": "386d2dd15044e8061f364bb1d740919a201f0508c0f40ff1059913801b84c912"
+        }
+      ],
+      "functional_status": "NOT_MET"
+    },
+    {
+      "attempt": "round2-private",
+      "kind": "candidate1_rolling",
+      "cell": "awake_light_exit_control",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round2-private/awake_light_exit_control/recordings/recording_20261209_122701.h5",
+          "sha256": "46784c0179155b90011b7eabb29da18a3137526f8d65810844504af10128b1cc"
+        }
+      ],
+      "functional_status": "NOT_MET"
+    },
+    {
+      "attempt": "round2-private",
+      "kind": "candidate1_rolling",
+      "cell": "awake_heavy_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round2-private/awake_heavy_exit/recordings/recording_20261209_122313.h5",
+          "sha256": "3f2d6daa967e2df1fe0e6cab1a20eef0a22afe33d4294430704d228282e2b224"
+        }
+      ],
+      "functional_status": "NOT_MET"
+    },
+    {
+      "attempt": "round3-reference",
+      "kind": "writer_fix_light_control",
+      "cell": "awake_light_exit_control",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round3-reference/awake_light_exit_control/recordings/recording_20261209_123727.h5",
+          "sha256": "7151fddc9aff7a618402c9b37747772b9373a00bd3f06218389f4d504eac5706"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round4-queue",
+      "kind": "candidate2_queue",
+      "cell": "awake_heavy_blocked_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round4-queue/awake_heavy_blocked_exit/recordings/recording_20261209_124543.h5",
+          "sha256": "c8859f4935ffb9b6bcba6be2ffbb1b04eafd3cd992a58f9b3e6968b1c0fe8811"
+        }
+      ],
+      "functional_status": "NOT_MET"
+    },
+    {
+      "attempt": "round4-queue",
+      "kind": "candidate2_queue",
+      "cell": "awake_moderate_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round4-queue/awake_moderate_exit/recordings/recording_20261209_124223.h5",
+          "sha256": "10f141eb1c8ae8b0cf1e3d2757178433dcd7852fcb932cbdcf36eb261eada7f7"
+        }
+      ],
+      "functional_status": "NOT_MET"
+    },
+    {
+      "attempt": "round4-queue",
+      "kind": "candidate2_queue",
+      "cell": "awake_light_exit_control",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round4-queue/awake_light_exit_control/recordings/recording_20261209_124752.h5",
+          "sha256": "6702acad5d9c5f9a087b571695caa9f084db30b9a8cc6f0becdcccead2296486"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round4-queue",
+      "kind": "candidate2_queue",
+      "cell": "awake_heavy_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round4-queue/awake_heavy_exit/recordings/recording_20261209_124403.h5",
+          "sha256": "b90288be3473f0d53db36bb523e874762af0e03d7e8c6bf772f65deb8b41498e"
+        }
+      ],
+      "functional_status": "NOT_MET"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "awake_heavy_blocked_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_blocked_exit/recordings/recording_20261209_125747.h5",
+          "sha256": "f95409b6cbb5042dd5791fc2e0179d1df049f5ea74ada7f138ca6a0018342a57"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "asleep_moderate_mainline",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_moderate_mainline/recordings/recording_20261209_131423.h5",
+          "sha256": "a4365b649d81c629d6f3dbf8bfb8fa5c2ad94e86d7063e353e177f8429653348"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "awake_moderate_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_exit/recordings/recording_20261209_125446.h5",
+          "sha256": "fe5d403d738a80436b7e7e120f5b22b1f4256d67bab0195085ea5affb0c6217a"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "asleep_moderate_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_moderate_exit/recordings/recording_20261209_131256.h5",
+          "sha256": "3c05522d6c6b01463eefe6e23f2468eacdef6913509872c745f860af765c4942"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "asleep_heavy_blocked_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_blocked_exit/recordings/recording_20261209_131742.h5",
+          "sha256": "3eb12466665a2e91f01bc1d499951512809e7af28a363a83bbb9d1f092575e23"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "awake_light_exit_control",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_light_exit_control/recordings/recording_20261209_125956.h5",
+          "sha256": "183d3c804add464cf4b77bf2fa130e47edfa13a164298934b47663dd096b57cd"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "asleep_heavy_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_exit/recordings/recording_20261209_131604.h5",
+          "sha256": "2caa0975f8bbfcb947c9e04292d79227d20e86422af9dd0a6a523663c4749a48"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "asleep_heavy_mainline",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_mainline/recordings/recording_20261209_131954.h5",
+          "sha256": "2582089bc6b40ce69734f162cb8012732d0c08f23b0ca616e8d4737c54e80b9d"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "awake_heavy_mainline",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_mainline/recordings/recording_20261209_131045.h5",
+          "sha256": "281bd16bc51082a51e741d83ffb52dc4d70d7719d70a686c7677c21a0f441f05"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "awake_moderate_mainline",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_mainline/recordings/recording_20261209_130903.h5",
+          "sha256": "3f9e43cecc1d53a40a52cdf0cd25a2cb6fcdec61e471352dd6b98317e151658e"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "asleep_light_exit_control",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_light_exit_control/recordings/recording_20261209_132206.h5",
+          "sha256": "9b3daa028ce23f183bc9a6f40ed2168cc0775b29784d329fc58c8ac9fb15652c"
+        }
+      ],
+      "functional_status": "PASS"
+    },
+    {
+      "attempt": "round5-available-slots",
+      "kind": "candidate3_final",
+      "cell": "awake_heavy_exit",
+      "acquisition_valid": true,
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_exit/recordings/recording_20261209_125612.h5",
+          "sha256": "581faf0d4337718842ce7ac1656b765dad56a9bed67669a3c536ba394643e730"
+        }
+      ],
+      "functional_status": "PASS"
+    }
+  ],
+  "archive_incident": {
+    "archive_fully_restored": false,
+    "exact_files_restored": [
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/PlugIns/lib_burst_generated.bundle",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll"
+    ],
+    "unrecovered_original_files": [
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/_CodeSignature/CodeResources",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/MacOS/AVSimulation",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/globalgamemanagers",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/boot.config",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/resources.assets"
+    ],
+    "recordings_and_source_untouched": true,
+    "historical_pins_modified": false,
+    "failed_acquisition_credit": false,
+    "preserved_rebuilt_app": "overwritten-player-preserved/AVSimulation.app",
+    "reason": "Launcher run implied build; subsequent runs use private app and explicit build skip."
+  },
+  "historical_qualification": {
+    "tested_code": "9fa283c0d4f3027361276d3bd4d07575cb75b0d7",
+    "raw_recordings_verified_intact": 108,
+    "original_archived_app_fully_restored": false,
+    "replay_limitation": "Five overwritten original binary/data/signature files unavailable; original pins retained without rebaseline. Historical acquired recordings/source/results remain intact."
+  },
+  "video": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/media/two-traffic-levels-v2.mp4",
+    "sha256": "a1d3b38d2448b5c238aa550afe90825eabcdc238024c1f2455343f24ec7c38cf",
+    "duration_s": 89.0,
+    "kind": "Recorded front/overhead presentation; no additional qualification credit"
+  },
+  "limits": [
+    "Positive scenes use constructed130m/140m insertion slots; no tight-gap or arbitrary dense-traffic claim",
+    "Fixed-lane IDM actors; no cut-ins or multi-agent lane-choice qualification",
+    "Camera lane feedback, mapped planning/geometry, ideal simulated scalar GNSS, and simulator rear/side traffic assistance; no new rear sensors",
+    "Prior sparse-paint fixture changes mainline dash support60% vs75%; brightness and solid ramp edges unchanged; no faded/missing-paint qualification",
+    "Shared writer change needs separate frozen original-road qualification before release; on-ramp PR6 remains unmerged"
+  ],
+  "owned_source_sha256": {
+    "av_stack/orchestrator.py": "91b639a0867b37cfcdef92d298bf27039a0a31ca6fd538522c91a91d5ab638b0",
+    "data/formats/data_format.py": "1603e928280e7d081a58d3d9420019fd0fa0e680f60f601af6391705ac28d801",
+    "data/recorder.py": "ec4ae6c5058fd1d238f1d49aa14f17e33cae0fcb6a167517273f992807949059",
+    "data/traffic_actors.py": "bd0d700fef2cf2fc482b64a34ec47fa611bc2d72e18a0e3cc41cde99a742c074",
+    "tools/exit_traffic.py": "a938d5e904a009b21a7661ffd5aed801b814303b6262b4062e634f971bbc82ec",
+    "tools/analyze/analyze_exit_traffic.py": "d169af91bc8605f61b22bf168a0831590f31ab9edcfaf0f0f4576c73b620728f",
+    "tests/test_complete_traffic_recording.py": "0d3740daa281a12fe29b04f9a83c3dae023a857afd9c8271c624821047e4402a",
+    "tests/test_exit_traffic_levels.py": "f7392f4434575317cb68493b097716ab141df8a2f2bc68e0b1855b4b0b00e98e",
+    "tests/test_committed_path_station_revision.py": "14c7f2bf3911bb54614675d4f492e7f394067ebffea5ca17eaf1ccf3f9f56274",
+    "tracks/exits/traffic_levels.json": "3f34f49d073d8aa017a2e005e84941dd26be3f56b3d24cbcad337b8d70c8d58d",
+    "tracks/exits/o4_moderate_exit.yml": "f89a0081fa903ded44494374ff1b5d2d9aba0464f6fe1afe30584063e9c345ef",
+    "tracks/exits/o4_heavy_exit.yml": "1c9874a1fc453a6c2b90e0088a2f4b91e0e74fb3c240a37d2b3bb4ec6567a206",
+    "tracks/exits/o4_heavy_blocked_exit.yml": "4a43fbdc7f4c2bf35c9593f474f8989172dbc08138febe795e4635f8daa9a59a"
+  },
+  "evidence_bundle": "data/reports/o4_exit_traffic_evidence_20261209",
+  "evidence_sha256": {
+    "checks/frozen-player-recovery-candidates.json": "98c34a01294a091769345f8700b19a0b26ed345f77ce363d26142f002886dd9a",
+    "checks/target-follower-audit.json": "82cc2e0c54232ce75533bd7906b75d2bb43dc1ce3a4716765279f959bc5ebc92",
+    "checks/pre-remaining-eight-audit.json": "1f97353339d07ac15a2fbc0aa3e26210e8ae1704383de6d4c6807c94fa932d81",
+    "checks/reused-native44.xml": "e86748c7b3a6b200a9fc47675632bd3fe5bf0c77c76080b5600605413ef0af64",
+    "checks/round1-launch-stop-audit.json": "7382e37059e055974d91bcaf839abf51d3bddfc1e2c241c81b7a62979d79c00d",
+    "checks/original-checkout-foreign.json": "8227eefcf29553e7d2390e1a64114795ec93476f29acf4a3f0a6445443d7f8c3",
+    "checks/historical-fixture-clones.json": "fa4a0ce4c5f478d57c1a12c264e3fc6f7f1d9efecd28277775535c4c598ef9a9",
+    "checks/frozen-player-recovery-status.json": "533be0430a8082616e39fa29fd233c736b2f2a432a0c7b62e8abcf52938fd34b",
+    "checks/nightly_pytest_summary.txt": "297430c9fdb57394836b48347755cc904ee51aae0cee8bc9955a3e290358526b",
+    "checks/two-traffic-levels-v2-proof.json": "2162163e03eb7a2e3a2596e28905a58117fc17b44e5f582a4bd3d342aa2840e3",
+    "checks/runbook-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checks/historical108-recordings-verified.json": "72808d4a95e06f0f7adf51c0fa12ca1574f538bbabf08e04bbc83755d1889829",
+    "checks/target-follower-braking-audit.json": "9cc0889334a5f2030431435f672982b8c1c268ac9c3129ba58ce31a6fdca7e91",
+    "checks/unchanged-native129-source-pins.json": "56a3f24d7e6b569ebbba75643d3bd4362fa3e199cdecb18d8861d776adc535f9",
+    "helpers/run_native_batch.py.txt": "aefb5e467420d3754f768351fe4a86f91ed4aea3010405508a2983a52c280ec8",
+    "helpers/prepare_native.py.txt": "0e6ab451db339f02eeb673d9451ebe5fc1b31a9991a23bd3008e139176bc043b",
+    "helpers/assess_native_batch.py.txt": "f403b769d8efd1574fcbbb0ae67783f90c3740a5dce8b6488282348c6530f154",
+    "helpers/publish_traffic_results.py.txt": "6d09a754059aa8b2a411d4fc5c724b72d5889561a1d0539868939651411b7706",
+    "helpers/export_traffic_video.py.txt": "fc1161fb77fb6b1e937b25f1b5efc7c51f086fef79e9601974cb532ac400902b",
+    "attempts/round5-available-slots/plan.json": "dea8cb2c2c7dcd7803cebfe25b1577351e1f3bef4fd7fc11240a4d15c399a5ca",
+    "attempts/round3-reference/plan.json": "3dc0adc445d1d98aaa7938854390efd7182b85961c86e68e0d9269ad02e57184",
+    "attempts/round4-queue/plan.json": "ffc82551f5939f7e9a640c392343aa9068ca7bfa56e86f2de60e07c7d076d632",
+    "attempts/round2-private/plan.json": "efaa426dbd61996df8cff8aa50e3322a274921e91f5fedda304a95105c4fbb6f",
+    "attempts/round1-ready/plan.json": "8c319e59f10c91bae730ac1991ad428d1cec519d1b0fd3a433d2cb7d278d8143",
+    "attempts/round1/PREPARATION_NOT_RUN.json": "d9384c3dea7d2fb17812abc680949d61250555b602c2e742203b3fb6df7c1309",
+    "attempts/round1-ready/batch-awake_moderate_exit/verdict.json": "4972724a10b61603da770b6b1b56af52c91f2e9ff881ad9ad7b9da89105ab407",
+    "attempts/round2-private/awake_heavy_blocked_exit/receipt.json": "f071ee7c02a17e636c0cec57a472720ef0e9fa09153788c3ffec77c0e78a7083",
+    "attempts/round2-private/awake_moderate_exit/receipt.json": "23ab0e90ffc95fb4feee740fc720a832f75af9509950fc9874dca86294142a5a",
+    "attempts/round2-private/awake_light_exit_control/receipt.json": "83ee29e119f600f2ab3e3e312071e0a10a6a290a3c74c1ab7933621b5fbe8add",
+    "attempts/round2-private/batch-awake_moderate_exit/results.json": "d9a37d33d6488455f1eb160a2378433115aa0e255b8b511b131dbc6061e31da9",
+    "attempts/round2-private/batch-awake_moderate_exit/verdict.json": "4e6f2e7359ff53994edda5011f9221ea4545eaff98e3400cfa59443bdb84acdf",
+    "attempts/round2-private/awake_heavy_exit/receipt.json": "e8e1bbb306a9bdaed6cc65cb5f53a599ecee388524db50fbe304b13a1d9a70ba",
+    "attempts/round2-private/awake_heavy_exit/assessment/report.json": "db7e2b7fafb795a5353a9383898e139eb24c8af320cacbfedb403f2fe5763614",
+    "attempts/round2-private/awake_light_exit_control/assessment/report.json": "bb68437c2fd5ce2ea325ff81a19ab482f6ae671d587d3e533277b7ff79f4ccc6",
+    "attempts/round2-private/awake_moderate_exit/assessment/report.json": "36f68410e983bd1e2b17920da6f204989792055f6bfbc91fe3c2d9cb74eac1dd",
+    "attempts/round2-private/awake_heavy_blocked_exit/assessment/report.json": "46ef8c96c2bd56578ed2c782e231b304ac862d2932d604797ee859deed6e0e93",
+    "attempts/round4-queue/awake_heavy_blocked_exit/receipt.json": "5d4c6676df2d0f39caf51456d2f7dd68fcc3b1c3fe33a687693cd1975bf4899f",
+    "attempts/round4-queue/awake_moderate_exit/receipt.json": "cd40e341425f4515c74c53aceabf9f566b70f6433193c2c7aa15a9ca470ae9ca",
+    "attempts/round4-queue/awake_light_exit_control/receipt.json": "1fbe2f8e929264dad7aa25c539ef1082ab0ee439b3ff2fb7dbad8d64eb4051cb",
+    "attempts/round4-queue/batch-awake_moderate_exit/results.json": "6ce2f6d8b0982d57b52720330c43f4fe6928814a2cb4beb4ea12185342795f2f",
+    "attempts/round4-queue/batch-awake_moderate_exit/verdict.json": "5c12b19071296cbe61b0423523f95d6d32c3d88a7ba2bf7d21cf6013d9069ff7",
+    "attempts/round4-queue/awake_heavy_exit/receipt.json": "fe30c6473ecf2bce3c772b93516c7ac1795936517bc27cbd3bdb9869e7ea54a8",
+    "attempts/round4-queue/awake_heavy_exit/assessment/report.json": "c272c343a3462959978d2964a7014fd08643d0d0328e7a67d7136be3daa4c204",
+    "attempts/round4-queue/awake_light_exit_control/assessment/report.json": "14dd8cd1cc74d920d06f898308ccd087320bcf0c3acf76fbfe494f197be9dc61",
+    "attempts/round4-queue/awake_moderate_exit/assessment/report.json": "94ac5d7b730df6363379aa787994a6503abf504c9c6353def9dabe83926e31f4",
+    "attempts/round4-queue/awake_heavy_blocked_exit/assessment/report.json": "0d760e1a0d988489c96eabb6bc48fed977120f1549e80ea4f29e7581f359d68e",
+    "attempts/round3-reference/batch-awake_light_exit_control/results.json": "f9398070fd3b82d610e5a4bcb8b042dc3b2f826ec809ffd96671fb2c26ef2278",
+    "attempts/round3-reference/batch-awake_light_exit_control/verdict.json": "cd6ab3be76726f09f84ca40b68e2562a929d8bf959bfcb723e7f029d248d5f4a",
+    "attempts/round3-reference/awake_light_exit_control/receipt.json": "52a65c2fd01c93635b91bfb7baab010e2125469be33eb9a7bb07fd99b698ff62",
+    "attempts/round3-reference/awake_light_exit_control/assessment/report.json": "1cb0f14bf6731e74de3cd642f0d1fd1efc84527647704141f1c5b1def082263a",
+    "attempts/round5-available-slots/awake_heavy_blocked_exit/receipt.json": "44758f6d2da7b77a261305a48698e30f63e8a7ae1f8e309378ef0335802e5157",
+    "attempts/round5-available-slots/batch-awake_moderate_mainline/results.json": "934d9bf468cdcc6029f08d352e68c35d5e94f6a30a8f654975d80f3c5088fcb9",
+    "attempts/round5-available-slots/batch-awake_moderate_mainline/verdict.json": "7a1740a9a98202624ab048e2dfc4be62669e702906ebb167ea36d26b9e4531a9",
+    "attempts/round5-available-slots/asleep_moderate_mainline/receipt.json": "63a25eeea6c01cdadd1b0edb48dfef522074da3c01f6add3149581f4d363fa41",
+    "attempts/round5-available-slots/awake_moderate_exit/receipt.json": "da8a518ba63a5a339ff693d1dbb450217442546dfc3dfeafb916466c5c386563",
+    "attempts/round5-available-slots/asleep_moderate_exit/receipt.json": "fe249bdf6da5539c7e3dadff2218b12d4d3fc4a23b5a24d74096b434f19129c3",
+    "attempts/round5-available-slots/asleep_heavy_blocked_exit/receipt.json": "763359218c637d578446583121664f466628267f73d8b0265dccd7701d1e4783",
+    "attempts/round5-available-slots/awake_light_exit_control/receipt.json": "bec1d8a434fd7c3042f0ad005ec6f1fe08674f6b12b039902b8741a9c8a1bc33",
+    "attempts/round5-available-slots/asleep_heavy_exit/receipt.json": "b924153c28d45a68b2eb47443f6f9fec3ea9d547e077234d6606b3154a044acd",
+    "attempts/round5-available-slots/batch-awake_moderate_exit/results.json": "9d1d3c26cff44b6024813d3788115094bedb4e5841639c8a89d06b21a594cb94",
+    "attempts/round5-available-slots/batch-awake_moderate_exit/verdict.json": "c77ddd50740aa215ca20a5212f46403e21cd6ebf23ae4c62d8cb8c9ed2f81c9c",
+    "attempts/round5-available-slots/asleep_heavy_mainline/receipt.json": "ee51c71c8e8165ded2286dd967665c584153d54309e37582635de2e23a47f758",
+    "attempts/round5-available-slots/awake_heavy_mainline/receipt.json": "e9d092539b793507c91bc764fc03be42840bc67001115df9e6eeb9bdd6cbd683",
+    "attempts/round5-available-slots/awake_moderate_mainline/receipt.json": "87643c6ea167da423791347172326edee258b19f6915a0a81e7e92f29c24a85f",
+    "attempts/round5-available-slots/asleep_light_exit_control/receipt.json": "67fafce54517553d52e5714cafbf95359895cf6e468c5041444b2465fcde1ea2",
+    "attempts/round5-available-slots/awake_heavy_exit/receipt.json": "183f83864a71750210347cb4f416d825a13cfc163b777d2e23b4775c337935c8",
+    "attempts/round5-available-slots/awake_heavy_exit/assessment/report.json": "8817e40aede6867b41909632c94d6052f4d4a6e0733fb5440e5e792c812e5d36",
+    "attempts/round5-available-slots/asleep_light_exit_control/assessment/report.json": "1c1d6f91e93af0189b7561a99809d4f179f27003257458c6399038e19b137dc4",
+    "attempts/round5-available-slots/awake_moderate_mainline/assessment/report.json": "0ba584e1b0424baff47a0f08918fa37f0010b0abaf92de97f886572b7b1eee7c",
+    "attempts/round5-available-slots/awake_heavy_mainline/assessment/report.json": "707fac679132f96b77f7b00921f0722455a40573f1f238d84421e9278f32c7ae",
+    "attempts/round5-available-slots/asleep_heavy_mainline/assessment/report.json": "3b6c83c13c5a4264184393609fbd2e8400cf48987295dd2d515234207bfab3ce",
+    "attempts/round5-available-slots/asleep_heavy_exit/assessment/report.json": "ca82b1748672762385a080a153f6afe36ec0fb36f7ba1ec164a02827cca2dcc0",
+    "attempts/round5-available-slots/awake_light_exit_control/assessment/report.json": "08d432a2d380db7b16976adbaff00dee50d68316d2f1af4f49c4a296ac3d7bc9",
+    "attempts/round5-available-slots/asleep_heavy_blocked_exit/assessment/report.json": "00da42bd733b487fb291c0f824c290830662cb13b9f5164978d4678e1fba7581",
+    "attempts/round5-available-slots/asleep_moderate_exit/assessment/report.json": "63c2951e4155751429e09be1907066f9a1824b1309c737c32bc12d683147dc4b",
+    "attempts/round5-available-slots/awake_moderate_exit/assessment/report.json": "974fa586a493e07e6df9f73f3ee0782a2ed8ccafca9d0387c6c175481a4adeb9",
+    "attempts/round5-available-slots/asleep_moderate_mainline/assessment/report.json": "4cd74282830fb0bbb0efc384e0de54f8b42060d68943cd8ace6f37442d04fadc",
+    "attempts/round5-available-slots/awake_heavy_blocked_exit/assessment/report.json": "463ab0aa84dfddde7cad55837d0bd8754287cfea6fbd3f57f0d46d8ef325fd1d",
+    "final/awake_heavy_blocked_exit/receipt.json": "44758f6d2da7b77a261305a48698e30f63e8a7ae1f8e309378ef0335802e5157",
+    "final/asleep_moderate_mainline/receipt.json": "63a25eeea6c01cdadd1b0edb48dfef522074da3c01f6add3149581f4d363fa41",
+    "final/awake_moderate_exit/receipt.json": "da8a518ba63a5a339ff693d1dbb450217442546dfc3dfeafb916466c5c386563",
+    "final/asleep_moderate_exit/receipt.json": "fe249bdf6da5539c7e3dadff2218b12d4d3fc4a23b5a24d74096b434f19129c3",
+    "final/asleep_heavy_blocked_exit/receipt.json": "763359218c637d578446583121664f466628267f73d8b0265dccd7701d1e4783",
+    "final/awake_light_exit_control/receipt.json": "bec1d8a434fd7c3042f0ad005ec6f1fe08674f6b12b039902b8741a9c8a1bc33",
+    "final/asleep_heavy_exit/receipt.json": "b924153c28d45a68b2eb47443f6f9fec3ea9d547e077234d6606b3154a044acd",
+    "final/asleep_heavy_mainline/receipt.json": "ee51c71c8e8165ded2286dd967665c584153d54309e37582635de2e23a47f758",
+    "final/awake_heavy_mainline/receipt.json": "e9d092539b793507c91bc764fc03be42840bc67001115df9e6eeb9bdd6cbd683",
+    "final/awake_moderate_mainline/receipt.json": "87643c6ea167da423791347172326edee258b19f6915a0a81e7e92f29c24a85f",
+    "final/asleep_light_exit_control/receipt.json": "67fafce54517553d52e5714cafbf95359895cf6e468c5041444b2465fcde1ea2",
+    "final/awake_heavy_exit/receipt.json": "183f83864a71750210347cb4f416d825a13cfc163b777d2e23b4775c337935c8",
+    "final/awake_heavy_exit/assessment/report.json": "8817e40aede6867b41909632c94d6052f4d4a6e0733fb5440e5e792c812e5d36",
+    "final/awake_heavy_exit/assessment/lint.json": "15a0ae14ac4a5d4502d95e5d696d31234b59f800483b1e92bfb113240d838d3a",
+    "final/awake_heavy_exit/assessment/cadence.json": "b27e04742c3f3e70a8e539930c3c0e5f349a75f04bd173fcae29a22daaf50c59",
+    "final/asleep_light_exit_control/assessment/report.json": "1c1d6f91e93af0189b7561a99809d4f179f27003257458c6399038e19b137dc4",
+    "final/asleep_light_exit_control/assessment/lint.json": "7f13a96bcb85606fda1fa5c9d640ada11858082919bdcd24810137a03f69530c",
+    "final/asleep_light_exit_control/assessment/cadence.json": "2eeaac2c063503aff0fd02a74c32fb1e237fc317c67dc88befa04f8fb7a1d25a",
+    "final/awake_moderate_mainline/assessment/report.json": "0ba584e1b0424baff47a0f08918fa37f0010b0abaf92de97f886572b7b1eee7c",
+    "final/awake_moderate_mainline/assessment/lint.json": "66aff002d528adc4005b4077fc95736e56d0d2753b736be5955b751f0ba3e64b",
+    "final/awake_moderate_mainline/assessment/cadence.json": "a154a135411dd5fd412a1d18dfe03d55fe124d1e5517f6f47065ecc1568021dc",
+    "final/awake_heavy_mainline/assessment/report.json": "707fac679132f96b77f7b00921f0722455a40573f1f238d84421e9278f32c7ae",
+    "final/awake_heavy_mainline/assessment/lint.json": "23ad464399b3b177cee9cbf98d5629f79777fdee072aed7face7ba52c0360808",
+    "final/awake_heavy_mainline/assessment/cadence.json": "cbfececd7a03d247a1ae811461bd074fc7427a54205f5f74e4c83bc74ead6d74",
+    "final/asleep_heavy_mainline/assessment/report.json": "3b6c83c13c5a4264184393609fbd2e8400cf48987295dd2d515234207bfab3ce",
+    "final/asleep_heavy_mainline/assessment/lint.json": "33734d16e402a5cf3072a12c0abaa8bd4155934e5878c53770a615ee6772b431",
+    "final/asleep_heavy_mainline/assessment/cadence.json": "9e57c4f9b72de2797e8ff1376711aafbf86c2ebdff486b4f6978286ba0180587",
+    "final/asleep_heavy_exit/assessment/report.json": "ca82b1748672762385a080a153f6afe36ec0fb36f7ba1ec164a02827cca2dcc0",
+    "final/asleep_heavy_exit/assessment/lint.json": "da3ae90c43fc3f5fe7cad62afaa423ab542342787b434ffdc9a7d5d2bddb2123",
+    "final/asleep_heavy_exit/assessment/cadence.json": "aca7cdd9668d10d7d096e07b43b1e4059648d51bc78c3be79702c7b4d5a1f7a9",
+    "final/awake_light_exit_control/assessment/report.json": "08d432a2d380db7b16976adbaff00dee50d68316d2f1af4f49c4a296ac3d7bc9",
+    "final/awake_light_exit_control/assessment/lint.json": "02e6968da7de8ce191e7d5a7f31ccaaa2d98282ba762f7c437440ca4977d658d",
+    "final/awake_light_exit_control/assessment/cadence.json": "683bf0f3c284b2f78910b2aba51e5ab2405f35f90fdbc4fa34dec0717c48ecbd",
+    "final/asleep_heavy_blocked_exit/assessment/report.json": "00da42bd733b487fb291c0f824c290830662cb13b9f5164978d4678e1fba7581",
+    "final/asleep_heavy_blocked_exit/assessment/lint.json": "8013a1c2fc29d61a306bec3cde223dbe3ccf0e82fff8640b577a6f163288f77f",
+    "final/asleep_heavy_blocked_exit/assessment/cadence.json": "3d9e8ebaf2e2b303df61c1f4e802a746ba850053f6e09e3862c52753ddd7c2fa",
+    "final/asleep_moderate_exit/assessment/report.json": "63c2951e4155751429e09be1907066f9a1824b1309c737c32bc12d683147dc4b",
+    "final/asleep_moderate_exit/assessment/lint.json": "c396188d4fa3334af2bfeb454667f0d7c62a2fac4ec2ed1b917cbd2b349050c3",
+    "final/asleep_moderate_exit/assessment/cadence.json": "c6972bc8d74ed6f04d29d3bf57aba6f6341dadef67b8746c9a405c0f3f07b371",
+    "final/awake_moderate_exit/assessment/report.json": "974fa586a493e07e6df9f73f3ee0782a2ed8ccafca9d0387c6c175481a4adeb9",
+    "final/awake_moderate_exit/assessment/lint.json": "cd0f15aab37c19f31098681173bef05092fba973932e3537ff55b3add22f2259",
+    "final/awake_moderate_exit/assessment/cadence.json": "7841cc24302ac6dc453873b0943e4f74870918efe39ea9daa9268082632be28c",
+    "final/asleep_moderate_mainline/assessment/report.json": "4cd74282830fb0bbb0efc384e0de54f8b42060d68943cd8ace6f37442d04fadc",
+    "final/asleep_moderate_mainline/assessment/lint.json": "73768519d35da6e0c8f0c9f28f97048c757383382e152dc476c80928ed669fa6",
+    "final/asleep_moderate_mainline/assessment/cadence.json": "5d05b837b063504894a6723d8660a09d03d2f0799727c4f5d1c275931c7a664b",
+    "final/awake_heavy_blocked_exit/assessment/report.json": "463ab0aa84dfddde7cad55837d0bd8754287cfea6fbd3f57f0d46d8ef325fd1d",
+    "final/awake_heavy_blocked_exit/assessment/lint.json": "ea8bfaac8f7e2bd0a126d53652c7a6fa9d421049c677835ff3dc69da63618c63",
+    "final/awake_heavy_blocked_exit/assessment/cadence.json": "30f26997f1ad516eda1c2883f4497008b9b7a7d9a53ca8a97c28ba8da16255c8",
+    "source/tools/exit_traffic.py.txt": "a938d5e904a009b21a7661ffd5aed801b814303b6262b4062e634f971bbc82ec",
+    "source/av_stack/orchestrator.py.txt": "91b639a0867b37cfcdef92d298bf27039a0a31ca6fd538522c91a91d5ab638b0",
+    "source/tests/test_exit_traffic_levels.py.txt": "f7392f4434575317cb68493b097716ab141df8a2f2bc68e0b1855b4b0b00e98e",
+    "source/tests/test_complete_traffic_recording.py.txt": "0d3740daa281a12fe29b04f9a83c3dae023a857afd9c8271c624821047e4402a",
+    "source/tests/test_committed_path_station_revision.py.txt": "14c7f2bf3911bb54614675d4f492e7f394067ebffea5ca17eaf1ccf3f9f56274",
+    "source/data/recorder.py.txt": "ec4ae6c5058fd1d238f1d49aa14f17e33cae0fcb6a167517273f992807949059",
+    "source/data/traffic_actors.py.txt": "bd0d700fef2cf2fc482b64a34ec47fa611bc2d72e18a0e3cc41cde99a742c074",
+    "source/data/formats/data_format.py.txt": "1603e928280e7d081a58d3d9420019fd0fa0e680f60f601af6391705ac28d801",
+    "source/tracks/exits/o4_heavy_exit.yml.txt": "1c9874a1fc453a6c2b90e0088a2f4b91e0e74fb3c240a37d2b3bb4ec6567a206",
+    "source/tracks/exits/traffic_levels.json.txt": "3f34f49d073d8aa017a2e005e84941dd26be3f56b3d24cbcad337b8d70c8d58d",
+    "source/tracks/exits/o4_heavy_blocked_exit.yml.txt": "4a43fbdc7f4c2bf35c9593f474f8989172dbc08138febe795e4635f8daa9a59a",
+    "source/tracks/exits/o4_moderate_exit.yml.txt": "f89a0081fa903ded44494374ff1b5d2d9aba0464f6fe1afe30584063e9c345ef",
+    "source/tools/analyze/analyze_exit_traffic.py.txt": "d169af91bc8605f61b22bf168a0831590f31ab9edcfaf0f0f4576c73b620728f"
+  },
+  "final_ci": "Required on exact final review-branch head; save proof externally to avoid self-reference"
+}

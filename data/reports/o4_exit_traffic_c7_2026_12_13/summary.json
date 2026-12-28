@@ -1,0 +1,53 @@
+{
+  "schema_version": "traffic_exit_candidate7_checkpoint_v1",
+  "status": "FIRST_SHADOW_DRIVE_NOT_MET",
+  "runtime_head": "913353281de1bbc8cb1d11decc8b6efd4efc4e91",
+  "goal_complete": false,
+  "promoted": false,
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c7-20261213/model-holdout-20261213-c7/awake_yield_behind/recordings/recording_20261213_224326.h5",
+    "sha256": "9643e2747ed8742b123213fad86748f9c18da86e1c9f95c2d0a2e20ce130f17f"
+  },
+  "attempted_model_cells": 1,
+  "unrun_model_cells": [
+    "awake_available_gap",
+    "awake_braking_follow",
+    "asleep_yield_behind",
+    "asleep_available_gap",
+    "asleep_braking_follow"
+  ],
+  "model_failures": [
+    "independent_moving_estimate_coverage",
+    "native_moving_camera_availability",
+    "physical_exit_not_completed",
+    "scored_layer_below95"
+  ],
+  "physical_exit_completed": false,
+  "native_moving_camera_availability_pct": 97.21577726218096,
+  "feedback_expirations": 894,
+  "first_own_sensor_gap": {
+    "recording_frame": 1716,
+    "last_usable_physics_time_s": 77.09997268282312,
+    "first_failed_physics_time_s": 77.49997254109977,
+    "render_frames": [
+      4602,
+      4606
+    ],
+    "native_update_hitch_s": 0.587,
+    "native_capture_gap_s": 0.602
+  },
+  "diagnosis": "Native Unity hitch creates an unobserved sensor gap; strict observer rejects it and remains unavailable. Original numerical traces still exact in sampled offline replay, but this does not establish live qualification. No causal evidence implicates scalar conversion; no environment-only replacement credit.",
+  "enabled_captures": 0,
+  "full_release": "PENDING",
+  "local_python_passed": 7659,
+  "ci": {
+    "status": "PASS",
+    "requested_commit": "913353281de1bbc8cb1d11decc8b6efd4efc4e91",
+    "event": "pull_request",
+    "run_id": 49205891495,
+    "job_id": 151374039724,
+    "url": "https://github.com/tntpsu/av/actions/runs/49205891495",
+    "enabled_admission_allowed": false,
+    "reason": "Actual exact-head CI success; model qualification failed, no enabled driving"
+  }
+}

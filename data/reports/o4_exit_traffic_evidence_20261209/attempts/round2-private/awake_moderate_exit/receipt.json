@@ -1,0 +1,41 @@
+{
+  "cell": {
+    "id": "awake_moderate_exit",
+    "case": {
+      "id": "moderate_exit",
+      "level": "moderate",
+      "track": "tracks/exits/o4_moderate_exit.yml",
+      "requested": true,
+      "physical_case": "traffic_exit",
+      "expected": "exit",
+      "duration_s": 90,
+      "require_ego_response": true
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round2-private/assets/moderate_exit/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round2-private/assets/moderate_exit/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_moderate_exit.yml",
+      "track_sha256": "0750ebbe4f3af2f1cfdf35ad0823d4133af836294f5cf15b998e350eb03a1a41",
+      "surface_sha256": "ac939e7b7a419582917080ed8cf3f578d780e77dfb33b93a9e50e85d580f17fe",
+      "geometry_sha256": "ba029ff82190f3a762e83e266001cb79bf90ae5837cecac9ab402094bc7fe624",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 90
+  },
+  "started_at": "2026-12-09T12:21:29.715270-05:00",
+  "finished_at": "2026-12-09T12:23:08.251515-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round2-private/awake_moderate_exit/recordings/recording_20261209_122132.h5",
+      "sha256": "386d2dd15044e8061f364bb1d740919a201f0508c0f40ff1059913801b84c912"
+    }
+  ],
+  "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+  "qualifying_full_milestone": false
+}

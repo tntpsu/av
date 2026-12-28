@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 1 item
+
+tests/test_coordinated_radar_visibility.py F                             [100%]
+
+=================================== FAILURES ===================================
+_ test_future_acc_uses_native_no_return_when_closest_candidate_is_outside_cone _
+tests/test_coordinated_radar_visibility.py:30: in test_future_acc_uses_native_no_return_when_closest_candidate_is_outside_cone
+    assert rollout['trace'][1]['target_mps']==12.
+E   assert 8.120897097572234 == 12.0
+=========================== short test summary info ============================
+FAILED tests/test_coordinated_radar_visibility.py::test_future_acc_uses_native_no_return_when_closest_candidate_is_outside_cone
+============================== 1 failed in 1.94s ===============================

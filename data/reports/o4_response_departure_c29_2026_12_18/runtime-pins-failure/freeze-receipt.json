@@ -1,0 +1,8 @@
+{
+  "status": "FROZEN_SELECTIVE_DESIGN",
+  "head_sha": "0a400620dfe5fe81155f37c3cf50a6cf7153c1bd",
+  "plan_sha256": "214ed24d910cc242c99e1addd2b4fb33bb83088bbc57e310290ec5d08a8ffe7b",
+  "source_files": 1595,
+  "native_inputs": 225,
+  "created_at": "2026-12-18T11:23:52.506392-05:00"
+}

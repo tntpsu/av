@@ -1,0 +1,24 @@
+{
+  "status": "REGISTERED_BEFORE_SEPARATE_REASSESSMENT_AND_REMAINING_ACQUISITIONS",
+  "original_plan_sha256": "825c0beddbbf72d2f615468426e68d6a3cd28304e0c64b9dc88596fd0f517814",
+  "runtime_head": "a7c3b16b818aa1fb5af789124409d9acf112a909",
+  "supplemental_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/signal_evidence_v3.py": "adfa74c95400af6b48317c226e965db12c95f3489239a573f1e9e113e08eb9cd",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/test_signal_evidence_v3.py": "8fc4227ec451903bd862089db916eb20085600d6c6f1a6fb73edf4ee823c69c5",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/grade_design_v3.py": "36c1a3678ad091c70ff3323f2355781c849ee7102e0845cf7c192731c370bc37",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/run_one_design_v3.py": "182b812cb2a4ee89fba125f6769e4b778a4af1cd71113cdaa028b7bb49c68ff5",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/helper-guards-v3-r2.log": "3641422aa2bc781773ab9cb3b86571a4f92e1f7be6d44d25eec6e1d99d77b7a2",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/fresh-command-binding-diagnosis.json": "9205259b24621612dcb1d0710396474bbc806fd04f27933d7d2b64872f344341"
+  },
+  "original_frozen_source_and_helpers_unchanged": true,
+  "unchanged_motion_and_phase_function_asts": true,
+  "unchanged_original_physical_model_error_policy_and_gates": true,
+  "correction": "Bind applied signal deadline exactly to same-ID native receive/input-copy/physics-input records,with matching physics epoch/frame. Keep published deadline/time/source checks and original command-clock validator. No cross-producer bitwise comparison,rounding repair,new tolerance or enlarged error envelope.",
+  "diagnostic": "For final cancellation,Python echo105.17996280470521 differs from native echo105.1799628047052;every native receive/copy/physics/signal deadline agrees exactly and event is before both deadlines. Other three transitions matchallfields.",
+  "original_first_runtime_model_failure_retained": true,
+  "original_corrected_runtime_v2_not_met_retained": true,
+  "raw_recording_unchanged": true,
+  "unchanged_native_retry": false,
+  "helper_guards": 42,
+  "new_exit_authority": false
+}

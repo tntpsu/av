@@ -1,0 +1,86 @@
+[
+  {
+    "id": "awake_yield_behind",
+    "overlap_s": 11.419995953798185,
+    "frames": 2039,
+    "source_sha256": "3d595fcea2cf26d75cf8b09a764682ccd612406ad5c2ed5fd19f99db93a37d17",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "awake_yield_disabled",
+    "overlap_s": 0.0,
+    "frames": 2735,
+    "source_sha256": "fb750c5035d55d2373fadc52ad67622a8bacc61900034ba13f73b3ab2920f6ce",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "awake_no_gap",
+    "overlap_s": 0.0,
+    "frames": 2576,
+    "source_sha256": "ee07bdb67598edcde513f3f677537e05c5295e9b35160693401daa95522d251f",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "awake_rear_risk",
+    "overlap_s": 0.0,
+    "frames": 2065,
+    "source_sha256": "7cd86b6f6d33c046c6e17552a81353fa56447af207d569dd13deeb62f09e4999",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "awake_available_gap",
+    "overlap_s": 0.0,
+    "frames": 1937,
+    "source_sha256": "62facae704275d43fe373e52aba580cd50620e06b47970b72eb883d17c13ae9a",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "awake_no_request",
+    "overlap_s": 0.0,
+    "frames": 2595,
+    "source_sha256": "638ca6c2dd1e4bcc6cb08525cbb6d2c63f3bbd0b29c72c307f1d72b179dae79f",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "asleep_yield_behind",
+    "overlap_s": 11.359995975056691,
+    "frames": 2324,
+    "source_sha256": "91af0403f6b5f90ca553341e6cd625c46b8e3bb4e70683b0fab9a950315e21c4",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "asleep_yield_disabled",
+    "overlap_s": 0.0,
+    "frames": 3007,
+    "source_sha256": "7d84dd179a106f71bd69fc3a90435528e601811386105a01688d3d45d98b2f34",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "asleep_no_gap",
+    "overlap_s": 0.0,
+    "frames": 3011,
+    "source_sha256": "6cd5475a3291f5667e8d438be5c6fc8df27ed86e476aca0dbb437b906c053f54",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "asleep_rear_risk",
+    "overlap_s": 0.0,
+    "frames": 2265,
+    "source_sha256": "f119b55e2af2418434bba0d73311e506bc57ac2e1b07f860005ca87f188c7fc1",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "asleep_available_gap",
+    "overlap_s": 0.0,
+    "frames": 2133,
+    "source_sha256": "286ff4a7c57b3a3035643742d1d9b7fa7c12211e495601aaf746c71c8c9db408",
+    "scope": "historical_reconstruction_only"
+  },
+  {
+    "id": "asleep_no_request",
+    "overlap_s": 0.0,
+    "frames": 2990,
+    "source_sha256": "5b0c9774dad4b9a67ab7a03fc52509f6d7ca5d85621d56b73f64f33fc42337ac",
+    "scope": "historical_reconstruction_only"
+  }
+]
