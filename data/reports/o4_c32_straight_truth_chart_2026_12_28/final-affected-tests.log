@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-truth-chart-20261228/repo
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 234 items
+
+tests/test_coordinated_prediction_validation.py .......................  [  9%]
+tests/test_response_holdout_registration.py ............................ [ 21%]
+.................................                                        [ 35%]
+tests/test_response_holdout_qualification.py ........................... [ 47%]
+............................................................             [ 73%]
+tests/test_native_observation_truth.py ................................. [ 87%]
+......................                                                   [ 96%]
+tests/test_response_validation.py ........                               [100%]
+
+====================== 234 passed, 55 warnings in 17.07s =======================

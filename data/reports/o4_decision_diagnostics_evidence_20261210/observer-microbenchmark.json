@@ -1,0 +1,7 @@
+{
+  "scope": "development host microbenchmark only; excludes full stack/serialization; not native cadence qualification",
+  "n": 1000,
+  "p50_ms": 0.005415640771389008,
+  "p95_ms": 0.006000511348247528,
+  "max_ms": 0.0226655974984169
+}

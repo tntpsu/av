@@ -1,0 +1,18 @@
+{
+  "schema": "response_native_observation_legacy_wiring_checkpoint_v1",
+  "original_failed_source": "aa78d0669a58e87338931d390dedc53f49a8f335",
+  "original_full_mac": {
+    "failed": 16,
+    "passed": 9341,
+    "skipped": 16,
+    "xfailed": 8,
+    "duration_s": 357.04
+  },
+  "targeted_corrected_passed": 390,
+  "native_inputs_unchanged": 208,
+  "full_corrected_mac_checks": "PENDING",
+  "exact_head_ci": "PENDING",
+  "new_selective_drives": 0,
+  "independent_qualification_issued": false,
+  "driving_release_complete": false
+}

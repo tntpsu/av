@@ -1,0 +1,66 @@
+{
+  "status": "LOCAL_OFFLINE_ACK_CLOCK_CHECKS_PASS",
+  "verified_at": "2026-12-19T02:01:55.986847+00:00",
+  "source_sha256": {
+    "tools/physical_returns.py": "319075d6e059ffa84967a8b8bacbb3dbd69c22c852cd57ea08f20426fd8c48a9",
+    "tests/test_physical_returns.py": "3b9598d3448ae6a5f629906fcbc00103246652042950c86b21789be117f90e05"
+  },
+  "checks": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-ack-clock-focused-r1.log",
+      "sha256": "d0211f358f899eb5768555e9f5a4786d1ca29c5ba0c5a1a3729874dca2ba78b5",
+      "result": "80 passed",
+      "tail": "======================= 80 passed, 5 warnings in 42.40s ========================"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-ack-clock-full-r1.log",
+      "sha256": "3a9cf3cd23aa6f761f6b2328e413fc61d270545a45ae58dd08270d0f47cf61bc",
+      "result": "8739 passed, 16 skipped, 8 xfailed",
+      "tail": "=== 8739 passed, 16 skipped, 8 xfailed, 152228 warnings in 349.39s (0:05:49) ==="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-ack-clock-timing-r1.log",
+      "sha256": "e156d9b2604c8fdcb91b84af995030692f949090bd7d6b0ac0af38c1a7784125",
+      "result": "4 passed, 8763 deselected, 1 xpassed",
+      "tail": "========= 4 passed, 8763 deselected, 1 xpassed, 174 warnings in 8.32s =========="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-ack-clock-golden-r1.log",
+      "sha256": "6289d2d43159e0bada8ab1d582df718b90360e0f2b2065ededdbd0f948d8ec09",
+      "result": "83 passed",
+      "tail": "======================= 83 passed, 42 warnings in 18.17s ======================="
+    }
+  ],
+  "retained_attempts": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30-ack-clock-before-r1.log",
+      "sha256": "4e0df125c3b82f60030399a45f2ac26875b6befdd9af430e3c0fbc671b24c398",
+      "tail": "================= 3 failed, 19 passed, 34 deselected in 29.01s ================="
+    }
+  ],
+  "full_python_passes": 8739,
+  "skips": 16,
+  "known_xfails": 8,
+  "focused_passes": 80,
+  "late_receipt_boundary_cases": 22,
+  "isolated_timing_passes": 4,
+  "existing_timing_xpass": 1,
+  "golden_passes": 83,
+  "unchanged_physical_functions": [
+    "_accepted",
+    "_current_commands",
+    "projected_native_position_interval",
+    "_return_path"
+  ],
+  "native_inputs_verified": 225,
+  "native_tests_reused": 169,
+  "fresh_native_execution": false,
+  "fresh_driving": false,
+  "original_awake_return_pass_preserved": true,
+  "original_late_not_met_preserved": true,
+  "remaining_design_cases_unrun": 6,
+  "corrected_regrading": "PENDING_SEPARATE_FREEZE",
+  "exact_final_head_ci": "Pending after commit/push",
+  "full_C30_complete": false,
+  "full_B05_complete": false
+}

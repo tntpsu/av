@@ -1,0 +1,15 @@
+{
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/artifacts/holdout-traffic-exit-c12/plan.json",
+  "plan_sha256": "bc29acdb2bce749b7534e44549f0078bb64ff43654cf8e6e2a313dc18fa265ce",
+  "supervisor_sha256": "d729a2115c551c1f261b8f6eb23d30ce0759473a3e38d816570fdcabcb16e412",
+  "cells": [
+    "awake_yield_behind",
+    "awake_available_gap",
+    "awake_braking_follow",
+    "asleep_yield_behind",
+    "asleep_available_gap",
+    "asleep_braking_follow"
+  ],
+  "pause_rule": "Before the first unacquired asleep cell, retain the valid awake prefix if active Jump Desktop sleep assertions remain. Resume only this unchanged source and unique unacquired cells; no functional retry.",
+  "policy": "Local code checks precede shadow-only acquisition; exact-head hosted CI may finish concurrently. CI PASS and all six model checks remain prerequisites for enabled driving. Sequential acquisition then full frozen physical/source/model grading. Stop on first failure. No retries."
+}

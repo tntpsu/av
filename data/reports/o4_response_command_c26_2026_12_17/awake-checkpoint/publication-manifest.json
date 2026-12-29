@@ -1,0 +1,139 @@
+{
+  "files": [
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/receipt.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_open_behind_c26_handoff/receipt.json",
+      "sha256": "6c18b3fa45a5536c0a65d666db32f94b5dab9f712cab08f93c8800a40a1a3303"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/design-report.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_open_behind_c26_handoff/assessment-v3/design-report.json",
+      "sha256": "27c548ee13b33aa3cd5da9beda4f908e96a178c5e85200b7b8ff283ad65d4b4f"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/physical-assessment/report.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_open_behind_c26_handoff/assessment-v3/physical-assessment/report.json",
+      "sha256": "c1aef5170173874e8fa927fbf8c2c64c267ca10040e69191bed79e6fd4cfcbd9"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/prediction-assessment/response-assessment.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_open_behind_c26_handoff/assessment-v3/prediction-assessment/response-assessment.json",
+      "sha256": "fb3763b0d08e41052ec2974d6c693c001583816b81e6f8bcd54338b78e8ebca5"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/design-report.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_open_behind_c26_handoff/original-v2-audit/design-report.json",
+      "sha256": "b4e76cba698080690fbc7f914e75c57f89aa98e50756e2f8e77609b2cac9cbf4"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_hold_behind_c26_handoff/receipt.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_hold_behind_c26_handoff/receipt.json",
+      "sha256": "44e0d4144cb3935a0415f09f4838b8bdd8d826a7d910e5fc47b6573465787cf2"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_hold_behind_c26_handoff/assessment-v3/design-report.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_hold_behind_c26_handoff/assessment-v3/design-report.json",
+      "sha256": "8bc7cf68015a79be937aa2f087fbda0d46e5847dcfe50d1dba6b4fff6b81ee1e"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_hold_behind_c26_handoff/assessment-v3/physical-assessment/report.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_hold_behind_c26_handoff/assessment-v3/physical-assessment/report.json",
+      "sha256": "3ec5d069ae6ce52905f0f5e51e6b73a9e8f1a0ec38eafb0e4db8a10630a5887d"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_hold_behind_c26_handoff/assessment-v3/prediction-assessment/response-assessment.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_hold_behind_c26_handoff/assessment-v3/prediction-assessment/response-assessment.json",
+      "sha256": "eb0ed325594d59d64db5e4f41af621fcc8d3c0241105fc4dcf8a7aa3189dd15a"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_close_ahead_c26_handoff/receipt.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_close_ahead_c26_handoff/receipt.json",
+      "sha256": "2c709ec3bd0c5976294fe57fe497bc528400dbaddd95301c5c529792271965ca"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_close_ahead_c26_handoff/assessment-v3/design-report.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_close_ahead_c26_handoff/assessment-v3/design-report.json",
+      "sha256": "4a417a7709671019285eb6687cc3064812ec1bb377cc33b6200bc8e1c0023aa5"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_close_ahead_c26_handoff/assessment-v3/physical-assessment/report.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_close_ahead_c26_handoff/assessment-v3/physical-assessment/report.json",
+      "sha256": "13dbb40bc8eb0f87770cabb5979f091d0dc687bea6e387564ee777fc0543cac1"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_close_ahead_c26_handoff/assessment-v3/prediction-assessment/response-assessment.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/awake_close_ahead_c26_handoff/assessment-v3/prediction-assessment/response-assessment.json",
+      "sha256": "6841fd08245ff7a13e5799922ba262cd3c3793a62806efcddc230e34c71a4f6c"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/runtime-ci-pass.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/runtime-ci-pass.json",
+      "sha256": "7d6cf271234272601ccac0f990f098ceb0f59e205c36ec2c64de71def85b47b1"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/local-validation-receipt.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/local-validation-receipt.json",
+      "sha256": "919a4fd5dc27c2e4a5dcf00c83940c63e9964c1de76e4ce26101fdc237144116"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/retained-command-policy-replay.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/retained-command-policy-replay.json",
+      "sha256": "9de70dbafb982588050d484b3bd66f1c3f8fc9843defd3778312f328c4e8df3e"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/speed-policy-same-input-diagnostic.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/speed-policy-same-input-diagnostic.json",
+      "sha256": "f617fe2bccf1cafdb5ca32c8c4e8512f4feafb1cf52f088c68c274f3744c7292"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/fresh-command-binding-diagnosis.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/fresh-command-binding-diagnosis.json",
+      "sha256": "9205259b24621612dcb1d0710396474bbc806fd04f27933d7d2b64872f344341"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/evaluator-v3-registration.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/evaluator-v3-registration.json",
+      "sha256": "4b621eac36220f8bda66144f2712e652cbe564e8c48fe6d7bdb384ed668bbe73"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/helper-guards-v3-r2.log",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/helper-guards-v3-r2.log",
+      "sha256": "3641422aa2bc781773ab9cb3b86571a4f92e1f7be6d44d25eec6e1d99d77b7a2"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/before-fix.log",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/before-fix.log",
+      "sha256": "e6f5e5d9787fe5cc0c8cf5e0b97caa55916cca02fcd08129c456c9c1b95182c5"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/signal_evidence_v3.py",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/evaluator-v3/signal_evidence_v3.py",
+      "sha256": "adfa74c95400af6b48317c226e965db12c95f3489239a573f1e9e113e08eb9cd"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/test_signal_evidence_v3.py",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/evaluator-v3/test_signal_evidence_v3.py",
+      "sha256": "48c1a372c642cb267281c437ffb92032ef561e7126e0e0f21273924d046a0a81",
+      "original_sha256": "8fc4227ec451903bd862089db916eb20085600d6c6f1a6fb73edf4ee823c69c5",
+      "review_copy_normalization": "Trailing blank lines removed;AST verified equal. Registered original retained unchanged at original path."
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/grade_design_v3.py",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/evaluator-v3/grade_design_v3.py",
+      "sha256": "36c1a3678ad091c70ff3323f2355781c849ee7102e0845cf7c192731c370bc37"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/run_one_design_v3.py",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/evaluator-v3/run_one_design_v3.py",
+      "sha256": "182b812cb2a4ee89fba125f6769e4b778a4af1cd71113cdaa028b7bb49c68ff5"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/artifacts/signal-design/freeze-receipt.json",
+      "published": "data/reports/o4_response_command_c26_2026_12_17/awake-checkpoint/freeze-receipt.json",
+      "sha256": "78b4b95798641560327ce86b87108518d6331227d92c25b05936b10c7c92d8c1"
+    }
+  ],
+  "all_publication_sha256_verified": true,
+  "all_unmodified_copies_byte_equal": true,
+  "normalized_review_copy_ast_verified": true
+}

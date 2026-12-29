@@ -1,0 +1,74 @@
+[
+  {
+    "relative_start_s": 0,
+    "render_hz": 56.52366998577695,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 30,
+    "render_hz": 56.601823717886454,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 60,
+    "render_hz": 56.41133331788364,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 90,
+    "render_hz": 56.532463150480595,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 120,
+    "render_hz": 56.50599795440704,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 150,
+    "render_hz": 56.68410009764854,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 180,
+    "render_hz": 56.35517767182325,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 210,
+    "render_hz": 56.34374808777276,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 240,
+    "render_hz": 56.478854601991,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 270,
+    "render_hz": 56.39351073482344,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 300,
+    "render_hz": 56.32809215778926,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  },
+  {
+    "relative_start_s": 330,
+    "render_hz": 56.49862430756814,
+    "render_state": "free-running",
+    "pattern": "asleep"
+  }
+]

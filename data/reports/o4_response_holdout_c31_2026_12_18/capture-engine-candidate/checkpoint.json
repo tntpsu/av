@@ -1,0 +1,46 @@
+{
+  "schema": "c31_ssd_capture_engine_candidate_v1",
+  "status": "IMPLEMENTATION_PENDING_CURRENT_TESTS",
+  "parent_commit": "39db1be596e860c5a4ba4399ede1fb8754b15286",
+  "source_sha256": {
+    "tools/response_native_capture.py": "dc849078ed87aea15afb92e3a9b8d68da5efd8b81a3bd7381451489bef5005b9",
+    "tools/response_holdout_qualification.py": "956ad854633add565365f6954d5e6d86401b8b3af6f082c61a2eadc1f6c75e5c",
+    "tests/test_response_native_capture.py": "e21e59fe3e0858a81e79209aacd90a789febdecd7c0e63f21e9507fcbebba4f4",
+    "tests/test_response_acquisition_contract.py": "b22171c8725fad95ac38280159e096a4d54266c7637db898f8eaf0226f28c8f1",
+    "tests/test_response_holdout_qualification.py": "cffd625f82e55490743e5797764374b4f94c93fe3de94dc734472705a4fbd003"
+  },
+  "source_model_changed": false,
+  "native_input_files": 202,
+  "native_inputs_unchanged": true,
+  "prior_collector_ci": {
+    "head_sha": "39db1be596e860c5a4ba4399ede1fb8754b15286",
+    "run_id": 50459628810,
+    "job_id": 155695974828,
+    "full_passed": 8814,
+    "skipped": 297,
+    "xfailed": 8,
+    "isolated_timing_passed": 2,
+    "isolated_timing_skipped": 2,
+    "existing_xpassed": 1,
+    "new_contract_tests_passed": 144,
+    "conclusion": "success",
+    "optional_codecov_upload": "HTTP429; workflow fail_ci_if_error false"
+  },
+  "current_validation": {
+    "syntax": "PASS",
+    "whitespace": "PASS",
+    "unit_tests": "PENDING",
+    "required_local_checks": "PENDING",
+    "hosted_ci": "PENDING"
+  },
+  "fresh_drives": 0,
+  "qualification_issued": false,
+  "driving_release_complete": false,
+  "remaining": [
+    "selective-design registration/control grading",
+    "24-actor scene compiler and prospective eight-drive setup",
+    "required local checks and eight fresh awake/asleep designs",
+    "separate independent freeze and overnight qualification",
+    "response-aware traffic exits and remaining bounded B05 release"
+  ]
+}

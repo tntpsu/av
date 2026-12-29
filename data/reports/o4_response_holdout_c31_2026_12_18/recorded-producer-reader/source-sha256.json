@@ -1,0 +1,9 @@
+{
+  "tools/response_holdout_registration.py": "d2d2a46f6ae9d79ed09ada13335658b48ab71965c8be818cec495bd9965e0798",
+  "tools/response_holdout_qualification.py": "6bc415115e65a826d6b9554752c365053d70e75d4aec79777d803e8b08e8eef5",
+  "tools/response_prediction_validation.py": "1875b97dd8055df22f156f724cf375a1b159fbc41e08e7d3eec8c85013acd9bc",
+  "tools/response_selective_design.py": "d3f0f00cecb707d67e41f38a8020019832e9386f527cd747b79fb4fc1aed1f33",
+  "tests/test_response_recorded_producer.py": "22834a89ba90c8359ba29ec4d99c6542ccd16d016aa12aa15dfef2c8b648e6ad",
+  "tests/test_response_holdout_registration.py": "c6d0ad6a5ce4b27fb61e2d05f1e995943522b2ea8a37fb325f0d4e204d30d8cd",
+  "tests/test_response_selective_design.py": "d3f48d9d2d7094a2f26d0ce67ba0d65f8bff5bcb6410dd17bb5b9018fb3daf05"
+}

@@ -1,0 +1,469 @@
+{
+  "schema_version": "exit_gap_confirmation_c12_targeted_outcome_v1",
+  "status": "TARGETED_DESIGN_PASS_FULL_B05_PENDING",
+  "at": "2026-12-15T05:56:51.304003-05:00",
+  "runtime": "dd5b6cc0e8232998978beab93664d742156459f9",
+  "branch": "codex/exit-gap-confirmation-c12-20261215",
+  "draft_pr": "https://github.com/tntpsu/av/pull/27",
+  "purpose": "Frozen C12 targeted model and matched traffic-exit design checks; not full release",
+  "model": {
+    "status": "PASS",
+    "cells": 6,
+    "scored_future_points": 33620,
+    "envelope_violations": 0,
+    "observations_correlated": true,
+    "excluded_prior_recording_hashes": 1212
+  },
+  "driving": [
+    {
+      "cell": "awake_enabled",
+      "status": "PASS",
+      "mode": "enabled",
+      "physical_exit_completed": true,
+      "camera_availability_pct": 99.28131416837782,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "layers": {
+        "Perception": 99.93219487694626,
+        "Trajectory": 99.66698548108926,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "decision_commits": 1,
+      "decision_violations": [],
+      "yield_causality": {
+        "initial_frame": 375,
+        "commit_frame": 724,
+        "selected_actor": 20,
+        "initial_actor_delta_m": -2.0240863521040637,
+        "initial_gap_independently_unsafe": true,
+        "initial_speed_mps": 8.061711311340332,
+        "minimum_precommit_speed_mps": 5.970017433166504,
+        "selected_actor_ahead_at_commit_m": 23.84888664353673,
+        "route_owner_frames": 520,
+        "first_route_owner_frame": 378,
+        "same_selected_pair_through_commit": true,
+        "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+      },
+      "detail": {
+        "mode": "enabled",
+        "scope": "targeted design; not full release",
+        "commit_frame": 724,
+        "commit_station_m": 515.1506314474964,
+        "commit_time_s": 35.39998745748299,
+        "navigation_distance_m": 184.84936855250362,
+        "old_preparation_distance_m": 157.76562657973864,
+        "independent_replayed_target_time_s": 5.4999999999999885,
+        "current_gap_confirmation": {
+          "start_frame": 680,
+          "elapsed_s": 3.19999886621315,
+          "required_s": 1.0,
+          "target_lane": 2,
+          "source": "recorded_continuous_current_gap",
+          "full_trajectory_replay": "separate_required_gate"
+        },
+        "continuous_ready_before_commit_s": 0.0
+      },
+      "raw_sha256": "8a99bf4cb8c2cbee0d62bd6460d8a4d9f52f28d3ddccba10bb5a5c710ab2ff25"
+    },
+    {
+      "cell": "awake_off",
+      "status": "PASS",
+      "mode": "off",
+      "physical_exit_completed": true,
+      "camera_availability_pct": 99.75574010747435,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "layers": {
+        "Perception": 99.9138343705122,
+        "Trajectory": 99.66600924078544,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "decision_commits": 1,
+      "decision_violations": [],
+      "yield_causality": {
+        "initial_frame": 377,
+        "commit_frame": 887,
+        "selected_actor": 20,
+        "initial_actor_delta_m": -2.0169878569983553,
+        "initial_gap_independently_unsafe": true,
+        "initial_speed_mps": 8.08089828491211,
+        "minimum_precommit_speed_mps": 6.009830951690674,
+        "selected_actor_ahead_at_commit_m": 23.51339055711105,
+        "route_owner_frames": 682,
+        "first_route_owner_frame": 385,
+        "same_selected_pair_through_commit": true,
+        "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+      },
+      "detail": {
+        "mode": "off",
+        "scope": "targeted design; not full release",
+        "commit_frame": 887,
+        "commit_station_m": 550.4861002227334,
+        "commit_time_s": 39.87998587018141,
+        "navigation_distance_m": 149.5138997772666,
+        "old_preparation_distance_m": 157.76562657973864
+      },
+      "raw_sha256": "67b765f7d8eb52ca1a7e85f20133a08a70748fb865a6afcedfbb7c07e0b8a962"
+    },
+    {
+      "cell": "asleep_enabled",
+      "status": "PASS",
+      "mode": "enabled",
+      "physical_exit_completed": true,
+      "camera_availability_pct": 99.68368730230456,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "layers": {
+        "Perception": 99.9201419698314,
+        "Trajectory": 99.69761096107541,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "decision_commits": 1,
+      "decision_violations": [],
+      "yield_causality": {
+        "initial_frame": 393,
+        "commit_frame": 753,
+        "selected_actor": 20,
+        "initial_actor_delta_m": -2.021590547303674,
+        "initial_gap_independently_unsafe": true,
+        "initial_speed_mps": 8.034928321838379,
+        "minimum_precommit_speed_mps": 5.963903903961182,
+        "selected_actor_ahead_at_commit_m": 23.328047307516385,
+        "route_owner_frames": 544,
+        "first_route_owner_frame": 399,
+        "same_selected_pair_through_commit": true,
+        "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+      },
+      "detail": {
+        "mode": "enabled",
+        "scope": "targeted design; not full release",
+        "commit_frame": 753,
+        "commit_station_m": 514.6714075524494,
+        "commit_time_s": 34.47998778344671,
+        "navigation_distance_m": 185.3285924475506,
+        "old_preparation_distance_m": 157.76562657973864,
+        "independent_replayed_target_time_s": 5.4999999999999885,
+        "current_gap_confirmation": {
+          "start_frame": 709,
+          "elapsed_s": 3.2799988378684795,
+          "required_s": 1.0,
+          "target_lane": 2,
+          "source": "recorded_continuous_current_gap",
+          "full_trajectory_replay": "separate_required_gate"
+        },
+        "continuous_ready_before_commit_s": 0.0
+      },
+      "raw_sha256": "9e4256050eccfa83b3f8ba59110be5cd375b34dc85b09b505da4a01c0d1d1458"
+    },
+    {
+      "cell": "asleep_off",
+      "status": "PASS",
+      "mode": "off",
+      "physical_exit_completed": true,
+      "camera_availability_pct": 100.0,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "layers": {
+        "Perception": 99.9346974314323,
+        "Trajectory": 99.69154808606814,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "decision_commits": 1,
+      "decision_violations": [],
+      "yield_causality": {
+        "initial_frame": 394,
+        "commit_frame": 946,
+        "selected_actor": 20,
+        "initial_actor_delta_m": -2.160038924011701,
+        "initial_gap_independently_unsafe": true,
+        "initial_speed_mps": 8.060389518737793,
+        "minimum_precommit_speed_mps": 6.013410568237305,
+        "selected_actor_ahead_at_commit_m": 23.573695769293863,
+        "route_owner_frames": 739,
+        "first_route_owner_frame": 401,
+        "same_selected_pair_through_commit": true,
+        "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+      },
+      "detail": {
+        "mode": "off",
+        "scope": "targeted design; not full release",
+        "commit_frame": 946,
+        "commit_station_m": 550.425819807368,
+        "commit_time_s": 39.91998585600907,
+        "navigation_distance_m": 149.57418019263196,
+        "old_preparation_distance_m": 157.76562657973864
+      },
+      "raw_sha256": "3e33e79d3548c1c5d51ff92349b457e93c22634bd5d29a2f72bf8d7746eddb0e"
+    }
+  ],
+  "runtime_ci": {
+    "status": "PASS",
+    "requested_commit": "dd5b6cc0e8232998978beab93664d742156459f9",
+    "run_number": 291,
+    "run_id": 49480499573,
+    "job_id": 152322521772,
+    "workflow_completed_success": true,
+    "all_required_steps_completed_success": true,
+    "observed_at": "2026-12-15T05:31:32.883400-05:00"
+  },
+  "raw_recordings": [
+    {
+      "kind": "model",
+      "cell": "awake_yield_behind",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/model-holdout-20261215-c12/awake_yield_behind/recordings/recording_20261215_053136.h5",
+      "sha256": "47781b7ad0ee58d1f9c5f9d11b3eef2ae1c3b5f6a173e50025df9d68175327b0"
+    },
+    {
+      "kind": "model",
+      "cell": "awake_available_gap",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/model-holdout-20261215-c12/awake_available_gap/recordings/recording_20261215_053345.h5",
+      "sha256": "69f86689c3d6ea512369cc255ffc2e03e31babab50ef7b6a1996badfcfa2ef6c"
+    },
+    {
+      "kind": "model",
+      "cell": "awake_braking_follow",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/model-holdout-20261215-c12/awake_braking_follow/recordings/recording_20261215_053543.h5",
+      "sha256": "126459e491594cf1129eb5a8770519e4240a2de745d82cf2cfa71bd1930c9832"
+    },
+    {
+      "kind": "model",
+      "cell": "asleep_yield_behind",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/model-holdout-20261215-c12/asleep_yield_behind/recordings/recording_20261215_053728.h5",
+      "sha256": "99283535fe14207131b7a5daee3acbd6800a86beacfe1ebe1dee48720b437e32"
+    },
+    {
+      "kind": "model",
+      "cell": "asleep_available_gap",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/model-holdout-20261215-c12/asleep_available_gap/recordings/recording_20261215_053940.h5",
+      "sha256": "d65dacf9c04927d54e5914f196f1cbc1bc05aa46294d47c0398306137bd9766a"
+    },
+    {
+      "kind": "model",
+      "cell": "asleep_braking_follow",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/model-holdout-20261215-c12/asleep_braking_follow/recordings/recording_20261215_054143.h5",
+      "sha256": "9b19fc4d71749d638cb954051517368062387e1d57c88756080bb351aebba0f1"
+    },
+    {
+      "kind": "driving",
+      "cell": "awake_enabled",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/enabled-exit-20261215-c12/awake_enabled/recordings/recording_20261215_054433.h5",
+      "sha256": "8a99bf4cb8c2cbee0d62bd6460d8a4d9f52f28d3ddccba10bb5a5c710ab2ff25"
+    },
+    {
+      "kind": "driving",
+      "cell": "awake_off",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/enabled-exit-20261215-c12/awake_off/recordings/recording_20261215_054728.h5",
+      "sha256": "67b765f7d8eb52ca1a7e85f20133a08a70748fb865a6afcedfbb7c07e0b8a962"
+    },
+    {
+      "kind": "driving",
+      "cell": "asleep_enabled",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/enabled-exit-20261215-c12/asleep_enabled/recordings/recording_20261215_054937.h5",
+      "sha256": "9e4256050eccfa83b3f8ba59110be5cd375b34dc85b09b505da4a01c0d1d1458"
+    },
+    {
+      "kind": "driving",
+      "cell": "asleep_off",
+      "path": "/Volumes/KINGSTON/AV/captures/exit-gap-confirmation-c12-20261215/enabled-exit-20261215-c12/asleep_off/recordings/recording_20261215_055147.h5",
+      "sha256": "3e33e79d3548c1c5d51ff92349b457e93c22634bd5d29a2f72bf8d7746eddb0e"
+    }
+  ],
+  "integrity": [
+    {
+      "kind": "model",
+      "cell": "awake_yield_behind",
+      "receipt_sha256": "7c11170f34e4306af61eed338daf52c817b5eb4a85449931bbc9a78ed65a814a",
+      "raw_files_verified": 1,
+      "sidecars_verified": 62
+    },
+    {
+      "kind": "model",
+      "cell": "awake_available_gap",
+      "receipt_sha256": "99bc4da114d2ff1dcbef2ba71cfb6ac4bbd297af234a9a3f18d49f61c4179fd8",
+      "raw_files_verified": 1,
+      "sidecars_verified": 76
+    },
+    {
+      "kind": "model",
+      "cell": "awake_braking_follow",
+      "receipt_sha256": "dc3256345382f946370101300c322c15fa1f9538bb012a213a68d40a9acdd896",
+      "raw_files_verified": 1,
+      "sidecars_verified": 68
+    },
+    {
+      "kind": "model",
+      "cell": "asleep_yield_behind",
+      "receipt_sha256": "7ca1fbe03a4462ce65cfc61fa393fbeddec8e3a88c6d3eb39bf957569ad6360a",
+      "raw_files_verified": 1,
+      "sidecars_verified": 62
+    },
+    {
+      "kind": "model",
+      "cell": "asleep_available_gap",
+      "receipt_sha256": "f66ee6131d8ddf2ea1b94dc60f8d2118c512be2bc6cc382775d1813be263f7ec",
+      "raw_files_verified": 1,
+      "sidecars_verified": 76
+    },
+    {
+      "kind": "model",
+      "cell": "asleep_braking_follow",
+      "receipt_sha256": "72feb494b928a55a66aa5eeea5266611ed8bfa6ebb061ef8d5433929d56f7083",
+      "raw_files_verified": 1,
+      "sidecars_verified": 68
+    },
+    {
+      "kind": "driving",
+      "cell": "awake_enabled",
+      "receipt_sha256": "2891935b3b3a177e48b67326136367b7d82f56d00483c48d2c4daaedc6eaf537",
+      "raw_files_verified": 1,
+      "sidecars_verified": 70
+    },
+    {
+      "kind": "driving",
+      "cell": "awake_off",
+      "receipt_sha256": "6f295c419f64643f44f1a68e959ceeeb72c382439b443c2556d57a47b1fdf4e0",
+      "raw_files_verified": 1,
+      "sidecars_verified": 0
+    },
+    {
+      "kind": "driving",
+      "cell": "asleep_enabled",
+      "receipt_sha256": "0bf05aeba8bd58d589066f6095752dfb747adf834b0ac80279a0d9cedf2a0dcf",
+      "raw_files_verified": 1,
+      "sidecars_verified": 72
+    },
+    {
+      "kind": "driving",
+      "cell": "asleep_off",
+      "receipt_sha256": "e4172707c00e17fb7cb11282bcbd61ec4b5e78e2f1ad1c021652bde7b2088741",
+      "raw_files_verified": 1,
+      "sidecars_verified": 0
+    }
+  ],
+  "sidecar_files_verified": 554,
+  "model_source_pins": 1440,
+  "driving_source_pins": 1450,
+  "frozen_source_bundles_verified": true,
+  "backend_rebuilt": false,
+  "logs": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/fresh-model-sequence.log",
+      "original_sha256": "873f6eafea14c4ab99d2dba9f795443d8c6caeea9d2e4f7682083ce5d92ac7fa",
+      "published": "logs/fresh-model-sequence.log",
+      "published_sha256": "873f6eafea14c4ab99d2dba9f795443d8c6caeea9d2e4f7682083ce5d92ac7fa",
+      "transformation": "Trailing whitespace only; original warnings and results retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/awake-enabled-capture.log",
+      "original_sha256": "a0adf1385833f38ee2ca09d8193d803ea8771d165b60da840e755af7baace1ca",
+      "published": "logs/awake-enabled-capture.log",
+      "published_sha256": "a0adf1385833f38ee2ca09d8193d803ea8771d165b60da840e755af7baace1ca",
+      "transformation": "Trailing whitespace only; original warnings and results retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/awake-enabled-grade.log",
+      "original_sha256": "d04b6181a7fe34a14e4a42a24c00e46c85e8568e357d95c713a8152204e19fb5",
+      "published": "logs/awake-enabled-grade.log",
+      "published_sha256": "d04b6181a7fe34a14e4a42a24c00e46c85e8568e357d95c713a8152204e19fb5",
+      "transformation": "Trailing whitespace only; original warnings and results retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/matched-comparison-sequence.log",
+      "original_sha256": "db77e42f49c53db8016fc30c6f2c5310e5565dba6a2f4ef9493193c114e6549b",
+      "published": "logs/matched-comparison-sequence.log",
+      "published_sha256": "db77e42f49c53db8016fc30c6f2c5310e5565dba6a2f4ef9493193c114e6549b",
+      "transformation": "Trailing whitespace only; original warnings and results retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/awake_off-grade.log",
+      "original_sha256": "18ffe84adf990b2696ec22bd8d92a6eb72c6de06178636656b243a45fe1bace3",
+      "published": "logs/awake_off-grade.log",
+      "published_sha256": "18ffe84adf990b2696ec22bd8d92a6eb72c6de06178636656b243a45fe1bace3",
+      "transformation": "Trailing whitespace only; original warnings and results retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/asleep_enabled-grade.log",
+      "original_sha256": "e09d5e76fd584fec7785aab3275742f5402cf99ed46281dfff73312cd6bc83e5",
+      "published": "logs/asleep_enabled-grade.log",
+      "published_sha256": "e09d5e76fd584fec7785aab3275742f5402cf99ed46281dfff73312cd6bc83e5",
+      "transformation": "Trailing whitespace only; original warnings and results retained"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/asleep_off-grade.log",
+      "original_sha256": "c9b6be82d18e5054b1d6ced2c9c7d3c85cba38c7b702fd11f17d3997381d7bd8",
+      "published": "logs/asleep_off-grade.log",
+      "published_sha256": "c9b6be82d18e5054b1d6ced2c9c7d3c85cba38c7b702fd11f17d3997381d7bd8",
+      "transformation": "Trailing whitespace only; original warnings and results retained"
+    }
+  ],
+  "numeric_gates_unchanged": true,
+  "confirmation_requirement_s": 1.0,
+  "confirmation_ownership": "Existing continuously eligible measured gap; fresh full primary and recovery at departure; full-pass continuity is separate telemetry, not an extra dwell",
+  "assistance": [
+    "ideal simulator GNSS scalar map station",
+    "simulated own sensors",
+    "gt_lane_table front/side/rear"
+  ],
+  "preserved_prior_failures": [
+    "C11 zero commits/no exit NOT_MET (seven raw drives retained)",
+    "C10 physical exit/camera pass but decision/reference/replay NOT_MET",
+    "All earlier candidates retained without reclassification or unchanged retry"
+  ],
+  "publication_ci": "PENDING exact publication head after this data/documentation commit",
+  "remaining": [
+    "Other registered B05 causal/control families",
+    "Bind multi-lane and curved preparation families",
+    "Frozen executable full release campaign and default/rollback/publication gates"
+  ],
+  "full_release_complete": false,
+  "b05_complete": false,
+  "b06_started": false,
+  "default_promoted": false,
+  "merged": false,
+  "storage_after": {
+    "device": 16777237,
+    "external_free": 376737366016,
+    "internal_free": 196903653376,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "status": "PARTIAL_TARGETED_AWAKE_PASS_ACQUISITION_INTERRUPTED",
+  "purpose": "Selective lowering-only speed preparation with retained response union; no departure or qualification credit",
+  "runtime_head": "46d165f9f904f4636874f667d728dfa094fb3cdd",
+  "source_commit": "71c97b4741da1d2b4435e485a6cba6288b0960ac",
+  "runtime_ci": {
+    "run_number": 317,
+    "run_id": 50180106937,
+    "conclusion": "success"
+  },
+  "independent_frozen_files": 1558,
+  "cells": [
+    {
+      "id": "awake_open_on_c27_buffered_history",
+      "regime": "awake",
+      "status": "PASS",
+      "acquisition_valid": true,
+      "acquisition_failures": [],
+      "diagnostic_behavior_status": null,
+      "physical_status": "PASS",
+      "physical_failures": [],
+      "model_points": 6000,
+      "model_violations": 0,
+      "camera_availability_pct": 99.84496124031008,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "first_command_absolute_error": {
+        "count": 25,
+        "mean": 7.826895152490568e-10,
+        "p50_abs": 3.189548104798323e-10,
+        "p95_abs": 2.4676205995222126e-09,
+        "maximum_abs": 6.495013915586156e-09,
+        "minimum": 0.0,
+        "maximum": 6.495013915586156e-09
+      },
+      "speed": {
+        "status": "PASS",
+        "failures": [],
+        "speed_preparation_enabled": true,
+        "initial_speed_mps": 9.528585433959961,
+        "minimum_window_speed_mps": 6.045281410217285,
+        "actual_speed_drop_mps": 3.483304023742676,
+        "initial_named_blocker_delta_m": -4.3106606812516475,
+        "maximum_window_blocker_delta_m": 35.962267922021056,
+        "first_definite_named_blocker_pass_time_s": 67.07997623299319,
+        "speed_proposal_rows": 867,
+        "actual_lowering_rows": 866,
+        "active_scored_sources": 25,
+        "expiry_crossing_scored_sources": 5,
+        "post_window_rows": 447,
+        "same_named_actor": "traffic/1; all three identities and original continuity checked by native response audit",
+        "evidence_scope": "selective_development_no_lane_departure"
+      },
+      "recordings": [
+        {
+          "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_on_c27_buffered_history/recordings/recording_20261217_182534.h5",
+          "sha256": "d28ad301946597079d3657176301749fad6d1eb5cc5b03ad362720b22d1b3663"
+        }
+      ]
+    },
+    {
+      "id": "awake_hold_on_c27_buffered_history",
+      "regime": "awake",
+      "status": "PASS",
+      "acquisition_valid": true,
+      "acquisition_failures": [],
+      "diagnostic_behavior_status": null,
+      "physical_status": "PASS",
+      "physical_failures": [],
+      "model_points": 6000,
+      "model_violations": 0,
+      "camera_availability_pct": 99.72634870992964,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "first_command_absolute_error": {
+        "count": 25,
+        "mean": 4.96536744765526e-10,
+        "p50_abs": 5.6764086486804644e-11,
+        "p95_abs": 1.583322148390742e-09,
+        "maximum_abs": 5.268307956551865e-09,
+        "minimum": 0.0,
+        "maximum": 5.268307956551865e-09
+      },
+      "speed": {
+        "status": "PASS",
+        "failures": [],
+        "speed_preparation_enabled": true,
+        "initial_speed_mps": 9.470555305480957,
+        "minimum_window_speed_mps": 6.039762020111084,
+        "actual_speed_drop_mps": 3.430793285369873,
+        "initial_named_blocker_delta_m": -4.58391203184226,
+        "maximum_window_blocker_delta_m": 26.860451221270523,
+        "first_definite_named_blocker_pass_time_s": 65.1599769132653,
+        "speed_proposal_rows": 864,
+        "actual_lowering_rows": 863,
+        "active_scored_sources": 25,
+        "expiry_crossing_scored_sources": 5,
+        "post_window_rows": 441,
+        "same_named_actor": "traffic/1; all three identities and original continuity checked by native response audit",
+        "evidence_scope": "selective_development_no_lane_departure"
+      },
+      "recordings": [
+        {
+          "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_hold_on_c27_buffered_history/recordings/recording_20261217_182833.h5",
+          "sha256": "5401b334258668eaa46798dde38711cfcc26b2db9cb19680a063641ead88a993"
+        }
+      ]
+    },
+    {
+      "id": "awake_open_off_c27_buffered_history",
+      "regime": "awake",
+      "status": "ACQUISITION_INVALID_DIAGNOSTIC_ONLY",
+      "acquisition_valid": false,
+      "acquisition_failures": [
+        "external_display_interaction"
+      ],
+      "diagnostic_behavior_status": "NOT_MET",
+      "physical_status": "NOT_MET",
+      "physical_failures": [
+        "independent_moving_estimate_coverage",
+        "mainline_outcome_not_reached",
+        "native_moving_camera_availability",
+        "scored_layer_below95"
+      ],
+      "model_points": 0,
+      "model_violations": 0,
+      "camera_availability_pct": 94.64285714285714,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "first_command_absolute_error": {
+        "count": 0
+      },
+      "speed": {
+        "status": "NOT_MET",
+        "failures": [
+          "named_blocker_not_definitely_behind_at_start",
+          "signal_only_control_did_not_keep_blocker_behind"
+        ],
+        "speed_preparation_enabled": false,
+        "initial_speed_mps": 3.857747742586071e-06,
+        "minimum_window_speed_mps": 1.8448349692334887e-07,
+        "actual_speed_drop_mps": 3.673264245662722e-06,
+        "initial_named_blocker_delta_m": 20.779242038600387,
+        "maximum_window_blocker_delta_m": 380.7789978979754,
+        "first_definite_named_blocker_pass_time_s": 60.01997873441043,
+        "speed_proposal_rows": 0,
+        "actual_lowering_rows": 0,
+        "active_scored_sources": 0,
+        "expiry_crossing_scored_sources": 0,
+        "post_window_rows": 410,
+        "same_named_actor": "traffic/1; all three identities and original continuity checked by native response audit",
+        "evidence_scope": "selective_development_no_lane_departure"
+      },
+      "recordings": [
+        {
+          "path": "/Volumes/KINGSTON/AV/captures/response-preparation-c27-buffered-history-20261217/preparation-design/awake_open_off_c27_buffered_history/recordings/recording_20261217_183125.h5",
+          "sha256": "26a80f13baf0d0ecbd42f416bd9c28390b389d99745659be6fe4a0780c8835a3"
+        }
+      ]
+    },
+    {
+      "id": "awake_close_on_c27_buffered_history",
+      "status": "UNRUN",
+      "regime": "awake"
+    },
+    {
+      "id": "asleep_open_on_c27_buffered_history",
+      "status": "UNRUN",
+      "regime": "asleep"
+    },
+    {
+      "id": "asleep_hold_on_c27_buffered_history",
+      "status": "UNRUN",
+      "regime": "asleep"
+    },
+    {
+      "id": "asleep_open_off_c27_buffered_history",
+      "status": "UNRUN",
+      "regime": "asleep"
+    },
+    {
+      "id": "asleep_close_on_c27_buffered_history",
+      "status": "UNRUN",
+      "regime": "asleep"
+    }
+  ],
+  "valid_passed_cases": 2,
+  "invalid_acquisitions": 1,
+  "unrun_cases": 5,
+  "valid_future_points": 12000,
+  "valid_envelope_violations": 0,
+  "minimum_valid_camera_availability_pct": 99.72634870992964,
+  "minimum_valid_three_sigma_coverage_pct": 100.0,
+  "raw_verification": {
+    "files": 103,
+    "bytes": 1070802659,
+    "all_sha256_verified": true,
+    "pickle_deserialized": false
+  },
+  "source_verification": {
+    "original_and_independent_frozen_files": 1558,
+    "all_sha256_verified": true
+  },
+  "interruption": {
+    "case": "awake_open_off_c27_buffered_history",
+    "reason": "New Jump Desktop connections during the capture invalidate acquisition.",
+    "diagnostic": "At native55.679980272s camera feedback rejects a real own-sensor gap from55.319980400s. Native frame3305 logs0.690s Update hitch and0.709s camera gap. Car stops before60s signal program;diagnostic physical/model/coverage checks fail. Original raw and invalid receipt retained.",
+    "causality_limit": "Remote events and native hitches are observed;exclusive remote causation has not been established.",
+    "replacement_registered": false,
+    "unchanged_retry_run": false
+  },
+  "remaining": [
+    "Finish untouched awake closing case and valid signal-only comparison after environment/source-gap review.",
+    "Four C27c screen-off cases plus three separately frozen C26 screen-off cases remain pending active Jump Desktop.",
+    "Controlled departure/return characterization, development-disjoint response holdouts and response-aware exit integration.",
+    "Remaining B05 threat/follower/multi-lane/curved/control families and separate full frozen qualification before B06 on-ramps."
+  ],
+  "new_exit_authority": false,
+  "independent_model_qualification": false,
+  "qualifying_full_milestone": false,
+  "driving_release_complete": false,
+  "defaults_changed": false,
+  "merge_authorized": false
+}

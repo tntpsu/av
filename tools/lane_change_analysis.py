@@ -35,6 +35,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 F_TARGET = "control/target_lane_index"
+F_DECISION_TARGET = "control/lane_change_target_lane_index"
 F_STATE = "control/lane_change_state"
 F_REASON = "control/lane_change_reason"
 F_INC = "control/lane_change_incentive_mps2"
@@ -90,6 +91,16 @@ def _arr(f: h5py.File, key: str, n: int) -> Optional[np.ndarray]:
     except (TypeError, ValueError):
         return None
     return a if a.size == n else None
+
+
+def _decision_targets(f: h5py.File, n: int) -> Optional[np.ndarray]:
+    """Read the planner destination; historical recordings used the sent target."""
+    if F_DECISION_TARGET not in f:
+        return _arr(f, F_TARGET, n)
+    target = _arr(f, F_DECISION_TARGET, n)
+    if target is None or not np.all(np.isfinite(target)):
+        raise ValueError('Complete finite logical lane-decision targets required')
+    return target
 
 
 def _str(f: h5py.File, key: str, n: int) -> Optional[np.ndarray]:
@@ -260,7 +271,7 @@ def reference_replay(f: h5py.File) -> Dict[str, Any]:
                            "bad_frames": [int(i) for i in np.where(bad)[0][:50]], "n_paths": 0, "n_aborted": 0, "path_max_abs_diff_m": float("nan"),
                            "path_bad_frames": []}
     # committed paths: the recorded offset must follow the minimum-jerk path in DISTANCE TRAVELLED rebuilt from the commit frame
-    reason = _str(f, F_REASON, n); state = _str(f, F_STATE, n); length = _arr(f, F_LEN, n); station = _arr(f, F_STATION, n); tgt = _arr(f, F_TARGET, n)
+    reason = _str(f, F_REASON, n); state = _str(f, F_STATE, n); length = _arr(f, F_LEN, n); station = _arr(f, F_STATION, n); tgt = _decision_targets(f, n)
     dur = _arr(f, F_DUR, n)
     lc = _arr(f, F_LANE_COUNT, n); lw = _arr(f, F_LANE_WIDTH, n)
     worst = 0.0; pbad: List[int] = []
@@ -308,7 +319,7 @@ def decision_events(f: h5py.File) -> List[Dict[str, Any]]:
     reason = _str(f, F_REASON, n)
     if reason is None:
         return []
-    t = _time(f, n); tgt = _arr(f, F_TARGET, n); inc = _arr(f, F_INC, n); mar = _arr(f, F_MARGIN, n); dur = _arr(f, F_DUR, n)
+    t = _time(f, n); tgt = _decision_targets(f, n); inc = _arr(f, F_INC, n); mar = _arr(f, F_MARGIN, n); dur = _arr(f, F_DUR, n)
     reg = _arr(f, F_REGIME, n); perm = _arr(f, F_PERMITTED, n); gap = _arr(f, F_GAP, n); owner = _str(f, F_OWNER, n)
     speed = _arr(f, F_SPEED, n); lw = _arr(f, F_LANE_WIDTH, n)
     t0 = float(t[0]) if t is not None else 0.0
@@ -462,6 +473,14 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
             except (KeyError,ValueError,TypeError,IndexError):
                 pass
             if not mandatory:
+                from tools.departure_experiment_validation import replay_commit as replay_development
+                try:
+                    experiment=replay_development(f,ev,route_report['rows'])
+                    mandatory=experiment is not None
+                    if mandatory:ev['development_experiment_permission']=experiment
+                except (ValueError,KeyError,TypeError,IndexError,OSError):
+                    mandatory=False
+            if not mandatory:
                 viol.append({'frame':ev['frame'], 'what':'exit commit lacks a valid timely adjacent mandatory request'})
         if not mandatory and ev["incentive_mps2"] is not None and np.isfinite(ev["incentive_mps2"]) and ev["incentive_mps2"] <= thr:
             viol.append({"frame": ev["frame"], "what": f"commit with incentive {ev['incentive_mps2']:.2f} ≤ Δa_th {thr:.2f}"})
@@ -493,8 +512,16 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
             if pred is not None and np.isfinite(pred) and pred > bar + IN_LANE_TIME_TOL_S:
                 viol.append({"frame": ev["frame"], "what": f"commit with a predicted in-lane time {pred:.2f} s > the bar {bar:.2f} s (max_duration_s {tmax:.1f} − margin {margin_s:.2f})"})
             if L is not None and np.isfinite(L) and v_c is not None and np.isfinite(v_c) and dur_ev is not None and np.isfinite(dur_ev) and dur_ev > 0:
-                rep = replay_in_lane_prediction(f, ev["frame"], ev["from"] if ev.get("from") is not None else -1, float(L), float(v_c), float(L) / float(dur_ev),
+                coordinated=None
+                if route_report is not None:
+                    try:
+                        from tools.coordination_replay import replay_commit
+                        coordinated=replay_commit(f,ev,route_report['rows'])
+                    except (KeyError,ValueError,TypeError,IndexError,OSError) as error:
+                        viol.append({'frame':ev['frame'],'what':'coordinated prediction replay failed: '+str(error)})
+                rep = coordinated if coordinated is not None else replay_in_lane_prediction(f, ev["frame"], ev["from"] if ev.get("from") is not None else -1, float(L), float(v_c), float(L) / float(dur_ev),
                                                 ev.get("lane_width_m") or 3.6)
+                if coordinated is not None:ev['in_lane_replay_model']='qualified_common_motion_timeline_v1'
                 ev["in_lane_predicted_replay_s"] = rep
                 if rep is not None and pred is not None and np.isfinite(pred) and (not np.isfinite(rep) or abs(rep - pred) > IN_LANE_PRED_TOL_S):
                     viol.append({"frame": ev["frame"], "what": f"recorded in-time prediction {pred:.2f} s differs from its replay {rep:.2f} s (leader table + the planner's rule)"})

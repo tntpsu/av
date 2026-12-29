@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0 -- /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-junction-render-20261207/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/philtullai/.codex/worktrees/exit-body-lead-c23-20261215/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collecting ... collected 7909 items / 7904 deselected / 5 selected
+
+tests/test_dynamic_bicycle_mpc.py::TestSolveTime::test_dynamic_solve_under_budget PASSED [ 20%]
+tests/test_mpc_actuator_model.py::TestActuatorFeasibility::test_solve_time_under_budget PASSED [ 40%]
+tests/test_mpc_controller.py::test_solve_time_budget PASSED              [ 60%]
+tests/test_mpc_controller.py::test_warm_start_faster XPASS (Timing t...) [ 80%]
+tests/test_nmpc_controller.py::TestNMPCSolverSolve::test_solve_time_within_budget PASSED [100%]
+
+========= 4 passed, 7904 deselected, 1 xpassed, 174 warnings in 8.07s ==========

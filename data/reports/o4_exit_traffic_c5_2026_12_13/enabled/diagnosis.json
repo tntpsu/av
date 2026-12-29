@@ -1,0 +1,910 @@
+{
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c5-20261213/enabled-exit-20261213-c5/awake_enabled/recordings/recording_20261213_210349.h5",
+    "sha256": "a84ce7c3902db9eac86d3f23dc2c9714cee2a73c08f61bf56aa650c92d6a3d5f"
+  },
+  "scope": "Read-only retained failure diagnosis, no qualification credit",
+  "decision_counts": [
+    {
+      "result": null,
+      "reason": null,
+      "count": 5
+    },
+    {
+      "result": "unavailable",
+      "reason": "outside_supported_new_admission",
+      "count": 1950
+    },
+    {
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "count": 49
+    },
+    {
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "count": 15
+    }
+  ],
+  "wall_ms_groups": [
+    {
+      "result": "blocked",
+      "delivery": null,
+      "count": 49,
+      "percentiles": [
+        20.781165920197964,
+        45.14470789581537,
+        54.74612433463336,
+        64.91093356162305,
+        74.32437941431995,
+        79.61549982428551
+      ],
+      "frames": [
+        584,
+        587,
+        589,
+        590,
+        597,
+        598,
+        599,
+        600,
+        606,
+        607,
+        615,
+        616,
+        617,
+        618,
+        630,
+        631,
+        632,
+        633,
+        634,
+        650,
+        651,
+        652,
+        661,
+        662,
+        663,
+        685,
+        686,
+        692,
+        693,
+        694,
+        703,
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        713,
+        714,
+        715,
+        716,
+        717,
+        718,
+        720,
+        721,
+        723,
+        725,
+        726
+      ]
+    },
+    {
+      "result": "pass",
+      "delivery": "parallel_current_epoch",
+      "count": 15,
+      "percentiles": [
+        53.72525006532669,
+        54.91258390247822,
+        64.60409127175808,
+        73.74577065929768,
+        85.14095438644289,
+        87.9897503182292
+      ],
+      "frames": [
+        719,
+        722,
+        724,
+        731,
+        732,
+        733,
+        734,
+        735,
+        736,
+        737,
+        738,
+        739,
+        740,
+        741,
+        742
+      ]
+    }
+  ],
+  "hdf_latency_fields": [],
+  "hdf_timing_fields": [
+    "curve_local_arm_effect_time_support_term",
+    "curve_local_phase_time_start_effective_s",
+    "curve_local_time_horizon_s",
+    "curve_local_time_ready",
+    "curve_phase_term_time",
+    "e2e_latency_mode",
+    "e2e_latency_ms",
+    "mpc_solve_time_ms",
+    "nmpc_solve_time_ms",
+    "perf_control_ms",
+    "perf_hdf5_write_ms",
+    "perf_perception_ms",
+    "perf_planning_ms",
+    "perf_wait_input_ms",
+    "time_to_next_curve_start_s",
+    "timestamps"
+  ],
+  "commit": {
+    "frame": 742,
+    "route_time_s": 36.31998713151927,
+    "decision": {
+      "schema_version": "exit_coordination_decision_v1",
+      "time_s": 36.31998713151927,
+      "command_authority": false,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "model_qualification_sha256": "806ec11dd5a77bfd37baa93f9c6c614bd7eff2353d6eb4a32f589a7cf0305c05",
+      "original_navigation_state": "approach",
+      "source_unity_frame_count": 2169,
+      "source_recording_frame": 742,
+      "path": {
+        "u0": 520.0847709031331,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 36.31998713151927,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 7.675871591745193,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6712777556438216,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.08333719999999545,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary": {
+        "schema_version": "coupled_motion_assessment_v1",
+        "command_authority": false,
+        "qualified_for_admission": false,
+        "result": "conditional_pass",
+        "checks": {
+          "mapped_crossing": {
+            "status": "pass",
+            "reason": "existing_mapped_permission",
+            "time_s": null
+          },
+          "body_clearance": {
+            "status": "pass",
+            "reason": "whole_interval_footprints",
+            "time_s": null
+          },
+          "traffic_braking": {
+            "status": "pass",
+            "reason": "existing_idm_braking_limit",
+            "time_s": null
+          },
+          "road_body_clearance": {
+            "status": "pass",
+            "reason": "continuous_rotated_body",
+            "time_s": 0.0
+          },
+          "lateral_acceleration": {
+            "status": "pass",
+            "reason": "nominal_model_and_existing_phase_tracking_budget",
+            "time_s": 0.0
+          },
+          "normal_motion": {
+            "status": "pass",
+            "reason": "no_predicted_estop_for_new_crossing",
+            "time_s": 0.0
+          },
+          "profile_completion": {
+            "status": "pass",
+            "reason": "whole_selected_path_reached",
+            "time_s": 8.249999999999982
+          },
+          "target_lane_time": {
+            "status": "pass",
+            "reason": "unchanged_production_in_lane_ruler_and_bar",
+            "time_s": 5.349999999999989
+          },
+          "deadline": {
+            "status": "pass",
+            "reason": "whole_body_before_decision",
+            "time_s": null
+          }
+        },
+        "metrics": {
+          "completion_time_s": 8.249999999999982,
+          "target_lane_time_s": 5.349999999999989,
+          "minimum_body_gap_lower_m": 12.494500959094278,
+          "minimum_braking_margin_lower_mps2": 0.6551584363479828,
+          "lateral_acceleration_upper_mps2": 0.5549590943515398
+        },
+        "missing_qualification": [
+          "independent_future_error_holdout",
+          "source_bound_runtime_admission",
+          "fresh_physical_continuation_and_recovery"
+        ]
+      },
+      "recovery": {
+        "schema_version": "coupled_motion_assessment_v1",
+        "command_authority": false,
+        "qualified_for_admission": false,
+        "result": "conditional_pass",
+        "checks": {
+          "mapped_crossing": {
+            "status": "pass",
+            "reason": "existing_mapped_permission",
+            "time_s": null
+          },
+          "body_clearance": {
+            "status": "pass",
+            "reason": "whole_interval_footprints",
+            "time_s": null
+          },
+          "traffic_braking": {
+            "status": "not_applicable",
+            "reason": "cancel_adds_no_lowering_or_lane_exposure;existing_acc_stop_owner",
+            "time_s": null
+          },
+          "road_body_clearance": {
+            "status": "pass",
+            "reason": "continuous_rotated_body",
+            "time_s": 0.0
+          },
+          "recovery_lane_containment": {
+            "status": "pass",
+            "reason": "whole_return_or_hold_stays_in_origin_lane",
+            "time_s": 0.0
+          },
+          "lateral_acceleration": {
+            "status": "pass",
+            "reason": "nominal_model_and_existing_phase_tracking_budget",
+            "time_s": 0.0
+          },
+          "profile_completion": {
+            "status": "not_applicable",
+            "reason": "bounded_return_or_safe_hold;no_departure_required",
+            "time_s": 6.449999999999985
+          }
+        },
+        "metrics": {
+          "completion_time_s": 6.449999999999985,
+          "target_lane_time_s": 4.249999999999993,
+          "minimum_body_gap_lower_m": 12.494796246314209,
+          "minimum_braking_margin_lower_mps2": -0.863750211570153,
+          "lateral_acceleration_upper_mps2": 0.0
+        },
+        "missing_qualification": [
+          "independent_future_error_holdout",
+          "source_bound_runtime_admission",
+          "fresh_physical_continuation_and_recovery"
+        ]
+      },
+      "recovery_kind": "origin_hold_cancel",
+      "lateral_bound_m": 0.293,
+      "assessment_wall_ms": 55.32533302903175,
+      "recovery_delivery": {
+        "kind": "parallel_current_epoch",
+        "input_sha256": "ebf2a9037d415d3fb0a345b50ab89f1292d6261226daf140a91084ed555113ea",
+        "source_time_s": 36.31998713151927,
+        "source_unity_frame_count": 2169,
+        "source_recording_frame": 742
+      }
+    },
+    "reference": {
+      "source_time_s": 36.31998713151927,
+      "role": "executed_commit",
+      "source_recording_frame": 742,
+      "source_unity_frame_count": 2169,
+      "input_relative_path": "recording_20261213_210349.coordination/77ab67e0c5a244eea828cfde04562c1e-22.pickle",
+      "input_sha256": "256cb2fd1ef0f9616eb0772196aca21ca4e069c9257bf8762b508a1fe6df357b",
+      "state": "shadow",
+      "artifact_relative_path": "recording_20261213_210349.coordination/77ab67e0c5a244eea828cfde04562c1e-22.json",
+      "artifact_sha256": "d3e4c8aa777ceaf419574ca4bb0c36e61398707071fdc72f3dd934142639b949",
+      "computation_wall_s": 0.15463441517204046,
+      "delivery_kind": "bounded_background_snapshot",
+      "command_authority": false,
+      "qualified_for_admission": false,
+      "schema_version": "coupled_motion_prediction_v1",
+      "recorded_time_s": 36.619987025226756
+    },
+    "prediction_path": {
+      "u0": 520.0847709031331,
+      "length_m": 61.76562657973865,
+      "y0": 0.0,
+      "y1": 3.6,
+      "from_lane": 1,
+      "to_lane": 2,
+      "design_speed_mps": 12.0,
+      "t0": 36.31998713151927,
+      "slope0": 0.0,
+      "curv0": 0.0
+    },
+    "source_prediction_keys": [
+      "schema_version",
+      "source_time_s",
+      "command_authority",
+      "qualified_for_admission",
+      "model",
+      "future_speed_owners",
+      "future_yield_owner",
+      "missing_qualification",
+      "trace",
+      "state",
+      "role",
+      "path",
+      "source_speed_mps",
+      "source_free_flow_mps",
+      "source_station_m",
+      "source_unity_frame_count",
+      "source_recording_frame",
+      "command_history_basis",
+      "observation_period_s",
+      "first_control",
+      "model_configuration",
+      "model_identity",
+      "model_qualification_packet",
+      "common_assessment",
+      "recovery_forecast",
+      "branch_computation_wall_s"
+    ],
+    "layout": [
+      [
+        -3.6000000000000005,
+        3.6
+      ],
+      [
+        -2.220446049250313e-16,
+        3.6
+      ],
+      [
+        3.5999999999999996,
+        3.6
+      ]
+    ],
+    "native_lane_count": 3,
+    "native_lane_width": 3.6000001430511475,
+    "feedback": {
+      "time_s": 36.31998713151927,
+      "road_id": "main",
+      "mean": [
+        520.0847709031331,
+        0.001703407617964128,
+        0.6455010991084311,
+        -3.545583799924843e-05
+      ],
+      "covariance": [
+        [
+          1.0000000000000002e-06,
+          -3.4915735387245206e-11,
+          2.1958165686521782e-11,
+          -2.2394770318915662e-10
+        ],
+        [
+          -3.4915735387245206e-11,
+          0.0009609999999999998,
+          1.0223817783781153e-05,
+          -9.781161617861016e-06
+        ],
+        [
+          2.1958165686521782e-11,
+          1.0223817783781153e-05,
+          2.0249999999999998e-05,
+          5.925530917000628e-08
+        ],
+        [
+          -2.2394770318915662e-10,
+          -9.781161617861016e-06,
+          5.925530917000628e-08,
+          8.257027032737982e-05
+        ]
+      ],
+      "statistical_covariance": [
+        [
+          8.722609924036579e-07,
+          -3.4915735387245206e-11,
+          2.1958165686521782e-11,
+          -2.2394770318915662e-10
+        ],
+        [
+          -3.4915735387245206e-11,
+          0.0001960944302537848,
+          1.0223817783781153e-05,
+          -9.781161617861016e-06
+        ],
+        [
+          2.1958165686521782e-11,
+          1.0223817783781153e-05,
+          1.3958861697160825e-06,
+          5.925530917000628e-08
+        ],
+        [
+          -2.2394770318915662e-10,
+          -9.781161617861016e-06,
+          5.925530917000628e-08,
+          6.89123010039158e-05
+        ]
+      ],
+      "state": {
+        "time_s": 36.31998713151927,
+        "observation_time_s": 36.27998714569161,
+        "observation_frame_id": 907,
+        "measurement_age_s": 0.039999985827662954,
+        "road_offset_right_m": 0.001703407617964128,
+        "body_heading_world_right_rad": 0.6455010991084311,
+        "course_heading_world_right_rad": 0.6455063558925969,
+        "body_heading_reference_right_rad": -0.00027072412947060087,
+        "course_heading_reference_right_rad": -0.0002654673453048595,
+        "lateral_velocity_body_left_mps": -3.545583799924843e-05,
+        "position_sigma_m": 0.030999999999999996,
+        "body_heading_sigma_rad": 0.0045,
+        "course_heading_sigma_rad": 0.004695474293752481,
+        "clearance_uncertainty_3sigma_m": 0.17055283598906423,
+        "clearance_budget_met": true,
+        "observation_freshness": "propagated",
+        "course_observable": true,
+        "capture_alignment_verified": true,
+        "association_id": "junction-image-pose",
+        "assistance": [
+          "ideal scalar simulator-GNSS/map station; simulated speed/gyro/wheel/gravity",
+          "joint image-supported state; external runtime eligibility; road membership unverified"
+        ],
+        "uncertainty_model": "development_causal_gyro_velocity_envelope_2026_12_06_v4",
+        "qualified_for_control": false
+      },
+      "measurement_age_s": 0.039999985827662954,
+      "pose_available": true,
+      "paint_identity_unique": true,
+      "paint_hypotheses": [
+        {
+          "measurement": [
+            0.007811744940310319,
+            0.6445247144232527
+          ],
+          "jacobian": [
+            [
+              -1.426723322817125e-12,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.0,
+              0.0,
+              1.0,
+              0.0
+            ]
+          ],
+          "covariance": [
+            [
+              0.003685908851048866,
+              -0.00019622913333335807
+            ],
+            [
+              -0.00019622913333335789,
+              0.00013468774171784912
+            ]
+          ],
+          "observed_boundary_ids": {
+            "left": "main/b1",
+            "right": "main/b2"
+          },
+          "observed_boundary_sides": [
+            "left",
+            "right"
+          ],
+          "unresolved_boundary_sides": [],
+          "image_chart_road_id": "main",
+          "image_station_m": 519.8146223608751,
+          "station_sensitivity": [
+            1.426723322817125e-12,
+            0.0
+          ],
+          "image_frame_id": 907,
+          "image_time_s": 36.27998714569161,
+          "innovation_squared": 0.013653499031112012
+        }
+      ],
+      "reason": "image_updated",
+      "observation_time_s": 36.27998714569161,
+      "observation_frame_id": 907,
+      "observation_chart_road_id": "main",
+      "qualified_for_control": false,
+      "road_membership_verified": false,
+      "station_uncertainty_model": "explicit_simulator_gnss_analytic_station_float_bound_v2",
+      "image_reason": "image_updated",
+      "localization_age_s": 0.0,
+      "last_localization_accepted": true,
+      "localization_innovation_squared": 0.023217028547927093,
+      "position_bound_3sigma_m": 0.09299999999999999,
+      "heading_displacement_bound_3sigma_m": 0.02755283598906423,
+      "delivery_reserve_m": 0.05,
+      "clearance_with_delivery_3sigma_m": 0.20585677598906424,
+      "local_candidate_eligible": true,
+      "schema_version": "camera_lane_estimate_v1",
+      "requested_source": "camera_lane_map_context",
+      "effective_source": "camera_lane_map_context",
+      "input_physics_time_s": 36.31998713151927,
+      "own_horizontal_speed_mps": 6.744777202606201,
+      "delivery_horizon_s": 0.2,
+      "delivery_uncertainty_m": 0.03530394,
+      "feedback_deadline_physics_s": 36.47998714569161,
+      "observed_boundary_ids": {
+        "left": "main/b1",
+        "right": "main/b2"
+      },
+      "inferred_boundary_sides": [],
+      "physical_lane_index": 1,
+      "association_method": "joint_visible_paint_hypotheses",
+      "assistance": [
+        "ideal scalar simulator-GNSS/map station; simulated speed/gyro/wheel/gravity",
+        "joint image-supported state; external runtime eligibility; road membership unverified"
+      ],
+      "uncertainty_model": "development_causal_gyro_velocity_envelope_2026_12_06_v4",
+      "pending_selected_image_frame_ids": [],
+      "expired_pending_image_frame_ids": [],
+      "sensor_input_stage": "causal early history; command view at the selected verified own physics epoch",
+      "late_own_refresh_available": true,
+      "late_own_history_samples_admitted": 0,
+      "pre_frame_own_history_samples_admitted": 1,
+      "controller_ready": true,
+      "target_lane_index": 2,
+      "route": {
+        "road_id": "main",
+        "connection_id": "exit_1",
+        "track_sha256": "21c1a7617fc06bfac0030d4fd512e6aaa53ccf8f3b5618f568226edb42ca8f87",
+        "command_road_id": "main",
+        "handoff": null,
+        "road_membership_verified": false,
+        "physical_exit_qualified": false
+      },
+      "origin_lane_index": 1,
+      "path_from_lane_index": 1,
+      "reference_source": "camera_lane_map_context_change_path",
+      "reference_cross_track_m": 0.001703407617964128,
+      "reference_offset_m": 0.0,
+      "lmpc_heading_state_rad": -0.0003120071747855197,
+      "lmpc_heading_lead_rad": -4.653982948066021e-05,
+      "privileged_lateral_feedback_used": false,
+      "map_localization_assistance": true,
+      "forward_reverse_sign": 1.0,
+      "raw_world_velocity_ignored": true,
+      "camera_delivery_policy": "conditional_new_frame_prefetch",
+      "forward_reverse_sign_source": "localized position delta projected on estimated body; raw world velocity excluded",
+      "simulated_own_sensor_assistance": true,
+      "traffic_assistance": "gt_lane_table",
+      "slot_contract": "legacy signal names carry camera/map projections; raw truth retained only for grader/localization/protection"
+    }
+  },
+  "native_camera_slices": {
+    "lane_count": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "lane_width_m": [
+      3.6000001430511475,
+      3.6000001430511475,
+      3.6000001430511475,
+      3.6000001430511475,
+      3.6000001430511475
+    ]
+  },
+  "prediction_geometry": {
+    "source_time_s": 36.31998713151927,
+    "source_speed_mps": 6.744777202606201,
+    "source_free_flow_mps": 12.0,
+    "source_station_m": 520.0847709031331,
+    "source_unity_frame_count": 2169,
+    "source_recording_frame": 742
+  },
+  "expiry_assessment_frames": [
+    {
+      "frame": 606,
+      "time_s": 27.999990079365077,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 51.36812571436167
+    },
+    {
+      "frame": 607,
+      "time_s": 28.099990043934238,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 56.504459120333195
+    },
+    {
+      "frame": 634,
+      "time_s": 29.439989569160996,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 49.50458277016878
+    },
+    {
+      "frame": 663,
+      "time_s": 30.799989087301586,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 67.89724994450808
+    },
+    {
+      "frame": 685,
+      "time_s": 31.899988697562357,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 46.28316592425108
+    },
+    {
+      "frame": 686,
+      "time_s": 31.979988669217686,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 46.88508249819279
+    },
+    {
+      "frame": 692,
+      "time_s": 32.31998854875283,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 46.12900037318468
+    },
+    {
+      "frame": 693,
+      "time_s": 32.419988513322,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 54.30654063820839
+    },
+    {
+      "frame": 694,
+      "time_s": 32.45998849914966,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 68.59233230352402
+    },
+    {
+      "frame": 703,
+      "time_s": 32.9799883149093,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.14470789581537
+    },
+    {
+      "frame": 704,
+      "time_s": 33.059988286564625,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.390875078737736
+    },
+    {
+      "frame": 705,
+      "time_s": 33.13998825821995,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.364582911133766
+    },
+    {
+      "frame": 706,
+      "time_s": 33.239988222789115,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.696125365793705
+    },
+    {
+      "frame": 707,
+      "time_s": 33.29998820153061,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.60337495058775
+    },
+    {
+      "frame": 708,
+      "time_s": 33.399988166099774,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 46.002709306776524
+    },
+    {
+      "frame": 709,
+      "time_s": 33.51998812358276,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 46.10020853579044
+    },
+    {
+      "frame": 710,
+      "time_s": 33.559988109410426,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 46.488375402987
+    },
+    {
+      "frame": 713,
+      "time_s": 33.77998803146259,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.156458392739296
+    },
+    {
+      "frame": 714,
+      "time_s": 33.899987988945576,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.64491659402847
+    },
+    {
+      "frame": 716,
+      "time_s": 34.0399879393424,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.19349988549948
+    },
+    {
+      "frame": 717,
+      "time_s": 34.0999879180839,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.303165912628174
+    },
+    {
+      "frame": 718,
+      "time_s": 34.21998787556689,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.352041721343994
+    },
+    {
+      "frame": 719,
+      "time_s": 34.27998785430839,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 54.80412486940622
+    },
+    {
+      "frame": 721,
+      "time_s": 34.45998779053288,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 46.513292007148266
+    },
+    {
+      "frame": 722,
+      "time_s": 34.55998775510204,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 67.64120794832706
+    },
+    {
+      "frame": 723,
+      "time_s": 34.63998772675737,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 79.61549982428551
+    },
+    {
+      "frame": 724,
+      "time_s": 34.779987677154196,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 87.9897503182292
+    },
+    {
+      "frame": 725,
+      "time_s": 34.919987627551016,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 60.43145898729563
+    },
+    {
+      "frame": 726,
+      "time_s": 35.01998759212018,
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "wall_ms": 45.000375248491764
+    },
+    {
+      "frame": 731,
+      "time_s": 35.29998749291383,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 55.2172502502799
+    },
+    {
+      "frame": 732,
+      "time_s": 35.39998745748299,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 53.72525006532669
+    },
+    {
+      "frame": 733,
+      "time_s": 35.49998742205215,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 54.91258390247822
+    },
+    {
+      "frame": 734,
+      "time_s": 35.55998740079365,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 54.5754162594676
+    },
+    {
+      "frame": 735,
+      "time_s": 35.65998736536281,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 55.01979123800993
+    },
+    {
+      "frame": 736,
+      "time_s": 35.759987329931974,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 54.58295810967684
+    },
+    {
+      "frame": 737,
+      "time_s": 35.85998729450113,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 60.0484162569046
+    },
+    {
+      "frame": 738,
+      "time_s": 35.959987259070296,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 53.77779062837362
+    },
+    {
+      "frame": 739,
+      "time_s": 36.03998723072562,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 54.2947081848979
+    },
+    {
+      "frame": 740,
+      "time_s": 36.11998720238095,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 60.040042735636234
+    },
+    {
+      "frame": 741,
+      "time_s": 36.21998716695011,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 53.78458369523287
+    },
+    {
+      "frame": 742,
+      "time_s": 36.31998713151927,
+      "result": "pass",
+      "reason": "same_timeline_candidate_and_origin_hold",
+      "wall_ms": 55.32533302903175
+    }
+  ]
+}

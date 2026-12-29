@@ -1,0 +1,109 @@
+{
+  "status": "RUNTIME_SOURCE_CHECKPOINT_LOCAL_CHECKS_PASS",
+  "verified_at": "2026-12-18T23:08:26.596198+00:00",
+  "source_sha256": {
+    "av_stack/return_experiment.py": "4e433a96c7d111f70c8566593ce8059e704abd3d7ef70f62fbb11e637c5a6680",
+    "av_stack/departure_experiment.py": "1adf41c959996f922e8cf22f74f1a114a73f7bbc1f8819f33e5476fb3751ba61",
+    "av_stack/response_prediction.py": "910e7a2194842f0bd0c5435c7b7b4ec4aecb626f2be95a8604573364ed8512d2",
+    "av_stack/exit_route.py": "2842f0f54fd4b2d35c3ba2bfd8142f5ab79c2682a9b6561c852de867c1718182",
+    "av_stack/orchestrator.py": "c3514044e05d0b566a6222907f71bb81067d9725fead36150e6fad3b8dde2e76",
+    "av_stack/signal_experiment.py": "8c5fe4620654929fbfc025f9126eb5955c721a7b5473c5520a80c877e992a1ef",
+    "behavior/coordination_evidence.py": "b0edbf36b1847011f0a9175335fff89dd831b6031271fe27467860c4600143b8",
+    "behavior/lane_change.py": "c2e4a7e181022cfbfb8b621d2b40dda17aad1825d5abf12b68d840f6bffdc8f5",
+    "response_prediction_contract.py": "0dd124a52ff7baf9cea2aa7b1a35e5fd937b157129c36a62ac5e23fffc0fcf8e",
+    "tools/return_experiment_validation.py": "54bf0e31754b1b83df484826b1d237b654e7fcc6a9cf2a94d3d7eca793f8f2df",
+    "tools/debug_visualizer/backend/invariant_lint.py": "82ce6e8350c256915413b0e2b49aa5e6c23cbe897135dcdb33eec8d65b1a172f",
+    "tests/test_return_experiment.py": "82e2ddcb2fd9f291326d55a40cdb21e90df1ca647fc5199728149e80fe31c223",
+    "tests/test_return_experiment_validation.py": "2c39dfaa0030ea8efeda6ecd0a720b9972dd5e141880cc6389bae063f5301a1c",
+    "tests/test_lane_change_cancellation.py": "8ec15371542eb8ebcd3839da411404927a430940d3669cbbbbd4df605d34c714"
+  },
+  "checks": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-runtime-full-r1.log",
+      "sha256": "3ce6eda5305d20ae9e0ac3880683ed137b1752c4864a0e8e519bf492125b5178",
+      "result": "8623 passed, 16 skipped, 8 xfailed",
+      "tail": "=== 8623 passed, 16 skipped, 8 xfailed, 152215 warnings in 544.18s (0:09:04) ==="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-runtime-timing-r1.log",
+      "sha256": "3f44e13e8b9c179722fefcc071cecafa4ddc3ee6b0ce3b5327afbce640188091",
+      "result": "4 passed, 8647 deselected, 1 xpassed",
+      "tail": "========= 4 passed, 8647 deselected, 1 xpassed, 174 warnings in 8.23s =========="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-runtime-golden-r1.log",
+      "sha256": "213bc765ca3df5dad3f75aee2621004617479d6961f4c6cf60310324d9bf293c",
+      "result": "83 passed",
+      "tail": "======================= 83 passed, 42 warnings in 18.50s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-replay-r3.log",
+      "sha256": "bda7b604aaa9a3dbca1b872d6b9f069c60066617c85a09557d8e6934170e2af7",
+      "result": "25 passed",
+      "tail": "============================= 25 passed in 25.26s =============================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-actual-recorder-r2.log",
+      "sha256": "ebb54ea2cad5fff13d3738991c8c27184d6210a29704956d0f093ec18e916ea0",
+      "result": "1 passed, 25 deselected",
+      "tail": "================= 1 passed, 25 deselected, 1 warning in 17.78s ================="
+    }
+  ],
+  "retained_attempts": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-integration-r1.log",
+      "sha256": "2432cc7fa2cf2fceabef654385b6fb594eb997a091cf5d81bc1455e132263090",
+      "tail": "======================= 148 passed, 5 warnings in 56.61s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-affected-runtime-r1.log",
+      "sha256": "7f84881f284a2227b7a1d675a7aa2c1935e8aee929e31fa27a292c38635a3c1b",
+      "tail": "============================ no tests ran in 0.01s ============================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-affected-runtime-r2.log",
+      "sha256": "7f87a3aefda4b9076e362fe734ecdcc2aaa92f3b5f922717335dd4586b4ea61a",
+      "tail": "======================= 256 passed, 7 warnings in 27.46s ======================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-path-recording-r1.log",
+      "sha256": "1e8779b7e2a5d8bc7fd2a49b8c41692f05c19690e346ef144f2f8f331157f5f8",
+      "tail": "====================== 136 passed, 128 warnings in 41.36s ======================"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-replay-r1.log",
+      "sha256": "f07d6c9acbcd2d97bf76308b5001dc02918169d384ded1a074c6049c8dac0583",
+      "tail": "======================== 27 failed, 49 passed in 50.36s ========================"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-replay-r2.log",
+      "sha256": "6ab5132e234a8ea5351fbfa44d0ca41247dcf662bdfee83e469ee5f761120da6",
+      "tail": "======================== 1 failed, 77 passed in 52.11s ========================="
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-actual-recorder-r1.log",
+      "sha256": "c8282c710cf9e438fd9d5f20a1e4980c8316da0b72dcc6d933bda9fd9615933f",
+      "tail": "================= 1 failed, 25 deselected, 1 warning in 17.75s ================="
+    }
+  ],
+  "full_python_passes": 8623,
+  "skips": 16,
+  "known_xfails": 8,
+  "isolated_timing_passes": 4,
+  "existing_timing_xpass": 1,
+  "golden_scoring_comfort_witness_passes": 83,
+  "new_runtime_source_and_replay_tests_in_full": 79,
+  "runtime_input_connected": true,
+  "source_cause_reader_implemented": true,
+  "actual_writer_path_recording_implemented": true,
+  "physical_return_grader_implemented": false,
+  "ordinary_comfort_purpose_scoring_implemented": false,
+  "response_recovery_reader_implemented": false,
+  "native_inputs_verified": 225,
+  "native_tests_reused": 169,
+  "fresh_native_execution": false,
+  "physical_return_executed": false,
+  "full_C30_complete": false,
+  "full_B05_complete": false,
+  "exact_final_head_ci": "Verify externally after commit/push"
+}

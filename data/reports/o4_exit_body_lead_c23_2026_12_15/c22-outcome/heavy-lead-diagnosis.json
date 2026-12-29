@@ -1,0 +1,20 @@
+{
+  "artifact": "/Volumes/KINGSTON/AV/captures/exit-anticipated-gap-c22-20261215/safety-anticipated-gap-c22/awake_available_gap_control/recordings/recording_20261215_230838.coordination/adc042e0f4a64e2a83babdf0a5ef60a7-2.json",
+  "artifact_sha256": "4f4b2bdc01627b14c326b40a8b7429f6159d66d111be085fdb05ca214ef16697",
+  "source_frame": 136,
+  "forecast_time_s": 4.299999999999993,
+  "offset_m": 1.8365293606320745,
+  "physical_lane": 2,
+  "old_lead_station_m": 374.81915855552035,
+  "own_station_m": 349.97562557703264,
+  "old_lead_azimuth_deg": -10.463150865095479,
+  "old_lane_body_overlap": true,
+  "selected_actor": "traffic/20",
+  "selected_lane": 2,
+  "primary": {
+    "status": "fail",
+    "reason": "actor:traffic/12",
+    "time_s": 5.04999999999999
+  },
+  "scope": "Source-bound unexecuted blocked departure forecast diagnosis, not a native executed lane change"
+}

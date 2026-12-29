@@ -1,0 +1,182 @@
+from copy import deepcopy
+from datetime import datetime
+import json
+from pathlib import Path
+import sys
+
+import pytest
+from campaign import (NY, REQUIRED_PREREQUISITES, next_allowed_start, run, sha, validate_sealed)
+
+
+def save(path, x):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(x))
+
+
+def plan(tmp_path):
+    helper = tmp_path / 'capture_guard.py'; helper.write_text('# synthetic test guard; never launches native\n')
+    pins = {str(helper): sha(helper)}
+    budget = tmp_path / 'budget.json'
+    save(budget, dict(reserved_allocation_rate_bytes_per_sim_second=5600000))
+    pins[str(budget)] = sha(budget)
+    prereqs = {}
+    for name in REQUIRED_PREREQUISITES:
+        p = tmp_path / (name + '.json');save(p, dict(status='PASS', runtime_head='synthetic-test-source'))
+        pins[str(p)] = sha(p);prereqs[name] = dict(path=str(p), sha256=sha(p))
+    cells = []
+    for number in range(2):
+        out = tmp_path / 'captures' / str(number)
+        cells.append(dict(id='awake_' + str(number), regime='awake', role='qualification', duration_s=1,
+                          reserved_wall_s=80, capture_timeout_s=10, grade_timeout_s=10, guard_overhead_s=60,
+                          capture_argv=[sys.executable, str(helper), 'capture', str(number)],
+                          grade_argv=[sys.executable, str(helper), 'grade', str(number)], pinned_helpers=[str(helper)],
+                          grade_case_id='test_' + str(number), receipt=str(out/'receipt.json'), grade_report=str(out/'report.json')))
+    return dict(status='SEALED_FOR_SEQUENTIAL_CAPTURE', full_qualification_credit=False, runtime_head='synthetic-test-source',
+                prerequisites=prereqs, source_sha256=pins, cells=cells, capture_root=str(tmp_path/'captures'),
+                workspace=str(tmp_path), reserved_allocation_rate_bytes_per_sim_second=5600000,
+                budget_source=dict(path=str(budget), sha256=sha(budget)))
+
+
+def executor(p, *, fail=None, grade_status='PASS', wrong_grade=False):
+    calls = []
+    def execute(argv, cwd, timeout, log):
+        stage, index = argv[-2], int(argv[-1]);c = p['cells'][index];out = Path(c['receipt']).parent
+        out.mkdir(parents=True, exist_ok=True);Path(log).write_text('synthetic execution only\n');calls.append((stage,index))
+        if fail == (stage,index): return 3
+        if stage == 'capture':
+            raw = out/'recording.h5';raw.write_bytes(b'synthetic-not-a-native-recording')
+            save(Path(c['receipt']), dict(acquisition_valid=True, failures=[], cell=c,
+                 recordings=[dict(path=str(raw), sha256=sha(raw))], sidecar_artifacts=[]))
+        else:
+            r = json.loads(Path(c['receipt']).read_text())
+            save(Path(c['grade_report']), dict(status=grade_status, case_id='wrong' if wrong_grade else c['grade_case_id'],
+                                              regime=c['regime'], recording_sha256=r['recordings'][0]['sha256']))
+            if grade_status == 'NOT_MET': return 3
+        return 0
+    return execute,calls
+
+
+def go(p, state, **kw):
+    return run(p, state, clock=lambda: datetime(2026,12,14,17,0,tzinfo=NY),
+               host_ready=kw.pop('host_ready',lambda regime:(True,None)),
+               storage_ready=kw.pop('storage_ready',lambda plan,remaining:(True,None)), **kw)
+
+
+@pytest.mark.parametrize('hour,minute,seconds,expected', [(1,29,120,(5,30)), (1,30,60,(5,30)),
+    (4,0,60,(5,30)), (5,30,60,(5,30)), (0,0,3600,(0,0)), (23,59,7200,(5,30))])
+def test_protected_window_and_midnight_reservations(hour,minute,seconds,expected):
+    start = datetime(2026,12,14,hour,minute,tzinfo=NY)
+    actual = next_allowed_start(start,seconds)
+    assert (actual.hour,actual.minute)==expected
+    assert actual>=start
+
+
+@pytest.mark.parametrize('day', [(2026,3,8), (2026,11,1)])
+def test_protected_window_uses_actual_timezone_through_dst(day):
+    start = datetime(*day,1,20,tzinfo=NY)
+    assert next_allowed_start(start,1200).hour==5
+
+
+def test_draft_cannot_execute(tmp_path):
+    p=plan(tmp_path);p['status']='DRAFT_NOT_EXECUTABLE'
+    with pytest.raises(ValueError,match='Draft'): validate_sealed(p)
+
+
+def test_missing_or_foreign_source_prerequisite_is_blocked(tmp_path):
+    p=plan(tmp_path);p['prerequisites'].pop('independent_six_cell_model')
+    with pytest.raises(ValueError):validate_sealed(p)
+
+
+def test_changed_pinned_helper_is_blocked(tmp_path):
+    p=plan(tmp_path);Path(p['cells'][0]['pinned_helpers'][0]).write_text('changed')
+    with pytest.raises(ValueError,match='changed'):validate_sealed(p)
+
+
+def test_unique_complete_sequence_and_read_only_resume(tmp_path):
+    p=plan(tmp_path);execute,calls=executor(p);state=tmp_path/'state'
+    assert go(p,state,execute=execute)['status']=='CAPTURE_MATRIX_COMPLETE'
+    assert calls==[('capture',0),('grade',0),('capture',1),('grade',1)]
+    calls.clear();assert go(p,state,execute=execute)['status']=='CAPTURE_MATRIX_COMPLETE';assert not calls
+
+
+def test_environment_pause_before_capture_can_resume_without_reacquisition(tmp_path):
+    p=plan(tmp_path);execute,calls=executor(p);state=tmp_path/'state'
+    count=iter([(True,None),(False,'remote')])
+    first=go(p,state,execute=execute,host_ready=lambda regime:next(count))
+    assert first['status']=='PAUSED_BEFORE_CAPTURE';assert len(calls)==2
+    assert go(p,state,execute=execute)['status']=='CAPTURE_MATRIX_COMPLETE'
+    assert calls==[('capture',0),('grade',0),('capture',1),('grade',1)]
+
+
+@pytest.mark.parametrize('stage',['capture','grade'])
+def test_failed_attempt_is_retained_and_never_retried(tmp_path,stage):
+    p=plan(tmp_path);execute,calls=executor(p,fail=(stage,0));state=tmp_path/'state'
+    assert go(p,state,execute=execute)['status']=='FAILED_RETAINED'
+    with pytest.raises(ValueError,match='retry|retried'):go(p,state,execute=execute)
+
+
+def test_existing_unregistered_output_is_not_overwritten(tmp_path):
+    p=plan(tmp_path);save(Path(p['cells'][0]['receipt']),dict(old=True))
+    with pytest.raises(ValueError,match='existing output'):go(p,tmp_path/'state',execute=executor(p)[0])
+
+
+def test_failed_comparator_is_preserved_without_qualification_credit(tmp_path):
+    p=plan(tmp_path);p['cells']=p['cells'][:1];p['cells'][0]['role']='comparison'
+    execute,calls=executor(p,grade_status='NOT_MET');state=tmp_path/'state'
+    result=go(p,state,execute=execute)
+    assert result['full_qualification_credit'] is False
+    rows=[json.loads(s) for s in (state/'events.jsonl').read_text().splitlines()]
+    retained=next(r for r in rows if r['status']=='COMPARISON_RETAINED')
+    assert retained['actual_grade_status']=='NOT_MET' and retained['qualification_credit'] is False
+
+
+def test_wrong_case_grading_cannot_earn_a_pass(tmp_path):
+    p=plan(tmp_path);execute,calls=executor(p,wrong_grade=True)
+    assert go(p,tmp_path/'state',execute=execute)['reason']=='grade_report_does_not_bind_original_case_regime_recording'
+
+
+def test_resume_rejects_changed_raw_recording(tmp_path):
+    p=plan(tmp_path);execute,calls=executor(p);state=tmp_path/'state';go(p,state,execute=execute)
+    (Path(p['cells'][0]['receipt']).parent/'recording.h5').write_bytes(b'changed')
+    with pytest.raises(ValueError,match='changed'):go(p,state,execute=execute)
+
+
+def test_resume_rejects_plan_rebaseline(tmp_path):
+    p=plan(tmp_path);execute,calls=executor(p);state=tmp_path/'state';go(p,state,execute=execute)
+    p['cells'][0]['duration_s']=2
+    with pytest.raises(ValueError,match='rebaseline'):go(p,state,execute=execute)
+
+
+def test_storage_pause_has_no_attempt_or_command(tmp_path):
+    p=plan(tmp_path);execute,calls=executor(p)
+    r=go(p,tmp_path/'state',execute=execute,storage_ready=lambda p,r:(False,'floor'))
+    assert r['status']=='PAUSED_BEFORE_CAPTURE' and not calls
+
+
+@pytest.mark.parametrize('rate',[0,-1,float('nan'),1000000])
+def test_output_budget_cannot_be_shrunk_or_nonfinite(tmp_path,rate):
+    p=plan(tmp_path);p['reserved_allocation_rate_bytes_per_sim_second']=rate
+    with pytest.raises(ValueError,match='reservation'):validate_sealed(p)
+
+
+def test_omitted_guard_cleanup_reserve_is_blocked(tmp_path):
+    p=plan(tmp_path);p['cells'][0]['guard_overhead_s']=0
+    with pytest.raises(ValueError,match='reservation'):validate_sealed(p)
+
+
+def test_active_native_after_capture_prevents_grading(tmp_path):
+    p=plan(tmp_path);execute,calls=executor(p)
+    r=go(p,tmp_path/'state',execute=execute,grading_host_idle=lambda:False)
+    assert r['reason']=='native_bridge_still_active_before_grading'
+    assert calls==[('capture',0)]
+
+
+def test_nonfinite_grade_timeout_cannot_escape_bounded_run(tmp_path):
+    p=plan(tmp_path);p['cells'][0]['grade_timeout_s']=float('nan')
+    with pytest.raises(ValueError,match='Finite'):validate_sealed(p)
+
+
+def test_owned_command_timeout_retains_log_and_returns_failure(tmp_path):
+    from campaign import run_command
+    assert run_command([sys.executable,'-c','import time;time.sleep(10)'],tmp_path,.05,tmp_path/'timeout.log')==124
+    assert (tmp_path/'timeout.log').is_file()

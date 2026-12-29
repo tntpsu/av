@@ -1,0 +1,12 @@
+{
+  "status": "UNCHANGED_NATIVE_INPUTS_VERIFIED",
+  "verified_at": "2026-12-18T22:58:11.180983+00:00",
+  "native_tree": "55c42e0a0d9f85be7556e79b91f9ac8944d85a32",
+  "input_count": 225,
+  "input_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-metric-limit-20261218/artifacts/native-source-audit.json",
+  "input_manifest_sha256": "54c50615d9d38e44cc93f2cd7192887fabc2e2e8d8318c51cd832e5e0a8791db",
+  "native_tests_reused": 169,
+  "native_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-diagnostic-20261218/repair-native-r1.xml",
+  "native_result_sha256": "d61857f36d184bc986621bf96182c00fbc1753895505180171e9f9a516f53f0b",
+  "fresh_native_execution": false
+}

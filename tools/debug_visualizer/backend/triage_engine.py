@@ -1914,7 +1914,7 @@ class TriageEngine:
 
             # Heading gate suppression on curves (SignalIntegrity, Step 5)
             # Uses approach_threshold=0.0005 to match drive_summary_core.py scoring.
-            hzg = arr("trajectory/diag_heading_zero_gate_active")
+            hzg = frames.get("heading_gate_flag")
             traj_curv = arr("trajectory/reference_point_curvature")
             if hzg is not None and traj_curv is not None:
                 _n = min(len(hzg), len(traj_curv))

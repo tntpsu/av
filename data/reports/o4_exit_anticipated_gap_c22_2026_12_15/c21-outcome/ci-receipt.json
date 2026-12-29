@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "requested_commit": "418485a4da4dbab4adb6a0230489a8c1660016cb",
+  "actual_run_status": "completed",
+  "run_id": 49700897599,
+  "run_number": 298,
+  "url": "https://github.com/tntpsu/av/actions/runs/49700897599",
+  "job_id": 153097704126,
+  "conclusion": "success",
+  "job_conclusion": "success",
+  "all_steps_success": true,
+  "job_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-ordinary-gap-c21-20261215/ci298-job-full.log",
+  "job_log_sha256": "eba15e1b8388179d1e553af286355a6275043b8fab3c2615d1d84c0d7cfdabe7",
+  "job_log_bytes": 2532803,
+  "actual_summary_lines": [
+    "2026-12-16T02:25:00.9880630Z ============================== 74 passed in 1.62s ==============================",
+    "2026-12-16T02:39:07.3507946Z == 7571 passed, 297 skipped, 8 xfailed, 151174 warnings in 845.13s (0:14:05) ===",
+    "2026-12-16T02:39:17.9050014Z ==== 2 passed, 2 skipped, 7876 deselected, 1 xpassed, 49 warnings in 8.22s =====",
+    "2026-12-16T02:39:20.2121592Z ============================= 30 skipped in 0.61s =============================="
+  ]
+}
