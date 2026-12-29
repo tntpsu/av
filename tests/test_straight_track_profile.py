@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 import yaml
 from av_stack.config import load_config
+from control.speed_governor import build_speed_governor
 from tests.test_map_odometer_seed import OWNER_CLS, _owner, _frame
 from tests.test_physics_clock import snapshot
 
@@ -17,6 +18,7 @@ def test_straight_map_builds_real_profiles_and_advances_seeded_station(tmp_path,
     o=_owner();o.config=load_config(None);o.trajectory_config=o.config['trajectory']
     o._velocity_profiler_enabled=True;o._lookahead_profiler_enabled=True
     o._posted_limit_ceiling=True;o.original_target_speed=9.
+    o.speed_governor=build_speed_governor(o.trajectory_config,o.trajectory_config['speed_planner'])
     OWNER_CLS._load_reference_entry_track_profile(o,'straight-profile',str(path))
     assert o._track_profile_loaded and o._reference_entry_track_total_length_m==600.
     assert o._reference_entry_track_curves==[] and o._track_loop is False

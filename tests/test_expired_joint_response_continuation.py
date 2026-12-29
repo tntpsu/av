@@ -19,7 +19,9 @@ def test_genuine_joint_expiry_has_no_control_deadline_but_keeps_measured_active_
     route.estimator=est
     rt=route.coordination_runtime;reference=ResponseHistory(rt.domain)
     def packet(t):
-        p=native(t);p['speed']=speed if t>=10. else 0.;point=rig[0].curves['main'].world_point(400.+speed*max(0.,t-10.),0.)
+        # Native speed belongs to the completed step ending at t. The
+        # first moving interval is (10.0, 10.02], not (9.98, 10.0].
+        p=native(t);p['speed']=speed if t>10. else 0.;point=rig[0].curves['main'].world_point(400.+speed*max(0.,t-10.),0.)
         p['position']=dict(zip('xyz',map(float,point)))
         frame=rig[0].curves['main'].frame(400.+speed*max(0.,t-10.))
         p['angularVelocity']['y']=p['speed']*(-frame.curvature_left_per_m)

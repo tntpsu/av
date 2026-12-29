@@ -37,7 +37,7 @@ Both changed observer sources now join the model identity so an older receipt
 cannot authorize their replacement, alongside the existing complete producer
 source closure. Fresh source-bound design and independent drives are required.
 
-Validation: 279 affected checks pass, including causal future/gap/source
+Validation: 328 affected checks pass, including causal future/gap/source
 negatives, exact boundary/loop/reacceleration tests, independent time-domain
 integration of triangular/trapezoidal braking, and full production longitudinal
 chain at 20/50/100ms cadence without native velocity clipping. Arrival tolerance
@@ -47,3 +47,15 @@ isolated timing, scoring/comfort, original exact-tree CI and fresh native drivin
 remain separate gates; native/player reuse requires complete input equality.
 
 See [the C34 plan](../../../docs/plans/c34-native-step-localization-2026-12-29.md).
+
+The first complete-code attempt was retained without credit: this new checkout
+lacked the explicit actor-kernel build and existing recording links, and two
+fixtures assumed the previous timing/setup. The actor kernel is now explicitly
+built with the original flags and byte-identical binary identity; 324 links
+restore the prior local recording coverage without copying or changing raw data.
+The expiry fixture now places the first speed-9 endpoint at 10.02s, matching its
+first moving position interval; its expiry/rejoin assertions remain unchanged.
+The straight-profile fixture constructs the actual production governor used to
+derive the jerk allowance. All 49 corresponding checks pass. A new frozen
+complete Mac/CI attempt is required; the earlier coordinator stopped before any
+stationary proof or capture and remains retained.

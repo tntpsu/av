@@ -26,7 +26,7 @@ the native clamp. No new rule, sensor, numeric bound or speed authority is added
 
 1. Pass affected observer, speed owner/controller, model-identity, physical
    source and relevant refusal/recovery checks. The current affected set is
-   279 PASS, including an old-behavior fault injection and exact failed-step
+   328 PASS, including an old-behavior fault injection and exact failed-step
    diagnostic replay. This is not fresh native/model qualification.
 2. Freeze C34 and pass all required original Mac, isolated timing,
    scoring/comfort and all-step exact-tree CI. Audit every native/player input;
