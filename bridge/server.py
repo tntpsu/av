@@ -186,6 +186,7 @@ SYNC_PACKET_MAX_COMPONENT_AGE_MS = _read_nonnegative_float_env(
 )
 
 vehicle_state_queue: deque = deque(maxlen=600)
+vehicle_frame_waiters: set[asyncio.Future] = set()
 latest_vehicle_state: Optional[dict] = None
 latest_control_command: Optional[dict] = None
 control_command_waiters: set = set()  # request-local futures; one native exit poll in flight
@@ -3065,6 +3066,9 @@ async def receive_vehicle_state(state: VehicleState):
     latest_vehicle_state, replacements = _sanitize_json_compatible(raw_state)
     _record_vehicle_state_sanitization(replacements, context="receive_vehicle_state")
     vehicle_state_queue.append(latest_vehicle_state)
+    for waiter in tuple(vehicle_frame_waiters):
+        if not waiter.done():
+            waiter.set_result(None)
     _attach_vehicle_component(
         packet_key=_normalize_packet_key(state.syncPacketKey),
         unity_frame_count=_parse_optional_int(state.unityFrameCount),
@@ -3612,7 +3616,27 @@ async def latest_vehicle_response(
     include_response_history: bool = False,
     native_observation_after_physics_s: Optional[float] = None,
     native_observation_history: bool = False,
+    wait_after_unity_frame: Optional[int] = None,
 ):
+    if wait_after_unity_frame is not None:
+        # A fresh front frame occasionally beats its vehicle POST. Allow one
+        # short rendezvous while still serving control and camera requests.
+        # Preserve the real packet even on timeout; duplicate rejection stays
+        # with the consumer. A duplicate POST must not reset the wait budget.
+        loop = asyncio.get_running_loop()
+        until = loop.time() + .008
+        while latest_vehicle_state and latest_vehicle_state.get("unityFrameCount") == wait_after_unity_frame:
+            remaining = until - loop.time()
+            if remaining <= 0:
+                break
+            waiter = loop.create_future()
+            vehicle_frame_waiters.add(waiter)
+            try:
+                await asyncio.wait_for(waiter, timeout=remaining)
+            except asyncio.TimeoutError:
+                break
+            finally:
+                vehicle_frame_waiters.discard(waiter)
     state = await get_latest_vehicle_state(
         own_history_after_physics_s, include_response_history,
         native_observation_after_physics_s, native_observation_history,

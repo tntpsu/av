@@ -4449,6 +4449,8 @@ class AVStack:
         if self._parallel_vehicle_state_fetch:
             options = self._camera_early_history_options()
             result = self.bridge.get_latest_camera_and_vehicle_parallel(**options)
+            if options and getattr(self, '_exit_route_runtime', None) is not None and not include_vehicle:
+                result = self._refresh_repeated_camera_pair(result, options)
             self._bind_camera_early_history(result[1], options)
             return result
         frame_data = self.bridge.get_latest_camera_frame_with_metadata()
@@ -4458,6 +4460,36 @@ class AVStack:
         front_ready_mono_s = time.monotonic() if frame_data is not None else 0.0
         vehicle_ready_mono_s = time.monotonic() if vehicle_state_dict is not None else 0.0
         return frame_data, vehicle_state_dict, front_ready_mono_s, vehicle_ready_mono_s
+
+    def _refresh_repeated_camera_pair(self, result, options):
+        """Keep a new image when the parallel GET raced a vehicle publication."""
+        frame, early, front_time, _ = result
+        previous = getattr(self, 'last_processed_unity_frame_count', None)
+        last_image = getattr(self, 'last_camera_frame_id', None)
+        if (type(previous) is not int or not isinstance(early, dict)
+                or early.get("unityFrameCount") != previous or not frame
+                or type(frame[2]) is not int or type(last_image) is not int or frame[2] <= last_image):
+            return result
+        from physics_clock_contract import parse_physics_clock
+        def epoch(packet):
+            clock = parse_physics_clock(packet.get("physicsClockJson"), expected_kind="vehicle",
+                                        expected_unity_frame_count=packet["unityFrameCount"]).clock
+            return clock.physics_time_s if clock is not None and clock.pose_clock_supported else None
+        old = epoch(early)
+        if old is None:
+            return result
+        fresh = self.bridge.refresh_repeated_vehicle_frame(previous, **options)
+        ready = time.monotonic()
+        if (not isinstance(fresh, dict) or type(fresh.get("unityFrameCount")) is not int
+                or fresh["unityFrameCount"] <= previous
+                or not isinstance(fresh.get("_camera_own_sensor_history"), list)):
+            return result
+        new = epoch(fresh)
+        if new is None or new <= old or new < options["own_history_after_physics_s"]:
+            return result
+        # Keep the original independent image, clock and availability time.
+        # No change to frame validation, own history, or absolute expiry.
+        return frame, fresh, front_time, ready
 
     def _wait_for_required_camera_packet(self) -> None:
         delay=self.frame_interval

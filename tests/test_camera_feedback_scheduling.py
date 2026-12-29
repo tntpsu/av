@@ -135,3 +135,103 @@ def test_missing_frame_preserves_interframe_writer_and_original_timeout(monkeypa
     )
     orchestrator.AVStack.run(owner)
     assert events == [("sleep", .025), "hold", ("wake" if connected else "sleep", .025), "hold", "stop"]
+
+
+def paired_owner():
+    from tests.test_camera_early_history import owner, own
+    stack = owner()
+    stack._exit_route_runtime = object()
+    stack._parallel_vehicle_state_fetch = True
+    early = dict(own(10.), _camera_own_sensor_history=[])
+    stack.last_processed_unity_frame_count = early["unityFrameCount"]
+    stack.last_camera_frame_id = 60
+    frame = (object(), 10., 61, {"capture_clock_json": "unchanged"})
+    stack.bridge.get_latest_camera_and_vehicle_parallel.return_value = (frame, early, 1., 2.)
+    return stack, frame, early
+
+
+def test_repeated_early_state_can_pair_once_with_a_genuinely_newer_receipt():
+    from tests.test_camera_early_history import own
+    stack, frame, early = paired_owner()
+    later = dict(own(10.04), _camera_own_sensor_history=[own(10.02), own(10.04)])
+    stack.bridge.refresh_repeated_vehicle_frame.return_value = later
+    image, state, front_time, state_time = stack._fetch_legacy_ingest_inputs()
+    assert image is frame and state is later and front_time == 1. and state_time > 2.
+    assert stack._camera_early_history_receipt[0] is later
+    assert stack.last_processed_unity_frame_count == early["unityFrameCount"]
+    stack.bridge.refresh_repeated_vehicle_frame.assert_called_once_with(
+        early["unityFrameCount"], own_history_after_physics_s=10.)
+
+
+@pytest.mark.parametrize("fault", ["timeout", "duplicate", "older", "missing", "clock", "missing_history"])
+def test_failed_refresh_still_hits_the_original_duplicate_guard(fault):
+    from tests.test_camera_early_history import own
+    stack, frame, early = paired_owner()
+    later = dict(own(10.04), _camera_own_sensor_history=[])
+    stack.bridge.refresh_repeated_vehicle_frame.return_value = {
+        "timeout": None, "duplicate": early, "older": own(9.98),
+        "missing": {}, "clock": dict(later, physicsClockJson=early["physicsClockJson"]),
+        "missing_history": own(10.04),
+    }[fault]
+    stack.frame_count = 1
+    result = stack._fetch_legacy_ingest_inputs()
+    assert result == (frame, early, 1., 2.)
+    assert stack._pf_validate_frame(frame[1], result[1]) is None
+    assert stack.bridge.refresh_repeated_vehicle_frame.call_count == 1
+
+
+@pytest.mark.parametrize("reason", ["same_image", "missing", "ordinary", "first", "new_vehicle", "fallback"])
+def test_no_repair_without_new_image_and_exact_duplicate_vehicle(reason):
+    stack, frame, early = paired_owner()
+    if reason == "same_image":
+        stack.last_camera_frame_id = frame[2]
+    if reason == "missing":
+        stack.bridge.get_latest_camera_and_vehicle_parallel.return_value = (None, early, 1., 2.)
+    if reason == "ordinary":
+        stack._exit_route_runtime = None
+    if reason == "first":
+        stack._camera_lane_estimator_instance.sensors.clear()
+    if reason == "new_vehicle":
+        stack.last_processed_unity_frame_count -= 1
+    stack._fetch_legacy_ingest_inputs(include_vehicle=reason == "fallback")
+    stack.bridge.refresh_repeated_vehicle_frame.assert_not_called()
+
+
+def test_vehicle_wait_timeout_duplicate_cancellation_and_next_real_post(monkeypatch):
+    from collections import deque
+    from tests.test_bridge_vehicle_state_sanitization import _base_state
+    monkeypatch.setattr(srv, "vehicle_state_queue", deque(maxlen=600))
+    monkeypatch.setattr(srv, "latest_vehicle_state", dict(_base_state(), unityFrameCount=5))
+    async def run():
+        async def wait():
+            return await srv.latest_vehicle_response(wait_after_unity_frame=5)
+        assert (await wait())["unityFrameCount"] == 5
+        assert not srv.vehicle_frame_waiters
+        task = asyncio.create_task(wait())
+        await asyncio.sleep(0)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert not srv.vehicle_frame_waiters
+        actual = asyncio.create_task(wait())
+        await asyncio.sleep(0)
+        assert len(srv.vehicle_frame_waiters) == 1
+        await srv.receive_vehicle_state(srv.VehicleState(**_base_state(), unityFrameCount=6))
+        assert (await actual)["unityFrameCount"] == 6
+        assert not srv.vehicle_frame_waiters
+    asyncio.run(run())
+
+
+def test_retry_preserves_original_receipts_and_native_cursor():
+    from copy import deepcopy
+    from tests.test_native_observation_capture import client, with_history
+    first, second = raw(), raw(1.04, 52)
+    bridge, calls = client([with_history(first), with_history(second, [second], 1.)])
+    recorded = []
+    bridge.set_native_observation_sink(lambda x: recorded.append(deepcopy(x)))
+    bridge.get_latest_vehicle_state()
+    retry = bridge.refresh_repeated_vehicle_frame(50, own_history_after_physics_s=1., include_response_history=True)
+    assert retry == second and len(recorded) == 2
+    assert calls[1][1]["params"] == dict(own_history_after_physics_s=1., include_response_history=True,
+                                         wait_after_unity_frame=50, native_observation_after_physics_s=1.)
+    assert calls[1][1]["timeout"] == .020

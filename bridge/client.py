@@ -507,7 +507,13 @@ class UnityBridgeClient:
             return self._request_latest_vehicle_state(session,own_history_after_physics_s=own_history_after_physics_s,
                 include_response_history=include_response_history)
 
-    def _request_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None, include_response_history=False):
+    def refresh_repeated_vehicle_frame(self, frame, **history):
+        """One short, serialized retry. Both actual GETs go to the native recorder."""
+        with self._native_observation_lock:
+            return self._request_latest_vehicle_state(self.session, wait_after_unity_frame=frame, **history)
+
+    def _request_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None,
+                                      include_response_history=False, wait_after_unity_frame=None):
         if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
             raise ValueError('Response history requires an explicit own-history cursor')
         # A request belongs to the capture epoch active when it was sent.
@@ -517,6 +523,9 @@ class UnityBridgeClient:
             if own_history_after_physics_s is not None:
                 kwargs['params'] = {'own_history_after_physics_s': float(own_history_after_physics_s)}
                 if include_response_history:kwargs['params']['include_response_history']=True
+            if wait_after_unity_frame is not None:
+                kwargs['timeout'] = .020
+                kwargs.setdefault('params', {})['wait_after_unity_frame'] = wait_after_unity_frame
             if sink is not None:
                 if self._native_observation_cursor_s is None:
                     kwargs.setdefault('params',{})['native_observation_history']=True
