@@ -117,3 +117,15 @@ def test_speed_planner_desired_speed_slew():
     speed, accel, _, _ = planner.step(desired_speed=10.0, current_speed=0.0, timestamp=0.1)
     assert speed <= 0.25  # accel ~2.0, dt=0.1 => v <= 0.2-ish
     assert accel <= cfg.max_accel + 1e-6
+
+
+def test_spatial_planning_uses_the_existing_small_error_jerk_allowance():
+    fixed = SpeedPlanner(SpeedPlannerConfig(max_jerk=.8))
+    assert fixed.minimum_jerk_limit_mps3 == .8
+    adaptive = SpeedPlanner(SpeedPlannerConfig(max_jerk=.8, max_jerk_min=.5,
+                           max_jerk_max=1., jerk_error_min=.3, jerk_error_max=2.))
+    assert adaptive.minimum_jerk_limit_mps3 == .5
+    # An inactive adaptive range uses the same fixed limit as step().
+    inactive = SpeedPlanner(SpeedPlannerConfig(max_jerk=.8, max_jerk_min=.5,
+                           max_jerk_max=1., jerk_error_min=2., jerk_error_max=2.))
+    assert inactive.minimum_jerk_limit_mps3 == .8

@@ -68,6 +68,14 @@ class SpeedPlanner:
         self.last_cap_tracking_mode: str = "inactive"
         self.last_cap_tracking_recovery_frames: int = 0
 
+    @property
+    def minimum_jerk_limit_mps3(self) -> float:
+        """Jerk available even at zero tracking error, for spatial planning."""
+        cfg = self.config
+        if cfg.max_jerk_max > cfg.max_jerk_min and cfg.jerk_error_max > cfg.jerk_error_min:
+            return float(cfg.max_jerk_min)
+        return float(cfg.max_jerk)
+
     def reset(self, current_speed: Optional[float] = None, timestamp: Optional[float] = None) -> None:
         """Reset planner state."""
         self._last_speed = current_speed

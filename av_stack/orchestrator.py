@@ -1874,6 +1874,8 @@ class AVStack:
                             min_speed_mps=float(gov_cfg_section.get('comfort_governor_min_speed', 3.0)),
                             sample_spacing_m=float(cfg.get('sample_spacing', 1.0)),
                             posted_limit_ceiling=self._posted_limit_ceiling,
+                            j_lon_brake_mps3=(self.speed_governor.speed_planner.minimum_jerk_limit_mps3
+                                             if self.speed_governor.speed_planner is not None else 0.0),
                         )
                         # Posted per-segment limits (T-LONG-POSTED-LIMIT-NOT-IN-TARGET): same segment walk as `curves`.
                         posted_limits = posted_limits_from_track_config(cfg)

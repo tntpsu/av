@@ -555,3 +555,84 @@ def test_native_metric_and_imperial_limits_share_the_production_profile(root,seg
     profile=profiler.build_profile([],100.,False,limits=limits)
     assert np.allclose(profile.v_limit,expected)
     assert np.all(profile.speeds_mps<=expected+1e-12)
+
+
+class TestPostedBrakingJerkAllowance:
+    @staticmethod
+    def limits(boundary=2100.0):
+        return [dict(start_m=0.0, end_m=boundary, v_limit_mps=12.0),
+                dict(start_m=boundary, end_m=8000.0, v_limit_mps=6.5)]
+
+    def test_current_speed_drop_has_zero_accel_endpoints_and_existing_budgets(self):
+        # Independent time-domain integration of a triangular braking pulse:
+        # Δv=5.5, J=.5 => ramp=sqrt(11), peak decel=sqrt(2.75)<1.8.
+        before, after, jerk = 12.0, 6.5, .5
+        ramp = math.sqrt((before-after)/jerk)
+        dt = 2*ramp/20000
+        t = (np.arange(20000)+.5)*dt
+        accel = -jerk*np.minimum(t, 2*ramp-t)
+        speed_edges = np.r_[before, before+np.cumsum(accel*dt)]
+        station_edges = np.r_[0., np.cumsum(.5*(speed_edges[:-1]+speed_edges[1:])*dt)]
+        length = station_edges[-1]
+        measured = VelocityProfiler._braking_approach_speed(
+            before, after, 1.8, jerk, length-station_edges[::200])
+        np.testing.assert_allclose(measured, speed_edges[::200], atol=2e-7)
+        assert max(abs(accel)) < 1.8
+        assert length == pytest.approx(.5*(before+after)*2*ramp, abs=1e-7)
+        assert VelocityProfiler._braking_approach_speed(before, after, 1.8, jerk,
+                                                       np.array([length+1, 0.])).tolist() == [before, after]
+
+    def test_large_drop_holds_existing_deceleration_budget(self):
+        # Independent trapezoidal pulse: 24 -> 4, J=.5, A=1.8.
+        before, after, jerk, brake = 24., 4., .5, 1.8
+        ramp = brake/jerk
+        hold = (before-after)/brake-ramp
+        duration = 2*ramp+hold
+        length = .5*(before+after)*duration
+        first_distance = before*ramp-jerk*ramp**3/6
+        hold_speed = before-.5*jerk*ramp*ramp-brake*hold/2
+        hold_distance = first_distance+(before-.5*jerk*ramp*ramp)*hold/2-.5*brake*(hold/2)**2
+        got = VelocityProfiler._braking_approach_speed(before, after, brake, jerk,
+                                                      np.array([length, length-hold_distance, 0.]))
+        np.testing.assert_allclose(got, [before, hold_speed, after], atol=1e-9)
+
+    def test_profile_only_lowers_existing_ceiling_and_preserves_posted_step(self):
+        curves, total, _ = _single_curve_track(straight_before=2150, radius=15, straight_after=5900)
+        base = VelocityProfiler(_default_config(posted_limit_ceiling=True, sample_spacing_m=1.0))
+        smooth = VelocityProfiler(_default_config(posted_limit_ceiling=True, sample_spacing_m=1.0,
+                                                   j_lon_brake_mps3=.5))
+        # A non-grid boundary must not be rounded down the road.
+        limits = self.limits(2100.3)
+        old = base.build_profile(curves, 8000., False, limits)
+        new = smooth.build_profile(curves, 8000., False, limits)
+        assert 2100.3 in new.stations_m
+        for station in old.stations_m:
+            assert smooth.lookup_speed(new, station) <= base.lookup_speed(old, station)+1e-10
+        assert smooth.lookup_limit(new, 2100.3) == 6.5
+        assert smooth.lookup_speed(new, 2100.3) <= 6.5
+        assert smooth.lookup_speed(new, 2030.) == 12.
+        assert smooth.lookup_speed(new, 2050.) < base.lookup_speed(old, 2050.)
+
+    def test_released_posted_limit_can_accelerate_again(self):
+        profiler = VelocityProfiler(_default_config(posted_limit_ceiling=True, j_lon_brake_mps3=.5))
+        limits = [dict(start_m=0., end_m=200., v_limit_mps=12.),
+                  dict(start_m=200., end_m=250., v_limit_mps=6.5),
+                  dict(start_m=250., end_m=500., v_limit_mps=12.)]
+        profile = profiler.build_profile([], 500., False, limits)
+        assert profiler.lookup_speed(profile, 200.) == 6.5
+        assert profiler.lookup_speed(profile, 400.) == 12.
+
+    def test_loop_seam_prepares_for_lower_limit_at_origin(self):
+        profiler = VelocityProfiler(_default_config(posted_limit_ceiling=True, j_lon_brake_mps3=.5))
+        limits = [dict(start_m=0., end_m=100., v_limit_mps=6.5),
+                  dict(start_m=100., end_m=500., v_limit_mps=12.)]
+        profile = profiler.build_profile([], 500., True, limits)
+        assert profiler.lookup_speed(profile, 450.) < 12.
+        assert profiler.lookup_speed(profile, 500.) == 6.5
+        assert profiler.lookup_speed(profile, 350.) == 12.
+
+    def test_disabled_posted_limits_leave_legacy_profile_unchanged(self):
+        a = VelocityProfiler(_default_config(j_lon_brake_mps3=.5)).build_profile([], 8000., False, self.limits())
+        b = VelocityProfiler(_default_config()).build_profile([], 8000., False, self.limits())
+        assert np.array_equal(a.stations_m, b.stations_m)
+        assert np.array_equal(a.speeds_mps, b.speeds_mps)

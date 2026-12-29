@@ -87,6 +87,9 @@ class VelocityProfilerConfig:
     # per-station ceiling in Pass 1 (the backward pass then shapes the approach to a lower posted segment at a_lon_brake).
     # False = legacy: the only ceiling is v_max_mps (the config target) and Unity's CarController clamp supplies compliance.
     posted_limit_ceiling: bool = False
+    # Derived from the active SpeedPlanner's existing jerk limits, not a
+    # second comfort setting. Zero preserves the legacy kinematic profile.
+    j_lon_brake_mps3: float = 0.0
 
 
 @dataclass
@@ -140,6 +143,11 @@ class VelocityProfiler:
         # --- Pass 0: build station + curvature arrays ---
         n = max(2, int(math.ceil(total_length_m / ds)) + 1)
         stations = np.linspace(0.0, total_length_m, n)
+        if cfg.posted_limit_ceiling and limits and cfg.j_lon_brake_mps3 > 0.0:
+            # Keep physical limit boundaries even at non-grid stations.
+            boundaries = [float(c[key]) for c in limits for key in ("start_m", "end_m")
+                          if 0.0 <= float(c[key]) <= total_length_m]
+            stations = np.unique(np.r_[stations, boundaries])
         kappa = self._sample_curvature(stations, curves)
 
         # --- Pass 1: curvature-limited speed ---
@@ -157,6 +165,8 @@ class VelocityProfiler:
         if getattr(cfg, "posted_limit_ceiling", False) and limits:
             v_limit = self._sample_limits(stations, limits, cfg.v_max_mps)
             v = np.minimum(v, v_limit)
+            if cfg.j_lon_brake_mps3 > 0.0:
+                v = self._posted_braking_approaches(v, stations, v_limit, total_length_m, is_loop)
 
         # --- Pass 2: backward pass (braking feasibility) ---
         v = self._backward_pass(v, stations, cfg.a_lon_brake_mps2, is_loop)
@@ -279,6 +289,70 @@ class VelocityProfiler:
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------
+
+    def _posted_braking_approaches(self, speeds, stations, limits, total_length, is_loop):
+        """Lower the existing ceiling on approaches to posted-limit reductions.
+
+        Each approach starts/ends at zero acceleration and uses the existing
+        comfortable deceleration and the planner's guaranteed jerk allowance.
+        Other constraints still take their minimum and the original kinematic
+        passes still run; this is not an independent runtime speed owner.
+        """
+        cfg = self.config
+        if not (math.isfinite(cfg.j_lon_brake_mps3) and cfg.j_lon_brake_mps3 > 0
+                and math.isfinite(cfg.a_lon_brake_mps2) and cfg.a_lon_brake_mps2 > 0):
+            raise ValueError("Posted braking requires finite positive acceleration and jerk limits")
+        result = speeds.copy()
+        drops = [(float(stations[i]), float(limits[i - 1]), float(limits[i]))
+                 for i in range(1, len(stations)) if limits[i] < limits[i - 1]]
+        if is_loop and total_length > 0 and limits[0] < limits[-1]:
+            drops.append((0.0, float(limits[-1]), float(limits[0])))
+        for boundary, before, after in drops:
+            distance = boundary - stations
+            if is_loop and total_length > 0:
+                distance = np.mod(distance, total_length)
+            mask = distance >= 0
+            ceiling = self._braking_approach_speed(before, after, cfg.a_lon_brake_mps2,
+                                                   cfg.j_lon_brake_mps3, distance[mask])
+            result[mask] = np.minimum(result[mask], ceiling)
+        return result
+
+    @staticmethod
+    def _braking_approach_speed(before, after, brake, jerk, distance_remaining):
+        """Invert the analytic three-phase (-jerk, hold, +jerk) braking path."""
+        delta = before - after
+        ramp = min(brake / jerk, math.sqrt(delta / jerk))
+        peak = jerk * ramp
+        hold = max(0.0, delta / peak - ramp)
+        duration = 2 * ramp + hold
+        length = .5 * (before + after) * duration
+        v1 = before - .5 * jerk * ramp ** 2
+        s1 = before * ramp - jerk * ramp ** 3 / 6
+        v2 = v1 - peak * hold
+        s2 = s1 + v1 * hold - .5 * peak * hold ** 2
+
+        def at(time):
+            t1 = np.minimum(time, ramp)
+            t2 = np.clip(time - ramp, 0, hold)
+            t3 = np.clip(time - ramp - hold, 0, ramp)
+            station = (before * t1 - jerk * t1 ** 3 / 6
+                       + v1 * t2 - .5 * peak * t2 ** 2
+                       + v2 * t3 - .5 * peak * t3 ** 2 + jerk * t3 ** 3 / 6)
+            speed = before - .5 * jerk * t1 ** 2 - peak * t2 - peak * t3 + .5 * jerk * t3 ** 2
+            return station, speed
+
+        travelled = np.clip(length - distance_remaining, 0, length)
+        low, high = np.zeros_like(travelled), np.full_like(travelled, duration)
+        # Monotone distance, including a zero-speed endpoint. Forty bisections
+        # keep inversion error below native float station precision.
+        for _ in range(40):
+            mid = .5 * (low + high)
+            below = at(mid)[0] < travelled
+            low = np.where(below, mid, low)
+            high = np.where(below, high, mid)
+        speed = at(.5 * (low + high))[1]
+        return np.where(distance_remaining >= length, before,
+                        np.where(distance_remaining <= 0, after, speed))
 
     @staticmethod
     def _sample_curvature(stations: np.ndarray, curves: list[dict]) -> np.ndarray:

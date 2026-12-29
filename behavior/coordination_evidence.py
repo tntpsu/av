@@ -42,6 +42,8 @@ C23_MODEL_SOURCES = (
 
 
 MODEL_SOURCES = C23_MODEL_SOURCES + (
+    "perception/junction_state.py",
+    "perception/junction_estimator.py",
     "behavior/coordination_evidence.py",
     "control_trace.py",
     "physics_clock_contract.py",

@@ -111,6 +111,8 @@ def test_incomplete_or_reused_evidence_cannot_enable_the_model(packet, fault):
 
 @pytest.mark.parametrize("source", [
     "av_stack/exit_yield.py",
+    "perception/junction_state.py",
+    "perception/junction_estimator.py",
     "unity/AVSimulation/Assets/Scripts/CarController.cs",
     "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs",
 ])
