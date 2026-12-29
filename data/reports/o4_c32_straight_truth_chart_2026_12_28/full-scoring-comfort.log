@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-truth-chart-20261228/repo
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 83 items
+
+tests/test_scoring_regression.py ..............................          [ 36%]
+tests/test_comfort_gate_replay.py ....................................   [ 79%]
+tests/test_golden_witnesses.py .................                         [100%]
+
+======================= 83 passed, 42 warnings in 19.54s =======================

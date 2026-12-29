@@ -1,0 +1,21 @@
+{
+  "original_failed_source": "7662ac8a14782cf7863c3a453fa69c8a8bd1424e",
+  "original_full_mac": {
+    "passed": 9276,
+    "failed": 1,
+    "skipped": 16,
+    "xfailed": 8,
+    "seconds": 365.0
+  },
+  "failed_test": "TestUnitySourcePins.test_the_continuous_branch_is_the_shared_projection",
+  "unchanged_test_sha256": "dbf03e4f41a66d10d87de50e43227b92dcae8b75de3d8e8286346cf3a1ba8a05",
+  "correction": "Restore named bestIdx lookup and explicit original sampled-station return, retaining exact nearest-point index.",
+  "affected_passed": 35,
+  "native_passed": 270,
+  "original_native_packet_fixture_unchanged": true,
+  "current_full_mac": "PENDING",
+  "current_native_build_probe": "PENDING",
+  "current_exact_head_ci": "PENDING",
+  "model_qualification_issued": false,
+  "full_exit_goal_complete": false
+}

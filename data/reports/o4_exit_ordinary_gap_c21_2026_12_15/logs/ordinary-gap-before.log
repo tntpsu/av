@@ -1,0 +1,19 @@
+FFF........                                                              [100%]
+=================================== FAILURES ===================================
+_ test_existing_ordinary_speed_opens_a_safe_gap_without_a_lower_route_cap[12.003-12.0] _
+tests/test_ordinary_gap.py:30: in test_existing_ordinary_speed_opens_a_safe_gap_without_a_lower_route_cap
+    assert r['cap_mps'] is None and r['reason']=='ordinary_motion_opens_gap'
+E   assert (12.0 is None)
+_ test_existing_ordinary_speed_opens_a_safe_gap_without_a_lower_route_cap[12.4-12.0] _
+tests/test_ordinary_gap.py:30: in test_existing_ordinary_speed_opens_a_safe_gap_without_a_lower_route_cap
+    assert r['cap_mps'] is None and r['reason']=='ordinary_motion_opens_gap'
+E   assert (12.0 is None)
+_ test_existing_ordinary_speed_opens_a_safe_gap_without_a_lower_route_cap[11.0-10.0] _
+tests/test_ordinary_gap.py:30: in test_existing_ordinary_speed_opens_a_safe_gap_without_a_lower_route_cap
+    assert r['cap_mps'] is None and r['reason']=='ordinary_motion_opens_gap'
+E   assert (10.0 is None)
+=========================== short test summary info ============================
+FAILED tests/test_ordinary_gap.py::test_existing_ordinary_speed_opens_a_safe_gap_without_a_lower_route_cap[12.003-12.0]
+FAILED tests/test_ordinary_gap.py::test_existing_ordinary_speed_opens_a_safe_gap_without_a_lower_route_cap[12.4-12.0]
+FAILED tests/test_ordinary_gap.py::test_existing_ordinary_speed_opens_a_safe_gap_without_a_lower_route_cap[11.0-10.0]
+3 failed, 8 passed in 1.50s

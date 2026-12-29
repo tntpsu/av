@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-grader-continuation-20261228/repo
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 17 items
+
+tests/test_response_grader_continuation.py ................E             [100%]
+
+==================================== ERRORS ====================================
+_ ERROR at setup of test_cross_checkout_launch_changes_only_the_bound_producer_script_path _
+file /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-grader-continuation-20261228/repo/tests/test_response_grader_continuation.py, line 127
+  def test_cross_checkout_launch_changes_only_the_bound_producer_script_path(acquisition,tmp_path):
+E       fixture 'acquisition' not found
+>       available fixtures: _real_solve_deadline, _solve_deadline_is_not_wall_clock, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, golden_hairpin_15, golden_highway_65, golden_s_loop, golden_sweeping_highway, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, retained, source_pair, subtests, testrun_uid, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, worker_id
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-grader-continuation-20261228/repo/tests/test_response_grader_continuation.py:127
+=========================== short test summary info ============================
+ERROR tests/test_response_grader_continuation.py::test_cross_checkout_launch_changes_only_the_bound_producer_script_path
+========================= 16 passed, 1 error in 3.25s ==========================

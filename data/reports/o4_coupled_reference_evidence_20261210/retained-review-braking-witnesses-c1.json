@@ -1,0 +1,20 @@
+[
+  {
+    "name": "ego_overspeed",
+    "current_braking_result": {
+      "status": "pass",
+      "reason": "existing_idm_braking_limit",
+      "time_s": null
+    },
+    "expected": "fail using unchanged IDM at the separately declared desired/free-flow speed"
+  },
+  {
+    "name": "distinct_follower_desired_speed",
+    "current_braking_result": {
+      "status": "pass",
+      "reason": "existing_idm_braking_limit",
+      "time_s": null
+    },
+    "expected": "fail using unchanged IDM at the separately declared desired/free-flow speed"
+  }
+]

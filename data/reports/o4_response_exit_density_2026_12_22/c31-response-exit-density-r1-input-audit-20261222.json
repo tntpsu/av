@@ -1,0 +1,51 @@
+{
+  "schema": "prospective_exit_density_input_audit_v1",
+  "status": "NECESSARY_STIMULUS_MISSING",
+  "original_world_manifest": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-worlds-20261222-r1/world-assets.json",
+    "sha256": "fe5cb53e75eed3e6b62973833414f3d8de2ac015cd1d4481711eafe7713f0f2f"
+  },
+  "worlds": {
+    "open": {
+      "definitely_nearby_actor_count": 8,
+      "nearby_lanes": [
+        0,
+        2
+      ],
+      "all_lane_neighbours_present": false,
+      "legacy_untranslated_cutoff_m": 700.0,
+      "world_start_m": 1000.0,
+      "required_translated_preparation_end_m": 1400.0,
+      "registered_moving_density_proven": false,
+      "actual_driving_credit": false
+    },
+    "hold": {
+      "definitely_nearby_actor_count": 8,
+      "nearby_lanes": [
+        0,
+        2
+      ],
+      "all_lane_neighbours_present": false,
+      "legacy_untranslated_cutoff_m": 700.0,
+      "world_start_m": 1000.0,
+      "required_translated_preparation_end_m": 1400.0,
+      "registered_moving_density_proven": false,
+      "actual_driving_credit": false
+    },
+    "close": {
+      "definitely_nearby_actor_count": 8,
+      "nearby_lanes": [
+        0,
+        2
+      ],
+      "all_lane_neighbours_present": false,
+      "legacy_untranslated_cutoff_m": 700.0,
+      "world_start_m": 1000.0,
+      "required_translated_preparation_end_m": 1400.0,
+      "registered_moving_density_proven": false,
+      "actual_driving_credit": false
+    }
+  },
+  "original_native_parse_pass_retained": true,
+  "model_or_driving_qualification_issued": false
+}

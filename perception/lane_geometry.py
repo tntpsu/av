@@ -45,7 +45,7 @@ class MapContext:
     assistance: tuple[str, ...]
 
 
-def body_rotation(gravity_up_body, heading_right_rad):
+def _body_axes(gravity_up_body):
     gravity = np.asarray(gravity_up_body, dtype=float)
     if gravity.shape != (3,) or not np.isfinite(gravity).all() or abs(np.linalg.norm(gravity) - 1) > .01:
         raise ValueError('Gravity direction must be a finite unit vector')
@@ -55,32 +55,80 @@ def body_rotation(gravity_up_body, heading_right_rad):
         raise ValueError('Camera too steep for a lane-state estimate')
     horizontal /= np.linalg.norm(horizontal)
     right = np.cross(gravity, horizontal)
+    return gravity, horizontal, right
+
+
+def _rotation_from_axes(gravity, horizontal, right, heading_right_rad, up_outer=None):
     yaw_right = np.array([np.cos(heading_right_rad), 0., -np.sin(heading_right_rad)])
     yaw_forward = np.array([np.sin(heading_right_rad), 0., np.cos(heading_right_rad)])
-    return np.outer(yaw_right, right) + np.outer([0., 1., 0.], gravity) + np.outer(yaw_forward, horizontal)
+    return (np.outer(yaw_right, right) +
+            (np.outer([0., 1., 0.], gravity) if up_outer is None else up_outer) +
+            np.outer(yaw_forward, horizontal))
 
 
-def project(points, calibration, gravity_up_body, offset_right_m, heading_right_rad, *, with_pose_jacobian=False):
-    rotation = body_rotation(gravity_up_body, heading_right_rad)
-    origin = np.array([offset_right_m, calibration.ride_height_m, 0.]) + rotation @ np.array([0., calibration.mount_height_m, 0.])
+def body_rotation(gravity_up_body, heading_right_rad):
+    return _rotation_from_axes(*_body_axes(gravity_up_body), heading_right_rad)
+
+
+class _ProjectionConstants:
+    """Per-fit camera/gravity terms; pose-dependent arithmetic stays unchanged."""
+    def __init__(self, calibration, gravity_up_body, *, with_jacobian):
+        self.calibration = calibration
+        self._pose = None
+        self.gravity, self.horizontal, self.right = _body_axes(gravity_up_body)
+        self.gravity = self.gravity.copy()
+        self.up_outer = np.outer([0., 1., 0.], self.gravity)
+        self.mount = np.array([0., calibration.mount_height_m, 0.])
+        self.xden = 2 * np.tan(np.deg2rad(calibration.horizontal_fov_deg / 2))
+        self.yden = 2 * np.tan(np.deg2rad(calibration.vertical_fov_deg / 2))
+        if with_jacobian:
+            # Retain the derivative's original operation order separately from
+            # body_rotation's dot-product construction, including signed zero.
+            self.jhorizontal = np.array([0., 0., 1.]) - self.gravity[2] * self.gravity
+            self.jhorizontal /= np.linalg.norm(self.jhorizontal)
+            self.jright = np.cross(self.gravity, self.jhorizontal)
+            self.fx = calibration.width / self.xden
+            self.fy = calibration.height / self.yden
+        for value in vars(self).values():
+            if isinstance(value, np.ndarray):
+                value.setflags(write=False)
+
+    def transform(self, offset, heading, with_jacobian):
+        # Both observed boundaries use this exact pose. Hex keys distinguish
+        # signed zero and the cache remains local to one image fit.
+        key = (float(offset).hex(), float(heading).hex(), with_jacobian)
+        if self._pose is not None and self._pose[0] == key:
+            return self._pose[1]
+        rotation = _rotation_from_axes(self.gravity, self.horizontal, self.right, heading, self.up_outer)
+        origin = np.array([offset, self.calibration.ride_height_m, 0.]) + rotation @ self.mount
+        derivative = None
+        if with_jacobian:
+            angle = float(heading)
+            derivative = (np.outer([-np.sin(angle), 0., -np.cos(angle)], self.jright) +
+                          np.outer([np.cos(angle), 0., -np.sin(angle)], self.jhorizontal))
+        for value in (rotation, origin, derivative):
+            if value is not None:
+                value.setflags(write=False)
+        result = (rotation, origin, derivative)
+        self._pose = (key, result)
+        return result
+
+
+def project(points, calibration, gravity_up_body, offset_right_m, heading_right_rad, *, with_pose_jacobian=False, _prepared=None):
+    prepared = _prepared or _ProjectionConstants(calibration, gravity_up_body, with_jacobian=with_pose_jacobian)
+    rotation, origin, derivative = prepared.transform(offset_right_m, heading_right_rad, with_pose_jacobian)
     camera = (np.asarray(points) - origin) @ rotation
     with np.errstate(divide='ignore', invalid='ignore'):
-        x = calibration.width / 2 + camera[:, 0] / camera[:, 2] * calibration.width / (2 * np.tan(np.deg2rad(calibration.horizontal_fov_deg / 2)))
-        y = calibration.height / 2 - camera[:, 1] / camera[:, 2] * calibration.height / (2 * np.tan(np.deg2rad(calibration.vertical_fov_deg / 2)))
+        x = calibration.width / 2 + camera[:, 0] / camera[:, 2] * calibration.width / prepared.xden
+        y = calibration.height / 2 - camera[:, 1] / camera[:, 2] * calibration.height / prepared.yden
     uv = np.column_stack([x, y])
     uv[camera[:, 2] <= .5] = np.nan
     if with_pose_jacobian:
-        gravity=np.asarray(gravity_up_body,dtype=float)
-        horizontal=np.array([0.,0.,1.])-gravity[2]*gravity;horizontal/=np.linalg.norm(horizontal)
-        right=np.cross(gravity,horizontal)
-        angle=float(heading_right_rad)
-        derivative=(np.outer([-np.sin(angle),0.,-np.cos(angle)],right)+
-                    np.outer([np.cos(angle),0.,-np.sin(angle)],horizontal))
         dc=np.empty((len(camera),3,2))
         dc[:,:,0]=-rotation[0,:]
-        dc[:,:,1]=(np.asarray(points)-origin)@derivative-(derivative@np.array([0.,calibration.mount_height_m,0.]))@rotation
-        fx=calibration.width/(2*np.tan(np.deg2rad(calibration.horizontal_fov_deg/2)))
-        fy=calibration.height/(2*np.tan(np.deg2rad(calibration.vertical_fov_deg/2)))
+        dc[:,:,1]=(np.asarray(points)-origin)@derivative-(derivative@prepared.mount)@rotation
+        fx=prepared.fx
+        fy=prepared.fy
         z=camera[:,2,None];dz=dc[:,2,:]
         with np.errstate(divide='ignore',invalid='ignore'):
             jac=np.stack([fx*(dc[:,0,:]*z-camera[:,0,None]*dz)/(z*z),
@@ -146,7 +194,7 @@ def fit_lane(evidence, calibration, context, gravity_up_body, *, allow_single_bo
                 cached=prediction_cache.get(shared)
                 if cached is not None:
                     residuals.append(cached[1]);jacobians.append(cached[2]);continue
-            uv,jac=project(points,calibration,gravity_up_body,*state,with_pose_jacobian=True)
+            uv,jac=project(points,calibration,gravity_up_body,*state,with_pose_jacobian=True,_prepared=projection)
             good=np.isfinite(uv).all(axis=1)
             if clip_to_image:
                 visible=good&(uv[:,0]>=0)&(uv[:,0]<=calibration.width)&(uv[:,1]>=0)&(uv[:,1]<=calibration.height)
@@ -183,7 +231,7 @@ def fit_lane(evidence, calibration, context, gravity_up_body, *, allow_single_bo
                 if cached is not None:
                     result.extend(cached[1])
                     continue
-            uv = project(points, calibration, gravity_up_body, *state)
+            uv = project(points, calibration, gravity_up_body, *state, _prepared=projection)
             good = np.isfinite(uv).all(axis=1)
             if clip_to_image:
                 visible = good & (uv[:, 0] >= 0) & (uv[:, 0] <= calibration.width) & (uv[:, 1] >= 0) & (uv[:, 1] <= calibration.height)
@@ -212,6 +260,7 @@ def fit_lane(evidence, calibration, context, gravity_up_body, *, allow_single_bo
     initial = float(np.clip(initial, low + 1e-9, high - 1e-9))
     heading = float(np.clip(initial_heading_right_rad, -.35 + 1e-9, .35 - 1e-9))
     initial_pose = np.array([initial, heading])
+    projection = _ProjectionConstants(calibration, gravity_up_body, with_jacobian=analytic_pose_jacobian)
     if centered_pose:
         # TRF derives its initial trust radius from ||x0||. A physically centered
         # lane can have a nonzero 1e-12 rounding residue: that tiny radius spends

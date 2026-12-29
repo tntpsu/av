@@ -1,0 +1,19 @@
+from pathlib import Path
+import sys,json,pickle,hashlib,math,time,statistics
+import numpy as np
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'))
+from behavior.coordinated_options import evaluate
+from behavior.coordinated_assessment import ErrorEnvelope
+original=np.clip
+
+scalar_clip=np._core.umath.clip
+
+def main():
+ r=json.load(open(D/'artifacts/admission-traffic-exit-c6/awake_enabled/receipt.json'))['recordings'][0];d=json.load(open(D/'enabled-diagnosis.json'));ref=d['commit']['reference'];p=Path(r['path']).parent/ref['input_relative_path'];blob=p.read_bytes();assert hashlib.sha256(blob).hexdigest()==ref['input_sha256'];j=pickle.loads(blob);q=json.load(open(D/'artifacts/holdout-traffic-exit-c6/independent-qualification/qualification.json'));kw=dict(envelope=ErrorEnvelope(**q['policy']),**j['assessment_context'])
+ old=[];new=[]
+ for _ in range(7):
+  np.clip=original;t=time.perf_counter();a=evaluate(j,**kw,skip_blocked_recovery=True);old.append(1000*(time.perf_counter()-t));np.clip=scalar_clip;t=time.perf_counter();b=evaluate(j,**kw,skip_blocked_recovery=True);new.append(1000*(time.perf_counter()-t));assert a==b
+ np.clip=original
+ out=dict(scope='Offline exact NumPy ufunc prototype only; do not install global patch',status='PASS',full_saved_input_equal=True,old_ms=old,new_ms=new,old_median_ms=statistics.median(old),new_median_ms=statistics.median(new))
+ (D/'ufunc-clip-prototype.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))
+if __name__=='__main__':main()

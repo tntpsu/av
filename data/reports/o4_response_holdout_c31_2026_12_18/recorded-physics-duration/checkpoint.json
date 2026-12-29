@@ -1,0 +1,28 @@
+{
+  "status": "RECORDED_PHYSICS_DURATION_AFFECTED_PASS",
+  "prior_source": "8ce2c91e77edb53287c9b22599a71fa0f4098b97",
+  "original_grade": "NOT_MET",
+  "original_physics_span_s": 349.7598760770975,
+  "target_duration_s": 350.0,
+  "unchanged_maximum_source_gap_s": 0.2,
+  "original_raw": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-canonical-report-design-20261219/c31j20261219_awake_behind_recovery/recordings/recording_20261219_150003.h5",
+    "sha256": "d9d4cb8ebccdd1afc4371823bec776e02cc638c6c20bdec66c7fe4ba32e72ab5",
+    "bytes": 1100656704
+  },
+  "other_seven_unrun": true,
+  "diagnostic_only": {
+    "native_camera_availability_pct": 99.72948602344455,
+    "predicted_future_points": 47214,
+    "envelope_violations": 0,
+    "source": "PASS",
+    "physical": "PASS",
+    "mechanism": "PASS"
+  },
+  "affected_passed": 90,
+  "full_mac": "PENDING",
+  "exact_head_ci": "PENDING",
+  "native_reuse": 270,
+  "model_qualification_issued": false,
+  "full_exit_goal_complete": false
+}

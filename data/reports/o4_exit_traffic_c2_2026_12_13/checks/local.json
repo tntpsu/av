@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "requested_commit": "f7476a5a6ba2d464480212108d86f842eb31113b",
+  "native_editmode": {
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c2-20261213/native-tests.xml"
+  },
+  "related_python_passed": 77,
+  "full_python": {
+    "passed": 7546,
+    "skipped": 20,
+    "xfail": 8,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c2-20261213/full-python.log"
+  },
+  "isolated_timing": {
+    "passed": 4,
+    "existing_xpass": 1,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c2-20261213/isolated-timing.log"
+  },
+  "scoring_comfort_passed": 66,
+  "storage_guards_passed": 5,
+  "native_tree": "19543f5e0c117578554727f006907887b2fcc999",
+  "private_player_stamp": "19543f5e0c117578554727f006907887b2fcc999",
+  "independent_copy_receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c2-20261213/artifacts/private-player-copy-receipt.json"
+}

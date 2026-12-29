@@ -1,0 +1,121 @@
+{
+  "schema_version": "exit_yield_development_v1",
+  "preparation_end_station_m": 700,
+  "levels": {
+    "moderate": {
+      "actor_count": 12,
+      "nearby_radius_m": 75,
+      "minimum_nearby_cars": 4,
+      "minimum_nearby_fraction": 0.5,
+      "minimum_moving_preparation_s": 10,
+      "minimum_responding_actors": 6,
+      "minimum_response_duration_s": 0.5,
+      "speed_response_mps": 0.25,
+      "minimum_response_decel_mps2": 0.05,
+      "desired_flow_speed_mps": 12.0,
+      "platoon_head_desired_speed_mps": 9.0
+    },
+    "heavy": {
+      "actor_count": 24,
+      "nearby_radius_m": 75,
+      "minimum_nearby_cars": 10,
+      "minimum_nearby_fraction": 0.5,
+      "minimum_moving_preparation_s": 10,
+      "minimum_responding_actors": 12,
+      "minimum_response_duration_s": 0.5,
+      "speed_response_mps": 0.25,
+      "minimum_response_decel_mps2": 0.05,
+      "desired_flow_speed_mps": 9.0,
+      "platoon_head_desired_speed_mps": 7.5
+    },
+    "risk": {
+      "actor_count": 2,
+      "nearby_radius_m": 75,
+      "minimum_nearby_cars": 0,
+      "minimum_nearby_fraction": 0,
+      "minimum_moving_preparation_s": 10,
+      "minimum_responding_actors": 0,
+      "minimum_response_duration_s": 0.5,
+      "speed_response_mps": 0.25,
+      "minimum_response_decel_mps2": 0.05,
+      "require_idm": false
+    }
+  },
+  "cases": [
+    {
+      "id": "yield_behind",
+      "track": "tracks/exits/o4_yield_behind_exit.yml",
+      "expected": "exit",
+      "physical_case": "traffic_exit",
+      "duration_s": 120,
+      "requested": true,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 400.0,
+      "require_ego_response": true
+    },
+    {
+      "id": "yield_disabled",
+      "track": "tracks/exits/o4_yield_behind_exit.yml",
+      "expected": "mainline",
+      "physical_case": "blocked_exit",
+      "duration_s": 120,
+      "requested": true,
+      "yield_behind": false,
+      "level": "heavy",
+      "request_station_m": 400.0,
+      "require_ego_response": false
+    },
+    {
+      "id": "no_gap",
+      "track": "tracks/exits/o4_heavy_blocked_exit.yml",
+      "expected": "mainline",
+      "physical_case": "blocked_exit",
+      "duration_s": 120,
+      "requested": true,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 400.0,
+      "require_ego_response": false
+    },
+    {
+      "id": "rear_risk",
+      "track": "tracks/exits/o4_follower_abort.yml",
+      "expected": "mainline",
+      "physical_case": "follower_abort",
+      "duration_s": 90,
+      "requested": true,
+      "yield_behind": true,
+      "level": "risk",
+      "request_station_m": 0.0,
+      "require_ego_response": false
+    },
+    {
+      "id": "available_gap",
+      "track": "tracks/exits/o4_heavy_exit.yml",
+      "expected": "exit",
+      "physical_case": "traffic_exit",
+      "duration_s": 90,
+      "requested": true,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 0.0,
+      "require_ego_response": true
+    },
+    {
+      "id": "no_request",
+      "track": "tracks/exits/o4_yield_behind_exit.yml",
+      "expected": "mainline",
+      "physical_case": "stay_mainline",
+      "duration_s": 120,
+      "requested": false,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 400.0,
+      "require_ego_response": false
+    }
+  ],
+  "assistance": "Native fixed-lane actors, gt_lane_table, simulator own sensors and GNSS station; no new sensors. Forecast guidance uses only current traffic, not future YAML profiles.",
+  "development_candidates": 3,
+  "construction_scope": "Positive45m target-lane intervals with adjacent blocker; identical feature-disabled world. No arbitrary dense-traffic guarantee."
+}

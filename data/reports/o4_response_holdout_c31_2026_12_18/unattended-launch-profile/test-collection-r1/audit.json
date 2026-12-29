@@ -1,0 +1,18 @@
+{
+  "status": "FAILED_BEFORE_TEST_EXECUTION",
+  "errors": 3,
+  "cause": "New parametrized test names included worker-specific PID; explicit stable IDs correct collection without changing the tested behavior.",
+  "originals": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-mac-checks-20261221-r1/full_python.log",
+      "sha256": "8158279c5c883de772c6309786694bf619b8f49ac55397d37fd5214e3352738c",
+      "published": "full_python.log.gz"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-launch-profile-mac-checks-20261221-r1/full_python-process.json",
+      "sha256": "16968458b60a915b0f5a68d13681d93d1ebe961de3004997d39f7a8264e5909e",
+      "published": "full_python-process.json.gz"
+    }
+  ],
+  "drives_started": false
+}

@@ -1,0 +1,95 @@
+"""No-signal nominal model stimulus check; no camera, native drive or qualification."""
+from pathlib import Path
+from types import SimpleNamespace
+from dataclasses import replace
+import json,hashlib,math,os,sys
+import numpy as np
+import yaml
+W=Path('/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project')
+ROOT=W/'c31-response-exit-density-20261222/repo';sys.path.insert(0,str(ROOT))
+from av_stack.config import load_config
+from behavior.coordinated_prediction import actor_step,predicted_forward_radar
+from behavior.exit_yield import YieldActor
+from behavior.lane_change import LaneChangeConfig
+from control.radar_sensor import ForwardRadarSensor
+from control.longitudinal_plant import PointMassPlant
+from tests.acc_closedloop_harness import build_acc_controller,build_longitudinal_controller
+from tools.response_overnight import nightly_lock
+from tools.response_native_capture import exclusive_host,fits_window,now
+from tools.response_design_inputs import sha,write
+
+MANIFEST=W/'c31-response-exit-worlds-20261222-r2/world-assets.json'
+OUT=W/'c31-response-exit-density-model-20261223-r1'
+
+def main():
+    if not fits_window(now(),180.):raise ValueError('Protected jobs retained')
+    exclusive_host()
+    with nightly_lock() as locked:
+        if not locked:raise ValueError('Existing simulator owner retained')
+        manifest=json.loads(MANIFEST.read_bytes());row=manifest['worlds']['hold'];world=yaml.safe_load(Path(row['assets']['track']).read_bytes())
+        frozen=json.loads((W/'c31-response-exit-inputs-20261222/repo/data/reports/o4_response_exit_inputs_2026_12_22/preparation.json').read_bytes())['unchanged_model_source_sha256']
+        if any(sha(ROOT/p)!=h for p,h in frozen.items()):raise ValueError('Frozen model source changed')
+        OUT.mkdir(exist_ok=False);cfg=load_config();lc=cfg['control']['longitudinal'];acc=build_acc_controller(cfg);lon=build_longitudinal_controller(cfg)
+        lon.seed_speed_filter_on_first_frame=True
+        radar=ForwardRadarSensor(gap_alpha=cfg['acc']['gap_alpha'],rate_alpha=cfg['acc']['rate_alpha'],range_offset_m=cfg['acc']['radar_range_offset_m'])
+        plant=PointMassPlant();lane_cfg=LaneChangeConfig.from_config(cfg);obs=SimpleNamespace(lane_count=3,lane_width_m=3.6)
+        actors=tuple(YieldActor('traffic/'+str(i),a['lane'],a['start_distance_m'],9.,9.,True) for i,a in enumerate(world['traffic_actors']))
+        s=world['start_distance'];v=0.;dt=.02;throttle=brake=0.;rows=[];estops=0
+        for k in range(6001):
+            project=lambda x:float(math.ceil(x-.5))
+            sensed=tuple(replace(a,station_m=project(a.station_m)) for a in actors);own=project(s);kinds=[]
+            for a in sensed:
+                ahead=[b for b in sensed if b.lane==a.lane and b.station_m>a.station_m]
+                lead=min(ahead,key=lambda a:a.station_m,default=None);gap=lead.station_m-a.station_m if lead else math.inf
+                ego=a.lane==1 and 0<own-a.station_m<gap
+                kinds.append(2 if ego else 1 if lead else 0)
+            if k%2==0:
+                reading=radar.read_frame(predicted_forward_radar(sensed,own,v,0.,0.,3,3.6,1))
+                ao=acc.compute_target_speed(v,13.,reading,.04 if cfg['acc'].get('use_measured_dt') else 1/30)
+                state=ao.state.value;idm=ao.idm_accel_mps2
+                active=state not in ('','FREE_FLOW','DETECTION_LOSS','CUTOUT') or ao.request_estop
+                target=min(13.,max(0.,ao.target_speed)) if active else 13.
+                routed=bool(lc.get('acc_idm_accel_routing_enabled') and not lc.get('acc_idm_accel_routing_shadow_mode',True)
+                    and ao.acc_active and (idm<0 or lc.get('acc_idm_accel_routing_positive')))
+                throttle,brake=lon.compute_control(current_speed=v,reference_velocity=target,reference_accel=idm if routed else None,
+                    reference_accel_is_idm=routed,dt=.04,current_curvature=0.,grade_rad=0.,acc_state_code=state,idm_accel_mps2=idm,
+                    emergency_relax_enabled=bool(lc.get('acc_idm_accel_routing_emergency_relax_in_estate',False)),
+                    emergency_decel_floor=lc.get('acc_idm_accel_routing_emergency_decel_floor',-3.),emergency_jerk_max=lc.get('acc_idm_accel_routing_emergency_jerk_max',4.),
+                    acc_idm_accel_floor_mode=lc.get('acc_idm_accel_floor_mode','off'),acc_idm_accel_floor_states=tuple(lc.get('acc_idm_accel_floor_states',()) or ()),
+                    acc_idm_accel_floor_min_negative=lc.get('acc_idm_accel_floor_min_negative',0.))
+                if ao.request_estop:throttle,brake=0.,1.;estops+=1
+            stepped,demands=actor_step(sensed,own,v,0.,obs,lane_cfg,dt)
+            rows.append((k*dt,s,v,[a.station_m for a in actors],[a.speed_mps for a in actors],kinds,demands))
+            advanced=tuple(replace(a,station_m=a.station_m+b.speed_mps*dt,speed_mps=b.speed_mps) for a,b in zip(actors,stepped))
+            v=plant.step(v,throttle,brake,0.,dt);s+=v*dt;actors=advanced
+        times=np.array([r[0] for r in rows]);station=np.array([r[1] for r in rows]);speed=np.array([r[2] for r in rows])
+        position=np.array([r[3] for r in rows]);velocity=np.array([r[4] for r in rows]);kind=np.array([r[5] for r in rows]);demand=np.array([r[6] for r in rows])
+        context=row['readiness']['traffic_preparation'];settings=context['unchanged_heavy_density_thresholds'];cutoff=context['preparation_end_station_m']
+        mask=(station<cutoff)&(speed>2);weights=np.r_[np.diff(times),0.]*mask;duration=weights.sum()
+        near=np.abs(position-station[:,None])+context['station_projection_bound_m']<=settings['nearby_radius_m']
+        enough=near.sum(axis=1)>=settings['minimum_nearby_cars'];lanes=np.array([a['lane'] for a in world['traffic_actors']])
+        all_lanes=np.all(np.array([near[:,lanes==lane].any(axis=1) for lane in range(3)]),axis=0)
+        response=np.sum(weights[:,None]*((kind==1)&(9.-velocity>=settings['speed_response_mps'])&(demand<-settings['minimum_response_decel_mps2'])),axis=0)
+        responding=int(np.count_nonzero(response>=settings['minimum_response_duration_s']))
+        pair=min(float(np.min(np.diff(np.sort(position[mask][:,lanes==lane],axis=1),axis=1)-4.5-2.)) for lane in range(3))
+        ego_led=(kind==2)&mask[:,None];min_accel=float(np.min(demand[ego_led])) if ego_led.any() else None
+        metrics=dict(moving_preparation_s=float(duration),nearby_frame_fraction=float(enough[mask].mean()),nearby_time_fraction=float(np.dot(weights,enough)/duration),
+            all_lane_frame_fraction=float(all_lanes[mask].mean()),all_lane_time_fraction=float(np.dot(weights,all_lanes)/duration),responding_actors=responding,
+            minimum_pair_gap_under_existing_station_bound_m=pair,minimum_ego_led_accel_mps2=min_accel,estop_control_frames=estops,
+            own_preparation_speed_range_mps=[float(speed[mask].min()),float(speed[mask].max())])
+        failures=[]
+        if duration<settings['minimum_moving_preparation_s']:failures.append('moving_duration')
+        if min(metrics['nearby_frame_fraction'],metrics['nearby_time_fraction'],metrics['all_lane_frame_fraction'])<settings['minimum_nearby_fraction']:failures.append('nearby_density_or_all_lanes')
+        if responding<settings['minimum_responding_actors']:failures.append('actor_interaction')
+        if pair<=0 or estops or min_accel is not None and min_accel<-3.-1e-3:failures.append('body_or_imposed_braking')
+        np.savez_compressed(OUT/'modeled-trajectories.npz',times=times,station=station,speed=speed,actor_station=position,actor_speed=velocity,leader_kind=kind,actor_acceleration=demand)
+        result=dict(schema='prospective_exit_density_model_probe_v1',status='NOMINAL_STIMULUS_PRESENT' if not failures else 'NOMINAL_STIMULUS_NOT_MET',
+            failures=failures,world_manifest=dict(path=str(MANIFEST),sha256=sha(MANIFEST)),track=dict(path=row['assets']['track'],sha256=sha(row['assets']['track'])),
+            helper=dict(path=str(Path(__file__).resolve()),sha256=sha(__file__)),frozen_model_sources=frozen,metrics=metrics,
+            assumptions='No signal, no lane change, fixed20ms model step/40ms control update; fresh production ACC/PID/radar and point-mass/IDM models; sampled1m traffic station; actors initially9mps,ego0.',
+            actual_driving=False,actual_native_or_camera_feasibility=False,actual_moving_density_proven=False,same_blocker_passage_proven=False,
+            genuine_follower_hazard_proven=False,qualification_issued=False,traffic_exit_goal_complete=False)
+        if any(sha(ROOT/p)!=h for p,h in frozen.items()):raise ValueError('Model changed during nominal check')
+        write(OUT/'model-probe.json',result);print(json.dumps(dict(status=result['status'],failures=failures,metrics=metrics)),flush=True)
+
+if __name__=='__main__':main()

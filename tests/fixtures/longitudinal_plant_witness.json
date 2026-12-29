@@ -1,0 +1,839 @@
+{
+  "original_class_sha256": "1fa81b8c9745fe436376d59c0250762873bf109a89c800003c8466d1641ab14c",
+  "cases": [
+    {
+      "name": "awake",
+      "kwargs": {},
+      "initial_speed": 8.0,
+      "rows": [
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.0606,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.121200000000002,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.181800000000003,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.242400000000004,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.303000000000004,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.363600000000005,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.424200000000006,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.484800000000007,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.545400000000008,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.606000000000009,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.556000000000008,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.506000000000007,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.456000000000007,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.406000000000006,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.356000000000005,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.306000000000004,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.256000000000004,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.206000000000003,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.156000000000002,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.106000000000002,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.103500000000002,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.101000000000003,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.098500000000003,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.096000000000004,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.093500000000004,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.091000000000005,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.088500000000005,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.086000000000006,
+          "effective": 0.0,
+          "clamped": false
+        }
+      ]
+    },
+    {
+      "name": "asleep",
+      "kwargs": {},
+      "initial_speed": 8.0,
+      "rows": [
+        {
+          "dt": 0.034,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.08484,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.126047999999999,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.210887999999999,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.252095999999998,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.336935999999998,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.378143999999997,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.462983999999997,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.504191999999996,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.0,
+          "speed": 8.589031999999996,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.630239999999995,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.560239999999995,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.526239999999994,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.456239999999994,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.422239999999993,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.352239999999993,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.318239999999992,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.248239999999992,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.214239999999991,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.0,
+          "speed": 8.144239999999991,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.11023999999999,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.10673999999999,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.10503999999999,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.10153999999999,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.09983999999999,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.096339999999989,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.09463999999999,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.091139999999989,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.034,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.089439999999989,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.07,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.0,
+          "speed": 8.085939999999988,
+          "effective": 0.0,
+          "clamped": false
+        }
+      ]
+    },
+    {
+      "name": "hold_and_clamp",
+      "kwargs": {
+        "unity_brake_hold": true,
+        "speed_clamp_mps": 12.0
+      },
+      "initial_speed": 0.0,
+      "rows": [
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": -0.009809346013079877,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": -0.019618692026159755,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": 0.031171961960760365,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": 0.08196261594768048,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": 0.1327532699346006,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": 0.18354392392152072,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": 0.23433457790844084,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": 0.285125231895361,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": 0.3359158858822811,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.12,
+          "brake": 0.0,
+          "grade": 0.02,
+          "speed": 0.3867065398692012,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.43749719385612135,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.48828784784304147,
+          "effective": 0.12,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.4284785018299616,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.36866915581688176,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.3088598098038019,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.24905046379072202,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.2,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        },
+        {
+          "dt": 0.05,
+          "throttle": 0.0,
+          "brake": 0.01,
+          "grade": 0.02,
+          "speed": 0.0,
+          "effective": 0.0,
+          "clamped": false
+        }
+      ]
+    }
+  ]
+}

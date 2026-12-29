@@ -1,0 +1,130 @@
+{
+  "schema": "driver_response_prediction_assessment_v1",
+  "status": "PASS",
+  "case": {
+    "schema": "driver_response_validation_case_v1",
+    "partition": "development",
+    "id": "c30_native_body_reachable",
+    "truth_branch": "open",
+    "signal_origin": "accepted_command",
+    "track_sha256": "5b78264e1bc5c6acf9ef9d3ea6960ce43c6a75f48c78c2323628c40d293dab9c",
+    "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+    "duration_s": 210,
+    "departure_experiment_sha256": "60897c2ed891b6e97b3ee7fbbb30ea7e2818bb5234118d8a094e8adb1a39b274",
+    "return_experiment_sha256": "3506816715df94a59797de5eca77c84284ae3783abdc3899de93c71dbce8085d",
+    "source_selection": "current_source_selected_departure_return_or_continuation",
+    "return_source_policy": "independently_verified_external_purpose_v1",
+    "return_motion_expectation": "return"
+  },
+  "prospective_case_sha256": "d0e8a8ec99107d7006716b78e6666748e56b7e689c38568d86fe5457b8017d9d",
+  "recording_sha256": "9b2ca9d96035dd53527332290f76aa69da79d77e11ccde710640f3369c26a5c6",
+  "policy": {
+    "horizon_s": 12,
+    "own_station_m": 0.1,
+    "own_station_rate_mps": 0.4,
+    "own_station_accel_mps2": 0,
+    "own_speed_mps": 1.2,
+    "own_speed_rate_mps2": 0,
+    "actor_station_m": 1,
+    "actor_station_rate_mps": 0.05,
+    "actor_station_accel_mps2": 0,
+    "actor_speed_mps": 0.15,
+    "actor_speed_rate_mps2": 0.01
+  },
+  "physical_return_report": {
+    "status": "PASS",
+    "accepted": [
+      {
+        "request_id": "c30_native_body_reachable:9361",
+        "decision_frame": 3506,
+        "revert_frame": 3506,
+        "finish_frame": 3550,
+        "settled_frame": 3597,
+        "source_time_s": 156.93994439484126,
+        "first_physics_time_s": 157.0399443594104,
+        "return_complete_time_s": 158.75994375,
+        "settled_time_s": 160.77994303429705,
+        "completion_s": 1.8199993551587283,
+        "hold_s": 2.0,
+        "native_resolution_resolved_inward_change_m": 0.4150698954181279,
+        "native_indication_cancellation": {
+          "time_s": 157.0399443594104,
+          "session": "9ce953dc34d8403c9ef186739d04555a",
+          "command_seq": 4375
+        },
+        "return_path": {
+          "two_phase": true,
+          "arrest": {
+            "u0": 2381.91564634612,
+            "length_m": 4.50178861618042,
+            "y0": 0.1197653266377373,
+            "y1": 0.21716065127890594,
+            "from_lane": 2,
+            "to_lane": 1,
+            "design_speed_mps": 9.00357723236084,
+            "t0": 156.93994439484126,
+            "slope0": 0.043269612567373064,
+            "curv0": 0.00924374554166591
+          },
+          "back": {
+            "u0": 2386.4174349623004,
+            "length_m": 11.382037628997942,
+            "y0": 0.21716065127890594,
+            "y1": 0.0,
+            "from_lane": 2,
+            "to_lane": 1,
+            "design_speed_mps": 9.00357723236084,
+            "t0": 156.93994439484126,
+            "slope0": 0.0,
+            "curv0": 0.0
+          },
+          "u0": 2381.91564634612,
+          "length_m": 15.883826245178362,
+          "y0": 0.1197653266377373,
+          "y1": 0.0,
+          "from_lane": 2,
+          "to_lane": 1,
+          "design_speed_mps": 9.00357723236084,
+          "t0": 156.93994439484126
+        },
+        "physical_return_verified": true,
+        "ordinary_comfort_required": true,
+        "model_qualified": false
+      }
+    ],
+    "declined": [],
+    "failures": [],
+    "physical_return_verified": true,
+    "model_qualified": false,
+    "comfort_policy": "ordinary planned maneuver; no evasive waiver"
+  },
+  "recovery_future_coverage": [
+    {
+      "source_frame": 3506,
+      "source_time_s": 156.93994439484126,
+      "full_12s": true
+    },
+    {
+      "source_frame": 3509,
+      "source_time_s": 157.05994435232427,
+      "full_12s": true
+    },
+    {
+      "source_frame": 3534,
+      "source_time_s": 158.09994398384353,
+      "full_12s": true
+    }
+  ],
+  "primary_recovery_source": {
+    "source_frame": 3506,
+    "source_time_s": 156.93994439484126,
+    "full_12s": true
+  },
+  "source_domain_failures": [],
+  "scored_future_points": 1052,
+  "envelope_violations": 0,
+  "violations": [],
+  "truth_branch_policy": "One prebound branch for every future point; other branches retained in original hashed artifacts",
+  "command_authority": false,
+  "qualified_for_admission": false
+}

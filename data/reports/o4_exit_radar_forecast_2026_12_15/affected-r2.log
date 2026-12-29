@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 91 items
+
+tests/test_coordinated_radar_visibility.py .........                     [  9%]
+tests/test_coordinated_prediction.py ....................                [ 31%]
+tests/test_coordinated_admission.py ...............                      [ 48%]
+tests/test_staged_exit_admission.py ...................................  [ 86%]
+tests/test_coordinated_prediction_validation.py ............             [100%]
+
+======================== 91 passed, 3 warnings in 9.70s ========================

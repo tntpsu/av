@@ -1,0 +1,10 @@
+{
+  "changed_model_sources": [
+    "control/pid_controller.py",
+    "av_stack/lane_change_reference.py"
+  ],
+  "native_inputs": 212,
+  "all_native_inputs_identical": true,
+  "old_model_qualification_transferable": false,
+  "qualification_issued": false
+}

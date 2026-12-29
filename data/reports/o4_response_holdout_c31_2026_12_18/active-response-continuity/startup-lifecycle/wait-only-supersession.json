@@ -1,0 +1,7 @@
+{
+  "source_revision": "5b7b2f13e0240e18b59bce151bf607667b5a5456",
+  "superseded_at": "2026-12-20T05:20:29.551101+00:00",
+  "reason": "Five retained lifecycle regressions require corrected source; original three local groups passed, no captures started",
+  "terminated_wait_only_owner": [],
+  "remote_ci_cancelled": false
+}

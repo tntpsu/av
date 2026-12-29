@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c33-road-and-maneuver-curvature-20261229/repo
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 162 items
+
+tests/test_regime_preview_horizon.py ...............                     [  9%]
+tests/test_lane_change_reference.py ...............                      [ 18%]
+tests/test_regime_selector.py .......................................... [ 44%]
+.......                                                                  [ 48%]
+tests/test_regime_selector_stanley_tight.py ........                     [ 53%]
+tests/test_regime_selector_nmpc.py ......................                [ 67%]
+tests/test_return_experiment.py ........................................ [ 91%]
+.............                                                            [100%]
+
+====================== 162 passed, 26 warnings in 31.64s =======================

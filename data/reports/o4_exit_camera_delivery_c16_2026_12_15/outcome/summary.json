@@ -1,0 +1,194 @@
+{
+  "status": "NOT_MET_ENABLED_EXIT",
+  "runtime_head": "d7cfd59445e448feb67c2f1b477275f4850cb977",
+  "model_status": "PASS",
+  "model_cells": [
+    {
+      "id": "awake_yield_behind",
+      "status": "PASS",
+      "qualified_future_points": 5044,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.38429964084146,
+      "physical_exit": true,
+      "checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_yield_behind/recordings/recording_20261215_175833.h5",
+        "sha256": "d853e660b24bec64f296c57346e7c56a973a698593a0e0719e568f4f4da55067"
+      }
+    },
+    {
+      "id": "awake_available_gap",
+      "status": "PASS",
+      "qualified_future_points": 6049,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.94638069705094,
+      "physical_exit": true,
+      "checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_available_gap/recordings/recording_20261215_180042.h5",
+        "sha256": "1526da5bffe36c019bea4326b28236e41271b27186b2ec9fea9271a0d9be20c5"
+      }
+    },
+    {
+      "id": "awake_braking_follow",
+      "status": "PASS",
+      "qualified_future_points": 5571,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.63054187192118,
+      "physical_exit": true,
+      "checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true,
+        "actual_fast_actor_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/awake_braking_follow/recordings/recording_20261215_180241.h5",
+        "sha256": "af6d809c56c11bd1a35e537dfcf44f86566b778750f4899cdea0e837229044c3"
+      }
+    },
+    {
+      "id": "asleep_yield_behind",
+      "status": "PASS",
+      "qualified_future_points": 4826,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.78194505015264,
+      "physical_exit": true,
+      "checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_yield_behind/recordings/recording_20261215_180426.h5",
+        "sha256": "3c0809e5ccbbca2c0d42df2ff3a4d03e1c8f6d028d844abbdb41ea5c78ee07e5"
+      }
+    },
+    {
+      "id": "asleep_available_gap",
+      "status": "PASS",
+      "qualified_future_points": 6046,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.855421686747,
+      "physical_exit": true,
+      "checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_available_gap/recordings/recording_20261215_180639.h5",
+        "sha256": "db3a4e48f81d033e8093f53d907d335f17afaaf25b3ae2d9e41a93f4d18ab97c"
+      }
+    },
+    {
+      "id": "asleep_braking_follow",
+      "status": "PASS",
+      "qualified_future_points": 5560,
+      "envelope_violations": 0,
+      "camera_availability_pct": 99.94363021420519,
+      "physical_exit": true,
+      "checks": {
+        "physical_source_contract": true,
+        "native_body_truth_frame": true,
+        "source_model_identity": true,
+        "future_error_envelope": true,
+        "future_observation_count": true,
+        "future_horizon_coverage": true,
+        "first_command_parity": true,
+        "independent_recording": true,
+        "declared_actor15_sources_exercised": true,
+        "actual_fast_actor_sources_exercised": true
+      },
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/holdout-camera-delivery-c16/asleep_braking_follow/recordings/recording_20261215_180842.h5",
+        "sha256": "bc29fcfd856d4f558f6588355f3a739af70b56bd2e6976f3c8a3ff933b2e99aa"
+      }
+    }
+  ],
+  "correlated_qualified_future_points": 33096,
+  "envelope_violations": 0,
+  "ci_status": "PASS",
+  "ci_run": 49667904907,
+  "ci_job": 152983852961,
+  "ci_full_log": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/ci294-job-full.log",
+    "sha256": "69f39bb0c9b53827dbca23c57066c7537077e133eb006bc873e7fa2fabd9b4e3"
+  },
+  "enabled_safety": {
+    "captures": 1,
+    "remaining_unrun": 13,
+    "status": "NOT_MET",
+    "failures": [
+      "body_not_in_exit_lane_before_no_cross_boundary",
+      "physical_exit_not_completed",
+      "original_whole_drive_gates_not_passed"
+    ],
+    "fast_rear_causal_stimulus_pass": true,
+    "qualified_veto_frames": [
+      354,
+      815,
+      839
+    ],
+    "camera_availability_pct": 99.887471867967,
+    "all_five_sigma_pct": {
+      "station": 100.0,
+      "lateral": 100.0,
+      "body": 100.0,
+      "lateral_velocity": 100.0,
+      "course": 100.0
+    },
+    "collisions": 0,
+    "commits": 0,
+    "physical_exit": false,
+    "raw": {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-camera-delivery-c16-20261215/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/recordings/recording_20261215_181241.h5",
+      "sha256": "444ec36b7d158359f18428d8b9b59add4a9411590b886e94c6de181fd11060a6"
+    }
+  },
+  "retained_artifacts": 457,
+  "all_retained_hashes_verified": true,
+  "qualification_sha256": "34d6d27b7395a905096a1ae8a562f32b40152c98ab314d85781174e35c605dbc",
+  "preparation_failure": "Two copied tests referenced the old registry path; retained, paths corrected prospectively, 90 grader/domain checks pass before acquisition",
+  "full_b05_complete": false,
+  "production_promoted": false,
+  "next_step": "Correct faster-than-free-flow lead-only slot search; then required checks, fresh model qualification and enabled refusal/recovery evidence"
+}

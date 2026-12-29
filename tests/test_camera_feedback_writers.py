@@ -279,3 +279,28 @@ def test_normal_default_activates_qualified_camera_delivery_and_calibration():
     assert owner.bridge.require_new_camera_prefetch_frames is True
     with open('config/exp_ab_camera_lane_map_context.yaml') as f:overlay=yaml.safe_load(f)
     assert owner.config['perception']['lane_feedback']==overlay['perception']['lane_feedback']
+
+
+@pytest.mark.parametrize('changing', [False, True])
+def test_current_camera_source_is_finalized_before_planner_and_unchanged_at_publication(changing):
+    from behavior.return_support import capture_source
+    from av_stack.lane_change_reference import LaneChangePath
+    owner, raw, meta = stack_fixture()
+    if changing:
+        owner._lane_change_path = LaneChangePath.minimum_jerk(10., 3.6, 0., 60., 2, 1, design_speed_mps=10.)
+        owner._lane_change_u = 20.
+        owner._lane_target_index = 1
+    observed = []
+    def planner(*args, **kwargs):
+        # The actual dispatcher has built the current camera-only control
+        # view, but has not yet built the published command trace.
+        observed.append(capture_source(owner._camera_lane_snapshot, raw,
+            feedback_source=getattr(owner, '_lane_reference_source_used', None)))
+    owner._pf_plan_lane_change = planner
+    raw.update(roadFrameLateralOffset=-900., headingDeltaDeg=170., bodySlipDeg=90.)
+    owner._process_frame(np.zeros((480,640,3), dtype=np.uint8), 10.013, raw,
+        camera_frame_id=21, camera_frame_meta=meta)
+    published = owner.bridge.set_control_command.call_args.kwargs['trace_context']['feedback']
+    assert len(observed) == 1
+    assert observed[0]['camera']['privileged_lateral_feedback_used'] is False
+    assert observed[0]['camera'] == capture_source(published, raw, feedback_source=published['reference_source'])['camera']

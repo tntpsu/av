@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/export_goal_video.py", line 22, in <module>
+    result=export_video([Clip(recording,start=8.,end=95.,label='Traffic exit - continuous drive, same 24 cars')],
+        out,view='split',labels=True,fps=30,playback_rate=1.,progress=progress)
+  File "/Users/philtullai/.codex/worktrees/exit-body-lead-c23-20261215/av/tools/drive_video.py", line 196, in export_video
+    infos = validate_clips(clips, view, fps, playback_rate)
+  File "/Users/philtullai/.codex/worktrees/exit-body-lead-c23-20261215/av/tools/drive_video.py", line 133, in validate_clips
+    raise ValueError(f"{clip.recording.name}: choose a valid start/end within {info['duration']:.2f} seconds")
+ValueError: recording_20261216_011013.h5: choose a valid start/end within 93.57 seconds

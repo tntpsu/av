@@ -1,0 +1,522 @@
+{
+    "schema_version": "junction_mounted_sources_v1",
+    "unity_version": "6000.4.1f1",
+    "files": [
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/Textures/colormap.png",
+            "sha256": "2ab4aad26098bbf8258be9a884527f9f61438f35f40ed9dbf1a195bad9f793fe"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/Textures/colormap.png.meta",
+            "sha256": "40099b43c785cd69c6e7229dde6c305eb6d583f54bd322007e4183652795311c"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/sedan-sports.fbx",
+            "sha256": "655ed5a87b37834eb4d52d45fea28de5eb119480027ec644a1ee89e816f8ce9f"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/sedan-sports.fbx.meta",
+            "sha256": "a4282874b4260ae2ec9af3d1243b5f0550ac91384bb3c4a05df89723486914d0"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/CameraFeedbackDeadlineTests.cs",
+            "sha256": "c8b3264342c647d52f78bf7548da08ba44fa20b1b241e28e5dd0a7058d90785d"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/CameraFeedbackDeadlineTests.cs.meta",
+            "sha256": "f827e79906d4420d99e7be222c6177965059cd8d0968f599ece750168d43478a"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/ConnectedRoadRuntimeTests.cs",
+            "sha256": "1204c10c3e49ee546d0433b2eaa52bde8394d6dac0c9f09d74ead30433f9b6d3"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/ConnectedRoadRuntimeTests.cs.meta",
+            "sha256": "f2c28de8c8b43b476a711c2aebb6504a302f61a04acf0f2f2a598b6f33c73826"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/ControlCommandTraceTests.cs",
+            "sha256": "8680f9db5967160fc43ed48db67c452ce3e4dde2a7b2b8bcbad0ebfaffb1327a"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/ControlCommandTraceTests.cs.meta",
+            "sha256": "9f4499d40a8b101895f5e0aafce063985df17dcb9cd41631cf220d3ead0becdc"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/GroundTruthReporterTests.cs",
+            "sha256": "139a5e62bde496dd1020f27a8547246576b7a9d0f4012bb997138e6aa915310f"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/GroundTruthReporterTests.cs.meta",
+            "sha256": "a8f0c637067e40f596cdd5b8714e8b3c4a3bf758d913288e7dbd2cd2a067ad6e"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/JunctionMountedCameraTests.cs",
+            "sha256": "21203bd019151997bec979b1a264cbdd58bf6d2c4c185fe99839e3c6fcef4b91"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/JunctionMountedCameraTests.cs.meta",
+            "sha256": "d7e495b69cca7d11195c6a7e318989c20e63c59457fffec1659ebf60826ece61"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/JunctionShadowSurfaceTests.cs",
+            "sha256": "d875608fcbfe62107c2eed027483a92f76a6fd76ed284faa4af8a51c9b2d4863"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/JunctionShadowSurfaceTests.cs.meta",
+            "sha256": "cc058eb22367dbcca362805376ed895ea3c34c59dee9629e94923b2982110911"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/RoadJunctionSurfaceTests.cs",
+            "sha256": "47c8828ba8570d17d047f9a6c4ed3bf85d1b36f7dc80e1cd315fd65e782c08ed"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/RoadJunctionSurfaceTests.cs.meta",
+            "sha256": "07f6a7c38f97b5a7549852f7a51154f636f415ab32785924e2f06bb60e2d6d98"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/RoadNetworkGeometryTests.cs",
+            "sha256": "f1e39c8f00e70e6bc26900f888c6c22959ff7d1da98fd091097c051495c2670b"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/RoadNetworkGeometryTests.cs.meta",
+            "sha256": "e82d4b92e4f230c92cb22e69c94f4e232d11db719f8df64c818823d83bfbb11f"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/RouteTopologyMetadataTests.cs",
+            "sha256": "27b8b161ed55e0897e894020f942be73a1964e8b253b1a797baed2092c3aa954"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Editor/Tests/RouteTopologyMetadataTests.cs.meta",
+            "sha256": "b8290b2db61bf5b0a9ba2c905f978dc3789a74e0154b46f345db5b525330b869"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/InputSystem_Actions.inputactions",
+            "sha256": "1c6cbb519d65ecfe19a29231735b7f54741a20ac1a8ad4f46a18e1bfb28a3c39"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/InputSystem_Actions.inputactions.meta",
+            "sha256": "3b4e424a80f5b4fa76b6abd774884a24285eaa61f22ff9bb20e5ad505fd8b569"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Materials/CarMaterialBlue.mat",
+            "sha256": "9858c5c046be012fd65e0efb7a68a17a98c8fda6a12b22c3becb0365aac74626"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Materials/CarMaterialBlue.mat.meta",
+            "sha256": "992ad82f07309d2a35bafb8eb12a11782831fc89df9bec6db046b9cd84849d3b"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Materials/WhiteLaneMarking.mat",
+            "sha256": "77005b1a800b4bc8292420620f4cb3af84fab7e2260d944ccf36b3568c555081"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Materials/WhiteLaneMarking.mat.meta",
+            "sha256": "c0e66d521db49ccef77862e3587fe27bcf77c41eff48435f0ed73aea1c56ac99"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Materials/YellowLaneMarking.mat",
+            "sha256": "a31205eef9d12a4850fb701442f8a3e136ad06f4d92b0add0fb96a1d15a14748"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Materials/YellowLaneMarking.mat.meta",
+            "sha256": "605aa650e699333580e0cb027cc42706434429b34467b7a9c6ccca48cb34b644"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Prefabs/CarPrefab.prefab",
+            "sha256": "84a8bc5acf2614514f4cfd44623ea408225e7b1ac4f73300b52f99aea7d58f6c"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Prefabs/CarPrefab.prefab.meta",
+            "sha256": "0147182fdcffe0280628bff255143568396fc7704d6b143260631ecc6f14a3db"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scenes/OvalTrackScene.unity",
+            "sha256": "be94c3b239c3ce7027749e23add3fb83dfc312721659cee74adc9f1180cbdb4a"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scenes/OvalTrackScene.unity.meta",
+            "sha256": "41dc96e5aace07e5ecebf66e4f36deddc9b99ed86bbc227ec83deeaba9e6b031"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/AVBridge.cs",
+            "sha256": "8fe61395751980649e4b946fece63ccc721899146a78298324f068f741d47bad"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/AVBridge.cs.meta",
+            "sha256": "9dcd936eab1f02e6885d73924383faf0230bfb4c5a2469b8f010ece43cd99501"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CameraCalibration.cs",
+            "sha256": "0efd9371178d0e80e972e887f722bd6011d26cce5b58483f57cd94287a1a0e70"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CameraCalibration.cs.meta",
+            "sha256": "3dfcb8637b1ceb1734081b229bddf97110614c822606ba350ac8c424707f07b3"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CameraCapture.cs",
+            "sha256": "14433fbbdbb501f3bc68c0d22b88f08a355255344956a5b4a1913b5197138a69"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CameraCapture.cs.meta",
+            "sha256": "6ca062c2af39ad07d113dfe063a6b96d79172678cdb2ab3bbeadf0f6cee2d1fb"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CameraFeedbackDeadline.cs",
+            "sha256": "8b56414feef5fae9b61c9264fd39945c71f892d0aea9325fa86f8967433e3fdd"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CameraFeedbackDeadline.cs.meta",
+            "sha256": "0171c92c625b3a361f09f42f3a283585d6436701b5ca818e1f41139357c937c4"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CameraFollow.cs",
+            "sha256": "8ac00edb47ea781cd654477cd709139ad78ffd04e71debc706d1d197e715e92b"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CameraFollow.cs.meta",
+            "sha256": "dbae6877eccd97b8ef684ee728ee4a675ec85ac3856d263f08c91ac8fcdafabf"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CarController.cs",
+            "sha256": "ee74d4643e51eb16bda3738ae920730b5c340d3ae947e2ff7e1051a422a0c2b7"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/CarController.cs.meta",
+            "sha256": "3f0ad7e9217ccee3ea3fb5758ae7642b56acda2cd55668a929463611357eb5ae"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/ConnectedRoadRuntime.cs",
+            "sha256": "534d7893d76efe35aaa5d503b4660abaa50e501f4264e279b164524f2be63e9f"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/ConnectedRoadRuntime.cs.meta",
+            "sha256": "39dcd3a61d7b643eaac028f0adbca25a76f2438fe25bc944a836aec742ea9f9a"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs",
+            "sha256": "2f6da1e176026cd2eee711c62c6685817f3da65dc26447d4aa87b01d66f36551"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs.meta",
+            "sha256": "a117709adbeab21ae9799f7fff18d5600dddf8244624116d82205a7e6f1fad3b"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/Editor/AutoPlayScene.cs",
+            "sha256": "cff4bd9bed4da4b8a87e4370afa87a9db157365fdbf09cfcebfbadccb6dd9ca9"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/Editor/AutoPlayScene.cs.meta",
+            "sha256": "64ba95408db1069ff5173e0a8989ad2edf8a69e28ed81a05547389a56b6f5d10"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/Editor/BuildPlayerCLI.cs",
+            "sha256": "838c8147682e524427f6f4a70cad01e458304c2b56496bcf16a6cdb18ef0d702"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/Editor/BuildPlayerCLI.cs.meta",
+            "sha256": "fa0ccc83d8a27fb13de0ec542b7ac662462cd9c859e6f891e064393b8f27668b"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/Editor/JunctionMountedCameraCLI.cs",
+            "sha256": "61f00255489de6f45df5e1402185539fad124ef3ae29a00943bb4138d9b47ccf"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/Editor/JunctionMountedCameraCLI.cs.meta",
+            "sha256": "97877f750edd4fa21e3a7c806de1a72792edddf2992e7ba89fe9c7502eacc2f4"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/Editor/JunctionPreviewCLI.cs",
+            "sha256": "4774036ab751b0a4b73b5d4f63f191f536f72fdbf0500dea8ed9d0dab778ca84"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/Editor/JunctionPreviewCLI.cs.meta",
+            "sha256": "6136b52b2dd477ed661bdf943362044c9246cc8acccb9016f918e3faf4e87bdf"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs",
+            "sha256": "0bf3bd7a938505cac70a610b95ba81e2c19ec64117a0be78d882a78e6c884999"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs.meta",
+            "sha256": "dcbac2a0bb59800e81f9937bb75e2df4c35bc10eb368400f2f643dba9e925754"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/JunctionShadowSurface.cs",
+            "sha256": "c60d3943edf87f5af6127b75eac85320d253ae0f2762c90a3041b8be5a0fcb58"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/JunctionShadowSurface.cs.meta",
+            "sha256": "bd78e42d4a7a1e1cf64d531c22108c72878357a0469db3b4fb36582d888a5467"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/LeadVehicle.cs",
+            "sha256": "1e7d5d522822969441917ce165010bbe08c4801a518a11e3a48dc5474e93ffc6"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/LeadVehicle.cs.meta",
+            "sha256": "e121dcf98bc5083d3b2c41d9c04582caf9d496c09aebd0e22b0df33c9b5733cc"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/PhysicsClockTrace.cs",
+            "sha256": "5785e22111da47f8900723d26daba61e5192728a394db4c8510a0e4ee99c9e5d"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/PhysicsClockTrace.cs.meta",
+            "sha256": "2ebc553b45e2882a2451a00292db4cc7dd3388953938ca6b2c9283a06d9033b3"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/RoadGenerator.cs",
+            "sha256": "15ff50fea279f302e4c3547fb3796fd3909704a1e7049486d225b572921586be"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/RoadGenerator.cs.meta",
+            "sha256": "656c1536cfa485dafb529c1be1b8e0c374f25dc44ffe6366c76001aba732f696"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/RoadJunctionSurface.cs",
+            "sha256": "53a84db322e8e17adf59bcf670e55e4ff126909d847b9b1b38a3673c14923008"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/RoadJunctionSurface.cs.meta",
+            "sha256": "2dd84379042bb72d6bb4919122516f421265e6325f57b22ca548a1dfdae4d1cf"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/RoadNetworkGeometry.cs",
+            "sha256": "05e4e54145a41cc403807967e659c838d8249eedbb01a7e48e05df15d2d85bf1"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/RoadNetworkGeometry.cs.meta",
+            "sha256": "e7c69e6f0f0557548109c1bf86e7e9e39e74a971378790f8e434cb3506499412"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/RunInBackground.cs",
+            "sha256": "92d7b949f635d5df176e4d5f0c999ff3d5e4a07f93a49cbf2d819b2711acb074"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/RunInBackground.cs.meta",
+            "sha256": "be85df30be4bec82fbc69867b1f15456c111384cabdc7085e7208cf64b3d9791"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/ShaderPrewarmer.cs",
+            "sha256": "bcf9b2f9d3a02116ea1ae2f9ad846b6921f3bd373284de7f179729e182f60a4b"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/ShaderPrewarmer.cs.meta",
+            "sha256": "ed1fa5c0f195788a4735fed613c21d4ae9acf42fc8ba0700bf841ae5ba33e00f"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/SpeedProfiler.cs",
+            "sha256": "ff647e9698d2112a9dfbb2aed721fb7c128dd45d7e6fb9db817101cd0a6449a3"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/SpeedProfiler.cs.meta",
+            "sha256": "538f64974149d19b15014ff979f62468d52329b581dc79d9a12d6b33c47e8685"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackBuilder.cs",
+            "sha256": "268055ceeaa7170314e9a55b9a4371cbb51c1d683865465295b9bb2b7bbc457f"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackBuilder.cs.meta",
+            "sha256": "0e385b423bdbb0d02fdccf517675d23be0d1b37dca667e76dfadbad7848f3505"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackConfig.cs",
+            "sha256": "04ff1413a5a33ff0e4df80627c49ebc5445c622477f7560b99bb9b026ea9f8ac"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackConfig.cs.meta",
+            "sha256": "3a4a4d563eaf8c390b0dec33e46f77522d6d03a7c39be2affc784a4d704fd045"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackLoader.cs",
+            "sha256": "c2261a39231017647cf00b37534858031f59c6c88d3c5327cc377543c753604e"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackLoader.cs.meta",
+            "sha256": "e62e75a1a9cd9c412a2957fa2382bb6296d9b9c773b0dc6063d8379f934f58d4"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackPath.cs",
+            "sha256": "c075b1ddd1247a8288f08d362bfbd0993aab15e97fce898bd6abf21e97ac78eb"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackPath.cs.meta",
+            "sha256": "b33a80afd2102c602b276b0cbc76294da8ce363824c5402000e6c18998103f39"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs",
+            "sha256": "5625f78d7c0152e0daa89fe625320296c440b2be6f08e8874ffa4f3d42a54cfb"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs.meta",
+            "sha256": "7585f25545555ffd5751d962d752358238d47fe5b172bad68d8b699967a0ccd6"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrajectoryVisualizer.cs",
+            "sha256": "3b4f92f9fb7f76324f390c7b3f50f0b506e5ef1679fe94541006fe276fd11dde"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Scripts/TrajectoryVisualizer.cs.meta",
+            "sha256": "67c2010f62a7e743d31d825ce909738ee7209737b5cf086d805d9e4beadf48a8"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Settings/SampleSceneProfile.asset",
+            "sha256": "a8677d4bac051d24caa11cd622e39f968155ee277bfce132274f1de225692fe9"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/Settings/SampleSceneProfile.asset.meta",
+            "sha256": "2e23abc214069f0adbf2b2207f1db54be7876629ec2a3681d0f4aa5b61622ef0"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs",
+            "sha256": "d2023934bc2be23af69cd930ade85eff41c5db0a6f6666b05324b975befdb5b5"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs.meta",
+            "sha256": "f59080b424c16fa13edd105bf006fdbad98c11fce0c921043e63c8877f144cd9"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/TutorialInfo/Scripts/Readme.cs",
+            "sha256": "c09c93844f93eb252a6fb39c222d169c63a63e96008fd040b9e7628c3e7ccc2e"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Assets/TutorialInfo/Scripts/Readme.cs.meta",
+            "sha256": "80a3df9969fab6e656583ee9bbca884d0507e2b7de3417f6ea3118fba901cd60"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.inputsystem@21a28c3a6c83/InputSystem/Actions/InputActionAsset.cs",
+            "sha256": "c1dbb384b39f9d17d5d1feb68892e3de9eb495fc68912f68b5aa49bba4b0c731"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.inputsystem@21a28c3a6c83/InputSystem/Actions/InputActionAsset.cs.meta",
+            "sha256": "2cb1cfbe04c44b10a5ae6a32c8c32bff328df59351934866575d16c1ca802d67"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.inputsystem@21a28c3a6c83/InputSystem/Actions/InputActionReference.cs",
+            "sha256": "b926393b9f8e74470b77e750635fdcaebd3ebd684dd8f28852db8d733bc2028e"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.inputsystem@21a28c3a6c83/InputSystem/Actions/InputActionReference.cs.meta",
+            "sha256": "91f82b09c58d930555e0828536bab1dad7e0559a0583c62b23b10de7acfdb1d5"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.inputsystem@21a28c3a6c83/InputSystem/Editor/AssetImporter/InputActionImporter.cs",
+            "sha256": "514c3be5d9ce74c4188193b7a50f5bd80ff427ba91f5f509d6ef337420a2d371"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.inputsystem@21a28c3a6c83/InputSystem/Editor/AssetImporter/InputActionImporter.cs.meta",
+            "sha256": "f49c42bd35131281cbe3e367f77a2a9358ae660e43582513a74688f93c35df47"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.core@e6c93b445dd3/Runtime/Volume/Volume.cs",
+            "sha256": "b4918bc18644cba417ddf38798f1ecf003dff6750e320fdc2f2a8564efcda7b5"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.core@e6c93b445dd3/Runtime/Volume/Volume.cs.meta",
+            "sha256": "d2f142feb6ccc073683d2e550f70f00089089c9be9923ce0eb5624f6e72510b8"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.core@e6c93b445dd3/Runtime/Volume/VolumeProfile.cs",
+            "sha256": "3c401d35d4e6148bf113f61e3812ebb161ec7a1ee11e81f3d1d30cb0eb5c2b23"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.core@e6c93b445dd3/Runtime/Volume/VolumeProfile.cs.meta",
+            "sha256": "0920fb151c7c4a27ba9c1466e6d4720cb446b086c94a222f867842d0a79b82f1"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Editor/AssetVersion.cs",
+            "sha256": "96ed27e15286cda1fdada6923e804887b6447a905b38360e0f5561f79cd0344c"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Editor/AssetVersion.cs.meta",
+            "sha256": "e7ec88783b56ae3a5adbe60d3ab71fd3b6fe269932af20218d4cc00eb3879868"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/Overrides/Bloom.cs",
+            "sha256": "0c4e5f2e6d1f55c37e5d88a6b53538dc5ff21a56a1a3f783a4743d14f8f577a6"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/Overrides/Bloom.cs.meta",
+            "sha256": "e7c39e90eba4c59b1392ce9f52218ec5443740d290457e052de0be053bf02758"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/Overrides/MotionBlur.cs",
+            "sha256": "f806f36eb145b7407ad6ff250c584a11f184431b1041c83336ffc8167917b920"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/Overrides/MotionBlur.cs.meta",
+            "sha256": "d54de25155d491c2f96bb501a9c822f57a58ecf2c39503878848c887515384ea"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/Overrides/Tonemapping.cs",
+            "sha256": "479dffa3ac8e5a1800962d43d54013ef5540f66c1cdffb3dd88d767b8aa328dd"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/Overrides/Tonemapping.cs.meta",
+            "sha256": "830eb88a209e76516f1cb3a3fa24199b342e742f5cfea2f4088ede6de2e794c0"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/Overrides/Vignette.cs",
+            "sha256": "3bea5e82462376d93eb01f7f7f63adf387b8d5ddbf6f02d21cfa7b160adce9b8"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/Overrides/Vignette.cs.meta",
+            "sha256": "e5680982e58732ed47d1e770de0a939cb0da57568ea44782e818172dc957422e"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalAdditionalCameraData.cs",
+            "sha256": "1592e0759d1e36690d47f9e8dcfa737c803b7973114f6cd5320dd0bd1b6b3dfa"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalAdditionalCameraData.cs.meta",
+            "sha256": "073ed9d37f3742da3b73a364f7b721cc7f9ee74c4873c0385068be8da7090633"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalAdditionalLightData.cs",
+            "sha256": "a16187034d0d0bd9117945239ef563003957a693b890e32abd8b56217d401b4a"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalAdditionalLightData.cs.meta",
+            "sha256": "bda4d71f0adde629d2a8816550d50cb739c72005e054c0d9bcfa2c047c6ca85e"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Shaders/Lit.shader",
+            "sha256": "e081d792dffe8c5d94ddb681a61b7ab6474880e605ba97116f202ad6f5b3befd"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Shaders/Lit.shader.meta",
+            "sha256": "f0db005307ffe5480c40a402ca5bfb0b3726259031a86e255e49626228ceb008"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Shaders/Unlit.shader",
+            "sha256": "312b79fa9d471ac4440ff0b13ab66e7a32a24072276c9125cc0b6dd39cdd5cf6"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Shaders/Unlit.shader.meta",
+            "sha256": "367956a85cb4183e5f8afd33b78f3a048fe08d5767e42e11b4b127b780acfaf2"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Packages/manifest.json",
+            "sha256": "aa50c2089f57f5c88cd91ef7bccba65338f45447f5701a5305f481b40249379b"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/Packages/packages-lock.json",
+            "sha256": "5025f646133194e8f2a64ad5eadecb3be9b67d02c991640d89db0c62a33311d1"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/ProjectSettings/EditorBuildSettings.asset",
+            "sha256": "71ed281bf08b90f8911f8bb96653dbd68e1c620ec1266094c6e959b66bec40f0"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/ProjectSettings/GraphicsSettings.asset",
+            "sha256": "6736f33dc62c35b0e7a88e275242080bc7a1d94c91154d18fceb332b661a6bce"
+        },
+        {
+            "path": "/Users/philtullai/av/unity/AVSimulation/ProjectSettings/QualitySettings.asset",
+            "sha256": "6814d6cc3eb850dd7d2a069a8b17ba9f7591deba8b1758a855978bd9c8627643"
+        }
+    ]
+}
