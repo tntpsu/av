@@ -140,7 +140,8 @@ def test_missing_frame_preserves_interframe_writer_and_original_timeout(monkeypa
 def paired_owner():
     from tests.test_camera_early_history import owner, own
     stack = owner()
-    stack._exit_route_runtime = object()
+    stack._exit_route_runtime = SimpleNamespace(estimator=stack._camera_lane_estimator_instance)
+    del stack._camera_lane_estimator_instance
     stack._parallel_vehicle_state_fetch = True
     early = dict(own(10.), _camera_own_sensor_history=[])
     stack.last_processed_unity_frame_count = early["unityFrameCount"]
@@ -190,7 +191,7 @@ def test_no_repair_without_new_image_and_exact_duplicate_vehicle(reason):
     if reason == "ordinary":
         stack._exit_route_runtime = None
     if reason == "first":
-        stack._camera_lane_estimator_instance.sensors.clear()
+        stack._exit_route_runtime.estimator.sensors.clear()
     if reason == "new_vehicle":
         stack.last_processed_unity_frame_count -= 1
     stack._fetch_legacy_ingest_inputs(include_vehicle=reason == "fallback")
@@ -235,3 +236,32 @@ def test_retry_preserves_original_receipts_and_native_cursor():
     assert calls[1][1]["params"] == dict(own_history_after_physics_s=1., include_response_history=True,
                                          wait_after_unity_frame=50, native_observation_after_physics_s=1.)
     assert calls[1][1]["timeout"] == .020
+
+
+def test_route_owner_supplies_response_cursor_before_first_reset_and_after_handoff():
+    from av_stack.response_prediction import ResponseCoordinationRuntime
+    stack, _, _ = paired_owner()
+    route = stack._exit_route_runtime
+    route.coordination_runtime = ResponseCoordinationRuntime.__new__(ResponseCoordinationRuntime)
+    assert stack._camera_early_history_options() == {
+        "own_history_after_physics_s": 10., "include_response_history": True}
+    stack._camera_lane_estimator_instance = route.estimator
+    route.estimator = SimpleNamespace(sensors=[])
+    assert stack._camera_early_history_options() == {}
+    route.estimator.sensors.append(SimpleNamespace(time_s=10.2))
+    assert stack._camera_early_history_options() == {
+        "own_history_after_physics_s": 10.2, "include_response_history": True}
+
+
+def test_actual_exit_route_uses_the_same_early_receipt_for_sensor_recovery():
+    from tests.test_camera_early_history import own
+    stack, _, _ = paired_owner()
+    stack._exit_route_runtime.layout = Mock()
+    latest = dict(own(10.04), _camera_own_sensor_history=[own(10.02), own(10.04)])
+    stack.bridge.refresh_repeated_vehicle_frame.return_value = latest
+    stack._camera_lane_admit_own_history = Mock(return_value=1)
+    _, state, _, _ = stack._fetch_legacy_ingest_inputs()
+    assert stack._camera_lane_recover_pre_frame_history(state) == 1
+    stack.bridge.get_latest_vehicle_state.assert_not_called()
+    stack._camera_lane_admit_own_history.assert_called_once_with(
+        latest, after_physics_s=10., through_physics_s=10.04, include_endpoint=False)

@@ -4425,11 +4425,17 @@ class AVStack:
     def _camera_early_history_options(self):
         # Read an existing observer only. The first stationary datum still has
         # its original owner; fetching inputs must never initialize/reset it.
-        estimator = getattr(self, '_camera_lane_estimator_instance', None)
-        if not _camera_lane_mode(self) or estimator is None or not estimator.sensors:
+        if not _camera_lane_mode(self):
+            return {}
+        # Exit routes own their observer from startup. The ordinary instance
+        # may be unset until a reset or point to the road before a handoff.
+        route = getattr(self, '_exit_route_runtime', None)
+        estimator = getattr(route, 'estimator', getattr(self, '_camera_lane_estimator_instance', None))
+        sensors = estimator.sensors if estimator is not None else None
+        if not sensors:
             return {}
         from av_stack.response_capture import request_options
-        return request_options(self, estimator.sensors[-1].time_s)
+        return request_options(self, sensors[-1].time_s)
 
     def _bind_camera_early_history(self, raw, options):
         # One actual HTTP response, one camera cycle. Identity and source-clock
