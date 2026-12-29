@@ -4033,6 +4033,7 @@ class AVStack:
         self.running = True
         self.frame_count = 0
         camera_wait_start: Optional[float] = None
+        waiting_for_image = False
         last_camera_wall_time: Optional[float] = None
         last_camera_timestamp: Optional[float] = None
         last_loop_time: Optional[float] = None
@@ -4110,12 +4111,17 @@ class AVStack:
                     # Poll at inter-frame rate (25ms default) instead of camera rate
                     _if_dt = self._interframe_cfg.min_interframe_dt_s
                     if elapsed < _if_dt:
-                        time.sleep(_if_dt - elapsed)
+                        if (waiting_for_image and getattr(self, '_exit_route_runtime', None) is not None
+                                and self.sync_packet_mode != PACKET_MODE_PACKET_FIFO_ACTIVE):
+                            self.bridge.wait_for_camera_or_timeout(_if_dt - elapsed)
+                        else:
+                            time.sleep(_if_dt - elapsed)
                 else:
                     if elapsed < self.frame_interval:
                         time.sleep(self.frame_interval - elapsed)
 
                 last_frame_time = time.time()
+                waiting_for_image = False
                 
                 # Get camera/state inputs either from active FIFO packets or the legacy latest path.
                 camera_fetch_start = time.time()
@@ -4193,6 +4199,7 @@ class AVStack:
                         self.frame_count,
                     )
                 if frame_data is None:
+                    waiting_for_image = True
                     if camera_wait_start is None:
                         camera_wait_start = time.time()
                     # Inter-frame control extrapolation: run lightweight MPC

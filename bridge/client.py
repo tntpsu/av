@@ -219,6 +219,23 @@ class UnityBridgeClient:
         with self._cam_lock:
             self._cam_slot = None
 
+    def wait_for_camera_or_timeout(self, timeout_s: float) -> None:
+        """Interrupt an idle poll only for a fresh front frame, without consuming it."""
+        if (self.require_new_camera_prefetch_frames and self._prefetch_camera_id == "front_center"
+                and self._cam_thread is not None and self._cam_thread.is_alive()
+                and not self._cam_stop.is_set()):
+            self._cam_ready.wait(timeout_s)
+        else:
+            time.sleep(timeout_s)
+
+    def _take_prefetched_camera(self, fresh):
+        with self._cam_lock:
+            slot = self._cam_slot
+            self._cam_slot = None
+            if fresh:
+                self._cam_ready.clear()
+            return slot
+
     def _camera_prefetch_loop(self) -> None:
         worker_session = self._new_bridge_session()
         cam = self._prefetch_camera_id
@@ -359,11 +376,7 @@ class UnityBridgeClient:
             fresh = bool(getattr(self, 'require_new_camera_prefetch_frames', False))
             if fresh:
                 self._cam_ready.wait(.003) # yield CPU while preserving inter-frame updates
-            with self._cam_lock:
-                slot = self._cam_slot
-                self._cam_slot = None
-                if fresh:
-                    self._cam_ready.clear()
+            slot = self._take_prefetched_camera(fresh)
             if slot is not None or fresh:
                 return slot
 
@@ -610,6 +623,14 @@ class UnityBridgeClient:
         frame_data = self.get_latest_camera_frame_with_metadata(camera_id=camera_id)
         front_ready_mono_s = time.monotonic()
         vehicle_state_dict, vehicle_ready_mono_s = fut.result()
+        # An image can arrive while waiting for the parallel vehicle GET. Take
+        # it exactly once, with its own clock and an honest completion time.
+        if (frame_data is None and getattr(self, "require_new_camera_prefetch_frames", False)
+                and camera_id == self._prefetch_camera_id and self._cam_ready.is_set()
+                and not self._cam_stop.is_set()):
+            frame_data = self._take_prefetched_camera(True)
+            if frame_data is not None:
+                front_ready_mono_s = time.monotonic()
         return frame_data, vehicle_state_dict, front_ready_mono_s, vehicle_ready_mono_s
 
     def get_next_vehicle_state(self) -> Optional[Dict]:

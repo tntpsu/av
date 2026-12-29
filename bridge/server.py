@@ -22,7 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, StrictBool
 import uvicorn
 from PIL import Image
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 
 from sync_contract import (
     PACKET_COHERENCE_REASON_COHERENT,
@@ -130,6 +130,8 @@ latest_frame_id: Optional[str] = None
 latest_camera_frames: dict[str, np.ndarray] = {}
 latest_frame_timestamps_by_id: dict[str, float] = {}
 latest_frame_ids_by_id: dict[str, str] = {}
+# Request-local futures on the ASGI event loop. No queued images or cursors.
+camera_frame_waiters: dict[asyncio.Future, str] = {}
 camera_frame_queues: dict[str, deque] = {}
 
 
@@ -2362,6 +2364,10 @@ async def _decode_and_store_camera_frame(
             },
             now=stored_arrival_wall_time,
         )
+        # Publish only after installing pixels, frame ID and clock metadata.
+        for waiter, key in tuple(camera_frame_waiters.items()):
+            if camera_id == key and not waiter.done():
+                waiter.set_result(None)
     finally:
         duration = time.time() - start_time
         if duration > SLOW_REQUEST_SECONDS:
@@ -3440,7 +3446,16 @@ async def get_latest_camera_frame_raw(camera_id: str = "front_center", after_fra
             remaining = deadline - loop.time()
             if remaining <= 0:
                 return Response(status_code=204)
-            await asyncio.sleep(min(.002, remaining))
+            # No yield between the ID check and registration. Recheck the
+            # actual ID after wakeup (duplicate publication or timeout).
+            waiter = loop.create_future()
+            camera_frame_waiters[waiter] = camera_key
+            try:
+                await asyncio.wait_for(waiter, timeout=remaining)
+            except asyncio.TimeoutError:
+                pass
+            finally:
+                camera_frame_waiters.pop(waiter, None)
     frame = latest_camera_frames.get(camera_key)
     if frame is None and camera_key == "front_center":
         frame = latest_camera_frame
@@ -3592,6 +3607,24 @@ async def get_next_camera_frame_raw(camera_id: str = "front_center"):
 
 
 @app.get("/api/vehicle/state/latest")
+async def latest_vehicle_response(
+    own_history_after_physics_s: Optional[float] = None,
+    include_response_history: bool = False,
+    native_observation_after_physics_s: Optional[float] = None,
+    native_observation_history: bool = False,
+):
+    state = await get_latest_vehicle_state(
+        own_history_after_physics_s, include_response_history,
+        native_observation_after_physics_s, native_observation_history,
+    )
+    if native_observation_history or native_observation_after_physics_s is not None:
+        # These large, already JSON-native receipts share the camera/control
+        # event loop. Avoid a second generic encoder traversal of every actor.
+        # JSONResponse still rejects non-finite history, as before.
+        return JSONResponse(state)
+    return state
+
+
 async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] = None, include_response_history: bool = False, native_observation_after_physics_s: Optional[float] = None, native_observation_history: bool = False):
     """
     Get latest vehicle state (for AV stack processing).
