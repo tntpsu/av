@@ -7401,6 +7401,20 @@ class VehicleController:
         d = max(float(speed), 1.0) * t_handoff
         ks = reference_point.get('curvature_horizon_signed') if reference_point is not None else None
         ds = reference_point.get('curvature_horizon_distances') if reference_point is not None else None
+        # Lane-change feedforward adds its curvature to the same horizon.
+        # Tight ROAD routing must use the preserved pre-maneuver geometry;
+        # otherwise a supported lane change on a straight road changes its
+        # controller mid-path and loses the verified recovery owner.
+        if reference_point is not None and 'road_curvature_horizon_signed' in reference_point:
+            try:
+                road_ks = np.asarray(reference_point.get('road_curvature_horizon_signed'), dtype=float)
+                road_ds = np.asarray(reference_point.get('road_curvature_horizon_distances'), dtype=float)
+                if (road_ks.ndim == road_ds.ndim == 1 and len(road_ks) > 0
+                        and len(road_ks) == len(road_ds)
+                        and np.isfinite(road_ks).all() and np.isfinite(road_ds).all()):
+                    ks, ds = road_ks, road_ds
+            except (TypeError, ValueError):
+                pass  # Retain the existing conservative preview/fallback.
         if ks is None or ds is None or len(ks) == 0 or len(ks) != len(ds):
             return legacy, d
         ks = np.abs(np.asarray(ks, dtype=float)); ds = np.asarray(ds, dtype=float)

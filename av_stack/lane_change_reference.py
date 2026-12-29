@@ -291,6 +291,11 @@ def apply_to_reference(reference_point: Dict[str, Any], path: Optional[LaneChang
     """Add the path's curvature to the reference point's at-car curvature and its signed horizon (both LMPC feedforward sources). Returns
     the at-car curvature added (0.0 when idle). The offset and heading are applied where those quantities are formed (the lane reference
     helper and the heading helpers) so every writer reads one path."""
+    # The regime router asks whether the ROAD is too curved for LMPC. Retain
+    # that independent geometry before adding maneuver curvature to the shared
+    # actuator reference. These owned fields must not survive an idle path.
+    reference_point.pop('road_curvature_horizon_signed', None)
+    reference_point.pop('road_curvature_horizon_distances', None)
     if path is None or not path.active(u):
         return 0.0
     k = path.curvature(u)
@@ -302,6 +307,8 @@ def apply_to_reference(reference_point: Dict[str, Any], path: Optional[LaneChang
     hs = reference_point.get("curvature_horizon_signed")
     hd = reference_point.get("curvature_horizon_distances")
     if hs is not None and hd is not None and len(hs) == len(hd) and len(hs) > 0:
+        reference_point['road_curvature_horizon_signed'] = [float(a) for a in hs]
+        reference_point['road_curvature_horizon_distances'] = [float(d) for d in hd]
         add = path_curvature_over_horizon(path, u, hd)
         reference_point["curvature_horizon_signed"] = [float(a) + float(b) for a, b in zip(hs, add)]
     return k

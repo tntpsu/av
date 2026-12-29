@@ -1,5 +1,8 @@
 # AV Stack — Outcome Roadmap
 
+**Current C33 correction (2026-12-29):** The fourth C32 independent drive completes its outward change but fails its required return after combined maneuver curvature is mistaken for map curvature and routes LMPC to Stanley. All originals/STOP remain. The isolated correction preserves road geometry for regime selection and combined curvature for steering; 263 lane/return/sign checks and 15 preview checks pass. Full candidate checks and fresh source-bound model qualification remain pending before enabled traffic exits. B05 stays active; B06 follows, B12 higher speed remains separate. [Plan](../plans/c33-road-and-maneuver-curvature-2026-12-29.md).
+
+
 **Last updated:** 2026-12-27 — C32 sequential exit behavior candidate. Previous: 2026-12-27 — console-property snapshot candidate.
 
 **C32 behavior candidate (2026-12-27):** Implemented coordinated lane-by-lane exit preparation: shared adjacent target for yield/signal/admission/path, preserved final exit goal, active-hop ownership, fresh gap search after completion, and staging inside the derived navigation window. Forbidden navigation waits and all qualification/source/three-mode/body/braking/confirmation/dwell gates remain. Final focused63unique (62+1) pass includes36new tests; prior affected146/staging87pass.211native inputs exactly match315-pass evidence. Full current Mac/CI and new source-bound driving are pending; no physical multi-lane exit or old584qualification credit. The user's development-first instruction holds the zero-start older capture worker. [Evidence](../../data/reports/o4_sequential_exit_preparation_c32_2026_12_27/README.md).
