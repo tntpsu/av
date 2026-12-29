@@ -17,6 +17,74 @@ from behavior.return_support import capture_source as capture_return_source, ass
 from behavior.route_intent import adjacent_preparation_lane
 
 
+class SelectiveSlowingStudy:
+    """Optional, short, lowering-only speed experiment in a monitored development world.
+
+    No traffic scripts, private response state or predicted clearances enter the
+    speed decision. The existing native and Python departure owners stay intact.
+    """
+    def __init__(self, declaration, route, runtime):
+        dep = runtime.departure_experiment
+        if (dep is None or runtime.activation_experiment is None or runtime.return_experiment is not None
+                or runtime.preparation_experiment is not None or runtime.signal_experiment is not None
+                or runtime.settings['mode'] != 'shadow' or route.cfg['requested'] is not False
+                or route.cfg['yield_behind'] is not False or route.cfg['coordination_mode'] != 'off'
+                or dep.value['partition'] != 'development' or dep.value['horizon_s'] != 12.
+                or dep.value['maximum_own_speed_mps'] != 13. or route.track['speed_limit'] != 6.5
+                or route.track['segments'] != [{'type':'straight','length':8000.}]
+                or len(dep.value['actor_lanes']) != 24 or (dep.value['origin_lane'],dep.value['target_lane']) != (1,2)
+                or declaration != dict(policy='development_slow_opening_v1',case_id=dep.value['case_id'],
+                                       track_sha256=route.track_sha256)):
+            raise ValueError('Selective lowering needs the exact registered development departure')
+        self.dep = dep
+        self.start = None
+        self.previous = None
+
+    def clear(self):
+        self.previous = self.start = None
+
+    def proposal(self, o, normal, coverage, active, road, changing, packet):
+        t = o.time_s
+        def idle(reason):
+            self.clear()
+            return dict(state='idle', reason=reason, cap_mps=None, speed_constraint_only=True,
+                        lane_change_authority=False, experiment_owner='development_slow_opening_v1')
+        v = self.dep.value
+        if not v['start_time_s'] <= t <= v['end_time_s']:
+            return idle('outside_speed_window')
+        if (not road or not active or changing or self.dep.committed or self.dep.completed
+                or packet['committed'] or packet['completed'] or o.physical_lane!=1
+                or o.indication.target_lane!=2 or o.indication.origin!='accepted_command'
+                or not all(coverage.get(k) is True for k in ('fresh','front','rear','side'))
+                or coverage.get('observed_time_s')!=t or not 6.<=o.own_speed_mps<=13.
+                or not math.isfinite(normal) or normal<6.25 or normal>6.51):
+            return idle('outside_speed_scope')
+        if (tuple(a.lane for a in o.actors)!=tuple(v['actor_lanes'])
+                or any(a.id!='traffic/'+str(i) or not 0<=a.speed_mps<=v['actor_speed_upper_mps'][i]
+                       or not math.isfinite(a.station_m) for i,a in enumerate(o.actors))):
+            return idle('invalid_registry')
+        # This pilot deliberately excludes any rear approach, even in the origin
+        # lane. Do not infer a rear gap from a forward camera or a missing row.
+        if any(a.station_m-o.own_station_m<=v['own_station_error_m']+v['actor_station_error_m'] for a in o.actors):
+            return idle('rear_or_alongside')
+        lead=min((a for a in o.actors if a.lane==2),key=lambda a:a.station_m)
+        if not 6.5 < lead.speed_mps < 8.:
+            return idle('leader_no_longer_pulling_away' if lead.speed_mps<=6.5 else 'gap_opens_quickly')
+        if packet['new_departure_allowed'] and self.start is None:
+            return idle('already_clear')
+        if self.previous is not None and not 0<=t-self.previous<=.2:
+            return idle('interrupted_source')
+        if self.start is None:self.start=t
+        self.previous=t
+        u=min(1.,(t-self.start)/5.)
+        cap=6.5-.25*u**3*(10.-15.*u+6.*u**2)
+        return dict(state='lowering',reason='slow_opening',cap_mps=min(normal,cap),
+                    cap_accel_mps2=-.25*30*u*u*(1-u)**2/5., speed_constraint_only=True,
+                    lane_change_authority=False,experiment_owner='development_slow_opening_v1',
+                    lead_id=lead.id,lead_speed_mps=lead.speed_mps,
+                    center_distance_m=lead.station_m-o.own_station_m,normal_target_mps=normal)
+
+
 class ResponseYieldRuntime:
     """Gap search uses observed kinematics; private response traits stay excluded."""
     def __init__(self,route):
@@ -38,6 +106,7 @@ class ResponseYieldRuntime:
         self.planner=ExitYieldPlanner(route.lane_cfg,reference_accel_mps2=lon['speed_loop_max_mps2'],reference_jerk_mps3=lon['max_jerk'],max_epoch_gap_s=route.settings.max_unobserved_s)
         self.control_enabled=settings['mode']=='enabled' and route.cfg['yield_behind']
         self.preparation_experiment=None;self.preparation_context=None
+        self.slowing_study=None
         self.current_observation=None;self.decision_observation=None;self.lane_step=None
         self.last=dict(state='idle',reason='initial',cap_mps=None);self.unsupported_model_lanes=set()
 
@@ -46,6 +115,7 @@ class ResponseYieldRuntime:
         return self.control_enabled or self.preparation_experiment is not None
 
     def unavailable(self,reason):
+        if getattr(self,'slowing_study',None) is not None:self.slowing_study.clear()
         self.current_observation=self.decision_observation=None;self.preparation_context=None;self.lane_step=None;self.planner.reset()
         self.last=dict(state='unavailable',reason=str(reason),cap_mps=None,speed_constraint_only=True,lane_change_authority=False)
         return self.last
@@ -99,6 +169,13 @@ class ResponseYieldRuntime:
                     preparation_experiment_sha256=experiment.sha256,preparation_window=asdict(experiment.window),
                     response_history_available=history.unavailable_reason is None,
                     response_history_reason=history.unavailable_reason)
+            elif self.slowing_study is not None:
+                runtime=r.coordination_runtime
+                activation=runtime.activation_experiment
+                packet=self.slowing_study.dep.packet(runtime,owner,raw)
+                self.last=self.slowing_study.proposal(o,float(normal_target),row.get('traffic') or {},
+                    activation.activated and not activation.ended and not activation.failed,
+                    self.current_observation.supported,state not in ('keep','prepare'),packet)
             elif not self.control_enabled:
                 self.last=dict(state='idle',reason='response_model_observation_only',cap_mps=None,speed_constraint_only=True,lane_change_authority=False)
             else:self.last=self.planner.step(self.current_observation,normal_target)
@@ -129,6 +206,9 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
         self.activation_experiment=load_activation(route,self.settings,self.departure_experiment)
         from av_stack.return_experiment import load_experiment as load_return
         self.return_experiment=load_return(route,self.settings,self.departure_experiment)
+        if 'development_slowing' in route.config['behavior']:
+            route.yield_runtime.slowing_study=SelectiveSlowingStudy(
+                route.config['behavior']['development_slowing'],route,self)
         if self.preparation_experiment is not None:
             route.yield_runtime.preparation_experiment=self.preparation_experiment
             self.signal_experiment=self.preparation_experiment

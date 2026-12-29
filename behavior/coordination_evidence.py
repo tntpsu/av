@@ -107,6 +107,7 @@ def file_sha(path):
 def model_config(config):
     if "lane_change" in config and "behavior" not in config:
         result={key:config[key] for key in ("control","acc","trajectory","safety","lane_change")}
+        if "development_slowing" in config:result["development_slowing"]=config["development_slowing"]
         if "response_domain_sha256" in config:result["response_domain_sha256"]=config["response_domain_sha256"]
         if "response_signal_experiment_sha256" in config:result["response_signal_experiment_sha256"]=config["response_signal_experiment_sha256"]
         if "response_preparation_experiment_sha256" in config:result["response_preparation_experiment_sha256"]=config["response_preparation_experiment_sha256"]
@@ -116,6 +117,7 @@ def model_config(config):
         return result
     result={**{key:config[key] for key in ("control","acc","trajectory","safety")},
             "lane_change":config["behavior"]["lane_change"]}
+    if "development_slowing" in config["behavior"]:result["development_slowing"]=config["behavior"]["development_slowing"]
     response=config.get("behavior",{}).get("route_intent",{}).get("response_prediction") or {}
     if response.get("mode","off")!="off":result["response_domain_sha256"]=response["domain_sha256"]
     if response.get("signal_experiment_sha256") is not None:result["response_signal_experiment_sha256"]=response["signal_experiment_sha256"]
