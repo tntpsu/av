@@ -11,6 +11,8 @@ import os
 import time
 import logging
 import math
+from contextlib import asynccontextmanager
+from weakref import WeakValueDictionary
 from collections import deque
 from pathlib import Path
 from typing import Any, Optional
@@ -87,7 +89,37 @@ from sync_contract import (
     SYNC_PACKET_SCHEMA_VERSION,
 )
 
-app = FastAPI(title="AV Stack Bridge Server")
+@asynccontextmanager
+async def _measure_bridge_delay(app):
+    """Measure service delays without sampling or modifying any vehicle clock."""
+    loop = asyncio.get_running_loop()
+    period = .020
+    peak = 0.
+    count = 0
+    report = loop.time() + 2.
+
+    def sample(due):
+        nonlocal peak, count, report, timer
+        now = loop.time()
+        lag = max(0., now - due)
+        peak = max(peak, lag)
+        count += 1
+        if now >= report or lag >= .050:
+            logger.info("[BRIDGE LOOP] delay_max_ms=%.2f samples=%d host_monotonic_s=%.6f",
+                        peak * 1000, count, time.monotonic())
+            peak, count, report = 0., 0, now + 2.
+        # Never schedule a burst of catch-up work after a stall.
+        timer = loop.call_at(now + period, sample, now + period)
+
+    first = loop.time() + period
+    timer = loop.call_at(first, sample, first)
+    try:
+        yield
+    finally:
+        timer.cancel()
+
+
+app = FastAPI(title="AV Stack Bridge Server", lifespan=_measure_bridge_delay)
 
 # Log slow requests to identify Unity↔Python stalls.
 SLOW_REQUEST_SECONDS = 0.05
@@ -195,6 +227,7 @@ latest_unity_feedback: Optional[dict] = None  # Unity feedback/status data
 shutdown_requested: bool = False  # Track if AV stack is shutting down
 play_requested: bool = False  # Track if Unity should start playing
 camera_decode_in_flight: dict[str, bool] = {}
+_camera_decode_locks = WeakValueDictionary()
 camera_drop_count: dict[str, int] = {}
 last_camera_arrival_time: dict[str, Optional[float]] = {}
 last_camera_frame_id: dict[str, Optional[str]] = {}
@@ -2179,6 +2212,12 @@ def _raw_camera_response(
     return Response(content=body, media_type="application/octet-stream", headers=headers)
 
 
+def _decode_camera_pixels(image_data: bytes) -> np.ndarray:
+    """Only immutable JPEG bytes cross to the worker. No bridge state is shared."""
+    with Image.open(io.BytesIO(image_data)) as img:
+        return np.array(img)
+
+
 async def _decode_and_store_camera_frame(
     image_data: bytes,
     timestamp: str,
@@ -2230,12 +2269,25 @@ async def _decode_and_store_camera_frame(
     global camera_decode_in_flight, camera_drop_count
 
     start_time = time.time()
+    stored_arrival_wall_time = float(arrival_wall_time if arrival_wall_time is not None else start_time)
+    # Serialise each camera through publication. Do not block the event loop
+    # that accepts vehicle POSTs and serves control commands on JPEG work.
+    key = (asyncio.get_running_loop(), camera_id)
+    lock = _camera_decode_locks.setdefault(key, asyncio.Lock())
+    await lock.acquire()
+    camera_decode_in_flight[camera_id] = True
     try:
-        img = Image.open(io.BytesIO(image_data))
-        img_array = np.array(img)
-        stored_arrival_wall_time = float(arrival_wall_time if arrival_wall_time is not None else time.time())
+        img_array = await asyncio.to_thread(_decode_camera_pixels, image_data)
+        # Publish all metadata together with the image, never on arrival of a
+        # newer, still-decoding frame. Retain the original receive time.
+        stamp = float(timestamp)
+        last_camera_arrival_time[camera_id] = stored_arrival_wall_time
+        last_camera_frame_id[camera_id] = frame_id
+        last_camera_timestamp[camera_id] = stamp
+        last_camera_realtime[camera_id] = realtime_since_startup
+        last_camera_unscaled[camera_id] = unscaled_time
         latest_camera_frames[camera_id] = img_array
-        latest_frame_timestamps_by_id[camera_id] = float(timestamp)
+        latest_frame_timestamps_by_id[camera_id] = stamp
         latest_frame_ids_by_id[camera_id] = frame_id
         queue = camera_frame_queues.get(camera_id)
         if queue is None:
@@ -2370,6 +2422,8 @@ async def _decode_and_store_camera_frame(
             if camera_id == key and not waiter.done():
                 waiter.set_result(None)
     finally:
+        camera_decode_in_flight[camera_id] = False
+        lock.release()
         duration = time.time() - start_time
         if duration > SLOW_REQUEST_SECONDS:
             logger.warning(
@@ -2380,7 +2434,6 @@ async def _decode_and_store_camera_frame(
                 frame_id,
                 timestamp,
             )
-        camera_decode_in_flight[camera_id] = False
 
 
 class VehicleState(BaseModel):
@@ -2786,8 +2839,6 @@ async def receive_camera_frame(
                     "[ARRIVAL_GAP] /api/camera "
                     f"gap={gap:.3f}s frame_id={frame_id} prev_frame_id={last_frame} camera_id={camera_key}"
                 )
-        last_camera_arrival_time[camera_key] = now
-        last_camera_frame_id[camera_key] = frame_id
         try:
             ts_value = float(timestamp)
         except ValueError:
@@ -2806,7 +2857,6 @@ async def receive_camera_frame(
                         "[CAMERA_TIMESTAMP_GAP] "
                         f"ts_gap={ts_gap:.3f}s frame_id={frame_id} camera_id={camera_key}"
                     )
-            last_camera_timestamp[camera_key] = ts_value
 
         realtime_value = _parse_optional_float(realtime_since_startup)
         unscaled_value = _parse_optional_float(unscaled_time)
@@ -2896,8 +2946,6 @@ async def receive_camera_frame(
                     time_scale or "n/a",
                     camera_key,
                 )
-        last_camera_realtime[camera_key] = realtime_value or last_realtime
-        last_camera_unscaled[camera_key] = unscaled_value or last_unscaled
 
         try:
             frame_id_int = int(frame_id)
@@ -2915,8 +2963,6 @@ async def receive_camera_frame(
             )
 
         # Decode and store every frame to preserve deterministic capture ordering.
-        global camera_decode_in_flight, camera_drop_count
-        camera_decode_in_flight[camera_key] = True
         await _decode_and_store_camera_frame(
             image_data,
             timestamp,

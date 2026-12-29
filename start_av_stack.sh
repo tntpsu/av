@@ -468,7 +468,10 @@ export AV_BRIDGE_MAX_CAMERA_QUEUE="${AV_BRIDGE_MAX_CAMERA_QUEUE:-48}"
 # Start bridge server in background
 echo -e "${BLUE}Starting bridge server on port $BRIDGE_PORT...${NC}"
 cd "$SCRIPT_DIR"
-python -m bridge.server > "$AV_BRIDGE_LOG" 2>&1 &
+# The bridge file logger appends to this same path. Truncate once, then
+# open stdout in append mode too so access lines cannot overwrite diagnostics.
+: > "$AV_BRIDGE_LOG"
+python -m bridge.server >> "$AV_BRIDGE_LOG" 2>&1 &
 BRIDGE_PID=$!
 echo -e "${GREEN}✓ Bridge server started (PID: $BRIDGE_PID)${NC}"
 echo -e "  Logs: $AV_BRIDGE_LOG"
