@@ -1,0 +1,49 @@
+{
+  "capture_set": "c33-response-design-20261229-r1",
+  "episodes": {
+    "c33producer20261229r1_awake_ahead_departure": {
+      "case_sha256": "c5a8bd5b905e33a04c931a55c4bd0c5e275f357f32e0841656f516bccb1552cd",
+      "receipt_sha256": "f7e85be0d2d6c65eac1430a87d10cbf085d9ab22c5c3909e09530c1a3ab3a8ec",
+      "recording_name": "recording_20261229_005424.h5",
+      "recording_sha256": "dc35dc239a9bb1042abe6b51a191ff6b7278274258c460417838584799e0ca37",
+      "report_sha256": "423839bfa932fadc347fe346cb6d66dbde51800cafb634cb64419bbed5888fbd",
+      "source_revision": "124b4563c2bf8da916ba990374614e9645071d64",
+      "world_sha256": "6901f45262f29b519ffbbbdcfe03b2e482218cde62803df16e118f6bc007980e"
+    },
+    "c33producer20261229r1_awake_behind_recovery": {
+      "case_sha256": "d9c3577c18d331bebf7e6c9792932b4e6cef8a64b8a1f23a700c3e659714cf75",
+      "receipt_sha256": "c9cfb9af748d998068a95276028aa5dbf0e910bbf1df228ff5eb6382d72d1ff2",
+      "recording_name": "recording_20261229_004534.h5",
+      "recording_sha256": "251fde15f2a8d042b8eb16934487fe1ecc1f1fe8f5655359e1c15897bcff8825",
+      "report_sha256": "60f69bb5ea178fbeb5f088716d88f875423c1892c979940d02a38db27d36a965",
+      "source_revision": "124b4563c2bf8da916ba990374614e9645071d64",
+      "world_sha256": "bd825b2b023071a1dc3320e313a9bfa58c76d61c99d32d766d96a80cd87914a5"
+    },
+    "c33producer20261229r1_awake_coupled_keep": {
+      "case_sha256": "339444736a650622be75404a279dddd44f35569017fb43e6538730d0d91b60dd",
+      "receipt_sha256": "43603859715d67f823f27709f4a62d9d4df70929fbe9823475c0cdc2035ae9df",
+      "recording_name": "recording_20261229_053021.h5",
+      "recording_sha256": "5f563f8a0f7ef09396a4e8121affdc0341c2a38b5e17c1c2b26d85f6b41ff746",
+      "report_sha256": "b3b583662a8c412a71dd7eebe8fc9b1c6b909f33a5f47ba3cda2157ec09b79ed",
+      "source_revision": "124b4563c2bf8da916ba990374614e9645071d64",
+      "world_sha256": "6f7df4857b769e26dfc5ea7f2d63eac681f5581923de3c74c7450cdd594d92c5"
+    },
+    "c33producer20261229r1_awake_off_no_request": {
+      "case_sha256": "b1a3629b90e4994b07cccc3334764c1faef703f26954135e2e8bdad78f6d46d3",
+      "receipt_sha256": "98460c7861880254082b221e4a821b9ee2182c09e31bc775e7e3a8aa94ba9e29",
+      "recording_name": "recording_20261229_053829.h5",
+      "recording_sha256": "d40e24a54b836a3831020f4aa12746afe644977f42d827e4afc36ce1ef7ea5ea",
+      "report_sha256": "8caca77fa40e5a5ad1d6a90ee382f4b2eb3e81e865f8676e698cec6325a31636",
+      "source_revision": "124b4563c2bf8da916ba990374614e9645071d64",
+      "world_sha256": "bd825b2b023071a1dc3320e313a9bfa58c76d61c99d32d766d96a80cd87914a5"
+    }
+  },
+  "lineage": "c33_driver_response_design",
+  "protected_sha256": {
+    "312f69f65b642a5b7d191189fd91241a3b94ebbc356c7c58316c1b208e3ecd52": "c33indcurvature20261229r1_awake_close_ahead_keep_core",
+    "31e9b7cbe031c767cf56693e7497d6b935118af83c1b2a5039804ac576c7ce2b": "c33indcurvature20261229r1_awake_close_ahead_departure_core",
+    "c4560f422018e390affcc51f974167941669f9ccf118146956265b3fa7204234": "c33indcurvature20261229r1_awake_close_ahead_keep_coupled"
+  },
+  "registration_sha256": "ceb2e3ac52d70a2655fc37c6d48d3a158c1b73c49fb9f71a92abea71c223c77b",
+  "schema": "development_event_sources_v1"
+}
