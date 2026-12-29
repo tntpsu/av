@@ -191,8 +191,12 @@ public float speedLimitPreviewMaxTDelta = 0.15f;
     private int lastObservedFrameCount = -1;
     private float lastSentUnityTime = -1f;
     private int lastSentUnityFrameCount = -1;
-    private bool stateSendInFlight = false;
-    private float stateSendStartRealtime = 0f;
+    private bool vehicleSenderActive;
+    private int stateQueueHighWater;
+    private int stateSuperseded;
+    private int stateSendFailures;
+    private float stateWaitMaxMs;
+    private float statePostMaxMs;
     private readonly Queue<PendingVehicleStateSend> pendingVehicleStateSends = new Queue<PendingVehicleStateSend>();
     private readonly Dictionary<string, SyncPacketSourceBundleContext> activeSourceBundles =
         new Dictionary<string, SyncPacketSourceBundleContext>();
@@ -442,6 +446,7 @@ private float? lastCarT = null;
         while (pendingVehicleStateSends.Count >= Mathf.Max(1, maxPendingVehicleStateSends))
         {
             PendingVehicleStateSend dropped = pendingVehicleStateSends.Dequeue();
+            stateSuperseded++;
             if (dropped != null && dropped.bundle != null && !dropped.bundle.vehicleStateSent)
             {
                 dropped.bundle.supersededBeforeSend = true;
@@ -458,7 +463,8 @@ private float? lastCarT = null;
             }
         );
         RefreshSourceBundleInflightCounts();
-        if (!stateSendInFlight)
+        stateQueueHighWater = Mathf.Max(stateQueueHighWater, pendingVehicleStateSends.Count);
+        if (!vehicleSenderActive)
         {
             StartCoroutine(VehicleStateSendWorker());
         }
@@ -961,8 +967,13 @@ private float? lastCarT = null;
                 float avgGap = updateGapSum / Mathf.Max(1, updateGapSampleCount);
                 Debug.Log(
                     $"[UNITY UPDATE GAP] max={updateGapMax:F4}s avg={avgGap:F4}s " +
-                    $"frames={updateGapSampleCount} frame={Time.frameCount} time={Time.time:F3}"
+                    $"frames={updateGapSampleCount} frame={Time.frameCount} time={Time.time:F3} " +
+                    $"stateQueuePeak={stateQueueHighWater} stateWaitMaxMs={stateWaitMaxMs:F2} " +
+                    $"statePostMaxMs={statePostMaxMs:F2} stateSupersededTotal={stateSuperseded} " +
+                    $"statePostErrorsTotal={stateSendFailures}"
                 );
+                stateQueueHighWater = pendingVehicleStateSends.Count;
+                stateWaitMaxMs = statePostMaxMs = 0f;
                 updateGapSampleCount = 0;
                 updateGapSum = 0f;
                 updateGapMax = 0f;
@@ -1936,105 +1947,90 @@ private float? lastCarT = null;
         yield return null;
     }
     
-    IEnumerator VehicleStateSendWorker()
+    // One coroutine owns the FIFO for the entire drain. Releasing ownership
+    // after a child POST but before its parent resumes lets a second worker
+    // dequeue packets while the first one still has work.
+    private IEnumerator VehicleStateSendWorker()
     {
-        if (stateSendInFlight)
-        {
+        if (vehicleSenderActive)
             yield break;
-        }
-
-        while (pendingVehicleStateSends.Count > 0)
+        vehicleSenderActive = true;
+        try
         {
-            PendingVehicleStateSend pending = pendingVehicleStateSends.Dequeue();
-            if (pending == null || pending.state == null)
+            string url = $"{apiUrl}{stateEndpoint}";
+            while (pendingVehicleStateSends.Count > 0)
             {
-                continue;
+                PendingVehicleStateSend pending = pendingVehicleStateSends.Dequeue();
+                if (pending == null || pending.state == null)
+                    continue;
+                VehicleState state = pending.state;
+                SyncPacketSourceBundleContext bundle = pending.bundle;
+                if (bundle != null && bundle.closed && !bundle.vehicleStateSent && bundle.supersededBeforeSend)
+                    continue;
+
+                // Preserve the capture clock. Measure queueing and POST time
+                // independently of the clock used to expire camera feedback.
+                stateWaitMaxMs = Mathf.Max(stateWaitMaxMs,
+                    (Time.realtimeSinceStartup - state.unitySendRealtime) * 1000f);
+                ApplySourceBundleSnapshot(state, bundle);
+                byte[] payload = Encoding.UTF8.GetBytes(JsonUtility.ToJson(state));
+                using (UnityWebRequest request = new UnityWebRequest(url, "POST"))
+                {
+                    request.uploadHandler = new UploadHandlerRaw(payload);
+                    request.downloadHandler = new DownloadHandlerBuffer();
+                    request.SetRequestHeader("Content-Type", "application/json");
+                    request.timeout = 1;
+                    float started = Time.realtimeSinceStartup;
+                    yield return request.SendWebRequest();
+                    float duration = Time.realtimeSinceStartup - started;
+                    statePostMaxMs = Mathf.Max(statePostMaxMs, duration * 1000f);
+                    CompleteVehicleStateSend(request, pending.updateId, bundle, duration);
+                    lastVehicleState = state;
+                }
             }
-            if (
-                pending.bundle != null &&
-                pending.bundle.closed &&
-                !pending.bundle.vehicleStateSent &&
-                pending.bundle.supersededBeforeSend
-            )
-            {
-                continue;
-            }
-            ApplySourceBundleSnapshot(pending.state, pending.bundle);
-            yield return StartCoroutine(SendVehicleState(pending.state, pending.updateId, pending.bundle));
+        }
+        finally
+        {
+            vehicleSenderActive = false;
         }
     }
 
-    IEnumerator SendVehicleState(VehicleState state, int updateId, SyncPacketSourceBundleContext bundle)
+    private void CompleteVehicleStateSend(UnityWebRequest request, int updateId,
+        SyncPacketSourceBundleContext bundle, float duration)
     {
-        if (stateSendInFlight)
+        if (request.result != UnityWebRequest.Result.Success)
         {
-            yield break;
-        }
-
-        string url = $"{apiUrl}{stateEndpoint}";
-        
-        ApplySourceBundleSnapshot(state, bundle);
-        // Create JSON payload
-        string json = JsonUtility.ToJson(state);
-        byte[] bodyRaw = Encoding.UTF8.GetBytes(json);
-        
-        stateSendInFlight = true;
-        stateSendStartRealtime = Time.realtimeSinceStartup;
-
-        using (UnityWebRequest request = new UnityWebRequest(url, "POST"))
-        {
-            request.uploadHandler = new UploadHandlerRaw(bodyRaw);
-            request.downloadHandler = new DownloadHandlerBuffer();
-            request.SetRequestHeader("Content-Type", "application/json");
-            request.timeout = 1;
-
-            float startRealtime = Time.realtimeSinceStartup;
-            try
-            {
-                yield return request.SendWebRequest();
-            }
-            finally
-            {
-                stateSendInFlight = false;
-            }
-
-            float duration = Time.realtimeSinceStartup - startRealtime;
-
-            if (request.result != UnityWebRequest.Result.Success)
-            {
-                if (showDebugInfo)
-                {
-                    Debug.LogWarning(
-                        $"AVBridge: Failed to send state (id={updateId}) - {request.error}"
-                    );
-                }
-                if (bundle != null && !bundle.closed && !bundle.vehicleStateSent)
-                {
-                    bundle.Close("vehicle_not_sent");
-                }
-            }
-            else if (logBridgeTimings && showDebugInfo && duration > bridgeTimingWarnThreshold)
+            stateSendFailures++;
+            if (showDebugInfo)
             {
                 Debug.LogWarning(
-                    $"AVBridge: SendVehicleState slow (id={updateId}, " +
-                    $"duration={duration:F3}s, frame={Time.frameCount}, time={Time.time:F3}s)"
+                    $"AVBridge: Failed to send state (id={updateId}) - {request.error}"
                 );
             }
-
-            if (request.result == UnityWebRequest.Result.Success && bundle != null)
+            if (bundle != null && !bundle.closed && !bundle.vehicleStateSent)
             {
-                bundle.vehicleStateSent = true;
-                bundle.TryMarkComplete();
-                if (bundle.closed)
-                {
-                    activeSourceBundles.Remove(bundle.packetKey);
-                    RefreshSourceBundleInflightCounts();
-                }
+                bundle.Close("vehicle_not_sent");
             }
-            lastVehicleState = state;
+        }
+        else if (logBridgeTimings && showDebugInfo && duration > bridgeTimingWarnThreshold)
+        {
+            Debug.LogWarning(
+                $"AVBridge: SendVehicleState slow (id={updateId}, " +
+                $"duration={duration:F3}s, frame={Time.frameCount}, time={Time.time:F3}s)"
+            );
+        }
+        if (request.result == UnityWebRequest.Result.Success && bundle != null)
+        {
+            bundle.vehicleStateSent = true;
+            bundle.TryMarkComplete();
+            if (bundle.closed)
+            {
+                activeSourceBundles.Remove(bundle.packetKey);
+                RefreshSourceBundleInflightCounts();
+            }
         }
     }
-    
+
     IEnumerator CheckPlayRequest()
     {
         // Check if Python script is requesting Unity to start playing (use GET, not POST)
