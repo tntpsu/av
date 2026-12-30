@@ -5263,6 +5263,9 @@ class AVStack:
                 'regime': int(cmd.get('regime', 0)),
                 'gt_cross_track_source_code': str(cmd.get('mpc_gt_cross_track_source_code', '') or ''),
             }
+            if camera_feedback:
+                self._last_full_frame_context['camera_vehicle_frame'] = raw_vehicle_state.get('unityFrameCount')
+                self._last_full_frame_context['camera_vehicle_clock'] = raw_vehicle_state.get('physicsClockJson')
             self._interframe_count_since_camera = 0
         self._last_control_trace_camera = camera_source(camera_frame_id, camera_frame_meta)
         cmd['_command_trace_context'] = source_context('camera', vehicle_state_dict, self._last_control_trace_camera,
@@ -5960,6 +5963,16 @@ class AVStack:
             return
         if vehicle_state_dict is None:
             logger.debug("Interframe: vehicle state is None")
+            return
+
+        # A camera command already used this exact body. A second command
+        # before the next physics step can replace the original lane-change
+        # request without a single new observation. Leave its deadline intact.
+        camera_frame = ctx.get('camera_vehicle_frame')
+        camera_clock = ctx.get('camera_vehicle_clock')
+        if (type(camera_frame) is int and type(camera_clock) is str and camera_clock
+                and vehicle_state_dict.get('unityFrameCount') == camera_frame
+                and vehicle_state_dict.get('physicsClockJson') == camera_clock):
             return
 
         # Stale guard: same Unity frame → skip

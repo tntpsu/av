@@ -229,3 +229,24 @@ def test_interframe_handoff_keeps_steering_braking_and_camera_deadline():
         assert actual[key] == pytest.approx(reference[key], abs=1e-10)
     for key in ('writer', 'feedback_source', 'camera', 'vehicle'):
         assert actual['trace_context'][key] == reference['trace_context'][key]
+
+
+def test_interframe_cannot_replace_original_command_on_identical_camera_body():
+    from tests.test_camera_feedback_writers import stack_fixture
+
+    stack, original = drive_camera('lmpc')
+    _, raw, _ = stack_fixture()
+    stack.bridge.get_latest_vehicle_state.return_value = raw
+    assert stack._last_full_frame_context['camera_vehicle_clock'] == raw['physicsClockJson']
+    stack._run_interframe_update()
+    assert stack.bridge.set_control_command.call_count == 1
+    assert stack.bridge.set_control_command.call_args.kwargs is original
+    assert stack._interframe_count_since_camera == 0
+    raw.update(unityFrameCount=304, unityTime=10.053,
+               physicsClockJson=snapshot('vehicle', -1, 304, 10.04, simulation_time_s=10.053),
+               position=dict(x=3.63, y=.797, z=20.8), gtStationM=20.8)
+    stack._run_interframe_update()
+    assert stack.bridge.set_control_command.call_count == 2
+    new = stack.bridge.set_control_command.call_args.kwargs
+    assert new['trace_context']['writer'] == 'interframe'
+    assert new['feedback_deadline_physics_s'] == original['feedback_deadline_physics_s']
