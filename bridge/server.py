@@ -25,6 +25,7 @@ from pydantic import BaseModel, StrictBool
 import uvicorn
 from PIL import Image
 from starlette.responses import JSONResponse, Response
+from bridge.request_logging import defer_log_writes
 
 from sync_contract import (
     PACKET_COHERENCE_REASON_COHERENT,
@@ -114,7 +115,10 @@ async def _measure_bridge_delay(app):
     first = loop.time() + period
     timer = loop.call_at(first, sample, first)
     try:
-        yield
+        # start_av_stack redirects Uvicorn's access stream to the same local
+        # file as our diagnostics. Neither write belongs in the request loop.
+        with defer_log_writes(logger, logging.getLogger("uvicorn.access")):
+            yield
     finally:
         timer.cancel()
 
@@ -2218,6 +2222,12 @@ def _decode_camera_pixels(image_data: bytes) -> np.ndarray:
         return np.array(img)
 
 
+def _timed_camera_decode(image_data: bytes):
+    started = time.monotonic()
+    pixels = _decode_camera_pixels(image_data)
+    return pixels, started, time.monotonic()
+
+
 async def _decode_and_store_camera_frame(
     image_data: bytes,
     timestamp: str,
@@ -2274,10 +2284,14 @@ async def _decode_and_store_camera_frame(
     # that accepts vehicle POSTs and serves control commands on JPEG work.
     key = (asyncio.get_running_loop(), camera_id)
     lock = _camera_decode_locks.setdefault(key, asyncio.Lock())
+    queued = time.monotonic()
     await lock.acquire()
     camera_decode_in_flight[camera_id] = True
+    phases = None
     try:
-        img_array = await asyncio.to_thread(_decode_camera_pixels, image_data)
+        submitted = time.monotonic()
+        img_array, began, finished = await asyncio.to_thread(_timed_camera_decode, image_data)
+        phases = (queued, submitted, began, finished, time.monotonic())
         # Publish all metadata together with the image, never on arrival of a
         # newer, still-decoding frame. Retain the original receive time.
         stamp = float(timestamp)
@@ -2426,13 +2440,20 @@ async def _decode_and_store_camera_frame(
         lock.release()
         duration = time.time() - start_time
         if duration > SLOW_REQUEST_SECONDS:
+            detail = "incomplete"
+            if phases is not None:
+                labels = ("lock", "dispatch", "decode", "resume", "publish")
+                detail = " ".join(f"{name}_ms={(end - start) * 1000:.2f}"
+                                  for name, start, end in zip(labels, phases, (*phases[1:], time.monotonic())))
             logger.warning(
                 "[SLOW] /api/camera decode "
-                "duration=%.3fs bytes=%d frame_id=%s ts=%s",
+                "duration=%.3fs bytes=%d frame_id=%s ts=%s camera_id=%s %s",
                 duration,
                 len(image_data),
                 frame_id,
                 timestamp,
+                camera_id,
+                detail,
             )
 
 
@@ -2835,10 +2856,6 @@ async def receive_camera_frame(
                     last_frame,
                     camera_key,
                 )
-                print(
-                    "[ARRIVAL_GAP] /api/camera "
-                    f"gap={gap:.3f}s frame_id={frame_id} prev_frame_id={last_frame} camera_id={camera_key}"
-                )
         try:
             ts_value = float(timestamp)
         except ValueError:
@@ -2852,10 +2869,6 @@ async def receive_camera_frame(
                         ts_gap,
                         frame_id,
                         camera_key,
-                    )
-                    print(
-                        "[CAMERA_TIMESTAMP_GAP] "
-                        f"ts_gap={ts_gap:.3f}s frame_id={frame_id} camera_id={camera_key}"
                     )
 
         realtime_value = _parse_optional_float(realtime_since_startup)
@@ -3191,11 +3204,6 @@ async def receive_vehicle_state(state: VehicleState):
                 state.unityFrameCount,
                 state.unityTime,
             )
-            print(
-                "[ARRIVAL_GAP] /api/vehicle/state "
-                f"gap={gap:.3f}s request_id={state.requestId} "
-                f"unity_frame={state.unityFrameCount} unity_time={state.unityTime:.3f}"
-            )
     last_state_arrival_time = now
     if last_unity_time is not None:
         unity_time_gap = state.unityTime - last_unity_time
@@ -3205,11 +3213,6 @@ async def receive_vehicle_state(state: VehicleState):
                 unity_time_gap,
                 state.requestId,
                 state.unityFrameCount,
-            )
-            print(
-                "[UNITY_TIME_GAP] "
-                f"unity_time_gap={unity_time_gap:.3f}s request_id={state.requestId} "
-                f"unity_frame={state.unityFrameCount}"
             )
 
     if state.unitySendRealtime > 0.0 and last_unity_send_realtime is not None:
@@ -3226,12 +3229,6 @@ async def receive_vehicle_state(state: VehicleState):
                 state.requestId,
                 state.unityFrameCount,
             )
-            print(
-                "[TIME_DRIFT] "
-                f"unity_time_gap={unity_time_gap:.3f}s send_gap={send_gap:.3f}s "
-                f"drift={drift:.3f}s request_id={state.requestId} "
-                f"unity_frame={state.unityFrameCount}"
-            )
     if state.unitySendRealtime > 0.0:
         last_unity_send_realtime = state.unitySendRealtime
         last_unity_time = state.unityTime
@@ -3245,11 +3242,6 @@ async def receive_vehicle_state(state: VehicleState):
                 state.requestId,
                 state.unityFrameCount,
                 state.unityTime,
-            )
-            print(
-                "[ARRIVAL] /api/vehicle/state "
-                f"delay={arrival_delay_ms}ms request_id={state.requestId} "
-                f"unity_frame={state.unityFrameCount} unity_time={state.unityTime:.3f}"
             )
     if duration > SLOW_REQUEST_SECONDS:
         logger.warning(
@@ -3267,11 +3259,6 @@ async def receive_vehicle_state(state: VehicleState):
                 speed_limit_zero_streak,
                 state.unityFrameCount,
                 state.unityTime,
-            )
-            print(
-                "[SPEED_LIMIT_MISSING] "
-                f"streak={speed_limit_zero_streak} unity_frame={state.unityFrameCount} "
-                f"unity_time={state.unityTime:.3f}"
             )
     else:
         speed_limit_zero_streak = 0
@@ -3299,10 +3286,6 @@ async def get_control_command(request_id: int = 0, unity_send_utc_ms: int = 0,
                 gap,
                 request_id,
             )
-            print(
-                "[ARRIVAL_GAP] /api/vehicle/control "
-                f"gap={gap:.3f}s request_id={request_id}"
-            )
     last_control_arrival_time = now
 
     if unity_send_utc_ms:
@@ -3313,10 +3296,6 @@ async def get_control_command(request_id: int = 0, unity_send_utc_ms: int = 0,
                 "[ARRIVAL] /api/vehicle/control delay=%dms request_id=%s",
                 arrival_delay_ms,
                 request_id,
-            )
-            print(
-                "[ARRIVAL] /api/vehicle/control "
-                f"delay={arrival_delay_ms}ms request_id={request_id}"
             )
     
     if latest_control_command is None:

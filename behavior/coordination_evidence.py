@@ -78,6 +78,7 @@ MODEL_SOURCES = C23_MODEL_SOURCES + (
     "indication_contract.py",
     "bridge/client.py",
     "bridge/server.py",
+    "bridge/request_logging.py",
     "unity/AVSimulation/Assets/Scripts/AppliedLaneIndication.cs",
     "unity/AVSimulation/Assets/Scripts/ResponseDepartureExperiment.cs",
     "unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs",
