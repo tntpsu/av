@@ -71,7 +71,8 @@ def completed_artifact(reference, recording):
         path = (root / relative).resolve()
         if relative.is_absolute() or not path.is_relative_to(root):
             raise ValueError("Background artifacts must stay beside their recording")
-        raw = path.read_bytes()
+        from tools.development_storage import diagnostic_bytes
+        raw = diagnostic_bytes(path, recording)
         if hashlib.sha256(raw).hexdigest() != reference[hash_key]:
             raise ValueError("Background artifact hash mismatch")
         if path_key == "artifact_relative_path":

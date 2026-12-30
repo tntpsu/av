@@ -394,6 +394,10 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
         receipt['console_session_monitor']=ref(out/'console-session-monitor.json')
     if len(records)==1:original_recording(entry,receipt)
     write(entry['receipt_path'],receipt)
+    # No compression or housekeeping on the real-time controller or recorder.
+    # Preserve the remaining drive budget and all original qualification files.
+    from tools.development_storage import retain_development
+    retain_development(registration,cell,receipt,FLOOR+budget-execution['reservation_bytes'])
     print(json.dumps(dict(case_id=cell_id,acquisition_valid=not failures,failures=failures)),flush=True)
     return receipt
 
