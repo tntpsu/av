@@ -27,9 +27,14 @@ FIELDS = (
 )
 
 
+def _packet_fields(raw):
+    return ({name: raw.get(name) for name in FIELDS}
+            if isinstance(raw, dict) else {'invalid_root': raw})
+
+
 def snapshot(raw):
-    return ({name: deepcopy(raw.get(name)) for name in FIELDS}
-            if isinstance(raw, dict) else {'invalid_root': deepcopy(raw)})
+    """Detached snapshots can outlive the current HTTP request."""
+    return deepcopy(_packet_fields(raw))
 
 
 @lru_cache(maxsize=2 * HISTORY_CAPACITY)
@@ -83,8 +88,13 @@ class NativeObservationBatch:
 
 
 def encode_receipt(raw, sequence, received_monotonic_ns):
-    """Copy actual values before caller mutation; preserve invalid input."""
-    history=deepcopy(raw.get(HISTORY_KEY)) if isinstance(raw,dict) else None
+    """Serialize the client's private response before returning to the caller.
+
+    The recorder queues only the immutable JSON string. The latest-state
+    request holds its history cursor until this call finishes, so there is
+    no need to copy every actor and history row before encoding them.
+    """
+    history=raw.get(HISTORY_KEY) if isinstance(raw,dict) else None
     return json.dumps(dict(schema=SCHEMA,receipt_seq=sequence,
         received_monotonic_ns=received_monotonic_ns,capture_site='vehicle_state_latest_http_response',
-        packet=snapshot(raw),native_post_history=history),separators=(',', ':'),allow_nan=True)
+        packet=_packet_fields(raw),native_post_history=history),separators=(',', ':'),allow_nan=True)

@@ -14,6 +14,24 @@ from data.native_observations import FIELDS, POLICY, HISTORY_KEY, receive_histor
 from tests.test_recorded_duration import clock
 
 
+def test_queued_json_owns_its_input_after_capture():
+    from data.native_observations import encode_receipt, snapshot
+    sample = {'trafficActorSpeedMps': [2., 3.], 'speed': float('nan'),
+              HISTORY_KEY: {'rows': [{'speed': 4.}]}, 'extra': 'ignored'}
+    frozen = snapshot(sample)
+    encoded = encode_receipt(sample, 12, 987)
+    sample['trafficActorSpeedMps'].clear()
+    sample.pop(HISTORY_KEY)['rows'].clear()
+    saved = json.loads(encoded)
+    assert isinstance(encoded, str)
+    assert saved['packet']['trafficActorSpeedMps'] == frozen['trafficActorSpeedMps'] == [2., 3.]
+    assert saved['native_post_history'] == {'rows': [{'speed': 4.}]}
+    assert math.isnan(saved['packet']['speed'])
+    assert set(saved['packet']) == set(FIELDS)
+    assert (saved['receipt_seq'], saved['received_monotonic_ns']) == (12, 987)
+    assert json.loads(encode_receipt([], 13, 988))['packet'] == {'invalid_root': []}
+
+
 def raw(t=1., frame=50):
     return dict(unityFrameCount=frame, physicsClockJson=clock(t, frame),
         position=dict(x=1., y=2., z=3.), rotation=dict(x=0., y=0., z=0., w=1.),
