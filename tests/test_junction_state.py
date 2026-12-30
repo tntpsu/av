@@ -234,3 +234,23 @@ class TestMeasuredNativeSpeedStep:
     def test_measured_endpoint_does_not_waive_source_gap_limit(self, observer):
         with pytest.raises(ValueError, match='gap'):
             observer.advance(replace(observer.motion, time_s=1.3), measured_speed_step_s=.02)
+
+
+@pytest.mark.parametrize('speed', [.4999919533729553, np.nextafter(.5, 0.), .5, .500005])
+def test_speed_noise_linearization_stays_in_measured_motion_regime(observer, speed):
+    """At creep the observed 0.5 m/s mode switch is not a noise derivative."""
+    observer.mean[3] = -.0486
+    observer.motion = replace(observer.motion, speed_horizontal_mps=speed,
+                              wheel_angle_left_rad=-.00079, yaw_rate_right_radps=.00086)
+    nearby = deepcopy(observer)
+    nearby.motion = replace(nearby.motion, speed_horizontal_mps=.49998 if speed < .5 else .50002)
+    for model in (observer, nearby):
+        model.advance(replace(model.motion, time_s=1.02))
+    # Compare to an ordinary centered difference just inside the same regime.
+    assert np.allclose(observer.p, nearby.p, rtol=2e-3, atol=1e-8)
+    assert np.linalg.eigvalsh(observer.p).min() >= 0.
+    assert observer.effective_covariance()[1, 1] >= .031**2
+    if speed < .5:
+        # In creep, yaw and longitudinal speed cannot inject lateral velocity noise.
+        assert observer.p[3, 3] == pytest.approx(.0001 + .02 * .03**2)
+        assert observer.p[0, 0] > .01

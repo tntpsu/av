@@ -12,7 +12,8 @@ import math
 import numpy as np
 from scipy.linalg import expm
 
-from perception.lane_state import LaneStateObserver, ObserverSettings, MotionSample, _dynamics, wrap_angle
+from perception.lane_state import (BICYCLE_MIN_SPEED_MPS, LaneStateObserver, MotionSample,
+                                   ObserverSettings, _dynamics, wrap_angle)
 
 
 def covariance(value, size=4):
@@ -134,7 +135,7 @@ class JointLaneStateObserver:
     def dynamics(self, x, sample):
         mapped = self._map_motion(sample, x)
         lateral = _dynamics(x[1:], mapped)
-        vy = x[3] if sample.speed_horizontal_mps >= .5 else 0.
+        vy = x[3] if sample.speed_horizontal_mps >= BICYCLE_MIN_SPEED_MPS else 0.
         vx = math.sqrt(max(sample.speed_horizontal_mps ** 2 - vy ** 2, .25))
         course = x[2] - math.atan2(vy, vx) - mapped.map_heading_right_rad
         scale = 1 + mapped.map_curvature_left_per_m * x[1]
@@ -152,8 +153,17 @@ class JointLaneStateObserver:
         a = derivative(lambda value: self.dynamics(value, sample), midpoint)
         speed = sample.speed_horizontal_mps
         delta = 1e-5
-        high = replace(sample, speed_horizontal_mps=speed + delta)
-        low = replace(sample, speed_horizontal_mps=max(0., speed - delta))
+        # Differentiate the measured motion model. Straddling the discrete
+        # creep/bicycle switch divides the model jump by 2*delta and creates
+        # spurious process noise. Use a one-sided derivative at that boundary.
+        lo, hi = max(0., speed - delta), speed + delta
+        if lo < BICYCLE_MIN_SPEED_MPS <= hi:
+            if speed < BICYCLE_MIN_SPEED_MPS:
+                hi = speed
+            else:
+                lo = speed
+        high = replace(sample, speed_horizontal_mps=hi)
+        low = replace(sample, speed_horizontal_mps=lo)
         g = (self.dynamics(midpoint, high) - self.dynamics(midpoint, low)) / (high.speed_horizontal_mps - low.speed_horizontal_mps)
         q = np.outer(g, g) * self.joint_settings.station_speed_noise_mps_per_sqrt_hz ** 2
         q[2, 2] += self.settings.gyro_noise_radps_per_sqrt_hz ** 2
