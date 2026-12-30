@@ -119,6 +119,18 @@ public class ControlCommandTrace
         Add("input_update", session, seq, simulation, physics, frame, fixedStep, steering, throttle, brake, copiedDeadline);
     }
 
+    // A network completion can precede FixedUpdate in the very same frame.
+    // The actuator still owns the previous input until Update calls CopyInput.
+    public bool HasCameraLaunchInput(string session, long seq, double nextPhysicsTime)
+    {
+        return copiedOwns && !String.IsNullOrEmpty(session) && seq > 0 &&
+               session == pendingSession && seq == pendingSeq &&
+               session == copiedSession && seq == copiedSeq &&
+               pendingThrottle > 0.05f && pendingBrake == 0f &&
+               pendingDeadline == copiedDeadline && !Double.IsInfinity(copiedDeadline) &&
+               nextPhysicsTime >= 0 && nextPhysicsTime <= copiedDeadline + 1e-9;
+    }
+
     public void SuppressPhysics()
     {
         // Retain the discarded command's cause identity for a later deadline

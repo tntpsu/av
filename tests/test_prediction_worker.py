@@ -3,6 +3,7 @@ from functools import partial
 import json
 import multiprocessing
 import time
+import pytest
 
 from av_stack.prediction_worker import PredictionWorker
 
@@ -16,6 +17,63 @@ def gated(entered, release, blob):
 
 def broken(blob):
     raise ValueError("injected background failure")
+
+
+def test_parked_prime_never_invokes_model_or_consumes_first_epoch(tmp_path):
+    folder = tmp_path / "parked.coordination"
+    worker = PredictionWorker(folder, broken)
+    try:
+        worker.prime()
+        assert worker.sequence == 0 and not worker.busy
+        assert worker.poll() is None and not list(folder.iterdir())
+        assert worker.submit(b"first-at-signal", dict(source_time_s=65.9))
+        with pytest.raises(RuntimeError):
+            worker.prime()
+        first = result(worker)
+        assert first["source_time_s"] == 65.9 and worker.sequence == 1
+        assert first["reason"].startswith("prediction_error:ValueError:")
+        assert (tmp_path / first["input_relative_path"]).read_bytes() == b"first-at-signal"
+    finally:
+        worker.close()
+
+
+def test_first_indication_reuses_parked_worker_and_freezes_current_source(tmp_path, monkeypatch):
+    from types import SimpleNamespace as NS
+    from av_stack import exit_coordination as coord
+    calls = []
+    class Worker:
+        busy = False
+        def __init__(self, directory, calculate):
+            calls.append(("create", directory))
+        def prime(self): calls.append("prime")
+        def poll(self): return None
+        def submit(self, blob, info):
+            calls.append((blob, info["source_time_s"]))
+            return True
+        def close(self): calls.append("closed")
+    monkeypatch.setattr(coord, "PredictionWorker", Worker)
+    r = coord.ExitCoordinationRuntime.__new__(coord.ExitCoordinationRuntime)
+    r.route = NS(last_intent={},lane_cfg=NS(confirm_s=.25))
+    r.worker = r.ready = r.waiting = r.last_state = r.recovery_worker = None
+    r.last_sample = -float("inf")
+    owner = NS(recorder=NS(output_file=tmp_path / "drive.h5"))
+    r.prepare_recording_worker(None)
+    assert not calls
+    for _ in range(2):
+        r.prepare_recording_worker(owner.recorder.output_file)
+    assert calls == [("create", tmp_path / "drive.coordination"), "prime"]
+    r.snapshot = lambda *args: dict(source_recording_frame=123,role="executed_keep",frame=args[4]["unityFrameCount"])
+    r.freeze_snapshot = lambda job: str(job["frame"]).encode()
+    r.note(owner, NS(t=65.9), NS(state="keep",reason="following"), {}, {"unityFrameCount":3954}, None)
+    assert calls[2:] == [(b"3954",65.9)]
+    r.close()
+    assert calls[-1] == "closed"
+    class Failed(Worker):
+        def prime(self): raise TimeoutError
+    monkeypatch.setattr(coord, "PredictionWorker", Failed)
+    with pytest.raises(TimeoutError):
+        r.prepare_recording_worker(owner.recorder.output_file)
+    assert r.worker is None and calls[-1] == "closed"
 
 
 def result(worker):

@@ -8,6 +8,7 @@ from control_trace import ControlJournal
 import base64
 import io
 import json
+import logging
 import os
 import queue as _queue
 import threading
@@ -113,6 +114,7 @@ class UnityBridgeClient:
 
         # Optional background fetch of latest front camera (dedicated Session — not thread-safe with self.session).
         self._prefetch_camera_id = "front_center"
+        self.prepare_front_image = None
         self.require_new_camera_prefetch_frames = False
         self._cam_ready = threading.Event()
         self._cam_lock = threading.Lock()
@@ -251,6 +253,13 @@ class UnityBridgeClient:
                         self._cam_stop.wait(.002) # compatibility with an older server
                         continue
                     last_frame_id = data[2]
+                    prepare = getattr(self, "prepare_front_image", None)
+                    if fresh and cam == "front_center" and prepare is not None:
+                        try:
+                            prepare(data[0])
+                        except Exception:
+                            # Speculation cannot suppress a real camera receipt.
+                            logging.getLogger(__name__).exception("Unable to prepare front image")
                     with self._cam_lock:
                         self._cam_slot = data
                         self._cam_ready.set()

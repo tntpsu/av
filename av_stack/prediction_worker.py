@@ -26,6 +26,10 @@ def _run(requests, replies, calculate, directory):
         item = requests.get()
         if item is None:
             return
+        if item == ():
+            # Parked startup handshake. No actor input, forecast or artifact.
+            replies.put(())
+            continue
         name, blob, info = item
         started = time.monotonic()
         input_path = directory / (name + ".pickle")
@@ -79,6 +83,14 @@ class PredictionWorker:
         self.sequence = 0
         self.token = uuid.uuid4().hex
         self.closed = False
+
+    def prime(self, timeout_s=10.0):
+        """Start both queue feeders before any live snapshot is selected."""
+        if self.closed or self.busy or self.sequence:
+            raise RuntimeError("Only a new, idle prediction worker can be primed")
+        self.requests.put_nowait(())
+        if self.replies.get(timeout=timeout_s) != ():
+            raise RuntimeError("Unexpected prediction startup reply")
 
     def submit(self, blob, info):
         if self.busy:

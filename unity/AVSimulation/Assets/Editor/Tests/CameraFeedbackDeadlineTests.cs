@@ -4,6 +4,45 @@ using UnityEngine;
 public class CameraFeedbackDeadlineTests
 {
     [Test]
+    public void StandstillWaitsForTheCopiedThrottleAndNextPhysicsEpoch()
+    {
+        var trace = new ControlCommandTrace();
+        trace.Receive("s",5,1.286,1.26,76,false,0,0,1,1.22);
+        trace.CopyInput(true,1.286,1.28,76,false,0,0,1);
+        trace.Receive("s",6,1.3203,1.30,78,false,0,.3f,0,1.42);
+        Assert.IsFalse(trace.HasCameraLaunchInput("s",6,1.32));
+        trace.CopyInput(true,1.3203,1.32,78,false,0,.3f,0);
+        Assert.IsTrue(trace.HasCameraLaunchInput("s",6,1.34));
+        Assert.IsTrue(trace.HasCameraLaunchInput("s",6,1.42));
+        Assert.IsFalse(trace.HasCameraLaunchInput("s",6,1.44));
+        Assert.IsFalse(trace.HasCameraLaunchInput("other",6,1.34));
+        trace.Receive("s",7,1.337,1.32,79,false,0,0,1,1.32);
+        Assert.IsFalse(trace.HasCameraLaunchInput("s",6,1.34));
+        trace.CopyInput(true,1.337,1.32,79,false,0,0,1);
+        Assert.IsFalse(trace.HasCameraLaunchInput("s",7,1.34));
+    }
+
+    [Test]
+    public void NoLaunchForManualControlMissingClockOrConflictingBrakes()
+    {
+        var trace = new ControlCommandTrace();
+        trace.Receive("s",1,1,1,60,false,0,.3f,0,1.2);
+        trace.CopyInput(false,1,1,60,false,0,.3f,0);
+        Assert.IsFalse(trace.HasCameraLaunchInput("s",1,1.02));
+        trace.Receive("s",2,1,1,60,false,0,.3f,.2f,1.2);
+        trace.CopyInput(true,1,1,60,false,0,.3f,.2f);
+        Assert.IsFalse(trace.HasCameraLaunchInput("s",2,1.02));
+        long seq = 3;
+        foreach (double deadline in new[] { -1, double.NaN, double.PositiveInfinity })
+        {
+            trace.Receive("s",seq,1,1,60,false,0,.3f,0,deadline);
+            trace.CopyInput(true,1,1,60,false,0,.3f,0);
+            Assert.IsFalse(trace.HasCameraLaunchInput("s",seq,1.02));
+            seq++;
+        }
+    }
+
+    [Test]
     public void RepeatedHeldAbsoluteDeadlineCannotRenewExpiredCameraInput()
     {
         var guard = new CameraFeedbackDeadline();

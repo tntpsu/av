@@ -4019,6 +4019,14 @@ class AVStack:
             return
         
         logger.info("Bridge server connected")
+
+        # The first accepted indication can require a shadow forecast inside
+        # steering computation. Start its process before the first image. Only
+        # note() may select, freeze and submit the live inputs at that epoch.
+        route = getattr(self, '_exit_route_runtime', None)
+        coordination = getattr(route, 'coordination_runtime', None)
+        if getattr(coordination, 'activation_experiment', None) is not None:
+            coordination.prepare_recording_worker(getattr(getattr(self, 'recorder', None), 'output_file', None))
         
         # Wait for first frame from Unity (with exponential backoff)
         logger.info("Waiting for Unity to send first frame...")
@@ -4040,10 +4048,20 @@ class AVStack:
         last_frame_time = time.time()
         start_time = time.time()
         steady_gc = None
+        mask_prefetch = None
         if getattr(self,'_exit_route_runtime',None) is not None:
             from av_stack.runtime_gc import RuntimeGcEpoch
             steady_gc = RuntimeGcEpoch(enabled=True)
         try:
+            if (getattr(coordination, 'activation_experiment', None) is not None
+                    and getattr(self.perception, 'segmentation_model_loaded', False)
+                    and self.bridge.require_new_camera_prefetch_frames
+                    and self.sync_packet_mode != PACKET_MODE_PACKET_FIFO_ACTIVE
+                    and (self.config.get('stack') or {}).get('camera_prefetch', True)):
+                from perception.inference import SegmentationPrefetch
+                mask_prefetch = SegmentationPrefetch(self.perception._predict_mask)
+                self.perception.mask_prefetch = mask_prefetch
+                self.bridge.prepare_front_image = mask_prefetch.offer
             if steady_gc is not None:
                 steady_gc.start()
                 # Parked preparation precedes the unchanged drive-duration
@@ -4338,6 +4356,10 @@ class AVStack:
             try:
                 self.stop()
             finally:
+                if mask_prefetch is not None:
+                    self.bridge.prepare_front_image = None
+                    self.perception.mask_prefetch = None
+                    mask_prefetch.close()
                 if steady_gc is not None:steady_gc.close()
     
     def _wait_for_bridge(self, max_retries: int = 10, initial_delay: float = 1.0) -> bool:
@@ -5124,6 +5146,9 @@ class AVStack:
         t_perc0 = time.perf_counter()
         pr = self._pf_run_perception(image, vehicle_state_dict, fv)
         perf_perception_ms = (time.perf_counter() - t_perc0) * 1000.0
+        # Account for network compute that ran before the controller waited.
+        # The input and command clocks above/below remain actual observations.
+        perf_perception_ms += getattr(getattr(self, 'perception', None), 'last_mask_overlap_ms', 0.)
 
         raw_vehicle_state = vehicle_state_dict
         camera_feedback = _camera_lane_mode(self)

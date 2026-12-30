@@ -892,6 +892,29 @@ private float? lastCarT = null;
     }
     #endif
     
+    // Standstill camera control has two stages: receive, then actuator copy.
+    // Keep the startup brake through the intervening physics tick, including
+    // the case where another receipt supersedes the first one before copy.
+    void LateUpdate()
+    {
+        if (driveStartTime >= 0f || !enableAVControl || carController == null ||
+            lastControlCommand == null || !lastControlCommand.feedback_deadline_enabled ||
+            !carController.TryReleaseCameraParkingBrake(lastControlCommand.trace_session, lastControlCommand.trace_seq))
+            return;
+        driveStartTime = Time.time;
+        StartTrafficWhenDriving();
+    }
+
+    private void StartTrafficWhenDriving()
+    {
+        if (!leadMovementStarted && trafficActors.Count > 0 && driveStartTime >= 0f)
+        {
+            leadMovementStarted = true;
+            foreach (LeadVehicle a in trafficActors) if (a != null) a.StartMovement();
+            Debug.Log($"AVBridge: {trafficActors.Count} traffic actor(s) started at driveStartTime={driveStartTime:F2} s.");
+        }
+    }
+
     void Update()
     {
         // CRITICAL: Don't send data when Unity is exiting play mode
@@ -911,12 +934,7 @@ private float? lastCarT = null;
         // With the parking brake (CarController.parkingBrakeHeld), ego stays at its spawn
         // position (Z≈10m) until this same moment — giving a known 20m initial gap.
         // radarMaxRangeM=150m ensures detection is maintained while IDM closes the gap.
-        if (!leadMovementStarted && trafficActors.Count > 0 && driveStartTime >= 0f)
-        {
-            leadMovementStarted = true;
-            foreach (LeadVehicle a in trafficActors) if (a != null) a.StartMovement();   // Phase 4: every actor
-            Debug.Log($"AVBridge: {trafficActors.Count} traffic actor(s) started at driveStartTime={driveStartTime:F2} s.");
-        }
+        StartTrafficWhenDriving();
 
         // Detect main-thread hitches (Update gaps) even if FixedUpdate doesn't log them.
         float realtimeNow = Time.realtimeSinceStartup;
@@ -2408,7 +2426,7 @@ private float? lastCarT = null;
                     // and starting the lead vehicle. The bridge returns cached throttle=0 for the
                     // ~29s Python model-load window; acting on those zero commands gives the lead
                     // an uncatchable head start (29s × 12 m/s = 348m > 150m radar range).
-                    if (driveStartTime < 0f && command.throttle > 0.05f)
+                    if (driveStartTime < 0f && !command.feedback_deadline_enabled && command.throttle > 0.05f)
                     {
                         driveStartTime = Time.time;
                         // Release the startup parking brake so ego can move.

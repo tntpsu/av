@@ -1813,6 +1813,16 @@ public class CarController : MonoBehaviour
     /// <summary>
     /// Set AV control inputs (called by AVBridge)
     /// </summary>
+    public bool TryReleaseCameraParkingBrake(string session, long seq)
+    {
+        if (!isActiveAndEnabled || !avControlEnabled || !avControlPriority ||
+            !parkingBrakeHeld || throttleInput <= 0.05f || brakeInput != 0f ||
+            !commandTrace.HasCameraLaunchInput(session, seq, Time.fixedTimeAsDouble + Time.fixedDeltaTime))
+            return false;
+        parkingBrakeHeld = false;
+        return true;
+    }
+
     public void SetReportingRoadContext(string roadId,string trackSha) { commandTrace.SetReportingRoad(roadId,trackSha); }
     public bool TryGetLastControlPhysicsSource(out string session,out long sequence,out double physicsTime)
         =>commandTrace.TryGetLastPhysicsSource(out session,out sequence,out physicsTime);

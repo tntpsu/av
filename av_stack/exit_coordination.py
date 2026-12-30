@@ -159,6 +159,18 @@ class ExitCoordinationRuntime:
             qualified_for_admission=False,
         )
 
+    def prepare_recording_worker(self, output):
+        """Start the passive process while parked, without taking a snapshot."""
+        if not output or self.worker is not None:
+            return
+        worker = PredictionWorker(Path(output).with_suffix(".coordination"), calculate_snapshot)
+        try:
+            worker.prime()
+        except BaseException:
+            worker.close()
+            raise
+        self.worker = worker
+
     def note_command(self, time_s, command):
         if time_s is None:
             return
