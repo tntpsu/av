@@ -608,7 +608,14 @@ launch_unity_player() {
 
     echo -e "${BLUE}Launching Unity player...${NC}"
     if [ -n "$exec_path" ]; then
-        "$exec_path" "${UNITY_PLAYER_ARGS[@]}" &
+        if [ -n "${AV_DEVELOPMENT_PLAYER_LOG:-}" ]; then
+            # Keep the native PID as the owner. The separate reader drains
+            # stdout until the player exits and seals the byte count at EOF.
+            "$exec_path" "${UNITY_PLAYER_ARGS[@]}" -logFile - \
+                > >("$VENV_PATH/bin/python" -B "$SCRIPT_DIR/tools/buffer_player_log.py" "$AV_DEVELOPMENT_PLAYER_LOG") 2>&1 &
+        else
+            "$exec_path" "${UNITY_PLAYER_ARGS[@]}" &
+        fi
         UNITY_PLAYER_PID=$!
         echo -e "${GREEN}✓ Unity player launched (PID: $UNITY_PLAYER_PID)${NC}"
     else

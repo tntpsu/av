@@ -292,6 +292,10 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     from behavior.response_operating_profile import registered_profile
     command=launch_command(registration,cell,entry,execution,duration)
     env,public=launch_environment(cell,execution,duration,command,operating_profile=registered_profile(registration))
+    buffered = (registration.get('partition') == 'development' and
+                registration.get('purpose') == 'buffered_player_log_development')
+    if buffered:
+        public['AV_DEVELOPMENT_PLAYER_LOG'] = env['AV_DEVELOPMENT_PLAYER_LOG'] = str(out/'player.log')
     write(out/'command.json',command);write(out/'environment.json',public)
     write(out/'storage-admission.json',dict(snapshot,reservation_bytes=budget))
     if not fits_window(now(),duration+600):raise RuntimeError('Preparation exhausted the complete protected-job reservation')
@@ -342,8 +346,9 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     write(out/'startup-display-events.json',dict(launcher_started_at=launcher_start.isoformat(),
         capture_started_at=start.isoformat(),wakes=startup_wakes,interactions=startup_interactions,
         controller_and_recording_started_after_startup=True))
-    player_log=Path.home()/'Library/Logs/DefaultCompany/AVSimulation/Player.log'
-    if player_log.is_file():shutil.copyfile(player_log,out/'player.log')
+    if not buffered:
+        player_log=Path.home()/'Library/Logs/DefaultCompany/AVSimulation/Player.log'
+        if player_log.is_file():shutil.copyfile(player_log,out/'player.log')
     # Retain the exact bridge/client diagnostics before the next owned run can
     # replace them. This occurs only after acquisition has stopped.
     for name in ('av_bridge.log','av_stack.log'):
@@ -354,6 +359,10 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     check_pins(pins)
     records=[p for p in recording_payloads(pool) if not p.is_symlink()]
     failures=[]
+    if buffered:
+        from tools.buffer_player_log import verified
+        if not verified(out/'player.log'):
+            failures.append('incomplete_player_log')
     if proc is None or proc.returncode!=0:failures.append('launch_exit')
     if reason:failures.append(reason)
     if startup_failure:failures.append(startup_failure)
