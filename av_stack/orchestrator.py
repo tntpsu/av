@@ -4220,10 +4220,16 @@ class AVStack:
                     waiting_for_image = True
                     if camera_wait_start is None:
                         camera_wait_start = time.time()
-                    # Inter-frame control extrapolation: run lightweight MPC
-                    # between camera frames using fresh GT vehicle state.
+                    # A parallel latest-frame poll also fetched current sensors.
+                    # Give only this cycle's response to the interframe writer.
                     if self._interframe_enabled and self._last_full_frame_context is not None:
-                        self._run_interframe_update()
+                        if (vehicle_state_dict is not None
+                                and self.sync_packet_mode != PACKET_MODE_PACKET_FIFO_ACTIVE
+                                and getattr(self, '_parallel_vehicle_state_fetch', False)
+                                and getattr(self, '_exit_route_runtime', None) is not None):
+                            self._run_interframe_update(early_state=vehicle_state_dict)
+                        else:
+                            self._run_interframe_update()
                     elif not self._interframe_enabled:
                         time.sleep(self.frame_interval)
                     continue
@@ -5906,13 +5912,26 @@ class AVStack:
         self._lane_reference_cross_track_used = val
         return val
 
-    def _run_interframe_update(self) -> None:
-        """Run lightweight MPC update between camera frames using fresh GT state.
+    def _interframe_camera_state(self, early_state, since):
+        """Consume the current poll's exact advancing history or fetch normally."""
+        receipt = getattr(self, '_camera_early_history_receipt', None)
+        self._camera_early_history_receipt = None
+        if (isinstance(early_state, dict) and isinstance(receipt, tuple) and len(receipt) == 4
+                and receipt[0] is early_state and type(receipt[1]) in (float, int)
+                and np.isfinite(receipt[1]) and 0 <= receipt[1] == since
+                and receipt[2] == early_state.get('physicsClockJson')
+                and type(receipt[3]) is int and receipt[3] == early_state.get('unityFrameCount')
+                and isinstance(early_state.get('_camera_own_sensor_history'), list)):
+            from physics_clock_contract import parse_physics_clock
+            clock = parse_physics_clock(receipt[2], expected_kind='vehicle',
+                                        expected_unity_frame_count=receipt[3]).clock
+            if clock and clock.pose_clock_supported and clock.physics_time_s > since:
+                return early_state
+        from av_stack.response_capture import request_options
+        return self.bridge.get_latest_vehicle_state(**request_options(self, since))
 
-        Fetches vehicle state (independent of camera), extracts GT e_lat/e_heading,
-        runs MPC without Smith predictor, and sends steering. Holds throttle/brake
-        from last camera frame.
-        """
+    def _run_interframe_update(self, *, early_state=None) -> None:
+        """Run lightweight MPC with fresh sensors and the last camera's longitudinal controls."""
         import math as _math
 
         t0 = time.time()
@@ -5933,8 +5952,7 @@ class AVStack:
             if _camera_lane_mode(self):
                 estimator = self._camera_lane_estimator()
                 since = estimator.sensors[-1].time_s if estimator.sensors else 0.
-                from av_stack.response_capture import request_options
-                vehicle_state_dict = self.bridge.get_latest_vehicle_state(**request_options(self,since))
+                vehicle_state_dict = self._interframe_camera_state(early_state, since)
             else:
                 vehicle_state_dict = self.bridge.get_latest_vehicle_state()
         except Exception as _exc:

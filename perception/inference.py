@@ -413,7 +413,9 @@ class LaneDetectionInference:
             for g in np.split(xs, np.flatnonzero(np.diff(xs) > gap_px) + 1):
                 if g.size < min_pixels_per_row:
                     continue
-                x_med = float(np.median(g))
+                # flatnonzero and split retain increasing pixel order. Read both
+                # middle ranks directly, including even-width stripes with holes.
+                x_med = (int(g[(g.size - 1) // 2]) + int(g[g.size // 2])) * .5
                 cls = int(np.bincount(mask_resized[y, g].astype(np.int64)).argmax())
                 best, best_d = None, None
                 for t in tracks:

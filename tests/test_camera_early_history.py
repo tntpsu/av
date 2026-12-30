@@ -167,3 +167,65 @@ def test_first_datum_discards_any_old_binding_without_admitting_or_fetching():
     assert value._camera_early_history_receipt is None
     value.bridge.get_latest_vehicle_state.assert_not_called()
     value._camera_lane_admit_own_history.assert_not_called()
+
+
+def test_interframe_takes_current_advancing_response_only_once():
+    stack = owner()
+    raw = dict(own(10.04), _camera_own_sensor_history=[own(10.02)])
+    stack._bind_camera_early_history(raw, dict(own_history_after_physics_s=10.))
+    assert stack._interframe_camera_state(raw, 10.) is raw
+    stack.bridge.get_latest_vehicle_state.assert_not_called()
+    later = own(10.06)
+    stack.bridge.get_latest_vehicle_state.return_value = later
+    assert stack._interframe_camera_state(raw, 10.) is later
+    stack.bridge.get_latest_vehicle_state.assert_called_once_with(own_history_after_physics_s=10.)
+
+
+@pytest.mark.parametrize('fault', ['cursor', 'repeated', 'older', 'frame', 'clock',
+                                   'bad_clock', 'other_body', 'missing', 'history', 'unsupported'])
+def test_bad_interframe_receipt_uses_normal_refresh(fault):
+    stack = owner()
+    t = {'older': 9.98, 'repeated': 10.}.get(fault, 10.04)
+    raw = dict(own(t), _camera_own_sensor_history=[own(10.02)])
+    if fault == 'bad_clock':
+        raw['physicsClockJson'] = '{}'
+    if fault == 'unsupported':
+        raw['physicsClockJson'] = snapshot('vehicle', -1, raw['unityFrameCount'], t,
+                                            pose_clock_supported=False)
+    stack._bind_camera_early_history(raw, dict(own_history_after_physics_s=10.))
+    if fault == 'clock':
+        raw['physicsClockJson'] = own(10.06)['physicsClockJson']
+    if fault == 'frame':
+        raw['unityFrameCount'] += 1
+    if fault == 'other_body':
+        raw = deepcopy(raw)
+    if fault == 'history':
+        raw.pop('_camera_own_sensor_history')
+    if fault == 'missing':
+        raw = None
+    since = 10.02 if fault == 'cursor' else 10.
+    stack.bridge.get_latest_vehicle_state.return_value = None
+    assert stack._interframe_camera_state(raw, since) is None
+    stack.bridge.get_latest_vehicle_state.assert_called_once_with(own_history_after_physics_s=since)
+    assert stack._camera_early_history_receipt is None
+
+
+def test_interframe_handoff_keeps_steering_braking_and_camera_deadline():
+    from tests.test_camera_feedback_writers import interframe, stack_fixture
+
+    _, reference = interframe()
+    stack, _ = drive_camera('lmpc')
+    _, raw, _ = stack_fixture()
+    raw.update(unityFrameCount=304, unityTime=10.053, _camera_own_sensor_history=[],
+               physicsClockJson=snapshot('vehicle', -1, 304, 10.04, simulation_time_s=10.053),
+               position=dict(x=3.63, y=.797, z=20.8), gtStationM=20.8)
+    stack.bridge.get_latest_vehicle_state.reset_mock()
+    stack._bind_camera_early_history(raw, dict(own_history_after_physics_s=10.))
+    stack._run_interframe_update(early_state=raw)
+    stack.bridge.get_latest_vehicle_state.assert_not_called()
+    assert stack.bridge.set_control_command.call_count == 2
+    actual = stack.bridge.set_control_command.call_args.kwargs
+    for key in ('steering', 'throttle', 'brake', 'feedback_deadline_physics_s'):
+        assert actual[key] == pytest.approx(reference[key], abs=1e-10)
+    for key in ('writer', 'feedback_source', 'camera', 'vehicle'):
+        assert actual['trace_context'][key] == reference['trace_context'][key]
