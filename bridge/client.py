@@ -238,6 +238,44 @@ class UnityBridgeClient:
                 self._cam_ready.clear()
             return slot
 
+    def _newer_camera_for_vehicle(self, selected, vehicle):
+        """Take an already queued, causally usable frame after a slow state GET.
+
+        The latest-only reader may be holding an older frame during this GET.
+        Do not wait, extrapolate a pose, or consume an image ahead of that pose.
+        """
+        from physics_clock_contract import parse_physics_clock
+
+        def camera_clock(frame):
+            if (not isinstance(frame, tuple) or len(frame) != 4 or type(frame[2]) is not int
+                    or not isinstance(frame[3], dict) or type(frame[3].get("unity_frame_count")) is not int):
+                return None
+            return parse_physics_clock(
+                frame[3].get("capture_clock_json"), expected_kind="camera",
+                expected_frame_id=frame[2], expected_unity_frame_count=frame[3]["unity_frame_count"],
+            ).clock
+
+        if not isinstance(vehicle, dict) or type(vehicle.get("unityFrameCount")) is not int:
+            return None
+        pose = parse_physics_clock(
+            vehicle.get("physicsClockJson"), expected_kind="vehicle",
+            expected_unity_frame_count=vehicle["unityFrameCount"],
+        ).clock
+        old = camera_clock(selected)
+        with self._cam_lock:
+            candidate = self._cam_slot
+            new = camera_clock(candidate)
+            if self._cam_stop.is_set() or not all(c and c.pose_clock_supported for c in (old, new, pose)):
+                return None
+            if not (old.source_frame_id < new.source_frame_id
+                    and old.unity_frame_count < new.unity_frame_count <= pose.unity_frame_count
+                    and old.physics_time_s < new.physics_time_s <= pose.physics_time_s
+                    and old.fixed_delta_time_s == new.fixed_delta_time_s == pose.fixed_delta_time_s):
+                return None
+            self._cam_slot = None
+            self._cam_ready.clear()
+            return candidate
+
     def _camera_prefetch_loop(self) -> None:
         worker_session = self._new_bridge_session()
         cam = self._prefetch_camera_id
@@ -641,6 +679,14 @@ class UnityBridgeClient:
         frame_data = self.get_latest_camera_frame_with_metadata(camera_id=camera_id)
         front_ready_mono_s = time.monotonic()
         vehicle_state_dict, vehicle_ready_mono_s = fut.result()
+        if (frame_data is not None and own_history_after_physics_s is not None
+                and getattr(self, "require_new_camera_prefetch_frames", False)
+                and camera_id == self._prefetch_camera_id == "front_center"
+                and self._cam_ready.is_set() and not self._cam_stop.is_set()):
+            newer = self._newer_camera_for_vehicle(frame_data, vehicle_state_dict)
+            if newer is not None:
+                frame_data = newer
+                front_ready_mono_s = time.monotonic()
         # An image can arrive while waiting for the parallel vehicle GET. Take
         # it exactly once, with its own clock and an honest completion time.
         if (frame_data is None and getattr(self, "require_new_camera_prefetch_frames", False)
