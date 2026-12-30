@@ -91,6 +91,7 @@ class DataRecorder:
         self._native_observation_buffer = []
         self._native_observation_count = 0
         self._native_observation_error = None
+        self._isolated_writer = None
         self._native_observation_closed = False
         self.last_unity_time: Optional[float] = None
         self.last_unity_frame_count: Optional[int] = None
@@ -5108,6 +5109,16 @@ class DataRecorder:
             group.create_dataset('packets_json', shape=(0,), maxshape=(None,),
                 dtype=h5py.string_dtype('utf-8'), chunks=True)
             self.metadata.setdefault('recording_provenance', {})['native_observation_policy'] = POLICY
+            if os.environ.get('AV_ISOLATED_HDF5_WRITER') == '1':
+                from data.recording_writer import CollectionTiming, IsolatedWriter
+                self.h5_file.close()
+                try:
+                    self._isolated_writer = IsolatedWriter(
+                        self.output_file, self.camera_stride, self.debug_timing)
+                except BaseException:
+                    self.h5_file = h5py.File(self.output_file, 'r+')
+                    raise
+                self._collection_timing = CollectionTiming()
             self.native_observations_enabled = True
 
     def record_native_observation(self, raw):
@@ -5234,7 +5245,14 @@ class DataRecorder:
                 )
             from data.native_observations import NativeObservationBatch
             try:
-                if isinstance(frames, NativeObservationBatch):
+                if self._isolated_writer is not None:
+                    if self._native_observation_error is None:
+                        try:
+                            self._isolated_writer.append(frames)
+                        except Exception as error:
+                            self._native_observation_error = repr(error)
+                            logger.exception('Isolated writer failed; recording cannot qualify')
+                elif isinstance(frames, NativeObservationBatch):
                     try:
                         self._flush_native_observations(frames)
                     except Exception as error:
@@ -5312,6 +5330,8 @@ class DataRecorder:
                     f"count={len(camera_frames)}"
                 )
             except Exception as e:
+                if getattr(self, '_strict_writes', False):
+                    raise
                 logger.error(f"Error writing camera frames: {e}", exc_info=True)
         if topdown_frames:
             try:
@@ -5322,6 +5342,8 @@ class DataRecorder:
                     f"count={len(topdown_frames)}"
                 )
             except Exception as e:
+                if getattr(self, '_strict_writes', False):
+                    raise
                 logger.error(f"Error writing top-down camera frames: {e}", exc_info=True)
 
         # Write vehicle states
@@ -5334,6 +5356,8 @@ class DataRecorder:
                     f"count={len(vehicle_states)}"
                 )
             except Exception as e:
+                if getattr(self, '_strict_writes', False):
+                    raise
                 logger.error(f"Error writing vehicle states: {e}", exc_info=True)
         else:
             logger.error(f"[RECORDER] ❌ No vehicle states to write! "
@@ -5353,6 +5377,8 @@ class DataRecorder:
                     f"count={len(control_commands)}"
                 )
             except Exception as e:
+                if getattr(self, '_strict_writes', False):
+                    raise
                 logger.error(f"Error writing control commands: {e}", exc_info=True)
 
         # Write perception outputs
@@ -5365,6 +5391,8 @@ class DataRecorder:
                     f"count={len(perception_outputs)}"
                 )
             except Exception as e:
+                if getattr(self, '_strict_writes', False):
+                    raise
                 logger.error(f"Error writing perception outputs: {e}", exc_info=True)
 
         # Write trajectory outputs
@@ -5377,6 +5405,8 @@ class DataRecorder:
                     f"count={len(trajectory_outputs)}"
                 )
             except Exception as e:
+                if getattr(self, '_strict_writes', False):
+                    raise
                 logger.error(f"Error writing trajectory outputs: {e}", exc_info=True)
 
         # Write Unity feedback
@@ -5389,6 +5419,8 @@ class DataRecorder:
                     f"count={len(unity_feedbacks)}"
                 )
             except Exception as e:
+                if getattr(self, '_strict_writes', False):
+                    raise
                 logger.error(f"Error writing Unity feedback: {e}", exc_info=True)
 
         flush_start_time = time.time()
@@ -12701,6 +12733,16 @@ class DataRecorder:
             # A timed join can return while HDF5 writes are still in flight.
             # Final metadata and close must wait for the writer to drain.
             self.flush_thread.join()
+            if self._isolated_writer is not None:
+                try:
+                    self._isolated_writer.finish(
+                        self.frame_count, self._native_observation_count,
+                        failed=self._native_observation_error is not None)
+                except Exception as error:
+                    self._native_observation_error = repr(error)
+                self.metadata['isolated_writer_timing'] = self._collection_timing.finish()
+                # Reopen only after the writer has exited, including on errors.
+                self.h5_file = h5py.File(self.output_file, 'r+')
         except Exception as e:
             logger.error(f"Error during final flush: {e}", exc_info=True)
             raise
