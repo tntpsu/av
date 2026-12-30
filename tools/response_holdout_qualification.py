@@ -354,14 +354,19 @@ def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,a
         if type(ref) is not dict or set(ref)!={'path','sha256'} or not _sha(ref['sha256']) or file_sha(ref['path'])!=ref['sha256']:
             raise ValueError('Original hashed acquisition process/storage evidence required')
     command=_json(Path(r['launch_command']['path']).read_bytes())
-    from tools.response_native_capture import execution_contract,launch_command,launch_environment,display_events,active_remote
+    from tools.response_native_capture import execution_contract,launch_command,capture_environment,display_events,active_remote
     execution=execution_contract(registration,cell)
     expected_command=launch_command(registration,cell,entry,execution,duration,**({'source_root':source_root} if source_root is not None else {}))
     if command!=expected_command:
         raise ValueError('Actual complete launch differs from the frozen native/camera/world/duration inputs')
     environment=_json(Path(r['capture_environment']['path']).read_bytes())
-    if environment!=launch_environment(cell,execution,duration,expected_command,operating_profile=registered_profile(registration))[1]:
+    expected_environment = capture_environment(registration, entry, cell, execution, duration, expected_command)[1]
+    if environment != expected_environment:
         raise ValueError('Actual public capture environment differs from original duration/permission/source inputs')
+    if 'AV_DEVELOPMENT_PLAYER_LOG' in expected_environment:
+        from tools.buffer_player_log import verified
+        if not verified(Path(expected_environment['AV_DEVELOPMENT_PLAYER_LOG'])):
+            raise ValueError('Original complete development player log required')
     start=_time(r['started_at']);finish=_time(r['finished_at'])
     if cell['regime']=='asleep':
         from tools.response_display_bootstrap import verify_witness,verify_recording_start
@@ -443,7 +448,7 @@ def grade_case(registration,registration_sha256,cell,entry,acquisition,acquisiti
         if case['partition']=='independent_holdout' else {})
     prediction=prediction_grade(path,out/'prediction',cell['validation_case']['path'],
         case_sha256=cell['validation_case']['sha256'],**binding,
-        **({'registration_source_root':source_root} if source_root is not None else {}))
+        **({'registration_source_root':source_root} if source_root is not None and binding else {}))
     report=_json((out/'prediction/report.json').read_bytes());errors=_json((out/'prediction/errors.json').read_bytes())
     from tools.response_holdout_registration import verify_producer_contexts
     verify_producer_contexts(report,cell)

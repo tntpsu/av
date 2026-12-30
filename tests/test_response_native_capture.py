@@ -176,3 +176,25 @@ def test_native_observation_capture_flag_comes_only_from_the_pinned_case(acquisi
     Path(cell['validation_case']['path']).write_text('{}')
     with pytest.raises(ValueError):
         capture.launch_command(registration,cell,plan['cells'][0],execution,350.)
+
+
+@pytest.mark.parametrize('partition,purpose,buffered,isolated', [
+    ('independent_holdout', 'isolated_recorder_development', False, False),
+    ('development', 'unrelated', False, False),
+    ('development', 'buffered_player_log_development', True, False),
+    ('development', 'isolated_recorder_development', True, True),
+])
+def test_capture_environment_only_allows_registered_development_paths(
+        acquisition, monkeypatch, partition, purpose, buffered, isolated):
+    registration, plan, *_ = acquisition
+    cell, entry = registration['cells'][0], plan['cells'][0]
+    execution = capture.execution_contract(registration, cell)
+    command = capture.launch_command(registration, cell, entry, execution, 350.)
+    monkeypatch.setenv('AV_DEVELOPMENT_PLAYER_LOG', '/unregistered/player.log')
+    monkeypatch.setenv('AV_ISOLATED_HDF5_WRITER', '1')
+    registration = dict(registration, partition=partition, purpose=purpose)
+    env, public = capture.capture_environment(registration, entry, cell, execution, 350., command)
+    for values in (env, public):
+        expected = str(Path(entry['receipt_path']).with_name('player.log')) if buffered else None
+        assert values.get('AV_DEVELOPMENT_PLAYER_LOG') == expected
+        assert values.get('AV_ISOLATED_HDF5_WRITER') == ('1' if isolated else None)

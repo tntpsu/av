@@ -141,6 +141,21 @@ def launch_environment(cell,execution,duration,command,*,operating_profile=None)
     return env,public
 
 
+def capture_environment(registration, entry, cell, execution, duration, command):
+    """Derive the exact public launch values from registered inputs on both sides."""
+    from behavior.response_operating_profile import registered_profile
+    env, public = launch_environment(cell, execution, duration, command,
+                                     operating_profile=registered_profile(registration))
+    if registration.get('partition') == 'development':
+        purpose = registration.get('purpose')
+        if purpose in ('buffered_player_log_development', 'isolated_recorder_development'):
+            path = Path(entry['receipt_path']).parent / 'player.log'
+            public['AV_DEVELOPMENT_PLAYER_LOG'] = env['AV_DEVELOPMENT_PLAYER_LOG'] = str(path)
+        if purpose == 'isolated_recorder_development':
+            public['AV_ISOLATED_HDF5_WRITER'] = env['AV_ISOLATED_HDF5_WRITER'] = '1'
+    return env, public
+
+
 def active_remote(text):
     names=('Jump Desktop Connection','Jump Desktop Connect Remote Connection',
         'Jump Desktop Connect virtual display active','Codex Computer Use interaction')
@@ -289,13 +304,9 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
     out.mkdir(parents=True,exist_ok=False);pool.mkdir(exist_ok=False)
     if console is not None:write(out/'console-session-before.json',console)
     control=Path(control);control.mkdir(parents=True,exist_ok=True)
-    from behavior.response_operating_profile import registered_profile
     command=launch_command(registration,cell,entry,execution,duration)
-    env,public=launch_environment(cell,execution,duration,command,operating_profile=registered_profile(registration))
-    buffered = (registration.get('partition') == 'development' and
-                registration.get('purpose') == 'buffered_player_log_development')
-    if buffered:
-        public['AV_DEVELOPMENT_PLAYER_LOG'] = env['AV_DEVELOPMENT_PLAYER_LOG'] = str(out/'player.log')
+    env,public=capture_environment(registration,entry,cell,execution,duration,command)
+    buffered = 'AV_DEVELOPMENT_PLAYER_LOG' in public
     write(out/'command.json',command);write(out/'environment.json',public)
     write(out/'storage-admission.json',dict(snapshot,reservation_bytes=budget))
     if not fits_window(now(),duration+600):raise RuntimeError('Preparation exhausted the complete protected-job reservation')
