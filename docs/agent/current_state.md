@@ -1,6 +1,14 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-27 — C32 sequential exit behavior candidate. Previous: 2026-12-27 — console-property snapshot candidate.
+**Last updated:** 2026-12-30 — B05 feedback design checks. Previous: 2026-12-27 — C32 sequential exit behavior candidate.
+
+**B05 current-speed exit development (2026-12-30)**
+
+Keep C34 qualification paused. The three fresh awake runs on `be05c06f` passed their design criteria at 1280 × 720 with Jump connected. They cover current-lane fast-follower refusal, normal-speed entry and a quickly opening gap. The simulator recorded zero feedback expirations and zero sampled fallback rows across 580.10 seconds. All three retained the original 200 ms deadline. Sampled source pose age reached approximately 200 ms, so the worst cases still have little margin. These are development exclusions, with simulated lane and traffic assistance and shadow prediction. No ramp completion or release credit.
+
+- `573fae6e` keeps the speed derivative used for process noise within the measured motion regime. The previously ambiguous camera frame 59 at launch replayed with one supported lane pair and a 9.3 cm position bound under the unchanged 10 cm gate.
+- `be05c06f` lets one duplicate-pose retry for a verified fresh exit camera wait for a real publication for at most one interframe period, capped at 25 ms. Original capture time, deadline, history checks and duplicate rejection remain in force.
+- The targeted suite passed 1,163 tests. Preserve both failed attempts from the earlier revisions. Broader traffic controls and independent evidence on a frozen candidate remain separate from these three design drives. No qualification schedule changed.
 
 **C34 current-speed exit correction (2026-12-29):** C33 all four awake designs PASS, then two independent cases PASS; third close/ahead/keep/coupled fails physical motion after localization loss and an unnecessary stop. Original failed raw/STOP retained; 21 cases untouched. New isolated C34 corrects measured single-step speed integration and derives earlier posted-limit braking from existing jerk/deceleration limits. 328 affected checks and exact failed-step primitive replay PASS; complete Mac/CI and new source-bound driving remain pending. B05 is open; B06 and B12 remain separate. [Plan](../plans/c34-native-step-localization-2026-12-29.md) · [Evidence](../../data/reports/o4_native_step_localization_c34_2026_12_29/README.md).
 
