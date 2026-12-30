@@ -79,16 +79,19 @@ def test_empty_prefetch_slot_yields_without_duplicate_sync_fetch():
 
 def test_conditional_204_does_not_fallback_to_json():
     c=UnityBridgeClient.__new__(UnityBridgeClient);c.use_raw_camera=True;c.base_url='http://test'
-    response=SimpleNamespace(status_code=204)
+    response=SimpleNamespace(status_code=204,close=MagicMock())
     session=SimpleNamespace(get=MagicMock(return_value=response))
     assert c._sync_get_latest_camera_frame_with_metadata('front_center',session=session,after_frame_id=7,wait_ms=50) is None
+    response.close.assert_called_once_with()
     assert session.get.call_count==1
     assert session.get.call_args.kwargs['params']==dict(camera_id='front_center',after_frame_id=7,wait_ms=50)
 
 
 @pytest.mark.parametrize('fresh',[False,True])
-def test_worker_requests_new_frame_only_in_camera_feedback_mode(fresh):
+@pytest.mark.parametrize('camera,wait_ms',[('front_center',100),('top_down',50)])
+def test_worker_requests_new_frame_only_in_camera_feedback_mode(fresh,camera,wait_ms):
     c=fresh_client();c.require_new_camera_prefetch_frames=fresh;c._new_bridge_session=lambda:object();c._cam_thread=None
+    c._prefetch_camera_id = camera
     calls=[]
     def fetch(cam,**kw):
         calls.append(kw)
@@ -98,5 +101,51 @@ def test_worker_requests_new_frame_only_in_camera_feedback_mode(fresh):
     assert len(calls)==2 and c._cam_slot[2]==7
     if fresh:
         assert calls[0]['after_frame_id'] is None and calls[1]['after_frame_id']==7
-        assert calls[1]['wait_ms']==50
+        assert calls[1]['wait_ms']==wait_ms
     else:assert all(set(x)=={'session'} for x in calls)
+
+
+@pytest.mark.parametrize('shape', [(480, 640, 3), (720, 1280, 3)])
+def test_conditional_front_stream_preserves_pixels_and_metadata(shape):
+    import base64
+    from requests import Response
+    from urllib3.response import HTTPResponse
+
+    data = np.arange(np.prod(shape), dtype=np.uint8).reshape(shape)
+    clock = snapshot('camera', 8, 21, 1.04)
+    response = Response()
+    response.status_code = 200
+    response.headers.update({
+        "X-AV-Shape": ",".join(map(str, shape)),
+        "X-AV-Frame-Id": "8", "X-AV-Timestamp": "1.054", "X-AV-Unity-Frame-Count": "21",
+        "X-AV-Capture-Physics-Clock-B64": base64.b64encode(clock.encode()).decode(),
+    })
+    response.raw = HTTPResponse(body=io.BytesIO(data.tobytes()), preload_content=False)
+    response.close = MagicMock(wraps=response.close)
+    session = SimpleNamespace(get=MagicMock(return_value=response))
+    c = UnityBridgeClient.__new__(UnityBridgeClient)
+    c.use_raw_camera = True
+    c.base_url = 'http://test'
+    pixels, stamp, fid, meta = c._sync_get_latest_camera_frame_with_metadata(
+        'front_center', session=session, after_frame_id=7, wait_ms=100)
+    assert session.get.call_args.kwargs['stream'] is True
+    assert (stamp, fid, meta['unity_frame_count'], meta['capture_clock_json']) == (1.054, 8, 21, clock)
+    np.testing.assert_array_equal(pixels, data)
+    assert pixels.flags.writeable
+    response.close.assert_called_once_with()
+
+
+def test_stream_failure_releases_connection_without_publishing_partial_image():
+    from requests.exceptions import ChunkedEncodingError
+    c = UnityBridgeClient.__new__(UnityBridgeClient)
+    c.use_raw_camera = True
+    c.base_url = 'http://test'
+    def broken(chunk_size):
+        yield b'partial'
+        raise ChunkedEncodingError()
+    response = SimpleNamespace(status_code=200, iter_content=broken, close=MagicMock())
+    session = SimpleNamespace(get=MagicMock(return_value=response))
+    assert c._sync_get_latest_camera_frame_with_metadata(
+        'front_center', session=session, after_frame_id=7, wait_ms=100) is None
+    response.close.assert_called_once_with()
+    assert session.get.call_count == 1

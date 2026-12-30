@@ -130,7 +130,7 @@ class UnityBridgeClient:
         return sess
 
     @staticmethod
-    def _parse_raw_camera_response(response: requests.Response) -> Tuple[np.ndarray, float, Optional[int], Dict]:
+    def _parse_raw_camera_response(response: requests.Response, *, payload: Optional[bytes] = None) -> Tuple[np.ndarray, float, Optional[int], Dict]:
         """Decode octet-stream body + X-AV-* headers from /api/camera/*/raw."""
         shape_s = (response.headers.get("X-AV-Shape") or "").strip()
         if not shape_s:
@@ -139,7 +139,7 @@ class UnityBridgeClient:
         if len(parts) != 3:
             raise ValueError(f"invalid X-AV-Shape: {shape_s!r}")
         h, w, c = parts
-        buf = response.content
+        buf = response.content if payload is None else payload
         expected = h * w * c
         if len(buf) != expected:
             raise ValueError(f"raw camera size mismatch: got {len(buf)} expected {expected}")
@@ -279,12 +279,15 @@ class UnityBridgeClient:
     def _camera_prefetch_loop(self) -> None:
         worker_session = self._new_bridge_session()
         cam = self._prefetch_camera_id
+        # Stay subscribed across the 50-100 ms arrival gaps. The server wakes
+        # on publication. Only this dedicated worker waits, never the controller.
+        wait_ms = 100 if cam == "front_center" else 50
         last_frame_id = None
         while not self._cam_stop.is_set():
             try:
                 fresh = bool(self.require_new_camera_prefetch_frames)
                 data = (self._sync_get_latest_camera_frame_with_metadata(cam, session=worker_session,
-                            after_frame_id=last_frame_id, wait_ms=50) if fresh else
+                            after_frame_id=last_frame_id, wait_ms=wait_ms) if fresh else
                         self._sync_get_latest_camera_frame_with_metadata(cam, session=worker_session))
                 if data is not None:
                     if fresh and data[2] == last_frame_id:
@@ -335,20 +338,29 @@ class UnityBridgeClient:
                 params = {"camera_id": camera_id}
                 if after_frame_id is not None:
                     params.update(after_frame_id=int(after_frame_id), wait_ms=int(wait_ms))
+                # A 640x480 RGB frame fits in one 1 MiB read. Avoid ~90 small
+                # Python reads contending with perception on the fresh path.
+                streaming = camera_id == "front_center" and after_frame_id is not None
                 raw_resp = session.get(
                     f"{self.base_url}/api/camera/latest/raw",
                     params=params,
                     timeout=0.5,
+                    stream=streaming,
                 )
-                if raw_resp.status_code == 204:
-                    return None
-                if raw_resp.status_code == 200:
-                    try:
-                        return self._parse_raw_camera_response(raw_resp)
-                    except ValueError:
-                        pass
-                elif raw_resp.status_code != 404:
-                    raw_resp.raise_for_status()
+                try:
+                    if raw_resp.status_code == 204:
+                        return None
+                    if raw_resp.status_code == 200:
+                        payload = b"".join(raw_resp.iter_content(chunk_size=1 << 20)) if streaming else None
+                        try:
+                            return self._parse_raw_camera_response(raw_resp, payload=payload)
+                        except ValueError:
+                            pass
+                    elif raw_resp.status_code != 404:
+                        raw_resp.raise_for_status()
+                finally:
+                    if streaming:
+                        raw_resp.close()
 
             response = session.get(
                 f"{self.base_url}/api/camera/latest",
