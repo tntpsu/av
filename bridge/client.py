@@ -22,6 +22,8 @@ import requests
 from PIL import Image
 
 from sync_contract import (
+    CAMERA_PAIR_DEFAULT_WAIT_MS,
+    CAMERA_PAIR_MAX_WAIT_MS,
     PACKET_CONSUME_POLICY_FIFO_STRICT,
     PACKET_CONSUME_POLICY_FRESHEST_WITHIN_BUDGET,
     PACKET_CONSUME_POLICY_LATEST_DEBUG,
@@ -572,7 +574,8 @@ class UnityBridgeClient:
             return self._request_latest_vehicle_state(self.session, wait_after_unity_frame=frame, **history)
 
     def _request_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None,
-                                      include_response_history=False, wait_after_unity_frame=None):
+                                      include_response_history=False, wait_after_unity_frame=None,
+                                      camera_pair_wait_ms=None):
         if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
             raise ValueError('Response history requires an explicit own-history cursor')
         # A request belongs to the capture epoch active when it was sent.
@@ -583,8 +586,15 @@ class UnityBridgeClient:
                 kwargs['params'] = {'own_history_after_physics_s': float(own_history_after_physics_s)}
                 if include_response_history:kwargs['params']['include_response_history']=True
             if wait_after_unity_frame is not None:
-                kwargs['timeout'] = .020
-                kwargs.setdefault('params', {})['wait_after_unity_frame'] = wait_after_unity_frame
+                params = kwargs.setdefault('params', {})
+                params['wait_after_unity_frame'] = wait_after_unity_frame
+                wait_ms = CAMERA_PAIR_DEFAULT_WAIT_MS
+                if camera_pair_wait_ms is not None:
+                    if type(camera_pair_wait_ms) is not int or not 0 <= camera_pair_wait_ms <= CAMERA_PAIR_MAX_WAIT_MS:
+                        raise ValueError('Invalid camera pair wait budget')
+                    wait_ms = params['camera_pair_wait_ms'] = camera_pair_wait_ms
+                # Reserve the original 12 ms for transport and history serialization.
+                kwargs['timeout'] = (wait_ms + 12) / 1000.
             if sink is not None:
                 if self._native_observation_cursor_s is None:
                     kwargs.setdefault('params',{})['native_observation_history']=True

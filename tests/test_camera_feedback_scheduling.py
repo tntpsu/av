@@ -265,3 +265,71 @@ def test_actual_exit_route_uses_the_same_early_receipt_for_sensor_recovery():
     stack.bridge.get_latest_vehicle_state.assert_not_called()
     stack._camera_lane_admit_own_history.assert_called_once_with(
         latest, after_physics_s=10., through_physics_s=10.04, include_endpoint=False)
+
+
+@pytest.mark.parametrize("period_ms,expected", [(25, 25), (12, 12), (50, 25), (8, 8)])
+def test_repeated_pose_retry_uses_at_most_one_exit_poll(period_ms, expected):
+    from tests.test_camera_early_history import own
+    from tests.test_physics_clock import snapshot
+    stack, frame, early = paired_owner()
+    stack._interframe_enabled = True
+    stack._interframe_cfg = SimpleNamespace(min_interframe_dt_s=period_ms / 1000.)
+    frame[3].update(source_frame_id=61, unity_frame_count=1499,
+                    capture_clock_json=snapshot('camera', 61, 1499, 9.98))
+    later = dict(own(10.04), _camera_own_sensor_history=[own(10.02), own(10.04)])
+    stack.bridge.refresh_repeated_vehicle_frame.return_value = later
+    result = stack._fetch_legacy_ingest_inputs()
+    assert result[:3] == (frame, later, 1.)
+    stack.bridge.refresh_repeated_vehicle_frame.assert_called_once_with(
+        early["unityFrameCount"], own_history_after_physics_s=10., camera_pair_wait_ms=expected)
+
+
+@pytest.mark.parametrize('arrival_ms', [15, 22, 31])
+def test_camera_pair_wait_includes_late_pose_but_never_renews_budget(monkeypatch, arrival_ms):
+    # Virtual time. Repeated publications keep the original absolute cutoff.
+    from tests.test_bridge_vehicle_state_sanitization import _base_state
+    from collections import deque
+    monkeypatch.setattr(srv, 'vehicle_state_queue', deque(maxlen=600))
+    monkeypatch.setattr(srv, 'latest_vehicle_state', dict(_base_state(), unityFrameCount=5))
+    class Clock:
+        now = 0.
+        def time(self):
+            return self.now
+        def create_future(self):
+            return asyncio.get_running_loop().create_future()
+        async def wait_for(self, waiter, timeout):
+            self.now += min(.005, timeout, arrival_ms / 1000. - self.now)
+            if self.now >= arrival_ms / 1000.:
+                srv.latest_vehicle_state['unityFrameCount'] = 6
+            elif self.now >= .025:
+                raise asyncio.TimeoutError
+    clock = Clock()
+    monkeypatch.setattr(srv, 'asyncio', SimpleNamespace(get_running_loop=lambda: clock,
+                        wait_for=clock.wait_for, TimeoutError=asyncio.TimeoutError))
+    result = asyncio.run(srv.latest_vehicle_response(wait_after_unity_frame=5, camera_pair_wait_ms=25))
+    assert result['unityFrameCount'] == (6 if arrival_ms <= 25 else 5)
+    assert clock.now == pytest.approx(min(arrival_ms, 25) / 1000.)
+    assert not srv.vehicle_frame_waiters
+
+
+def test_camera_pair_wait_is_bounded_on_the_wire():
+    from tests.test_native_observation_capture import client
+    bridge, calls = client([raw(1.04, 52)])
+    bridge.set_native_observation_sink(None)
+    bridge.refresh_repeated_vehicle_frame(50, own_history_after_physics_s=1., camera_pair_wait_ms=25)
+    assert calls[0][1]['params']['camera_pair_wait_ms'] == 25
+    assert calls[0][1]['timeout'] == pytest.approx(.037)
+    for bad in (-1, 26, True, 25.5):
+        with pytest.raises(ValueError):
+            bridge.refresh_repeated_vehicle_frame(50, camera_pair_wait_ms=bad)
+    assert len(calls) == 1
+
+
+def test_unverified_camera_never_extends_pose_wait_or_bypasses_duplicate_guard():
+    stack, frame, early = paired_owner()
+    stack._interframe_enabled = True
+    stack._interframe_cfg = SimpleNamespace(min_interframe_dt_s=.025)
+    stack.bridge.refresh_repeated_vehicle_frame.return_value = early
+    assert stack._fetch_legacy_ingest_inputs() == (frame, early, 1., 2.)
+    stack.bridge.refresh_repeated_vehicle_frame.assert_called_once_with(
+        early['unityFrameCount'], own_history_after_physics_s=10.)

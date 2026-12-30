@@ -28,6 +28,8 @@ from starlette.responses import JSONResponse, Response
 from bridge.request_logging import defer_log_writes
 
 from sync_contract import (
+    CAMERA_PAIR_DEFAULT_WAIT_MS,
+    CAMERA_PAIR_MAX_WAIT_MS,
     PACKET_COHERENCE_REASON_COHERENT,
     PACKET_COHERENCE_REASON_COMPONENT_AGE_BUDGET_EXCEEDED,
     PACKET_COHERENCE_REASON_FRONT_VEHICLE_FRAME_DELTA_BUDGET_EXCEEDED,
@@ -3642,6 +3644,7 @@ async def latest_vehicle_response(
     native_observation_after_physics_s: Optional[float] = None,
     native_observation_history: bool = False,
     wait_after_unity_frame: Optional[int] = None,
+    camera_pair_wait_ms: int = CAMERA_PAIR_DEFAULT_WAIT_MS,
 ):
     if wait_after_unity_frame is not None:
         # A fresh front frame occasionally beats its vehicle POST. Allow one
@@ -3649,7 +3652,8 @@ async def latest_vehicle_response(
         # Preserve the real packet even on timeout; duplicate rejection stays
         # with the consumer. A duplicate POST must not reset the wait budget.
         loop = asyncio.get_running_loop()
-        until = loop.time() + .008
+        budget_ms = min(CAMERA_PAIR_MAX_WAIT_MS, max(0, camera_pair_wait_ms))
+        until = loop.time() + budget_ms / 1000.
         while latest_vehicle_state and latest_vehicle_state.get("unityFrameCount") == wait_after_unity_frame:
             remaining = until - loop.time()
             if remaining <= 0:

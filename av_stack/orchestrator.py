@@ -4512,7 +4512,21 @@ class AVStack:
         old = epoch(early)
         if old is None:
             return result
-        fresh = self.bridge.refresh_repeated_vehicle_frame(previous, **options)
+        # Otherwise a camera just ahead of the vehicle POST is discarded by
+        # the duplicate guard. Wait at most one interframe period for real
+        # history, waking on publication. Never retime the selected image.
+        retry = dict(options)
+        if getattr(self, '_interframe_enabled', False):
+            from perception.lane_inputs import selected_image_clock
+            from sync_contract import CAMERA_PAIR_MAX_WAIT_MS
+            try:
+                selected_image_clock(frame[2], frame[3])
+            except ValueError:
+                pass  # No extended wait on unverified camera metadata.
+            else:
+                period_ms = int(self._interframe_cfg.min_interframe_dt_s * 1000)
+                retry['camera_pair_wait_ms'] = min(CAMERA_PAIR_MAX_WAIT_MS, max(0, period_ms))
+        fresh = self.bridge.refresh_repeated_vehicle_frame(previous, **retry)
         ready = time.monotonic()
         if (not isinstance(fresh, dict) or type(fresh.get("unityFrameCount")) is not int
                 or fresh["unityFrameCount"] <= previous

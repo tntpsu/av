@@ -2,6 +2,11 @@
 
 SYNC_PACKET_SCHEMA_VERSION = 1
 
+# Only a repeated pose paired with a new exit image can opt in to a
+# longer rendezvous. This is a transport budget, never a feedback deadline.
+CAMERA_PAIR_DEFAULT_WAIT_MS = 8
+CAMERA_PAIR_MAX_WAIT_MS = 25
+
 PACKET_MODE_LATEST_PARALLEL = "latest_parallel"
 PACKET_MODE_PACKET_SHADOW = "packet_shadow"
 PACKET_MODE_PACKET_FIFO_ACTIVE = "packet_fifo_active"
