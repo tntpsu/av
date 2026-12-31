@@ -1,5 +1,52 @@
 # Script Runbook
 
+## B05 offline multi-lane design review
+
+Run in an isolated checkout. Use fresh output paths. The
+registration supplies the existing domain and physical scope only. No command
+here registers a campaign or starts Unity.
+
+```bash
+venv/bin/python -B -m tools.multilane_exit_deck "$REGISTRATION" "$DECK"
+venv/bin/python -B -m tests.exit_deck_preview "$DECK" "$BASELINE"
+venv/bin/python -B -m tools.exit_event_review "$DEV_LEDGER" "$CATALOG_DIR" "$STUDY_PLAN" "$OTHER_PLAN"
+venv/bin/python -B -m pytest -q tests/test_multilane_exit_deck.py tests/test_exit_event_review.py
+```
+
+The deck contains eleven prospective cases over eight connected worlds. The
+no-request and feature-off controls share the opening world. The late control
+moves the request to 25 m before the same decision point. Every exported
+overlay keeps the request off. Lane 0 starts retain the existing laboratory's
+`root_layout` rejection. Initial density and body bounds cannot certify moving
+traffic or a complete gap. Preserve all existing qualification requirements.
+
+The preview gives the existing point-mass harness a speed target equal to each
+road limit and ideal lateral tracking. It keeps coordination and yield off. The
+three response variants therefore share one baseline. Each preparation point
+also gets a separate 12 s constant-speed projection of all 24 actors through the
+existing maneuver assessor. This deliberately idealized assessment probes the
+scenario with zero forecast error. It cannot model native response, establish
+model coverage, arm a drive or prove a physical exit. Never use its conditional
+result as admission evidence.
+
+The event command accepts one or more archived development study plans, their
+original verdicts and receipts, and an exclusion ledger containing their exact
+case and recording pairs. Use only the straight, no-request, shadow-prediction
+departure studies. The reader verifies original camera and native observations,
+retains repeated physics ticks and deduplicates feedback expirations by journal
+identity. It writes one JSON record per drive plus a checksum index. Event rows
+are inclusive. Times are original physics seconds. A sustained whole-body lane
+entry requires all rotated corners inside the lane for at least one second.
+An actor-center pass must move between both sides of the station error band.
+
+`opportunities()` accepts pre-action decision sequences with explicit per-hop
+evidence. An unused window requires repeated complete observations of the same
+gap before a supported closure. Unknowns, changed identities, missing
+confirmation, dwell, time gaps and withdrawal break continuity. Review flags
+are leads for investigation. The no-request archive cannot establish a missed
+route opportunity. Leave that delay unknown. Keep the independent physical
+exit grader, scoring, training-label review and qualification separate.
+
 ## Exit recording and timing
 
 `tools/response_design_inputs.py` and `tools/response_independent_inputs.py` bind
