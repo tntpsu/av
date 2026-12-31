@@ -1,5 +1,37 @@
 # Script Runbook
 
+## B05 decision replay and B06 preparation
+
+Work outside all campaign and capture directories, using a new replay directory.
+Supply exactly the development plans used for the original event catalog.
+Keep local recordings, model receipts and generated data out of Git.
+
+```bash
+venv/bin/python -B -m tools.exit_replay "$REPLAY_DIR" "$DEV_LEDGER" "$CATALOG_DIR" "$PLAN_1" "$PLAN_2" "$PLAN_3" "$PLAN_4"
+venv/bin/python -B -m tools.exit_replay_report "$REPLAY_DIR"
+venv/bin/python -I -B tools/onramp_preparation.py "$NEW_OUTPUT_JSON"
+venv/bin/python -B -m pytest -q tests/test_exit_replay.py tests/test_exit_event_review.py tests/test_multilane_exit_deck.py tests/test_multilane_exit_inputs.py tests/test_comfort_gate_replay.py
+```
+
+Open `Review.html` locally. The viewer embeds the traces and needs no server.
+`Review.md` contains the concise report. `index.json` binds the drive traces,
+`events.jsonl` and `examples.jsonl`. Use the latter only for review of
+simulator-assisted histories and separate measured targets. See the
+[event learning plan](plans/b05-event-learning-2026-12-31.md). The
+[on-ramp harness](plans/b06-onramp-preparation-2026-12-31.md) requires the
+prior advisory commit in the local object database. Use the standalone
+isolated command so imports come from that snapshot. No drive is launched.
+
+After a separate two-hop development drive is closed and its independent
+physical review is finished, optionally explain its recorded decisions.
+Use the original `review.json` for `two_clear` or `opening` and a fresh
+output path outside the campaign. This does not run a grader, change a result
+or admit a recording to the training set.
+
+```bash
+venv/bin/python -B -m tools.exit_hop_review "$COMPLETED_REVIEW" "$NEW_HOP_REPORT"
+```
+
 ## B05 offline multi-lane design review
 
 Run in an isolated checkout. Use fresh output paths. The

@@ -2,6 +2,16 @@
 
 **Updated December 31, 2026 · Current-speed exits**
 
+**Offline decision review, December 31.** The [replay](../plans/b05-event-learning-2026-12-31.md)
+indexes 87 events in ten archived development drives. The 96 simulator-assisted
+histories cover 71 distinct moments. No training or driving authority was
+added. Use the optional two-hop reader only after a completed development
+review. Actual requested two-hop recordings are still pending.
+The [B06 preparation](../plans/b06-onramp-preparation-2026-12-31.md) met
+12 advisory expectations in the earlier planner snapshot. Missing rear
+coverage and late gap closure still need explicit physical recovery ownership.
+The C37 schedule and follow-up remain separate.
+
 **B05 multi-lane development, December 31.** A 120.04 s awake Unity control
 on the dense opening layout kept the car in lane 0 past the ramp with no exit
 request. The minimum body clearance to the lane edge was 0.83 m. All 24 actors

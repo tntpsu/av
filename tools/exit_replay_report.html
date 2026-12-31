@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Exit decisions · Development replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3ef;color:#152e32;font:15px/1.48 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:28px 24px 60px}h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,45px);letter-spacing:-1.8px;line-height:1.15}h2{font-size:19px;letter-spacing:-.3px}
+header,.bar,.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,.tag{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.1px;color:#476462}
+.tag{color:#056452}#scope{padding:12px 0;color:#445958}#pair{background:#e1ede5;border-left:3px solid #20765e;padding:13px 17px;margin:6px 0 20px}
+section,aside{background:white;border:1px solid #d8ded9;border-radius:14px;padding:20px;min-width:0}
+.nav{margin-bottom:14px}select,button{padding:10px;background:white;color:#163334;border:1px solid #c6d3cb;border-radius:7px;font:inherit;max-width:100%}select{font-size:14px}
+button,select,input{cursor:pointer}button:hover{background:#eaf4f0}#play{background:#126250;color:white;min-width:84px}
+.grid{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(275px,1fr);gap:14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 0;gap:12px}.stats b{display:block;font-size:23px;font-weight:550;letter-spacing:-.7px}
+#description{color:#304d50;margin:8px 0 16px}#events{overflow:auto;max-height:495px;margin-top:12px}#events button{width:100%;padding:11px 6px;display:flex;gap:12px;text-align:left;font-size:14px;border:none;border-top:1px solid #edf0ec;border-radius:0}
+#events b{font:13px ui-monospace,monospace;color:#12705a;min-width:65px;padding-top:4px}#events button[aria-pressed=true]{background:#daf0e6}
+.plot{padding:16px;border-radius:10px;background:#112e33;color:white}.plot small{color:#c2d2ce}.plot canvas{display:block;width:100%;height:156px;margin-top:8px;cursor:crosshair}
+#readout,#status,.note{font-size:13px;overflow-wrap:anywhere}#readout{margin:10px 0;font-variant-numeric:tabular-nums;min-height:22px}
+#status{color:#abd5d0;margin-top:6px}#cursor{accent-color:#4bd9a7;flex:1;min-width:80px;width:100%}
+#legend{font-size:12px;color:#85efd0}#clock{font:17px ui-monospace,monospace}#detail{padding:12px;background:#f2f6f4;margin:15px 0 0;border-radius:6px}
+.note{color:#496260;margin-top:14px}#warn{background:#ffebd3;color:#76432c;padding:5px 8px;border-radius:6px;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th{text-align:left;color:#526968}
+td,th{padding:9px 11px 9px 0;border-bottom:1px solid #edf0ec}.scroll{overflow:auto}.log{margin-top:14px}
+@media(max-width:815px){main{padding:19px 11px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}section,aside{padding:14px}#events{max-height:290px}.nav>*{width:100%}#summary{font-size:11px}}
+</style>
+<main>
+<header><div><div class="tag">B05 &nbsp; / &nbsp; Archived development drives</div><h1>Exit decisions</h1></div><small id="summary"></small></header>
+<p id="scope">One experimental lane change per drive, with simulated traffic observations. The route request was off. These drives cannot prove an earlier safe exit or qualify the model.</p>
+<p id="pair"></p>
+<div class="nav"><label>Drive &nbsp;<select id="drive"></select></label><label>Tracked car &nbsp;<select id="actor"></select></label></div>
+<div class="grid">
+<section>
+<div class="bar"><h2 id="heading"></h2><span id="warn" hidden>Original drive flagged</span></div>
+<div class="stats" id="stats"></div><p id="description"></p>
+<div class="plot">
+<div class="bar"><small>Speed · m/s</small><span id="legend">Ego ━ &nbsp; Target ┄ <span style="color:#ffba78"> &nbsp; Other car ━</span></span><b id="clock"></b></div>
+<canvas id="canvas" aria-label="Time series of observed ego speed, target speed, and other vehicle speed"></canvas>
+<div id="readout"></div><div class="bar"><button id="play">Play</button><input type="range" id="cursor" min="0" aria-label="Replay frame"><button id="zoom">Full drive</button></div>
+<p id="status"></p>
+</div>
+<p id="detail" class="note"></p>
+</section>
+<aside><div class="bar"><h2>Event index</h2><small id="number"></small></div><p class="note">Choose an event to inspect its recorded window.</p><div id="events"></div></aside>
+</div>
+<section class="log"><h2>What held the decision</h2><p class="note">Observed decisions during the registered window up to the first commitment. Durations exclude the gaps between samples.</p>
+<div class="scroll"><table><thead><tr><th>Time, s</th><th>Lane planner</th><th>Speed reason</th><th>Speed owner</th><th>Coordination</th></tr></thead><tbody id="log"></tbody></table></div>
+<p id="coverage" class="note"></p><p id="source" class="note"></p></section>
+<p class="note">Positive gap means the other car is ahead, measured between centers. Speed and gap use recorded simulator data. Forecast comparisons cover complete pre-commit intervals only. Candidate histories can overlap. Human review and separate evaluation worlds are still required.</p>
+</main>
+<script type="application/json" id="data">REPLAY_DATA</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const fmt=(x,unit=' s')=>x==null?'—':x.toFixed(2)+unit, label=x=>String(x??'unknown').replaceAll('_',' ');
+const node=(tag,value)=>{let n=document.createElement(tag);n.textContent=value;return n};
+const names={selective:'Selective slowing',baseline:'Baseline',rear_target:'Fast rear car in target lane',rear_origin:'Fast rear car in current lane',opening:'Opening gap',open:'Quick opening',brake:'Unexpected braking'};
+const [drives,events,examples,worlds]=data.metrics;
+$('summary').textContent=[drives+' drives',worlds+' layouts',events+' events',examples+' candidates'].join('  ·  ');
+$('pair').textContent=data.pairs.join(' ');$('pair').hidden=!data.pairs.length;
+let d,lo,hi,at,animation,actor=0,selected=-1;
+data.drives.forEach((x,i)=>$('drive').add(new Option((names[x.scenario]||label(x.scenario))+' · '+x.revision.slice(0,8),i)));
+function stop(){cancelAnimationFrame(animation);animation=0;$('play').textContent='Play'}
+function chart(){
+ const c=$('canvas'), w=c.clientWidth, h=c.clientHeight, ratio=window.devicePixelRatio||1;
+ c.width=w*ratio;c.height=h*ratio;const g=c.getContext('2d');g.scale(ratio,ratio);
+ const trace=d.trace, start=trace[lo][1], end=trace[hi][1], x=i=>34+(w-46)*(trace[i][1]-start)/Math.max(.001,end-start);
+ const lines=[[2,'#65e2ba'],[3,'#e4f0ec'],[6+2*actor,'#ffb575']];
+ let min=Infinity,max=-Infinity;
+ for(let i=lo;i<=hi;i++) for(const [k] of lines){min=Math.min(min,trace[i][k]);max=Math.max(max,trace[i][k])}
+ min=Math.max(0,Math.floor((min-.12)*2)/2);max=Math.ceil((max+.12)*2)/2;
+ const y=v=>10+(h-35)*(max-v)/(max-min);
+ g.fillStyle='#bdd3cf';g.font='11px system-ui';
+ for(let i=0;i<3;i++){let v=min+(max-min)*i/2;g.fillText(v.toFixed(1),0,y(v)+3);g.fillRect(34,y(v),w-46,.25)}
+ g.fillText(fmt(start),34,h-3);g.textAlign='right';g.fillText(fmt(end),w-12,h-3);
+ for(const [k,color] of lines){g.strokeStyle=color;g.lineWidth=k===2?2.5:1.6;g.setLineDash(k===3?[4,4]:[]);g.beginPath();
+ for(let i=lo;i<=hi;i++){const a=trace[i];if(i===lo||a[1]-trace[i-1][1]>d.maximum_gap_s)g.moveTo(x(i),y(a[k]));else g.lineTo(x(i),y(a[k]))}g.stroke()}
+ g.fillStyle='#fff';g.fillRect(x(at),2,1,h-22);
+}
+function seek(i){
+ at=Math.max(lo,Math.min(hi,i));$('cursor').value=at;let row=d.trace[at];
+ $('clock').textContent=fmt(row[1]);
+ $('readout').textContent='Ego '+fmt(row[2],'')+'  ·  Target '+fmt(row[3],'')+'  ·  Other '+fmt(row[6+2*actor],' m/s')+'  ·  Gap '+fmt(row[5+2*actor],' m')+'  ·  Brake '+(100*row[4]).toFixed(1)+'%';
+ const span=d.decisions.find(x=>x.first_row<=at&&x.last_row>=at);
+ $('status').textContent='Row '+at+'   /   '+(span?label(span.action)+'  ·  '+label(span.speed_reason):'Outside the pre-commit decision window');
+ chart();
+}
+function selectEvent(j){
+ stop();selected=j;let e=d.events[j];lo=e?e.first_row:0;hi=e?e.last_row:d.trace.length-1;
+ $('cursor').min=lo;$('cursor').max=hi;
+ Array.from($('events').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===j)));
+ const k=e?.actor_id?d.actors.indexOf(Number(e.actor_id.split('/')[1])):-1;
+ if(k>=0){actor=k;$('actor').value=k}
+ $('detail').textContent=e?label(e.kind)+'  ·  '+label(e.inspect)+'  ·  rows '+lo+'–'+hi+(e.reason?'  ·  '+label(e.reason):''):'Full recording  ·  '+d.trace.length+' camera rows';
+ seek(e?Math.max(lo,d.trace.findIndex(r=>r[1]>=e.time_s)):lo);
+}
+function change(){
+ d=data.drives[Number($('drive').value)];actor=0;$('actor').replaceChildren();
+ d.actors.forEach((k,i)=>$('actor').add(new Option('Traffic '+k,i)));
+ $('heading').textContent=names[d.scenario]||label(d.scenario);$('warn').hidden=d.original_passed&&!d.flags.length;
+ $('stats').replaceChildren();$('events').replaceChildren();$('log').replaceChildren();
+ for(const [title,value] of [['First clearance',d.first_native_clear_s],['Commit',d.planner_commit_s],['Full entry',d.whole_entry_s],['From signal',d.explanation.signal_to_entry_s]]){
+ let s=node('div','');s.append(node('small',title),node('b',fmt(value)));$('stats').append(s)}
+ $('description').textContent=d.description;$('number').textContent=d.events.length+' events';
+ d.events.forEach((e,i)=>{let b=node('button','');b.append(node('b',fmt(e.time_s)),node('span',label(e.kind)));b.onclick=()=>selectEvent(i);$('events').append(b)});
+ d.decisions.forEach(s=>{let tr=node('tr','');for(const v of [fmt(s.start_s,'')+' – '+fmt(s.end_s,''),s.action,s.speed_reason,s.speed_owner,s.coordination])tr.append(node('td',label(v)));$('log').append(tr)});
+ $('coverage').textContent=d.forecast_comparisons.length+' forecast comparisons · '+d.candidate_count+' review candidates · '+d.excluded_count+' excluded · '+d.clock.expirations_s.length+' feedback expirations';
+ $('source').textContent=d.case+'  /  SHA-256 '+d.recording_sha256;
+ selectEvent(d.events.length?0:-1)
+}
+$('drive').onchange=change;$('actor').onchange=()=>{actor=Number($('actor').value);seek(at)};
+$('zoom').onclick=()=>selectEvent(-1);$('cursor').oninput=e=>{stop();seek(Number(e.target.value))};
+$('canvas').onclick=e=>{stop();let f=Math.max(0,Math.min(1,(e.offsetX-34)/Math.max(1,e.target.clientWidth-46)));
+ let t=d.trace[lo][1]+f*(d.trace[hi][1]-d.trace[lo][1]);let i=lo;while(i<hi&&d.trace[i][1]<t)i++;seek(i)};
+$('play').onclick=()=>{if(animation){stop();return}if(at===hi)seek(lo);let start=performance.now(),epoch=d.trace[at][1];$('play').textContent='Pause';
+ function step(now){let i=at;while(i<hi&&d.trace[i+1][1]<=epoch+(now-start)/1000)i++;if(i!==at)seek(i);
+ if(i===hi)stop();else animation=requestAnimationFrame(step)}animation=requestAnimationFrame(step)};
+$('drive').value=Math.max(0,data.drives.findIndex(d=>d.scenario==='selective'));change();window.addEventListener('resize',chart);
+</script>
+</html>
