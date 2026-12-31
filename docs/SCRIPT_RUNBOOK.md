@@ -1,5 +1,50 @@
 # Script Runbook
 
+## Offline traffic forecast
+
+See the [first comparison](plans/b05-traffic-forecast-v1-2026-12-31.md).
+Use the audited synthetic data described below, a new local run directory
+outside Git and the capture area, and a CPU environment with NumPy and
+scikit-learn. The first run used NumPy 2.4.4 and scikit-learn 1.8.0.
+Run from the repository root. No simulator or scheduled job is involved.
+
+```bash
+venv/bin/python -B -m pytest -q tests/test_traffic_forecast.py tests/test_traffic_dataset.py
+venv/bin/python -B -m training.traffic_train "$DATASET" "$AUDIT_JSON" "$RUN"
+venv/bin/python -B -m training.traffic_evaluate freeze "$DATASET" "$AUDIT_JSON" "$RUN"
+```
+
+Review `validation/metrics.json` and save the printed SHA-256 of
+`freeze.json` separately. Use only training and validation to select a
+candidate. The December 31 test split has already been evaluated.
+For a new study with fresh held-out worlds, run the following once
+after final selection, using the previously recorded digest.
+
+```bash
+venv/bin/python -B -m training.traffic_evaluate challenge "$DATASET" "$AUDIT_JSON" "$RUN" --freeze-sha256 "$FREEZE_SHA256"
+```
+
+The evaluator reserves `test/` before loading test histories. Preserve
+interruptions. Check `test/completed.json` and the hashes of `metrics.json`
+and `predictions.npz` in that folder before reporting results.
+
+For offline inference, pass three `pathlib.Path` objects and a batch of
+complete histories shaped [N, 21, 9] in the dataset's feature order.
+
+```python
+from training.traffic_train import verified
+from training.traffic_forest import predict
+
+model = verified(dataset, audit_json, run)
+quantiles, probabilities = predict(model, history)
+```
+
+Quantiles are [N, 3, 3, 3] in percentile (5, 50, 95), horizon (1, 3, 5 s)
+and motion (distance traveled, speed, signed gap) order after the batch axis.
+Probabilities are [N, 3, 4] by horizon and class (narrowing, steady, widening,
+crossed). Validation interval adjustments apply only during scoring.
+Keep the checkpoint and predictions offline. They have no driving authority.
+
 ## Offline traffic prediction data
 
 Use fresh local destinations outside the capture and qualification directories.

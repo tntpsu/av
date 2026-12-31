@@ -2,11 +2,19 @@
 
 **Updated December 31, 2026 · Current-speed exits**
 
+**Offline forecast, December 31.** The [first learned model](../plans/b05-traffic-forecast-v1-2026-12-31.md)
+improved separation probability scores on 384 unseen synthetic worlds.
+It had larger five-second distance errors at the 95th percentile (14.75 m
+versus 9.80 m) and missed 66 of 156 rear crossings, matching the mathematical
+comparison's miss count. Keep the existing driver prediction in place.
+The test split is spent. Use new worlds to assess repeated braking and late
+rear acceleration. No change to B05 qualification or the two-hop follow-up.
+
 **Synthetic traffic prediction, December 31.** The first [offline dataset](../plans/b05-traffic-training-data-2026-12-31.md)
 contains 2,304 worlds, 9,216 matched paths and 36,864 forecast windows.
 All paths agreed with the scalar reference. Families, reaction delays and
 worlds are separate across splits. Keep this work separate from B05 driving
-and the conditional two-hop runs. No model was trained or enabled.
+and the conditional two-hop runs. The dataset was audited before model fitting.
 
 **Offline decision review, December 31.** The [replay](../plans/b05-event-learning-2026-12-31.md)
 indexes 87 events in ten archived development drives. The 96 simulator-assisted
