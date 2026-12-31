@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/response-command-c26-handoff-20261217/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 14 items
+
+tests/test_signal_owner_independence.py .FFFF.........                   [100%]
+
+=================================== FAILURES ===================================
+_ test_native_fresh_own_signal_is_independent_of_prediction_observation_order[lagged] _
+tests/test_signal_owner_independence.py:35: in test_native_fresh_own_signal_is_independent_of_prediction_observation_order
+    assert r.indication_request(o)['target_lane']==SOURCE['expected_program_target_lane']
+E   assert -1 == 2
+_ test_native_fresh_own_signal_is_independent_of_prediction_observation_order[unavailable] _
+tests/test_signal_owner_independence.py:35: in test_native_fresh_own_signal_is_independent_of_prediction_observation_order
+    assert r.indication_request(o)['target_lane']==SOURCE['expected_program_target_lane']
+E   assert -1 == 2
+_ test_native_fresh_own_signal_is_independent_of_prediction_observation_order[unreadable] _
+tests/test_signal_owner_independence.py:35: in test_native_fresh_own_signal_is_independent_of_prediction_observation_order
+    assert r.indication_request(o)['target_lane']==SOURCE['expected_program_target_lane']
+           ^^^^^^^^^^^^^^^^^^^^^^^
+av_stack/response_prediction.py:100: in indication_request
+    return self.signal_experiment.request(self,owner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+av_stack/signal_experiment.py:27: in request
+    observed=runtime.response_history.last
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_signal_owner_independence.py:13: in __getattribute__
+    def __getattribute__(self,name):raise AssertionError('Prediction history was used as signal command authority')
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Prediction history was used as signal command authority
+_ test_native_fresh_own_signal_is_independent_of_prediction_observation_order[route_intent_not_updated] _
+tests/test_signal_owner_independence.py:35: in test_native_fresh_own_signal_is_independent_of_prediction_observation_order
+    assert r.indication_request(o)['target_lane']==SOURCE['expected_program_target_lane']
+E   assert -1 == 2
+=========================== short test summary info ============================
+FAILED tests/test_signal_owner_independence.py::test_native_fresh_own_signal_is_independent_of_prediction_observation_order[lagged]
+FAILED tests/test_signal_owner_independence.py::test_native_fresh_own_signal_is_independent_of_prediction_observation_order[unavailable]
+FAILED tests/test_signal_owner_independence.py::test_native_fresh_own_signal_is_independent_of_prediction_observation_order[unreadable]
+FAILED tests/test_signal_owner_independence.py::test_native_fresh_own_signal_is_independent_of_prediction_observation_order[route_intent_not_updated]
+========================= 4 failed, 10 passed in 1.71s =========================

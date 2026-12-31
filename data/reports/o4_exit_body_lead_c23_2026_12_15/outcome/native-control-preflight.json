@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-12-16T05:36:32.445667+00:00",
+  "status": "PASS",
+  "before_new_native_capture": true,
+  "plans_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23-native/plan.json": "1553dcea12e8b40056e900adb8b61fbaa4c06dbd5c46b945eed15e3d3efe7620",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23-final/plan.json": "7bfc87953b62498485e8068c92860758a2b8c8ec4fefd2f5bf82b9067423c409"
+  },
+  "new_helper_sha256": "4080cfddd309b3a0c96ae0b06266b1bcf1db3ae4f50fa076462aa3b276e4e456",
+  "tests_passed": 18,
+  "corrected_test": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_native_body_lead_coverage_confirmed.py",
+  "corrected_test_sha256": "db9c54522cba4c5f981d7923764364e7919bc53a29cf2fb8015661686e060615",
+  "corrected_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/native-body-coverage-confirmed.log",
+  "corrected_log_sha256": "6a1d2ec8a317d166439f512895139f460d3bad29c632a23cee143093a1a75009",
+  "retained_original_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/native-body-coverage-checks.log",
+  "original_status": "1failed17passed; ambiguous test expectation at2.9m versus computed1.8+1.1=2.9000000000000004m",
+  "correction": "Test the cleared-body negative at3.0m. Native coverage helper and every strict floating-point physical predicate unchanged; original test/log/source freezes untouched.",
+  "fixture": "Original two front actors440/540 plus own-lane rear230, all desired9/IDM; original front/rear and ego-leader traffic bars remain mandatory."
+}

@@ -1,0 +1,192 @@
+{
+  "status": "PASS",
+  "original_physical_status": "PASS",
+  "original_physical_failures": [],
+  "model": {
+    "schema": "driver_response_prediction_assessment_v1",
+    "status": "PASS",
+    "case": {
+      "schema": "driver_response_validation_case_v1",
+      "partition": "development",
+      "id": "c27_buffered_history_hold_on",
+      "truth_branch": "hold",
+      "signal_origin": "accepted_command",
+      "track_sha256": "bf48d6db805a24c8a3015b63b3aad6017b868db7ef3633017223cc0ece5e721a",
+      "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+      "duration_s": 120,
+      "source_selection": "current_applied_indication_or_evolving_response_episode",
+      "signal_program": {
+        "lane_count": 3,
+        "physical_lane": 1,
+        "target_lane": 2,
+        "events": [
+          [
+            60.0,
+            2
+          ],
+          [
+            70.0,
+            -1
+          ],
+          [
+            80.0,
+            2
+          ],
+          [
+            90.0,
+            -1
+          ]
+        ],
+        "end_time_s": 120.0
+      },
+      "preparation_experiment_sha256": "66fbeda79bba396a42da61399ad8254522ae5ca740fe1c62bbe9afaf50383915",
+      "preparation_window": {
+        "physical_lane": 1,
+        "target_lane": 2,
+        "start_time_s": 60.0,
+        "end_time_s": 100.0
+      },
+      "speed_policy": "existing_exit_yield_current_kinematics_schema0"
+    },
+    "prospective_case_sha256": "21d7cd530b19b556e910d6f14b9e7310b1a27e326959783511cb9a332a6ad7f8",
+    "recording_sha256": "a1242beeab96fe5cc90b8abd4a04c8ee3285b86b05a47c58ddaeda7873b71979",
+    "policy": {
+      "horizon_s": 12,
+      "own_station_m": 0.1,
+      "own_station_rate_mps": 0.4,
+      "own_station_accel_mps2": 0,
+      "own_speed_mps": 1.2,
+      "own_speed_rate_mps2": 0,
+      "actor_station_m": 1,
+      "actor_station_rate_mps": 0.05,
+      "actor_station_accel_mps2": 0,
+      "actor_speed_mps": 0.15,
+      "actor_speed_rate_mps2": 0.01
+    },
+    "scored_future_points": 6000,
+    "envelope_violations": 0,
+    "violations": [],
+    "truth_branch_policy": "One prebound branch for every future point; other branches retained in original hashed artifacts",
+    "command_authority": false,
+    "qualified_for_admission": false
+  },
+  "signal": {
+    "status": "PASS",
+    "failures": [],
+    "actual_transitions": [
+      {
+        "seq": 1,
+        "target_lane": 2,
+        "planned_time_s": 60.0,
+        "applied_time_s": 60.11997869897959,
+        "latency_s": 0.1199786989795868,
+        "session": "12c4ac48ad6446f285d29bfe4316e397",
+        "command_seq": 1408
+      },
+      {
+        "seq": 2,
+        "target_lane": -1,
+        "planned_time_s": 70.0,
+        "applied_time_s": 70.09997516298186,
+        "latency_s": 0.09997516298186326,
+        "session": "12c4ac48ad6446f285d29bfe4316e397",
+        "command_seq": 1640
+      },
+      {
+        "seq": 3,
+        "target_lane": 2,
+        "planned_time_s": 80.0,
+        "applied_time_s": 80.11997161281178,
+        "latency_s": 0.11997161281178137,
+        "session": "12c4ac48ad6446f285d29bfe4316e397",
+        "command_seq": 1884
+      },
+      {
+        "seq": 4,
+        "target_lane": -1,
+        "planned_time_s": 90.0,
+        "applied_time_s": 90.09996807681405,
+        "latency_s": 0.09996807681405073,
+        "session": "12c4ac48ad6446f285d29bfe4316e397",
+        "command_seq": 2119
+      }
+    ],
+    "deadline_binding": "Original command-clock validation plus exact native receive/copy/physics/application deadline equality;actual application must also be within published deadline",
+    "native_probe": false,
+    "startup_unavailable_receipt_rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "common_command_identities_verified": true
+  },
+  "mechanism": {
+    "status": "PASS",
+    "failures": [],
+    "mode": "hold",
+    "initial_relative_role": -1,
+    "scored_native_phases": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "required_phases": [
+      1,
+      3
+    ],
+    "episodes": [
+      {
+        "applied_start_s": 60.11997869897959,
+        "role": -1,
+        "actual_actor_speed_change_mps": 0.0,
+        "signed_gap_effect_m": 13.68712974944765,
+        "scored_phases": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "applied_start_s": 80.11997161281178,
+        "role": 1,
+        "actual_actor_speed_change_mps": 0.0,
+        "signed_gap_effect_m": 0.8742110123255316,
+        "scored_phases": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "private_truth_used_only_for_registered_audit": true,
+    "new_exit_authority": false,
+    "signed_gap_effect_interpretation": "Joint ego/actor motion during speed preparation; not independent actor-response causality"
+  },
+  "speed": {
+    "status": "PASS",
+    "failures": [],
+    "speed_preparation_enabled": true,
+    "initial_speed_mps": 9.393854141235352,
+    "minimum_window_speed_mps": 6.05476188659668,
+    "actual_speed_drop_mps": 3.339092254638672,
+    "initial_named_blocker_delta_m": -4.7406816515252785,
+    "maximum_window_blocker_delta_m": 26.81373987144002,
+    "first_definite_named_blocker_pass_time_s": 65.07997694160997,
+    "speed_proposal_rows": 936,
+    "actual_lowering_rows": 935,
+    "active_scored_sources": 25,
+    "expiry_crossing_scored_sources": 5,
+    "post_window_rows": 474,
+    "same_named_actor": "traffic/1; all three identities and original continuity checked by native response audit",
+    "evidence_scope": "selective_development_no_lane_departure"
+  },
+  "recording_sha256": "a1242beeab96fe5cc90b8abd4a04c8ee3285b86b05a47c58ddaeda7873b71979",
+  "purpose": "selective_lowering_only_preparation_response_prediction_design",
+  "new_exit_authority": false,
+  "independent_qualification_credit": false,
+  "qualifying_full_milestone": false
+}

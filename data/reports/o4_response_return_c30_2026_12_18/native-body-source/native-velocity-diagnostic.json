@@ -1,0 +1,91 @@
+{
+  "status": "READ_ONLY_SOURCE_DIAGNOSTIC_NO_QUALIFICATION",
+  "source_frame": 3491,
+  "samples": [
+    {
+      "frame": 3489,
+      "physics_time_s": 156.81994443735826,
+      "offset_m": 0.07323040483629484,
+      "legacy_velocity": [
+        0.0,
+        0.0,
+        8.991744041442871
+      ]
+    },
+    {
+      "frame": 3490,
+      "physics_time_s": 156.89994440901359,
+      "offset_m": 0.10123648219746428,
+      "legacy_velocity": [
+        0.0,
+        0.0,
+        8.997467041015625
+      ]
+    },
+    {
+      "frame": 3491,
+      "physics_time_s": 156.93994439484126,
+      "offset_m": 0.11743650365178837,
+      "legacy_velocity": [
+        0.0,
+        0.0,
+        9.000726699829102
+      ]
+    },
+    {
+      "frame": 3492,
+      "physics_time_s": 156.99994437358276,
+      "offset_m": 0.14467878312279936,
+      "legacy_velocity": [
+        0.0,
+        0.0,
+        8.9996337890625
+      ]
+    },
+    {
+      "frame": 3493,
+      "physics_time_s": 157.0799443452381,
+      "offset_m": 0.18630892554688216,
+      "legacy_velocity": [
+        0.0,
+        0.0,
+        8.9956693649292
+      ]
+    },
+    {
+      "frame": 3494,
+      "physics_time_s": 157.0799443452381,
+      "offset_m": 0.18630892554688216,
+      "legacy_velocity": [
+        0.0,
+        0.0,
+        8.9956693649292
+      ]
+    }
+  ],
+  "root_tangent": [
+    0.601815023152048,
+    0.0,
+    0.7986355100472929
+  ],
+  "root_right": [
+    0.7986355100472929,
+    0.0,
+    -0.601815023152048
+  ],
+  "wrong_legacy_projection_mps": -5.416772547242908,
+  "current_camera_lateral_speed_3sigma_mps": [
+    0.24235345958497576,
+    0.5246379804361335
+  ],
+  "cause": {
+    "legacy_producer": "av_stack/orchestrator.py:_record_frame velocity=[0,0,speed]",
+    "native_producer": "CarController.GetVehicleState velocity=rb.linearVelocity; AVBridge sends currentState via JsonUtility.ToJson",
+    "native_missing_only_in_python_recording": true
+  },
+  "original_recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-return-c30-source-order-driving-20261218/return-design/awake_reachable_c30_source_order/recordings/recording_20261218_194716.h5",
+    "sha256": "5f3011ccb912b2cca576ed90d4f5982af8a0d2b24c8f33a1afa368c627fe9c96"
+  },
+  "qualified": false
+}

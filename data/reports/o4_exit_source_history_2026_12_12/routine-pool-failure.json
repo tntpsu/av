@@ -1,0 +1,38 @@
+{
+  "scope": "Retained routine-pool historical invariant failure; not created by source repair",
+  "recording": "/Users/philtullai/av/data/recordings/recording_20261120_150214.h5",
+  "recording_sha256": "57afb3409b515a5fa0286cea0eb9151f0a976a6d70460281dc519eec5dfaf82b",
+  "invariant_module_identical_to_baseline": true,
+  "finding": {
+    "id": "map_odometer_vs_gt",
+    "title": "map odometer station = the ground truth's at every \u03ba step (ds/(1 + \u03ba\u00b7e))",
+    "severity": "FAIL",
+    "detail": "odometer corrected; no \u03ba step to locate; odometer \u2212 recorded GT station on 8122 first-lap frames: median -6.11 m, |\u0394| p99 6.72 m",
+    "value": {
+      "available": true,
+      "corrected": true,
+      "steps": [],
+      "max_abs_offset_m": NaN,
+      "direct": {
+        "frames": 8122,
+        "median_m": -6.11,
+        "p99_abs_m": 6.72,
+        "first_m": 0.24,
+        "drift_m": -6.87,
+        "start_plan_view_excess_m": 0.0,
+        "reference_quantisation_m": 0.5
+      }
+    },
+    "threshold": "|odometer \u2212 GT station| p99 \u2264 1.0 m (FAIL > 3.0 m on the corrected arm), + 0.5 m for a nearest-vertex GT station",
+    "fields": [
+      "control/velocity_profile_station_m",
+      "control/curvature_map_abs",
+      "ground_truth/path_curvature",
+      "control/track_odometer_raw_m",
+      "control/map_odometer_correction_m",
+      "vehicle/gt_station_m"
+    ],
+    "motivated_by": "T-MAP-ODOMETER-LEADS-GT (2026-11-13)"
+  },
+  "source_fix_changes_invariant": false
+}

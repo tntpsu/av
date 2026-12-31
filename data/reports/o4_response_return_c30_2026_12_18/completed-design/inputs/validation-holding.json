@@ -1,0 +1,15 @@
+{
+  "schema": "driver_response_validation_case_v1",
+  "partition": "development",
+  "id": "c30_native_body_holding",
+  "truth_branch": "hold",
+  "signal_origin": "accepted_command",
+  "track_sha256": "f577662c0a14ba0f46ea685a64d2f7f74c35aea16c3d5b01d9b15bc60dc52d2d",
+  "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+  "duration_s": 210,
+  "departure_experiment_sha256": "af76ac3783b3ec57d693ce73b01356b0eb6a20d267205f896d4a2b2b93199e82",
+  "return_experiment_sha256": "f2ff0268869dca251dfd8decb677fd3af55c894eebaa91ba789011a9edf5c1a9",
+  "source_selection": "current_applied_indication_or_evolving_response_episode",
+  "return_source_policy": "independently_verified_external_purpose_v1",
+  "return_motion_expectation": "hold"
+}

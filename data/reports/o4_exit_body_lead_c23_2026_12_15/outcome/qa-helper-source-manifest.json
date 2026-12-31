@@ -1,0 +1,358 @@
+{
+  "purpose": "Source archive for review; execute the original registered helpers in the preserved runtime workspace",
+  "files": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/finish_model_checks.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/finish_model_checks.py",
+      "sha256": "051751a0749328eab07872f8a904b8f4c9669c1b1c21d632db132133c2895f48"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/collect_outcome.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/collect_outcome.py",
+      "sha256": "cfd432c6ef466d676a33cc5715664d912f4b77b79e871f73e7968bd8a99231cc"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/publish_and_commit.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/publish_and_commit.py",
+      "sha256": "9f2aa41dbc8967ed2a36c4f290f3df418d086e2385f6e379a24a71f6fe9c0ab9"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/continue_model_geometry.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/continue_model_geometry.py",
+      "sha256": "4ce144903a0168b605e59d7f8f6c1a2171742d0819c9e11960193f2f24bd3887"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_compiled_evaluator_identity.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_compiled_evaluator_identity.py",
+      "sha256": "00a9ba29f64b7e163472baa8d1aca999d3a42b30ad0e16d8451084163fef59d9"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/run_matched_exit.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/run_matched_exit.py",
+      "sha256": "246d0062891a2f1c283d94364f2a6228a6e65b145dd60b013d1b785f56f875be"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/grader_source_adapter.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/grader_source_adapter.py",
+      "sha256": "e5fa00667cdbaeff59bba778b3c07a34d56ae07a1a3def29d6d54e036f4ac9f7"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/acquisition_lineage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/acquisition_lineage.py",
+      "sha256": "d530aed227566a16d7b89d28fa90159cf453187c71d1092ff12c05a004c240e9"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_native_body_lead_coverage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_native_body_lead_coverage.py",
+      "sha256": "f9afd84fbdd38c9a3f56ffbecd8fc199b222cbabcb45ef4bf4233513516d00a7"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_anticipation.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/audit_anticipation.py",
+      "sha256": "100277a50a1ce37bb27962d733d84f9e01801f054e7c7be222e17cec146f2ecc"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/run_safety.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/run_safety.py",
+      "sha256": "2688ab94f573cd3b32a4f948c3fd9aa3ff851fd0d81a5973ab209b5df5d07e0c"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/prepare_matched_exit.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/prepare_matched_exit.py",
+      "sha256": "a2d8345642d5fa36e5e48c5d94eb74e5be2aae8797c61aae2cfc9a7b01eaaa93"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/anticipated_gap_coverage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/anticipated_gap_coverage.py",
+      "sha256": "88206efcdb2e27acc87a0bf9fe44c6397e399cf94fec03601057365fb1f3da37"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/named_rear_attribution.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/named_rear_attribution.py",
+      "sha256": "569b98e70efd3d41c4856c40602b99bc0f3d9012d56f9748ae523a25ce9dfd30"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_radar.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_body_lead_radar.py",
+      "sha256": "2f8e3275779b78534c57586308ca2d40e6d70cab028f5ecb08eca6f822636200"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/causal_grader.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/causal_grader.py",
+      "sha256": "4f173576fa2c54254b169cc43ffc8e95c37278cc7a936dae7a1ab234f283f889"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/assess_baseline_v2.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/assess_baseline_v2.py",
+      "sha256": "870c1c0ce4d9f9babe16f403339811bffd471ce72d77675615962c96e2d0cfac"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_retained_fast_coverage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_retained_fast_coverage.py",
+      "sha256": "414a37679a1eb8c11dd77203618983e7ab0eabc8751d65a08d929e9def459efd"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/assess_holdout.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/assess_holdout.py",
+      "sha256": "36ce696eb2ca67b79a462711c92768614aecca9856e68cc68172d3078d31150a"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/prepare_native_control.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/prepare_native_control.py",
+      "sha256": "da63b197360da8d1c3cb8d43f178da61f614a407721e4310f2d8fe2cafe5e61d"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/confirmation_evidence.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/confirmation_evidence.py",
+      "sha256": "e22219d31f2682a3a6cb0b3c2f10c7279326ed2bd77eebc3f66658cc34747d83"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/prepare_workspace.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/prepare_workspace.py",
+      "sha256": "7c702c05e224e2189c2f3c0e3e14f6f98659f856d0a8b413bf37a8ab33834b45"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/export_goal_video.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/export_goal_video.py",
+      "sha256": "c19f6ecaa5a2d8d836ba56314df0e4d38bc68cca076f714523dbc5a174614cc8"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/record_local_checks.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/record_local_checks.py",
+      "sha256": "b129743c9abdff17adc8095abdb712544ff955852f38bf35770eefdde3b9a5a7"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/check_model_cell.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/check_model_cell.py",
+      "sha256": "52e1f9d3c1270d3c3eabf19f42b3ccd3e7662b307dd56543dff52597840cc16d"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/body_lead_coverage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/body_lead_coverage.py",
+      "sha256": "d3d0d890e9093279c3eb7dd1ae63438571a90fa6f1e953539b6f1c284eac5dc7"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/probe_body_departure.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/probe_body_departure.py",
+      "sha256": "187b35e8220b6585f02686ec02eec7cc22d7fe3c19493a82d495a9f5a10dfab4"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/fixture_domain.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/fixture_domain.py",
+      "sha256": "3e119a3d551251ab3ae43f5a81c5b678d82b648f9e13d1fa66fdcf654bf7332e"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/assess_safety_with_attribution.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/assess_safety_with_attribution.py",
+      "sha256": "0556315a3d5fbdf5ca94460ae2484e5a2aa4ed89ba5e51b00961d93de97de192"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/prepare_safety.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/prepare_safety.py",
+      "sha256": "7739f9cb0563b5c295970e6940ef4086643c666cfb17088ac8995aab0a2722bd"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_geometry.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_body_lead_geometry.py",
+      "sha256": "977e1414cedf32f3404ed763d2c983dff654e2babd4cb5043651d1b710e0b049"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_body_lead.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/audit_body_lead.py",
+      "sha256": "b5315b817c68e15e3906fb4f112f4857162d526cbce955d90cde6dad97de225b"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_native_body_lead_coverage_confirmed.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_native_body_lead_coverage_confirmed.py",
+      "sha256": "db9c54522cba4c5f981d7923764364e7919bc53a29cf2fb8015661686e060615"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/project_rotated_body.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/project_rotated_body.py",
+      "sha256": "0bb1fb80239d4331ef118bea2e830762ad6394d56860d65257a96cfaa3060f2d"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_acquisition_lineage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_acquisition_lineage.py",
+      "sha256": "2e59366aa14270f9d4ef2bda3971262043533431793fa6fa1d9117d26a2a5eb2"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/finish_native_controls.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/finish_native_controls.py",
+      "sha256": "c1108c68c6cc1a3e68f87227924770093be04d539043d863630f1ac94c16914d"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/causal_grader_ground.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/causal_grader_ground.py",
+      "sha256": "4f173576fa2c54254b169cc43ffc8e95c37278cc7a936dae7a1ab234f283f889"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_ground_footprint.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_ground_footprint.py",
+      "sha256": "960f553405a3a2bde42f64ffa58b8f1e43676f0c6fbee207ca0a79c28241bfdd"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/geometry_original_repro.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/geometry_original_repro.py",
+      "sha256": "407c85cb68bbf126d7350e022fe0794dd31d9d804b1824c9ba4f3cc7f8692cca"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_retained_fast_coverage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/audit_retained_fast_coverage.py",
+      "sha256": "7ca413e6a4915180fa400c85e0e6f3666193642fb992a2f3616e489d2683bd82"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/campaign.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/campaign.py",
+      "sha256": "dd842442a5b12ad03cacf7c36845ca63c7a9c4b4564f02ad08634c01695a960a"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/prepare_domain.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/prepare_domain.py",
+      "sha256": "d3a6598fa59d45f347c4d9a9c1b5e369672de8cb4d09426529c563870213e4fd"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/verify_ssd_capture_setup.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/verify_ssd_capture_setup.py",
+      "sha256": "313dd9cb2c8b3ec22e8ac4e71c5e173acb5e3b777f96694981c4a91c45f16141"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_ssd_capture_contract.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_ssd_capture_contract.py",
+      "sha256": "7b404309291df1243ec0c0c25c7e6f4f1d616b05d4e55d4fbd83c895386d861f"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/publish_outcome.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/publish_outcome.py",
+      "sha256": "7b645aee139c785e6c847658c0d8ed2a209e44f546e4b64aea8ea86f25e2257f"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/native_body_lead_coverage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/native_body_lead_coverage.py",
+      "sha256": "4080cfddd309b3a0c96ae0b06266b1bcf1db3ae4f50fa076462aa3b276e4e456"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_ordinary_flow_proof.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_ordinary_flow_proof.py",
+      "sha256": "15ef3c2a7cd74f176aa746f510be637803e2dcee6aabb661b97a1aeb43b6e558"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/body_lead_coverage_geometry_v2.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/body_lead_coverage_geometry_v2.py",
+      "sha256": "6d2f78d6584e0f058e81ea84ae31e3d0817f5a73a2f12671a7392ad26bdf6cfe"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/check_model_cell_native.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/check_model_cell_native.py",
+      "sha256": "4bbddab33cb4dc210bbd8cb68b43a2beacefc5ddd2892c1e13806772eecc6579"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/implement_body_lead.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/implement_body_lead.py",
+      "sha256": "71fc5880923a3cb176d07c87d86fd4f7f4af58eb07f013a086d1cb16262461d0"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/assess_matched_exit.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/assess_matched_exit.py",
+      "sha256": "b3dda5fbecbce28f2be3a84dcdc9f20126da01c7a81a699f7fde85a93f000a3e"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_body_lead_measured_v3.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/audit_body_lead_measured_v3.py",
+      "sha256": "a9746380d0f6a7d087a0ff0fd16446fe2abe2b5c63baea75e516bbb46e367bd8"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/prepare_matrix.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/prepare_matrix.py",
+      "sha256": "71f387da92633d3b834d74524c24f763de77e63117af7889f52ccc35bd9f8db5"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/check_model_cell_measured_v3.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/check_model_cell_measured_v3.py",
+      "sha256": "2472b391556700b331df44bc9dcbe6a2ab745a3e85708938fa74d4db93646447"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_fixture_domain.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_fixture_domain.py",
+      "sha256": "f0bac31c5a00f4426237f9eabeca226fde78933f2930592291945922a0eb58be"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_coverage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_body_lead_coverage.py",
+      "sha256": "4aa6d1082de046a3aeba24aecb56c9a63eae21bc2b17062c0e2861a42b6a4c9a"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_anticipated_gap_coverage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_anticipated_gap_coverage.py",
+      "sha256": "01bd4bb32f00d115b2fcc60f7c63352294ac500a33b8400a3a98a0ba58e7a845"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_measured_lead_geometry.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_measured_lead_geometry.py",
+      "sha256": "9d4912111546cb092e68501384e780cacc10608f7ea4580a141ee75b56cc0f10"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/prepare_visibility_expansion.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/prepare_visibility_expansion.py",
+      "sha256": "000006381de1c9311789f3f2bf13c1953d929074987e7d1089b12d5c0463ca18"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/finish_expanded_model.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/finish_expanded_model.py",
+      "sha256": "833008ea70222a6e0ffcdcb4d091d3d152db7399587c0b625b46e59993deb9fa"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/check_model_cell_geometry_v2.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/check_model_cell_geometry_v2.py",
+      "sha256": "cf5233f031773fdc270c6286fde24fde2bec4e0289ba703d3e2130632c17035a"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/qualify_with_lineage.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/qualify_with_lineage.py",
+      "sha256": "9582baa7d2ec92ecd6a0c2464a8c2e0032e2eb11d5d9a5f688a9d2097bf6ddd1"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/causal_grader_v2.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/causal_grader_v2.py",
+      "sha256": "4f173576fa2c54254b169cc43ffc8e95c37278cc7a936dae7a1ab234f283f889"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_named_rear_attribution.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/test_named_rear_attribution.py",
+      "sha256": "44c409406a6ae9f8e20deb420622a65ea4a2670096154b42b847d2cec0317612"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/ssd_native_capture.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/ssd_native_capture.py",
+      "sha256": "799502626ecef354d02ca795d657922e533d6dfcb0d65cb26b3db27271c64335"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/body_lead_coverage_measured_v3.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/body_lead_coverage_measured_v3.py",
+      "sha256": "c883b23771cac8b723bc23745297aaa5c465e73f7bd7b587f466f05771e9c89c"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_native_body_lead.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/audit_native_body_lead.py",
+      "sha256": "d5b8982de661a730eafff54313bfb5a6b60a1bdd1c913b2941daed783442900c"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/audit_body_lead_geometry_v2.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/audit_body_lead_geometry_v2.py",
+      "sha256": "5ad6d3ecd347e87340b58fad461954e26716d488f03313aef9af82edd16b0c30"
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/ordinary_flow_proof.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/ordinary_flow_proof.py",
+      "sha256": "0bfce3bb8db9a75e892b0d47766a2a509f3b79a4126af17c5ba4749ad0956dcc"
+    }
+  ],
+  "retained_history": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/export_goal_video_requested_end.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-history/export_goal_video_requested_end.py",
+      "sha256": "7c41c032225ce2b0856b0f6d8b18b2533c87e343dba46b443780cd82d534b72f",
+      "reason": "Video range initially exceeded actual recorded-clock duration; original validator error retained. Working export uses the complete remaining recording with end=None."
+    }
+  ]
+}

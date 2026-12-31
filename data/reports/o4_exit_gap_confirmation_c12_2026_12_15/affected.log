@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/exit-gap-confirmation-c12-20261215/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 83 items
+
+tests/test_coordinated_confirmation_ownership.py ...............         [ 18%]
+tests/test_coordinated_admission.py ...............                      [ 36%]
+tests/test_staged_exit_admission.py ...................................  [ 78%]
+tests/test_coordination_parallel_admission.py .........                  [ 89%]
+tests/test_lane_change_decision_target.py .........                      [100%]
+
+======================= 83 passed, 9 warnings in 10.22s ========================

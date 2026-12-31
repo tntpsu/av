@@ -1,0 +1,100 @@
+[
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/original-actor-math-parity.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/original-actor-math-parity.json",
+    "original_sha256": "d1922f0d8873ba18e6fb37954a7e5155f074e12eb2b08365ca9e08c9fdf42018",
+    "published_sha256": "d1922f0d8873ba18e6fb37954a7e5155f074e12eb2b08365ca9e08c9fdf42018"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/kernel-unit-r1.log",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/kernel-unit-r1.log",
+    "original_sha256": "60f37728d4fab09ace01ec9f04577f894c03251ae937a3f785e39fb72a08a2af",
+    "published_sha256": "60f37728d4fab09ace01ec9f04577f894c03251ae937a3f785e39fb72a08a2af"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/affected-r1.log",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/affected-r1.log",
+    "original_sha256": "6bd1728b257608f8b72789472797486c45e732fb82bdd433b80a6a56887247e7",
+    "published_sha256": "6bd1728b257608f8b72789472797486c45e732fb82bdd433b80a6a56887247e7"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/full-python-r1.log",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/full-python-r1.log",
+    "original_sha256": "6465c579ebc2a03391cc43d0d9dd82d80fc7527b96abee50568c34a11f0ba0d6",
+    "published_sha256": "6465c579ebc2a03391cc43d0d9dd82d80fc7527b96abee50568c34a11f0ba0d6"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/isolated-timing-r1.log",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/isolated-timing-r1.log",
+    "original_sha256": "f6e63d2b1c734b5fc8bfa46d7cb78416cd96f681dc71d0929639da508840d9af",
+    "published_sha256": "f6e63d2b1c734b5fc8bfa46d7cb78416cd96f681dc71d0929639da508840d9af"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/scoring-comfort-r1.log",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/scoring-comfort-r1.log",
+    "original_sha256": "a4197ec91df3b63a3d53d27d97b4da8fae9bc6cd6b1a902ec65a1343124c79c7",
+    "published_sha256": "a4197ec91df3b63a3d53d27d97b4da8fae9bc6cd6b1a902ec65a1343124c79c7"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/baseline-profile.txt",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/baseline-profile.txt",
+    "original_sha256": "75a599bfa68da3026194f4d68355a2f13c02673f3b37dfd4e8d399bfdfee207a",
+    "published_sha256": "f6b11954765bae761443ce5f8f4bcb4de5724a9a2b676b4a3c64674b0266d75c",
+    "normalization": "Remove trailing blank lines only; original retained"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/native-r2-profile.txt",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/native-r2-profile.txt",
+    "original_sha256": "73da1dc11ea83a6e6b5b3bc950b0316f32c3436e138aedb6c980052fff4bfa32",
+    "published_sha256": "4080ee24d33b8401aa896ddf77383ef254b4251c6b8d85efd77479022b1b6454",
+    "normalization": "Remove trailing blank lines only; original retained"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/baseline-timing.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/baseline-timing.json",
+    "original_sha256": "482e0fe0dea5d55c54aeb68efccfc56ac1d034041cf9cb06802c5b4af34d6b0a",
+    "published_sha256": "482e0fe0dea5d55c54aeb68efccfc56ac1d034041cf9cb06802c5b4af34d6b0a"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/native-r2-timing.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/native-r2-timing.json",
+    "original_sha256": "0c7ebfcad034cd05d6b1b43a826268a4fad51947010f55bef5cc9e8bd9f7ed3c",
+    "published_sha256": "0c7ebfcad034cd05d6b1b43a826268a4fad51947010f55bef5cc9e8bd9f7ed3c"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/helper-adaptation-note.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/helper-adaptation-note.json",
+    "original_sha256": "56f803ce75c2c4d1100a0d0b778533b2ecd7e99432240101fde1bc0741e057b3",
+    "published_sha256": "56f803ce75c2c4d1100a0d0b778533b2ecd7e99432240101fde1bc0741e057b3"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/verify-ssd-capture-setup.log",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/verify-ssd-capture-setup.log",
+    "original_sha256": "965cc0065ce2090d0078d7887e6236677a3f68cd40f82a4a027bd614e8c4118e",
+    "published_sha256": "965cc0065ce2090d0078d7887e6236677a3f68cd40f82a4a027bd614e8c4118e"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/verify-ssd-capture-setup-r2.log",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/verify-ssd-capture-setup-r2.log",
+    "original_sha256": "fc52ccb7c225fdd800e288553e79c1428bc68d7be164c3b1d0d1dee1322ffd2e",
+    "published_sha256": "fc52ccb7c225fdd800e288553e79c1428bc68d7be164c3b1d0d1dee1322ffd2e"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/native-source-reuse-audit.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/artifacts/native-source-reuse-audit.json",
+    "original_sha256": "be28557fcd41bfb1a8c66f0e64887696b15797ecc1eb7e757f4f99c2ad9bccba",
+    "published_sha256": "be28557fcd41bfb1a8c66f0e64887696b15797ecc1eb7e757f4f99c2ad9bccba"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/private-player-copy-receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/artifacts/private-player-copy-receipt.json",
+    "original_sha256": "2d831ed33b37699f0cc068692b9c65aa87db2c0f16cad662e1a14a2d10f04bb4",
+    "published_sha256": "2d831ed33b37699f0cc068692b9c65aa87db2c0f16cad662e1a14a2d10f04bb4"
+  },
+  {
+    "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-delivery-c9-20261214/artifacts/ssd-capture-setup-receipt.json",
+    "path": "data/reports/o4_exit_delivery_c9_2026_12_14/artifacts/ssd-capture-setup-receipt.json",
+    "original_sha256": "fc52ccb7c225fdd800e288553e79c1428bc68d7be164c3b1d0d1dee1322ffd2e",
+    "published_sha256": "fc52ccb7c225fdd800e288553e79c1428bc68d7be164c3b1d0d1dee1322ffd2e"
+  }
+]

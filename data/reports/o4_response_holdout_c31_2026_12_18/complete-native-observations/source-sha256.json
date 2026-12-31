@@ -1,0 +1,19 @@
+{
+  "data/native_observations.py": "595f6b2b20417a99d4825d8e9a84360f6e7ea43a1c43de873a4ea246792fae01",
+  "data/recorder.py": "848e083f1095b274fe04f8540c1f8c7a0993534372467f1db89759536627c739",
+  "bridge/client.py": "2a1883c1c40bb87d0fa4160724c08e0b930864677f37df79eb2ddabfb6dbd0fb",
+  "av_stack/orchestrator.py": "e417c135d3d14830e22c29ee46496a16620e12bd98e6bcee99824b4f7612c4bc",
+  "tools/response_native_observation_truth.py": "10f9bd07ea5e27534fc97a7ec13777eec024de49d97d1168e4efa75e1141b1db",
+  "tools/coordinated_prediction_validation.py": "689abda650b422c458775459af4e0b82787f4a9a6df34032760009feed121824",
+  "tools/response_prediction_validation.py": "df20985f072fd7ebcb01ce9ca7daa88e36ef6ac4fa8e7e436eecf48027f30016",
+  "tools/response_mechanism_validation.py": "58c022a856f0212c17439e659f21c6544075d1030550e2a5ba748ebbe867f56d",
+  "tools/response_selective_design.py": "3670044eec8d1a09ad440b53d21bc24a70a50d1643e9ab7614db7bc2b0d29ac9",
+  "tools/response_holdout_qualification.py": "5ac48f6a2669193942db1acb1e03877df43441a03caec85b0344e3efaec08f6d",
+  "tools/response_holdout_registration.py": "9f0dac6819c379d39569eaa12aa062ea25868cd0f0a6ba4d88e026689e396f9c",
+  "tools/response_design_inputs.py": "aa2427021b8102eb6e0bea155d402a2126e7fb8406d39a6ed64d5f78ab8731f3",
+  "tools/response_native_capture.py": "6ab8fd65af02a888efa60c252dfe1c0147dae8e151b28d69c2fbeca59fea4aab",
+  "tests/test_native_observation_capture.py": "697e18fbcce9e1f7f4ac4316ec37a634ec42ab6f6d4f55866f4f7c40681b7038",
+  "tests/test_native_observation_truth.py": "f52d65ed6f1d712214e6052a7e604c75bb1d5914f95cae6dd10ac558eb91790b",
+  "tests/test_native_observation_prediction_wiring.py": "e3f7ae28b6f28073502379113c9b79d86cb5e6a2aa070c754cd8cf572c2fab8d",
+  "tests/test_response_native_capture.py": "7a1aaf3c91306d710c5026e45db66c6bf51deeea9ea9399be50429327e80e0e5"
+}

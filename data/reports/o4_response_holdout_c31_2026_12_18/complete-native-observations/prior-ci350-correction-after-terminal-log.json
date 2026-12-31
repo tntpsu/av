@@ -1,0 +1,17 @@
+{
+  "schema": "ci_recovery_correction_v1",
+  "recorded_at": "2026-12-19T20:58:18.126135+00:00",
+  "run_id": 50535842085,
+  "job_id": 155932478878,
+  "run_attempt": 1,
+  "terminal_status": "completed",
+  "terminal_conclusion": "cancelled",
+  "cancellation_cause": "agent requested cancellation based on delayed partial live logs; erroneous inference of stalled workers",
+  "terminal_log": "c31-collector-src/ci350-job-log.json",
+  "actual_last_test_progress": "20:55:17UTC,99percent; after the live snapshot end20:36:40UTC",
+  "duration_tests": "all recorded-duration tests shown PASS by20:37:17UTC",
+  "published_test_failure_observed": false,
+  "source_change": false,
+  "corrective_action": "one exact-head rerun; use terminal job state for final judgment, do not cancel on partial-log age",
+  "qualification_credit": false
+}

@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c33-road-and-maneuver-curvature-20261229/repo
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 15 items
+
+tests/test_regime_preview_horizon.py .....FFFF......                     [100%]
+
+=================================== FAILURES ===================================
+_ TestRoadAndManeuverCurvature.test_low_speed_lane_change_does_not_become_a_tight_road_curve _
+tests/test_regime_preview_horizon.py:77: in test_low_speed_lane_change_does_not_become_a_tight_road_curve
+    assert k==0., 'A straight road must stay straight for map-based controller selection'
+E   AssertionError: A straight road must stay straight for map-based controller selection
+E   assert 0.018067598220182706 == 0.0
+_ TestRoadAndManeuverCurvature.test_real_tight_road_still_controls_selection_with_an_opposing_maneuver[0.0167] _
+tests/test_regime_preview_horizon.py:88: in test_real_tight_road_still_controls_selection_with_an_opposing_maneuver
+    assert k==pytest.approx(abs(road_k))
+E   assert 0.009476226510784502 == 0.0167 ± 1.7e-08
+E     
+E     comparison failed
+E     Obtained: 0.009476226510784502
+E     Expected: 0.0167 ± 1.7e-08
+_ TestRoadAndManeuverCurvature.test_real_tight_road_still_controls_selection_with_an_opposing_maneuver[-0.0167] _
+tests/test_regime_preview_horizon.py:88: in test_real_tight_road_still_controls_selection_with_an_opposing_maneuver
+    assert k==pytest.approx(abs(road_k))
+E   assert 0.03477723975724662 == 0.0167 ± 1.7e-08
+E     
+E     comparison failed
+E     Obtained: 0.03477723975724662
+E     Expected: 0.0167 ± 1.7e-08
+_ TestRoadAndManeuverCurvature.test_actuator_feedforward_keeps_the_composite_curvature _
+tests/test_regime_preview_horizon.py:95: in test_actuator_feedforward_keeps_the_composite_curvature
+    assert ref['road_curvature_horizon_signed']==pytest.approx(original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'road_curvature_horizon_signed'
+=========================== short test summary info ============================
+FAILED tests/test_regime_preview_horizon.py::TestRoadAndManeuverCurvature::test_low_speed_lane_change_does_not_become_a_tight_road_curve
+FAILED tests/test_regime_preview_horizon.py::TestRoadAndManeuverCurvature::test_real_tight_road_still_controls_selection_with_an_opposing_maneuver[0.0167]
+FAILED tests/test_regime_preview_horizon.py::TestRoadAndManeuverCurvature::test_real_tight_road_still_controls_selection_with_an_opposing_maneuver[-0.0167]
+FAILED tests/test_regime_preview_horizon.py::TestRoadAndManeuverCurvature::test_actuator_feedforward_keeps_the_composite_curvature
+================== 4 failed, 11 passed, 26 warnings in 2.09s ===================

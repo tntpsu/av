@@ -1,0 +1,13 @@
+{
+  "changed_inputs": [
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/_CodeSignature/CodeResources",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/MacOS/AVSimulation",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/PlugIns/lib_burst_generated.bundle",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/globalgamemanagers",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/boot.config",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/resources.assets",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll"
+  ],
+  "shared_player_unchanged": false,
+  "reason": "Stopped owned process group after launcher implicitly enabled build; no drive credited"
+}

@@ -1,0 +1,441 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+.................................................sss.................... [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+..........................................................xx............ [ 34%]
+......................................................................s. [ 35%]
+ss...................................................................... [ 36%]
+........................................................................ [ 37%]
+............................x.xx........................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+......................................................................x. [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+..............................................................x......... [ 66%]
+........................................................................ [ 67%]
+.................................................s...................... [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+.......................x................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+.........................................................s.............. [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................s....s.......................... [ 94%]
+........................................................................ [ 95%]
+...s......................s............................................. [ 96%]
+.....................................ss..ss............................. [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+.............................................                            [100%]
+=============================== warnings summary ===============================
+tests/test_av_stack_integration.py: 3 warnings
+tests/test_av_stack_startup.py: 4 warnings
+tests/test_connected_lane_scoring.py: 5 warnings
+tests/test_camera_feedback_writers.py: 50 warnings
+tests/test_dynamic_bicycle_mpc.py: 60 warnings
+tests/test_dynamic_bicycle_plant.py: 141 warnings
+tests/test_acc_profile_constraint.py: 6 warnings
+tests/test_jerk_event_classifier.py: 14 warnings
+tests/test_coordinate_system.py: 3 warnings
+tests/test_closedloop_stability.py: 55 warnings
+tests/test_exit_coordination_runtime.py: 2 warnings
+tests/test_config_consolidation.py: 2 warnings
+tests/test_config_integration.py: 8 warnings
+tests/test_exit_diagnostics.py: 2 warnings
+tests/test_exit_writers.py: 39 warnings
+tests/test_lateral_sign_contract.py: 235 warnings
+tests/test_leff_estimation.py: 2 warnings
+tests/test_lmpc_command_interface.py: 35 warnings
+tests/test_lmpc_gain_hold.py: 215 warnings
+tests/test_lane_change_behavior.py: 380 warnings
+tests/test_lmpc_heading_slip_model.py: 8 warnings
+tests/test_lmpc_oracle_arc.py: 66 warnings
+tests/test_map_odometer_seed.py: 3 warnings
+tests/test_mpc_lookahead_cost.py: 76 warnings
+tests/test_mpc_plant_gain_model.py: 26 warnings
+tests/test_mpc_preview_weighting.py: 30 warnings
+tests/test_map_odometer_teleport_bound.py: 2 warnings
+tests/test_mpc_actuator_model.py: 81 warnings
+tests/test_mpc_comfort_gates.py: 15 warnings
+tests/test_mpc_controller.py: 53 warnings
+tests/test_mpc_delay_compensation.py: 41 warnings
+tests/test_mpc_ff_decomposition.py: 30 warnings
+tests/test_nmpc_controller.py: 2 warnings
+tests/test_mpc_integration.py: 13 warnings
+tests/test_noise_jitter_fixes.py: 39 warnings
+tests/test_oscillation_damping.py: 25 warnings
+tests/test_lane_change_decision_target.py: 1 warning
+tests/test_grade_compensation.py: 24 warnings
+tests/test_lane_change_error_decomposition.py: 8 warnings
+tests/test_integration.py: 1 warning
+tests/test_oscillation_jerk_heading_fixes.py: 6 warnings
+tests/test_osm_corridor_to_track.py: 1 warning
+tests/test_own_sensor_catchup.py: 9 warnings
+tests/test_philviz_lane_change_consumers.py: 51 warnings
+tests/test_regime_blend_partner.py: 6 warnings
+tests/test_regime_preview_horizon.py: 4 warnings
+tests/test_rolling_start.py: 7 warnings
+tests/test_route_intent.py: 14 warnings
+tests/test_solve_deadline.py: 12 warnings
+tests/test_staged_exit_admission.py: 1 warning
+tests/test_steering_sign_flip_contract.py: 16 warnings
+tests/test_stanley_tight_curve_contract.py: 16 warnings
+tests/test_traffic_reactive_actors.py: 128 warnings
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:290: DeprecationWarning: "polish" is deprecated. Please use "polishing" instead.
+    warnings.warn(
+
+tests/test_av_stack_integration.py: 3 warnings
+tests/test_av_stack_startup.py: 4 warnings
+tests/test_connected_lane_scoring.py: 5 warnings
+tests/test_camera_feedback_writers.py: 50 warnings
+tests/test_dynamic_bicycle_mpc.py: 60 warnings
+tests/test_dynamic_bicycle_plant.py: 141 warnings
+tests/test_acc_profile_constraint.py: 6 warnings
+tests/test_jerk_event_classifier.py: 14 warnings
+tests/test_coordinate_system.py: 3 warnings
+tests/test_closedloop_stability.py: 55 warnings
+tests/test_exit_coordination_runtime.py: 2 warnings
+tests/test_config_consolidation.py: 2 warnings
+tests/test_config_integration.py: 8 warnings
+tests/test_exit_diagnostics.py: 2 warnings
+tests/test_exit_writers.py: 39 warnings
+tests/test_lateral_sign_contract.py: 235 warnings
+tests/test_leff_estimation.py: 2 warnings
+tests/test_lmpc_command_interface.py: 35 warnings
+tests/test_lmpc_gain_hold.py: 215 warnings
+tests/test_lane_change_behavior.py: 380 warnings
+tests/test_lmpc_heading_slip_model.py: 8 warnings
+tests/test_lmpc_oracle_arc.py: 66 warnings
+tests/test_map_odometer_seed.py: 3 warnings
+tests/test_mpc_lookahead_cost.py: 76 warnings
+tests/test_mpc_plant_gain_model.py: 26 warnings
+tests/test_mpc_preview_weighting.py: 30 warnings
+tests/test_map_odometer_teleport_bound.py: 2 warnings
+tests/test_mpc_actuator_model.py: 81 warnings
+tests/test_mpc_comfort_gates.py: 15 warnings
+tests/test_mpc_controller.py: 53 warnings
+tests/test_mpc_delay_compensation.py: 41 warnings
+tests/test_mpc_ff_decomposition.py: 30 warnings
+tests/test_nmpc_controller.py: 2 warnings
+tests/test_mpc_integration.py: 13 warnings
+tests/test_noise_jitter_fixes.py: 39 warnings
+tests/test_oscillation_damping.py: 25 warnings
+tests/test_lane_change_decision_target.py: 1 warning
+tests/test_grade_compensation.py: 24 warnings
+tests/test_lane_change_error_decomposition.py: 8 warnings
+tests/test_integration.py: 1 warning
+tests/test_oscillation_jerk_heading_fixes.py: 6 warnings
+tests/test_osm_corridor_to_track.py: 1 warning
+tests/test_own_sensor_catchup.py: 9 warnings
+tests/test_philviz_lane_change_consumers.py: 51 warnings
+tests/test_regime_blend_partner.py: 6 warnings
+tests/test_regime_preview_horizon.py: 4 warnings
+tests/test_rolling_start.py: 7 warnings
+tests/test_route_intent.py: 14 warnings
+tests/test_solve_deadline.py: 12 warnings
+tests/test_staged_exit_admission.py: 1 warning
+tests/test_steering_sign_flip_contract.py: 16 warnings
+tests/test_stanley_tight_curve_contract.py: 16 warnings
+tests/test_traffic_reactive_actors.py: 128 warnings
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:290: DeprecationWarning: "warm_start" is deprecated. Please use "warm_starting" instead.
+    warnings.warn(
+
+tests/test_cadence_pattern.py: 1 warning
+tests/test_acc_emergency_exemption.py: 4 warnings
+tests/test_issue_detector.py: 6 warnings
+tests/test_comfort_gate_replay.py: 17 warnings
+tests/test_debug_visualizer_commanded_jerk_semantics.py: 4 warnings
+tests/test_drive_summary_chassis_ground.py: 3 warnings
+tests/test_drive_summary_latency_sync.py: 5 warnings
+tests/test_drive_summary_trajectory_health_synthetic.py: 4 warnings
+tests/test_export_mcap.py: 2 warnings
+tests/test_gate_and_triage_contracts.py: 1 warning
+tests/test_oscillation_growth_stationary.py: 4 warnings
+tests/test_lane_compliance.py: 1 warning
+tests/test_perception_stability_reference.py: 1 warning
+tests/test_perception_accuracy_scoring.py: 6 warnings
+tests/test_philviz_lane_change_consumers.py: 5 warnings
+tests/test_philviz_scoring_frames_parity.py: 12 warnings
+tests/test_scoring_regression.py: 25 warnings
+tests/test_philviz_heading_lead_consumers.py: 1 warning
+tests/test_speed_compliance_layer.py: 3 warnings
+tests/test_speed_owner_diagnostics.py: 7 warnings
+tests/test_suite_history.py: 1 warning
+tests/test_philviz_invariant_lint.py: 7 warnings
+  /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av/tools/drive_summary_core.py:5933: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+    r = spearmanr(tt, rr).correlation
+
+tests/test_camera_capture_clock.py: 1 warning
+tests/test_control_command_hdf5.py: 7 warnings
+tests/test_control_trace.py: 1 warning
+tests/test_chassis_ground_hdf5.py: 2 warnings
+tests/test_complete_traffic_recording.py: 3 warnings
+tests/test_lead_duplicate_samples.py: 1 warning
+tests/test_lead_vehicle_data_pipeline.py: 1 warning
+tests/test_lookahead_row.py: 1 warning
+tests/test_map_odometer_seed.py: 2 warnings
+tests/test_map_odometer_teleport_bound.py: 1 warning
+tests/test_mpc_integration.py: 2 warnings
+tests/test_feedback_recording.py: 2 warnings
+tests/test_lane_change_decision_target.py: 3 warnings
+tests/test_grade_lateral_analysis.py: 1 warning
+tests/test_perception_lane_assignment.py: 3 warnings
+tests/test_physics_clock.py: 1 warning
+tests/test_recorder_lane_change_fields.py: 2 warnings
+tests/test_recorder_runtime_config.py: 2 warnings
+tests/test_recorder_two_writer_fields.py: 15 warnings
+tests/test_recording_retention.py: 5 warnings
+tests/test_road_frame_metrics_hdf5.py: 1 warning
+tests/test_route_intent.py: 1 warning
+tests/test_segmentation_checkpoint_provenance.py: 1 warning
+tests/test_speed_limit_hdf5.py: 1 warning
+tests/test_steering_angle_actual_hdf5.py: 1 warning
+tests/test_topdown_camera_recording.py: 1 warning
+tests/test_track_end_stop.py: 1 warning
+tests/test_philviz_invariant_lint.py: 1 warning
+  /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av/data/recorder.py:124: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "recorded_at_utc": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+
+tests/test_camera_feedback_writers.py: 27 warnings
+tests/test_dynamic_bicycle_mpc.py: 805 warnings
+tests/test_dynamic_bicycle_plant.py: 24200 warnings
+tests/test_acc_profile_constraint.py: 566 warnings
+tests/test_jerk_event_classifier.py: 67 warnings
+tests/test_closedloop_stability.py: 6884 warnings
+tests/test_exit_coordination_runtime.py: 2 warnings
+tests/test_config_consolidation.py: 1000 warnings
+tests/test_exit_diagnostics.py: 2 warnings
+tests/test_lateral_sign_contract.py: 29972 warnings
+tests/test_leff_estimation.py: 51 warnings
+tests/test_exit_writers.py: 20 warnings
+tests/test_lmpc_command_interface.py: 840 warnings
+tests/test_lmpc_gain_hold.py: 11040 warnings
+tests/test_lane_change_behavior.py: 38634 warnings
+tests/test_lmpc_heading_slip_model.py: 900 warnings
+tests/test_lmpc_oracle_arc.py: 9179 warnings
+tests/test_mpc_lookahead_cost.py: 237 warnings
+tests/test_mpc_plant_gain_model.py: 195 warnings
+tests/test_mpc_preview_weighting.py: 150 warnings
+tests/test_mpc_actuator_model.py: 122 warnings
+tests/test_mpc_comfort_gates.py: 690 warnings
+tests/test_mpc_controller.py: 138 warnings
+tests/test_mpc_delay_compensation.py: 218 warnings
+tests/test_mpc_ff_decomposition.py: 32 warnings
+tests/test_nmpc_controller.py: 5 warnings
+tests/test_mpc_integration.py: 55 warnings
+tests/test_noise_jitter_fixes.py: 5438 warnings
+tests/test_oscillation_damping.py: 8 warnings
+tests/test_lane_change_decision_target.py: 1 warning
+tests/test_grade_compensation.py: 17 warnings
+tests/test_lane_change_error_decomposition.py: 900 warnings
+tests/test_integration.py: 1 warning
+tests/test_oscillation_jerk_heading_fixes.py: 11 warnings
+tests/test_own_sensor_catchup.py: 12 warnings
+tests/test_philviz_lane_change_consumers.py: 3912 warnings
+tests/test_regime_blend_partner.py: 4 warnings
+tests/test_route_intent.py: 4 warnings
+tests/test_solve_deadline.py: 640 warnings
+tests/test_staged_exit_admission.py: 1 warning
+tests/test_steering_sign_flip_contract.py: 2800 warnings
+tests/test_stanley_tight_curve_contract.py: 224 warnings
+tests/test_traffic_reactive_actors.py: 7801 warnings
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:405: PendingDeprecationWarning: The default value of raise_error will change to True in the future.
+    warnings.warn(
+
+tests/test_error_clip_limitation.py::test_error_clip_limitation
+  /opt/homebrew/lib/python3.14/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_error_clip_limitation.py::test_error_clip_limitation returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+tests/test_error_clip_limitation.py::test_with_increased_error_clip
+  /opt/homebrew/lib/python3.14/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_error_clip_limitation.py::test_with_increased_error_clip returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+tests/test_lane_change_scenario_gate.py::test_gather_on_a_real_lane_change_recording_if_present
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+tests/test_philviz_invariant_lint.py::test_h6_recordings_before_the_fix_warn_and_after_it_pass
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1317: RuntimeWarning: divide by zero encountered in divide
+    a = -(dx2) / (dx1 * (dx1 + dx2))
+
+tests/test_lane_change_scenario_gate.py::test_gather_on_a_real_lane_change_recording_if_present
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+tests/test_philviz_invariant_lint.py::test_h6_recordings_before_the_fix_warn_and_after_it_pass
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1318: RuntimeWarning: divide by zero encountered in divide
+    b = (dx2 - dx1) / (dx1 * dx2)
+
+tests/test_lane_change_scenario_gate.py::test_gather_on_a_real_lane_change_recording_if_present
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+tests/test_philviz_invariant_lint.py::test_h6_recordings_before_the_fix_warn_and_after_it_pass
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1319: RuntimeWarning: divide by zero encountered in divide
+    c = dx1 / (dx2 * (dx1 + dx2))
+
+tests/test_lane_change_scenario_gate.py::test_gather_on_a_real_lane_change_recording_if_present
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+tests/test_philviz_invariant_lint.py::test_h6_recordings_before_the_fix_warn_and_after_it_pass
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1328: RuntimeWarning: invalid value encountered in add
+    out[tuple(slice1)] = a * f[tuple(slice2)] + b * f[tuple(slice3)] \
+
+tests/test_philviz_lmpc_writer_consumers.py::test_issue_detector_files_one_issue_per_arc_stretch_with_a_reference_gap
+tests/test_philviz_lmpc_writer_consumers.py::test_triage_pattern_fires_with_the_writer_metrics
+tests/test_philviz_lmpc_writer_consumers.py::test_layer_health_flags_the_arc_frames_inside_a_gap_stretch
+tests/test_philviz_lmpc_dispatch_consumers.py::test_issue_detector_files_one_issue_per_switch_on_an_arc
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[hill_highway-witness]
+tests/test_philviz_lmpc_dispatch_consumers.py::test_triage_pattern_fires_with_the_dispatch_metrics
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[mixed_radius-witness]
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[sweeping_highway-witness]
+tests/test_philviz_lmpc_dispatch_consumers.py::test_layer_health_flags_frames_inside_the_gate_band
+  /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av/tools/lmpc_plant_gain.py:254: RuntimeWarning: All-NaN slice encountered
+    itf = np.nanmedian([s["interface_ratio"] for s in out]); lr = np.nanmedian([s["leff_ratio"] for s in out]); wr = np.nanmedian([s["writer_cmd_ratio"] for s in out])
+
+tests/test_philviz_lmpc_writer_consumers.py::test_issue_detector_files_one_issue_per_arc_stretch_with_a_reference_gap
+tests/test_philviz_lmpc_writer_consumers.py::test_triage_pattern_fires_with_the_writer_metrics
+tests/test_philviz_lmpc_writer_consumers.py::test_layer_health_flags_the_arc_frames_inside_a_gap_stretch
+tests/test_philviz_lmpc_dispatch_consumers.py::test_issue_detector_files_one_issue_per_switch_on_an_arc
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[hill_highway-witness]
+tests/test_philviz_lmpc_dispatch_consumers.py::test_triage_pattern_fires_with_the_dispatch_metrics
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[mixed_radius-witness]
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[sweeping_highway-witness]
+tests/test_philviz_lmpc_dispatch_consumers.py::test_layer_health_flags_frames_inside_the_gate_band
+  /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av/tools/lmpc_plant_gain.py:259: RuntimeWarning: All-NaN slice encountered
+    wd = np.nanmedian([abs(s["interframe_sent_mean"] - s["camera_sent_mean"]) for s in out])
+
+tests/test_philviz_lmpc_writer_consumers.py::test_issue_detector_files_one_issue_per_arc_stretch_with_a_reference_gap
+tests/test_philviz_lmpc_writer_consumers.py::test_triage_pattern_fires_with_the_writer_metrics
+tests/test_philviz_lmpc_writer_consumers.py::test_layer_health_flags_the_arc_frames_inside_a_gap_stretch
+tests/test_philviz_lmpc_dispatch_consumers.py::test_issue_detector_files_one_issue_per_switch_on_an_arc
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[hill_highway-witness]
+tests/test_philviz_lmpc_dispatch_consumers.py::test_triage_pattern_fires_with_the_dispatch_metrics
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[mixed_radius-witness]
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[sweeping_highway-witness]
+tests/test_philviz_lmpc_dispatch_consumers.py::test_layer_health_flags_frames_inside_the_gate_band
+  /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av/tools/lmpc_plant_gain.py:275: RuntimeWarning: All-NaN slice encountered
+    "writer_cmd_ratio": float(np.nanmedian([s["writer_cmd_ratio"] for s in out])) if out else float("nan"),
+
+tests/test_philviz_heading_lead_consumers.py: 1 warning
+tests/test_philviz_invariant_lint.py: 5 warnings
+tests/test_philviz_regime_transition_consumers.py: 1 warning
+tests/test_philviz_scoring_frames_parity.py: 3 warnings
+tests/test_philviz_lmpc_plant_gain_consumers.py: 1 warning
+  /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av/tools/debug_visualizer/backend/triage_engine.py:1671: RuntimeWarning: Mean of empty slice
+    m["lmpc_cam_hold_frac"] = float(np.nanmean([s["implied_w_cam"] for s in _ws])) if _ws else float("nan")
+
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[hill_highway-witness]
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[mixed_radius-witness]
+tests/test_philviz_invariant_lint.py::test_goldens_pass_the_clock_and_at_car_contracts[sweeping_highway-witness]
+  /Users/philtullai/.codex/worktrees/exit-radar-prediction-20261215/av/tools/lmpc_plant_gain.py:231: RuntimeWarning: Mean of empty slice
+    "wheel_deg": w_deg, "desired_deg": d_deg, "max_steer_deg": float(np.nanmean(mx[sl])),
+
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+tests/test_philviz_invariant_lint.py::test_h6_recordings_before_the_fix_warn_and_after_it_pass
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1338: RuntimeWarning: invalid value encountered in scalar divide
+    out[tuple(slice1)] = (f[tuple(slice2)] - f[tuple(slice3)]) / dx_0
+
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+tests/test_philviz_invariant_lint.py::test_h6_recordings_before_the_fix_warn_and_after_it_pass
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1338: RuntimeWarning: divide by zero encountered in scalar divide
+    out[tuple(slice1)] = (f[tuple(slice2)] - f[tuple(slice3)]) / dx_0
+
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1328: RuntimeWarning: invalid value encountered in multiply
+    out[tuple(slice1)] = a * f[tuple(slice2)] + b * f[tuple(slice3)] \
+
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1329: RuntimeWarning: invalid value encountered in multiply
+    + c * f[tuple(slice4)]
+
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1345: RuntimeWarning: invalid value encountered in scalar divide
+    out[tuple(slice1)] = (f[tuple(slice2)] - f[tuple(slice3)]) / dx_n
+
+tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures
+  /opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1345: RuntimeWarning: divide by zero encountered in scalar divide
+    out[tuple(slice1)] = (f[tuple(slice2)] - f[tuple(slice3)]) / dx_n
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7797 passed, 16 skipped, 8 xfailed, 152204 warnings in 648.54s (0:10:48)

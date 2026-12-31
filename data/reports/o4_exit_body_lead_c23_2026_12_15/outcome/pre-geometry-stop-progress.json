@@ -1,0 +1,20 @@
+{
+  "status": "STOPPED_RETAINED_FAILURE",
+  "runtime_head": "90f0d40ee84f083c0d68ba25fcc811d828ae7b71",
+  "model_status": "UNRUN",
+  "enabled_status": "UNRUN",
+  "native_captures": 6,
+  "ci_status": "PENDING",
+  "full_b05_complete": false,
+  "phase": "grade",
+  "active_native_cell": null,
+  "grading_cell": "awake_lead_retention_control",
+  "model_cells_passed": [
+    "awake_yield_behind",
+    "awake_available_gap",
+    "awake_braking_follow",
+    "awake_ordinary_gap_control",
+    "awake_anticipatory_gap_control"
+  ],
+  "supervisor_error": "CalledProcessError(1, ['/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/repo/venv/bin/python', '-B', '-u', 'check_model_cell.py', '/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/holdout-body-lead-c23', 'awake_lead_retention_control'])"
+}

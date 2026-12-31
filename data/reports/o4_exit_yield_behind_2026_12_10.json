@@ -1,0 +1,876 @@
+{
+  "schema_version": "exit_yield_design_v1",
+  "status": "PASS",
+  "created_at": "2026-12-10T11:54:55.434021-05:00",
+  "purpose": "Targeted yield-behind simulator design; broader highway release qualification pending",
+  "default_enabled": false,
+  "original_road_full_matrix_requalified": false,
+  "final_candidate": "candidate2",
+  "required_cells": 12,
+  "passed_cells": 12,
+  "cells": [
+    {
+      "id": "awake_yield_behind",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_yield_behind/recordings/recording_20261210_113027.h5",
+        "sha256": "3d595fcea2cf26d75cf8b09a764682ccd612406ad5c2ed5fd19f99db93a37d17"
+      },
+      "status": "PASS",
+      "physical_exit_completed": true,
+      "camera_availability_pct": 99.8496993987976,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.019529120510402453,
+      "layers": {
+        "Perception": 99.91907797940166,
+        "Trajectory": 99.65764063301852,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {
+        "initial_frame": 376,
+        "commit_frame": 881,
+        "selected_actor": 20,
+        "initial_actor_delta_m": -2.230011323151757,
+        "initial_gap_independently_unsafe": true,
+        "initial_speed_mps": 8.035347938537598,
+        "minimum_precommit_speed_mps": 6.017101287841797,
+        "selected_actor_ahead_at_commit_m": 23.215589546786305,
+        "route_owner_frames": 670,
+        "first_route_owner_frame": 384,
+        "same_selected_pair_through_commit": true,
+        "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 55.81998022250566,
+        "moving_preparation_frames": 1243,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          11.0,
+          14.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 12,
+        "follower_ego_response_s": 55.81998022250566,
+        "minimum_ego_led_accel_mps2": -1.092044472694397,
+        "minimum_actor_pair_gap_bound_m": 11.499908447265625,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 11.165940216736072
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/awake_yield_behind-grade.json"
+    },
+    {
+      "id": "awake_yield_disabled",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_yield_disabled/recordings/recording_20261210_112816.h5",
+        "sha256": "fb750c5035d55d2373fadc52ad67622a8bacc61900034ba13f73b3ab2920f6ce"
+      },
+      "status": "PASS",
+      "physical_exit_completed": false,
+      "camera_availability_pct": 99.88864142538975,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.008813254294255899,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.76114587732039,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.319981108276636,
+        "moving_preparation_frames": 1233,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          11.0,
+          14.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 12,
+        "follower_ego_response_s": 53.319981108276636,
+        "minimum_ego_led_accel_mps2": -0.1042361930012703,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.014505077741461
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/awake_yield_disabled-grade.json"
+    },
+    {
+      "id": "awake_no_gap",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_no_gap/recordings/recording_20261210_113210.h5",
+        "sha256": "ee07bdb67598edcde513f3f677537e05c5295e9b35160693401daa95522d251f"
+      },
+      "status": "PASS",
+      "physical_exit_completed": false,
+      "camera_availability_pct": 99.96055226824457,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.00753727457058239,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.79006783276311,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.339981101190475,
+        "moving_preparation_frames": 1167,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          13.0,
+          17.0,
+          18.0,
+          18.0
+        ],
+        "responding_actors": 19,
+        "follower_ego_response_s": 53.339981101190475,
+        "minimum_ego_led_accel_mps2": -0.11142812669277191,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 13.96348510156838
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/awake_no_gap-grade.json"
+    },
+    {
+      "id": "awake_rear_risk",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_rear_risk/recordings/recording_20261210_112341.h5",
+        "sha256": "7cd86b6f6d33c046c6e17552a81353fa56447af207d569dd13deeb62f09e4999"
+      },
+      "status": "PASS",
+      "physical_exit_completed": false,
+      "camera_availability_pct": 99.95066600888012,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.020429356951884803,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.96262724621724,
+        "Control": 99.99998558351393,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 2,
+        "moving_preparation_s": 38.77998625992063,
+        "moving_preparation_frames": 906,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0000000000000002,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 0.0,
+        "minimum_ego_led_accel_mps2": null,
+        "minimum_actor_pair_gap_bound_m": null,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 33.417943699624196
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/awake_rear_risk-grade.json"
+    },
+    {
+      "id": "awake_available_gap",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_available_gap/recordings/recording_20261210_113420.h5",
+        "sha256": "62facae704275d43fe373e52aba580cd50620e06b47970b72eb883d17c13ae9a"
+      },
+      "status": "PASS",
+      "physical_exit_completed": true,
+      "camera_availability_pct": 99.73614775725594,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.01784611595063801,
+      "layers": {
+        "Perception": 99.91481672689726,
+        "Trajectory": 99.63334577447903,
+        "Control": 99.99999766633371,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 49.39998249716553,
+        "moving_preparation_frames": 1121,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          10.0,
+          12.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 14,
+        "follower_ego_response_s": 49.39998249716553,
+        "minimum_ego_led_accel_mps2": -0.5952174663543701,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.12929616392972
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/awake_available_gap-grade.json"
+    },
+    {
+      "id": "awake_no_request",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_no_request/recordings/recording_20261210_113555.h5",
+        "sha256": "638ca6c2dd1e4bcc6cb08525cbb6d2c63f3bbd0b29c72c307f1d72b179dae79f"
+      },
+      "status": "PASS",
+      "physical_exit_completed": false,
+      "camera_availability_pct": 99.88253719655442,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.008065527495156908,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.7636328757699,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.339981101190475,
+        "moving_preparation_frames": 1166,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          11.0,
+          14.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 12,
+        "follower_ego_response_s": 53.339981101190475,
+        "minimum_ego_led_accel_mps2": -0.10827401280403137,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 13.991282585847603
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/awake_no_request-grade.json"
+    },
+    {
+      "id": "asleep_yield_behind",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_yield_behind/recordings/recording_20261210_114019.h5",
+        "sha256": "91af0403f6b5f90ca553341e6cd625c46b8e3bb4e70683b0fab9a950315e21c4"
+      },
+      "status": "PASS",
+      "physical_exit_completed": true,
+      "camera_availability_pct": 99.91239597021463,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.018642689250751854,
+      "layers": {
+        "Perception": 99.9290017211704,
+        "Trajectory": 99.68123806857957,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {
+        "initial_frame": 395,
+        "commit_frame": 958,
+        "selected_actor": 20,
+        "initial_actor_delta_m": -3.113558277593654,
+        "initial_gap_independently_unsafe": true,
+        "initial_speed_mps": 8.00689697265625,
+        "minimum_precommit_speed_mps": 6.010483264923096,
+        "selected_actor_ahead_at_commit_m": 23.504963591788055,
+        "route_owner_frames": 750,
+        "first_route_owner_frame": 403,
+        "same_selected_pair_through_commit": true,
+        "actor_registry_continuity": "complete_arrays_v2 whole-root density check"
+      },
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 55.81998022250567,
+        "moving_preparation_frames": 1396,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          11.0,
+          14.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 12,
+        "follower_ego_response_s": 55.81998022250567,
+        "minimum_ego_led_accel_mps2": -0.9728832244873047,
+        "minimum_actor_pair_gap_bound_m": 11.499908447265625,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 11.146464034263975
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/asleep_yield_behind-grade.json"
+    },
+    {
+      "id": "asleep_yield_disabled",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_yield_disabled/recordings/recording_20261210_113807.h5",
+        "sha256": "7d84dd179a106f71bd69fc3a90435528e601811386105a01688d3d45d98b2f34"
+      },
+      "status": "PASS",
+      "physical_exit_completed": false,
+      "camera_availability_pct": 99.93252361673414,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.009212173185798093,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.75581713753589,
+        "Control": 99.99999858017324,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.37998108701814,
+        "moving_preparation_frames": 1338,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          11.0,
+          14.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 12,
+        "follower_ego_response_s": 53.37998108701814,
+        "minimum_ego_led_accel_mps2": -0.11737924814224243,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 13.960560642446609
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/asleep_yield_disabled-grade.json"
+    },
+    {
+      "id": "asleep_no_gap",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_no_gap/recordings/recording_20261210_114205.h5",
+        "sha256": "6cd5475a3291f5667e8d438be5c6fc8df27ed86e476aca0dbb437b906c053f54"
+      },
+      "status": "PASS",
+      "physical_exit_completed": false,
+      "camera_availability_pct": 99.93261455525607,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.009484461255007032,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.77969996919056,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.339981101190475,
+        "moving_preparation_frames": 1342,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          13.0,
+          17.0,
+          18.0,
+          18.0
+        ],
+        "responding_actors": 19,
+        "follower_ego_response_s": 53.339981101190475,
+        "minimum_ego_led_accel_mps2": -0.12139540165662766,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 13.981592133336331
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/asleep_no_gap-grade.json"
+    },
+    {
+      "id": "asleep_rear_risk",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_rear_risk/recordings/recording_20261210_112523.h5",
+        "sha256": "f119b55e2af2418434bba0d73311e506bc57ac2e1b07f860005ca87f188c7fc1"
+      },
+      "status": "PASS",
+      "physical_exit_completed": false,
+      "camera_availability_pct": 99.95497523638001,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.018896291768435783,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.95881836253231,
+        "Control": 99.99995333164028,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 2,
+        "moving_preparation_s": 38.659986302437645,
+        "moving_preparation_frames": 981,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 0,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 0.0,
+        "nearby_count_percentiles": [
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "responding_actors": 0,
+        "follower_ego_response_s": 0.0,
+        "minimum_ego_led_accel_mps2": null,
+        "minimum_actor_pair_gap_bound_m": null,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 32.48063909439269
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/asleep_rear_risk-grade.json"
+    },
+    {
+      "id": "asleep_available_gap",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_available_gap/recordings/recording_20261210_114417.h5",
+        "sha256": "286ff4a7c57b3a3035643742d1d9b7fa7c12211e495601aaf746c71c8c9db408"
+      },
+      "status": "PASS",
+      "physical_exit_completed": true,
+      "camera_availability_pct": 100.0,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.017217720708685214,
+      "layers": {
+        "Perception": 99.929676511955,
+        "Trajectory": 99.67038756630696,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 49.27998253968254,
+        "moving_preparation_frames": 1231,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 0.9999999999999999,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          10.0,
+          12.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 14,
+        "follower_ego_response_s": 49.279982539682536,
+        "minimum_ego_led_accel_mps2": -0.6587095856666565,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.129681860655392
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/asleep_available_gap-grade.json"
+    },
+    {
+      "id": "asleep_no_request",
+      "recording": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_no_request/recordings/recording_20261210_114554.h5",
+        "sha256": "5b0c9774dad4b9a67ab7a03fc52509f6d7ca5d85621d56b73f64f33fc42337ac"
+      },
+      "status": "PASS",
+      "physical_exit_completed": false,
+      "camera_availability_pct": 99.96610169491525,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "max_lateral_estimation_error_m": 0.00839948533490565,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.75610576835568,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "yield_causality": {},
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.39998107993197,
+        "moving_preparation_frames": 1339,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0000000000000002,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          11.0,
+          14.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 12,
+        "follower_ego_response_s": 53.399981079931976,
+        "minimum_ego_led_accel_mps2": -0.11301876604557037,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.077466001688094
+      },
+      "grade_file": "data/reports/o4_yield_evidence_20261210/asleep_no_request-grade.json"
+    }
+  ],
+  "minimum_camera_availability_pct": 99.73614775725594,
+  "minimum_layer_score": 98.95881836253231,
+  "minimum_empirical_three_sigma_pct": 100.0,
+  "maximum_lateral_estimation_error_m": 0.020429356951884803,
+  "source_closure": {
+    "verified_inputs": 1198,
+    "frozen_plan_sha256": "85d685531becf778789cb42c6e2e6f8d8fc2e2dbf09535f9f5868f32ca4fe3f1",
+    "native_source_dependencies_unchanged": 129,
+    "native_source_tests_reused": 44,
+    "player": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/private-player/AVSimulation.app",
+    "checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "native_note": "No native changes or builds; private app only, exact separate backup verified before capture."
+  },
+  "python_tests": {
+    "passed": 7333,
+    "skipped": 16,
+    "xfailed": 8,
+    "isolated_passed": 4,
+    "existing_timing_xpass": 1
+  },
+  "retained_candidate1": {
+    "status": "NOT_MET",
+    "cells": [
+      {
+        "id": "awake_yield_behind",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_yield_behind/recordings/recording_20261210_105448.h5",
+          "sha256": "3362d22879c15e7b022a9f4e3208fbaca550d083c538378e7b5dfefd86c701bb"
+        }
+      },
+      {
+        "id": "awake_yield_disabled",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_yield_disabled/recordings/recording_20261210_105237.h5",
+          "sha256": "2833724c43c6fe7d3e00c12a6f97c55de8f9e644b99503cedd032c3288eab104"
+        }
+      },
+      {
+        "id": "awake_no_gap",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_no_gap/recordings/recording_20261210_105632.h5",
+          "sha256": "038e2483c78b144f64c3ee33f7e1c58772f4e1b011e2b61c471c6579026523ae"
+        }
+      },
+      {
+        "id": "awake_rear_risk",
+        "status": "NOT_MET",
+        "failures": [
+          "accelerating_follower_not_exercised",
+          "mainline_outcome_not_reached",
+          "missing_explicit_missed_or_abort_outcome",
+          "post_commit_follower_abort_not_exercised",
+          "unrequested_or_unsafe_exit"
+        ],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_rear_risk/recordings/recording_20261210_110209.h5",
+          "sha256": "5dd5ae7eda6a29d7c9d6e38b43cd4a727aa41f45080e83c1ae56c86dfc88b110"
+        }
+      },
+      {
+        "id": "awake_available_gap",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_available_gap/recordings/recording_20261210_105842.h5",
+          "sha256": "83c499db9168704dbc4ddc0276cb5b27515b145d59197a2eb630fbba6bfbaca5"
+        }
+      },
+      {
+        "id": "awake_no_request",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_no_request/recordings/recording_20261210_110335.h5",
+          "sha256": "46e65596365bd0d3d02206bce98fe914688bca25938bb3d2d745a2d56542e48e"
+        }
+      },
+      {
+        "id": "asleep_yield_behind",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_yield_behind/recordings/recording_20261210_110759.h5",
+          "sha256": "27240a360cdb26a29aef206d88859f032b433b45baa14bbf8af1a3d471cf2146"
+        }
+      },
+      {
+        "id": "asleep_yield_disabled",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_yield_disabled/recordings/recording_20261210_110547.h5",
+          "sha256": "1e7d13660255cdf2376e3f88bae96e44dbd24b4e6a1d08c1e98e9e9b2312daa5"
+        }
+      },
+      {
+        "id": "asleep_no_gap",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_no_gap/recordings/recording_20261210_110944.h5",
+          "sha256": "2f0afc410c3816fd82ec7b061aaea41defdb1ad2faf2bb94d9ef64f843d280a5"
+        }
+      },
+      {
+        "id": "asleep_rear_risk",
+        "status": "NOT_MET",
+        "failures": [
+          "accelerating_follower_not_exercised",
+          "mainline_outcome_not_reached",
+          "missing_explicit_missed_or_abort_outcome",
+          "post_commit_follower_abort_not_exercised",
+          "unrequested_or_unsafe_exit"
+        ],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_rear_risk/recordings/recording_20261210_111156.h5",
+          "sha256": "f4f32af4bd33f2bedad1889dc7c2758ed9dbff37e971ccbde7eb41fd6337611b"
+        }
+      },
+      {
+        "id": "asleep_available_gap",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_available_gap/recordings/recording_20261210_111324.h5",
+          "sha256": "b88cd537faaf83c8c443bc17a0ee6f30d0e21613f63c36c5ed20d57c21f10c57"
+        }
+      },
+      {
+        "id": "asleep_no_request",
+        "status": "PASS",
+        "failures": [],
+        "recording": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_no_request/recordings/recording_20261210_111502.h5",
+          "sha256": "6bb5fc7f9ff02579730b3f64439d9ec8920e5b117936481988d3ab7a2f468cd1"
+        }
+      }
+    ],
+    "explanation": "Early yielding safely passed behind the scripted follower before commitment, so two registered abort controls did not exercise abort. Both failures and all source/recording bytes are retained. Candidate2 excludes unmodeled/scripted dynamics; all12cells were freshly repeated.",
+    "source_patch_replay": "data/reports/o4_yield_evidence_20261210/candidate1-source-replay.json"
+  },
+  "video": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/media/yield-behind-exit-final-continuous.mp4",
+    "sha256": "a1fc8d1362ced88eb6ab4831a08331d36de39abb2362e7506d49e03886dafb01",
+    "source_sha256": "3d595fcea2cf26d75cf8b09a764682ccd612406ad5c2ed5fd19f99db93a37d17",
+    "single_uncut_clip": true,
+    "duration_s": 85.6,
+    "export_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/media/export-receipt-final.json"
+  },
+  "assistance": "Native fixed-lane actors, gt_lane_table, simulator own sensors and GNSS station; no new sensors. Forecast guidance uses only current traffic, not future YAML profiles.",
+  "limits": [
+    "Controlled fixed-lane IDM traffic; positive45m target-lane interval.",
+    "Forecasts guide speed only; existing current-gap/confirmation/in-time/abort owners authorize crossings.",
+    "No arbitrary traffic, cut-in, real rear-sensor, real-road or on-ramp execution qualification.",
+    "PR7 shared reference writer and this longitudinal change still need the separate original-road release matrix."
+  ],
+  "exact_final_head_ci": "Recorded separately in the publication receipt after final commit/push",
+  "test_log_archives": {
+    "full-python-candidate2.log": {
+      "archive": "full-python-candidate2.log.gz",
+      "original_sha256": "7697d7c930ad809fb73a6ced9ab2fcdfb7b340a2792b9f55d737484b658431fa"
+    },
+    "targeted-candidate2-final.log": {
+      "archive": "targeted-candidate2-final.log.gz",
+      "original_sha256": "5ca0cd3faddc0a43c6fd6d49987cbc16aac8f12886d54d71da8f0e28602e5aa5"
+    },
+    "isolated-timing-candidate2.log": {
+      "archive": "isolated-timing-candidate2.log.gz",
+      "original_sha256": "89dc842af53c32cce6ae78f6d49e7e5a4d8e2d73c6cf6e058b0d2c0a07c5dcbf"
+    },
+    "lint-candidate2.log": {
+      "archive": "lint-candidate2.log.gz",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "targeted-candidate2.log": {
+      "archive": "targeted-candidate2.log.gz",
+      "original_sha256": "7319dd922b2cbe90234a1c5ce52b91dab0a8d750a7715e143edabc7896ebd60c"
+    }
+  }
+}

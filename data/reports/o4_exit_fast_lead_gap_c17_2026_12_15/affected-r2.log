@@ -1,0 +1,20 @@
+........................................................................ [ 81%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:290: DeprecationWarning: "polish" is deprecated. Please use "polishing" instead.
+    warnings.warn(
+
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:290: DeprecationWarning: "warm_start" is deprecated. Please use "warm_starting" instead.
+    warnings.warn(
+
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+tests/test_exit_coordination_runtime.py::test_real_writer_commands_are_identical_under_a_prediction_fault
+  /opt/homebrew/lib/python3.14/site-packages/osqp/interface.py:405: PendingDeprecationWarning: The default value of raise_error will change to True in the future.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+88 passed, 6 warnings in 13.26s

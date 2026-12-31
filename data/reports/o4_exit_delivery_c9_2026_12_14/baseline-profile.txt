@@ -1,0 +1,39 @@
+Production unit fixture; profiler overhead included; no native qualification.
+         558798 function calls (556386 primitive calls) in 0.117 seconds
+
+   Ordered by: internal time
+   List reduced from 194 to 32 due to restriction <32>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      432    0.013    0.000    0.048    0.000 coordinated_prediction.py:196(actor_step)
+    13416    0.011    0.000    0.015    0.000 acc_controller.py:101(idm_acceleration)
+      434    0.009    0.000    0.013    0.000 coordinated_assessment.py:122(_validated_point)
+      324    0.007    0.000    0.030    0.000 coordinated_assessment.py:146(_assess_timeline)
+      430    0.006    0.000    0.009    0.000 exit_yield.py:95(_validate)
+   110470    0.005    0.000    0.005    0.000 {built-in method builtins.max}
+      432    0.005    0.000    0.009    0.000 pid_controller.py:5042(compute_control)
+        2    0.004    0.002    0.118    0.059 coordinated_prediction.py:258(rollout)
+    99881    0.004    0.000    0.004    0.000 {built-in method math.isfinite}
+     5606    0.003    0.000    0.003    0.000 pid_controller.py:17(_clip_scalar)
+    42347    0.003    0.000    0.004    0.000 {built-in method builtins.min}
+      430    0.003    0.000    0.014    0.000 speed_governor.py:203(compute_target_speed)
+      430    0.002    0.000    0.003    0.000 speed_planner.py:85(step)
+    42564    0.002    0.000    0.002    0.000 {method 'append' of 'list' objects}
+    45161    0.002    0.000    0.002    0.000 {built-in method builtins.isinstance}
+      430    0.002    0.000    0.003    0.000 utils.py:2384(compute_dynamic_effective_horizon)
+    12199    0.002    0.000    0.002    0.000 coordinated_prediction.py:26(number)
+    17216    0.001    0.000    0.001    0.000 {method 'get' of 'dict' objects}
+     2736    0.001    0.000    0.002    0.000 coordinated_assessment.py:74(quadratic_bounds)
+      642    0.001    0.000    0.005    0.000 coordinated_assessment.py:104(geometry_bounds)
+      430    0.001    0.000    0.001    0.000 {method 'searchsorted' of 'numpy.ndarray' objects}
+      430    0.001    0.000    0.006    0.000 speed_governor.py:659(_apply_horizon_guardrail)
+        2    0.001    0.000    0.003    0.002 coordinated_prediction.py:89(validate)
+    18132    0.001    0.000    0.001    0.000 {built-in method builtins.abs}
+      433    0.001    0.000    0.002    0.000 dataclasses.py:1773(_replace)
+      430    0.001    0.000    0.001    0.000 utils.py:2478(apply_speed_horizon_guardrail)
+    10416    0.001    0.000    0.001    0.000 {built-in method builtins.vars}
+     1296    0.001    0.000    0.001    0.000 {built-in method builtins.sorted}
+     1254    0.001    0.000    0.002    0.000 coordinated_assessment.py:66(enclose)
+    10368    0.001    0.000    0.001    0.000 {method 'add' of 'set' objects}
+     1718    0.001    0.000    0.002    0.000 lane_change_reference.py:122(offset)
+      430    0.001    0.000    0.012    0.000 exit_yield.py:233(step)

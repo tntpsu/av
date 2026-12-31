@@ -1,0 +1,371 @@
+{
+  "status": "DIAGNOSTIC_PASS",
+  "cases": 60,
+  "policy_evaluations": 180,
+  "schema": 0,
+  "rows": [
+    {
+      "phase": "keep",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "keep",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_before_half",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "changing_after_half",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "completed",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": -50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": -15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": 15.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 7.5,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 9.0,
+      "policy_outputs_equal": true
+    },
+    {
+      "phase": "return",
+      "relative_gap_m": 50.0,
+      "actor_speed_mps": 12.0,
+      "policy_outputs_equal": true
+    }
+  ],
+  "native_qualification_credit": false,
+  "yield_on_qualification": false,
+  "scope": "same observed kinematics within current keep/change/finished-return policy boundaries; not full trajectory equivalence"
+}

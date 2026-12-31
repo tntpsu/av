@@ -710,17 +710,18 @@ class TestFreeFlowSpeedBehindALead:
     LEGACY = {"free_flow_speed_source": "governor_reference", "in_lane_fraction_source": "legacy_constant", "in_time_prediction": "commit_speed"}
     GUARD_2026_11_26 = {"in_time_prediction": "commit_speed"}      # the in-time guard these records were measured on (T-LC-IN-TIME-BRAKING-LEAD has its own class)
 
+    # Dated numeric reproductions retain their original profile producer.
     @pytest.fixture(scope="class")
     def cfg(self):
         return H._harness_cfg(behavior_overrides={"enabled": True})
 
     @pytest.fixture(scope="class")
     def launch(self):
-        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.GUARD_2026_11_26)
+        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.GUARD_2026_11_26, legacy_profile_lead_speed=True)
 
     @pytest.fixture(scope="class")
     def legacy(self):
-        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.LEGACY)
+        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.LEGACY, legacy_profile_lead_speed=True)
 
     # ── the mechanism, on the kill-switch position ─────────────────────────────────────────────────────────────────────────────────────
     def test_the_governor_reference_is_lead_limited_and_ramping_while_the_acc_follows(self, legacy, cfg):
@@ -1102,19 +1103,20 @@ class TestLeadAwareInTimeGuard:
     NEW = {"in_time_prediction": "idm_following"}
     OLD = {"in_time_prediction": "commit_speed"}
 
+    # Dated numeric reproductions retain their original profile producer.
     @pytest.fixture(scope="class")
     def guarded(self):
-        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.NEW)
+        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.NEW, legacy_profile_lead_speed=True)
 
     @pytest.fixture(scope="class")
     def legacy_guard(self):
-        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.OLD)
+        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.OLD, legacy_profile_lead_speed=True)
 
     @pytest.fixture(scope="class")
     def fast_lead(self):
         """A 10 m/s stop-and-go lead with the planner released at 14 s — the release the legacy guard turns into a braking-phase commit."""
         return {arm: H.run_corridor_launch_behind_stop_go_lead(top_speed=10.0, cruise_mps=CRUISE_MPS, planner_start_s=14.0, duration_s=45.0,
-                                                                behavior_overrides={"in_time_prediction": arm}) for arm in ("idm_following", "commit_speed")}
+                                                                behavior_overrides={"in_time_prediction": arm}, legacy_profile_lead_speed=True) for arm in ("idm_following", "commit_speed")}
 
     @staticmethod
     def _first(tr):
@@ -1202,7 +1204,7 @@ class TestLeadAwareInTimeGuard:
         assert k.size > 10
         expect = in_lane_path_fraction(cfg, 3.6) * dur[k] * np.maximum(v[k], free[k]) / np.maximum(v[k], 0.5)
         np.testing.assert_allclose(pred[k], expect, rtol=1e-6, atol=1e-6)
-        default = H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS)          # the base config: idm_following since the promotion of 2026-12-02
+        default = H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, legacy_profile_lead_speed=True)          # the base config: idm_following since the promotion of 2026-12-02
         assert default.col("reason").astype(str).tolist() == guarded.col("reason").astype(str).tolist() != reason.tolist()
 
     @pytest.mark.parametrize("lead_speed, passed, completion_s", [(6.7, False, None), (7.2, False, None), (7.4, True, 5.35), (8.0, True, 4.95)])

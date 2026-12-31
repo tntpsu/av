@@ -1,0 +1,41 @@
+{
+  "status": "DEVELOPMENT_REPLAY_ONLY",
+  "new_native_evidence": false,
+  "command_authority": false,
+  "qualified_for_admission": false,
+  "full_artifact": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-20261218/measured-support-replay-r2.json",
+    "sha256": "7c7570fb34cd28aabd092da44d1ecf557b81232ea3a0b8f43bf84054ebc33957",
+    "bytes": 1821283
+  },
+  "source_files": {
+    "behavior/return_support.py": "0a9a63e471b96833ac4437301692a1a26514c9dccd96b0ea2426b3c696cf4f6d",
+    "behavior/coordinated_assessment.py": "e7936d74f4d8af9365d085954d0c7af2e856569c73cada79b2c8c0477bc17ee4",
+    "av_stack/response_prediction.py": "bec926241060e7a78f6fbf5a08bf387ba65b0fe3f8434c0b9e1d46ab5f90d181",
+    "behavior/coordination_evidence.py": "d395abde2b999fcb80ebf03d5d95c9d4e7078f03cb8973f0992a6b76b2558265",
+    "av_stack/prediction_worker.py": "c2c0f0998366ddd998b31b552709e5bf0fdd6e4d25ec67c77c6d0f557b2b140d",
+    "tools/debug_visualizer/backend/invariant_lint.py": "8ae20013b0f9ef05de8ab7dbb0c8af817ae176dce5b35ef958eaa370f8396cc1"
+  },
+  "cases": [
+    {
+      "case_id": "awake_open_on_c29_metric_limit",
+      "raw": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/awake_open_on_c29_metric_limit/recordings/recording_20261218_122157.h5",
+      "raw_sha256": "7b719de9b261bad95dd1900c32d581150907c7e420e9f29b838f597e52ca85ae",
+      "observed": 111,
+      "unavailable": 0,
+      "resolved_outward_nominally_contained_samples": 5,
+      "first_sample_elapsed_s": 0.8399997023809362,
+      "last_sample_elapsed_s": 1.0199996386054409
+    },
+    {
+      "case_id": "asleep_open_on_c29_metric_limit",
+      "raw": "/Volumes/KINGSTON/AV/captures/response-departure-c29-metric-limit-20261218/departure-design/asleep_open_on_c29_metric_limit/recordings/recording_20261218_132300.h5",
+      "raw_sha256": "bd6ec6c622aa12f3e8bb305547f406b0eac1d5799d47828516247c6e9dae9d1d",
+      "observed": 115,
+      "unavailable": 0,
+      "resolved_outward_nominally_contained_samples": 5,
+      "first_sample_elapsed_s": 0.8599996952947606,
+      "last_sample_elapsed_s": 1.0399996315192652
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_close_preserves_final_frame_when_a_timed_join_would_expire ________
+
+tmp_path = PosixPath('/private/var/folders/yl/72gwc1bn6z10zv81n_td182h0000gn/T/pytest-of-philtullai/pytest-2279/test_close_preserves_final_fra0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a4a7360>
+
+    def test_close_preserves_final_frame_when_a_timed_join_would_expire(tmp_path, monkeypatch):
+        rec, release, original_join = blocked_writer(tmp_path, monkeypatch)
+        # Simulate a finite join reaching its deadline while the writer is paused.
+        # A join without a deadline waits for the real writer to complete.
+        def elapsed_deadline(timeout=None):
+            if timeout is None:
+                release.set()
+                original_join(30)
+                assert not rec.flush_thread.is_alive()
+        monkeypatch.setattr(rec.flush_thread, "join", elapsed_deadline)
+        try:
+            rec.close()
+        finally:
+            cleanup(rec, release, original_join)
+        with h5py.File(rec.output_file, "r") as f:
+>           assert len(f["control/throttle"]) == 1
+E           assert 0 == 1
+E            +  where 0 = len(<HDF5 dataset "throttle": shape (0,), type "<f4">)
+
+tests/test_recorder_shutdown.py:49: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Recording saved to: /private/var/folders/yl/72gwc1bn6z10zv81n_td182h0000gn/T/pytest-of-philtullai/pytest-2279/test_close_preserves_final_fra0/shutdown_contract.h5
+------------------------------ Captured log call -------------------------------
+ERROR    data.recorder:recorder.py:5216 [RECORDER] ❌ CRITICAL: No vehicle states! Sample frame has vehicle_state=False
+ERROR    data.recorder:recorder.py:5218 [RECORDER] ❌ Sample frame vehicle_state is None - frames are being collected without vehicle data!
+ERROR    data.recorder:recorder.py:5219 [RECORDER] This will cause ground truth and camera data to not be recorded!
+WARNING  data.recorder:recorder.py:5221 [RECORDER] ⚠️  No perception outputs! Sample frame has perception_output=False
+WARNING  data.recorder:recorder.py:5223 [RECORDER] ⚠️  Sample frame perception_output is None - frames are being collected without perception data!
+WARNING  data.recorder:recorder.py:5229 [RECORDER] ⚠️  No trajectory outputs! Sample frame has trajectory_output=False
+WARNING  data.recorder:recorder.py:5231 [RECORDER] ⚠️  Sample frame trajectory_output is None - frames are being collected without trajectory data!
+ERROR    data.recorder:recorder.py:5267 [RECORDER] ❌ No vehicle states to write! Total frames: 1, Sample frame vehicle_state is None: True
+ERROR    data.recorder:recorder.py:5271 [RECORDER] ❌ CRITICAL: vehicle_state is None in RecordingFrame! This means VehicleState creation failed or was skipped.
+ERROR    data.recorder:recorder.py:5284 Error writing control commands: 'Unable to synchronously open object (invalid identifier type to function)'
+Traceback (most recent call last):
+  File "/Users/philtullai/.codex/worktrees/exit-delivery-c16-20261215/av/data/recorder.py", line 5278, in _flush_frames
+    self._write_control_commands(control_commands)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/philtullai/.codex/worktrees/exit-delivery-c16-20261215/av/data/recorder.py", line 9780, in _write_control_commands
+    current_size = self.h5_file["control/timestamps"].shape[0]
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.14/site-packages/h5py/_hl/group.py", line 407, in __getitem__
+    return self._get(name)
+           ~~~~~~~~~^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "/opt/homebrew/lib/python3.14/site-packages/h5py/_hl/group.py", line 421, in _get
+    oid = h5o.open(self.id, self._e(name), lapl=lapl)
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/h5o.pyx", line 255, in h5py.h5o.open
+KeyError: 'Unable to synchronously open object (invalid identifier type to function)'
+_______ test_failed_writer_join_keeps_the_file_open_and_reports_failure ________
+
+tmp_path = PosixPath('/private/var/folders/yl/72gwc1bn6z10zv81n_td182h0000gn/T/pytest-of-philtullai/pytest-2279/test_failed_writer_join_keeps_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109fadba0>
+
+    def test_failed_writer_join_keeps_the_file_open_and_reports_failure(tmp_path, monkeypatch):
+        rec, release, original_join = blocked_writer(tmp_path, monkeypatch)
+        def failed_join(timeout=None):
+            raise RuntimeError("writer join failed")
+        monkeypatch.setattr(rec.flush_thread, "join", failed_join)
+        try:
+>           with pytest.raises(RuntimeError, match="writer join failed"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'RuntimeError'>
+
+tests/test_recorder_shutdown.py:59: Failed
+----------------------------- Captured stdout call -----------------------------
+Recording saved to: /private/var/folders/yl/72gwc1bn6z10zv81n_td182h0000gn/T/pytest-of-philtullai/pytest-2279/test_failed_writer_join_keeps_0/shutdown_contract.h5
+------------------------------ Captured log call -------------------------------
+ERROR    data.recorder:recorder.py:12603 Error during final flush: writer join failed
+Traceback (most recent call last):
+  File "/Users/philtullai/.codex/worktrees/exit-delivery-c16-20261215/av/data/recorder.py", line 12601, in close
+    self.flush_thread.join(timeout=5.0)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/philtullai/.codex/worktrees/exit-delivery-c16-20261215/av/tests/test_recorder_shutdown.py", line 56, in failed_join
+    raise RuntimeError("writer join failed")
+RuntimeError: writer join failed
+ERROR    data.recorder:recorder.py:5216 [RECORDER] ❌ CRITICAL: No vehicle states! Sample frame has vehicle_state=False
+ERROR    data.recorder:recorder.py:5218 [RECORDER] ❌ Sample frame vehicle_state is None - frames are being collected without vehicle data!
+ERROR    data.recorder:recorder.py:5219 [RECORDER] This will cause ground truth and camera data to not be recorded!
+WARNING  data.recorder:recorder.py:5221 [RECORDER] ⚠️  No perception outputs! Sample frame has perception_output=False
+WARNING  data.recorder:recorder.py:5223 [RECORDER] ⚠️  Sample frame perception_output is None - frames are being collected without perception data!
+WARNING  data.recorder:recorder.py:5229 [RECORDER] ⚠️  No trajectory outputs! Sample frame has trajectory_output=False
+WARNING  data.recorder:recorder.py:5231 [RECORDER] ⚠️  Sample frame trajectory_output is None - frames are being collected without trajectory data!
+ERROR    data.recorder:recorder.py:5267 [RECORDER] ❌ No vehicle states to write! Total frames: 1, Sample frame vehicle_state is None: True
+ERROR    data.recorder:recorder.py:5271 [RECORDER] ❌ CRITICAL: vehicle_state is None in RecordingFrame! This means VehicleState creation failed or was skipped.
+ERROR    data.recorder:recorder.py:5284 Error writing control commands: 'Unable to synchronously open object (invalid identifier type to function)'
+Traceback (most recent call last):
+  File "/Users/philtullai/.codex/worktrees/exit-delivery-c16-20261215/av/data/recorder.py", line 5278, in _flush_frames
+    self._write_control_commands(control_commands)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/philtullai/.codex/worktrees/exit-delivery-c16-20261215/av/data/recorder.py", line 9780, in _write_control_commands
+    current_size = self.h5_file["control/timestamps"].shape[0]
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.14/site-packages/h5py/_hl/group.py", line 407, in __getitem__
+    return self._get(name)
+           ~~~~~~~~~^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "/opt/homebrew/lib/python3.14/site-packages/h5py/_hl/group.py", line 421, in _get
+    oid = h5o.open(self.id, self._e(name), lapl=lapl)
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/h5o.pyx", line 255, in h5py.h5o.open
+KeyError: 'Unable to synchronously open object (invalid identifier type to function)'
+=========================== short test summary info ============================
+FAILED tests/test_recorder_shutdown.py::test_close_preserves_final_frame_when_a_timed_join_would_expire
+FAILED tests/test_recorder_shutdown.py::test_failed_writer_join_keeps_the_file_open_and_reports_failure
+2 failed, 4 warnings in 0.51s

@@ -1,0 +1,13 @@
+{
+  "acquisition_complete": false,
+  "error": "ValueError(\"Source drift: ['/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/_CodeSignature/CodeResources', '/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/MacOS/AVSimulation', '/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/PlugIns/lib_burst_generated.bundle', '/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/globalgamemanagers', '/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/boot.config', '/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/resources.assets', '/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll']\")",
+  "selected": [
+    "awake_moderate_exit",
+    "awake_heavy_exit",
+    "awake_heavy_blocked_exit",
+    "awake_light_exit_control"
+  ],
+  "completed": 0,
+  "functional_grade": "PENDING",
+  "plan_sha256": "8c319e59f10c91bae730ac1991ad428d1cec519d1b0fd3a433d2cb7d278d8143"
+}

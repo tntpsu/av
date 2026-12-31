@@ -1,0 +1,62 @@
+{
+  "cell": {
+    "id": "awake_post_commit_recovery",
+    "case": {
+      "id": "post_commit_recovery",
+      "track": "tracks/exits/o4_follower_abort.yml",
+      "expected": "mainline",
+      "physical_case": "follower_abort",
+      "duration_s": 90,
+      "requested": true,
+      "yield_behind": true,
+      "level": "risk",
+      "request_station_m": 0.0,
+      "require_ego_response": false,
+      "coordination_mode": "enabled",
+      "families": [
+        "genuine_post_commit_recovery"
+      ],
+      "roles": {
+        "origin_lane": 1,
+        "target_lane": 2,
+        "target_rear_actor_index": 1
+      },
+      "evidence_scope": "old_owner_recovery_parity; scripted desired-speed change outside qualified future model"
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/assets/post_commit_recovery/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/assets/post_commit_recovery/route-overlay.yaml",
+      "track": "/Users/philtullai/.codex/worktrees/exit-body-lead-c23-20261215/av/tracks/exits/o4_follower_abort.yml",
+      "track_sha256": "96a9c0eefdaa0ae5c1bfeb8ce62b438eeb9610ef0da8e0e9a958e65c0e5e7f57",
+      "surface_sha256": "c0530956ef58fd3afbea290409595ca544b1fe1586c66366905e8a4fcc70a101",
+      "geometry_sha256": "321f029d648cef5987c6d85d701ef95c904450c73860b56d79d3791f29f9d0dc",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 90
+  },
+  "started_at": "2026-12-16T00:46:41.125725-05:00",
+  "finished_at": "2026-12-16T00:48:18.840168-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-body-lead-c23-20261215/safety-body-lead-c23/awake_post_commit_recovery/recordings/recording_20261216_004643.h5",
+      "sha256": "3cc344dc8c73c3c6ff12fd35146125d852cc1ea6a383beefa82e2998ebe1bb95"
+    }
+  ],
+  "sidecar_artifacts": [],
+  "purpose": "C23 qualified body-occupied lead association: closer-rear plus refusal/recovery/control coverage. Original failures retained; not full release",
+  "qualifying_full_milestone": false,
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "storage_stop_reason": null,
+  "storage_final": {
+    "device": 16777237,
+    "external_free": 348691103744,
+    "internal_free": 199521726464,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}

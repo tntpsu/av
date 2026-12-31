@@ -1,0 +1,11 @@
+{
+  "purpose": "Offline behavior diagnosis only; original acquisition stays invalid and original receipt stays unchanged",
+  "original_helper_sha256": "836d8da578ba3677f9bbfff29c910a59401c89d1b828f118d95a02cc06dc4bb4",
+  "diagnostic_helper_sha256": "9908d91d9a5c547bdbdf48ae8108adb64838ba496a14a93caa1854bcf2b3635a",
+  "changes": [
+    "Require exactly external_display_interaction invalid acquisition rather than valid acquisition",
+    "Write to separate diagnostic-assessment",
+    "Overall status always ACQUISITION_INVALID_DIAGNOSTIC_ONLY, no credit",
+    "No scoring functions or safety/model thresholds changed"
+  ]
+}

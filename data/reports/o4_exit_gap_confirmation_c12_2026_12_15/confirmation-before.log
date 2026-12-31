@@ -1,0 +1,64 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/exit-gap-confirmation-c12-20261215/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 15 items
+
+tests/test_coordinated_confirmation_ownership.py FFFFFFF........         [100%]
+
+=================================== FAILURES ===================================
+___ test_confirmed_current_gap_cannot_depart_without_current_full_trajectory ___
+tests/test_coordinated_confirmation_ownership.py:35: in test_confirmed_current_gap_cannot_depart_without_current_full_trajectory
+    assert d.state == 'prepare' and d.target_lane == 1 and d.path is None
+E   AssertionError: assert ('changing' == 'prepare'
+E
+E     - prepare
+E     + changing)
+_ test_fresh_complete_pass_commits_after_existing_gap_confirmation_without_extra_dwell _
+tests/test_coordinated_confirmation_ownership.py:43: in test_fresh_complete_pass_commits_after_existing_gap_confirmation_without_extra_dwell
+    assert d.path is None
+E   AssertionError: assert LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) is None
+E    +  where LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) = LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853).path
+___ test_earlier_full_pass_cannot_be_reused_when_latest_candidate_is_blocked ___
+tests/test_coordinated_confirmation_ownership.py:55: in test_earlier_full_pass_cannot_be_reused_when_latest_candidate_is_blocked
+    assert d.path is None and d.state == 'prepare'
+E   AssertionError: assert (LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) is None)
+E    +  where LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) = LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853).path
+_ test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback[epoch] __
+tests/test_coordinated_confirmation_ownership.py:67: in test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback
+    assert p.step(o).path is None
+E   AssertionError: assert LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) is None
+E    +  where LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) = LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853).path
+E    +    where LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853) = step(LaneChangeObservation(t=1.1, station_m=13.200000000000001, speed_mps=12.0, free_flow_speed_mps=12.0, lane_count=3, lan...8206538, in_lane_upper_s=4.0, qualification_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')))
+E    +      where step = <behavior.lane_change.LaneChangePlanner object at 0x11e3f02b0>.step
+_ test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback[station] _
+tests/test_coordinated_confirmation_ownership.py:67: in test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback
+    assert p.step(o).path is None
+E   AssertionError: assert LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) is None
+E    +  where LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) = LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853).path
+E    +    where LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853) = step(LaneChangeObservation(t=1.1, station_m=13.200000000000001, speed_mps=12.0, free_flow_speed_mps=12.0, lane_count=3, lan...8206538, in_lane_upper_s=4.0, qualification_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')))
+E    +      where step = <behavior.lane_change.LaneChangePlanner object at 0x11e3f0e90>.step
+_ test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback[qualification] _
+tests/test_coordinated_confirmation_ownership.py:67: in test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback
+    assert p.step(o).path is None
+E   AssertionError: assert LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) is None
+E    +  where LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) = LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853).path
+E    +    where LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853) = step(LaneChangeObservation(t=1.1, station_m=13.200000000000001, speed_mps=12.0, free_flow_speed_mps=12.0, lane_count=3, lan...8206538, in_lane_upper_s=4.0, qualification_sha256='zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz')))
+E    +      where step = <behavior.lane_change.LaneChangePlanner object at 0x11e3dc170>.step
+_ test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback[destination] _
+tests/test_coordinated_confirmation_ownership.py:67: in test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback
+    assert p.step(o).path is None
+E   AssertionError: assert LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) is None
+E    +  where LaneChangePath(u0=13.200000000000001, length_m=55.24485588206538, y0=0.0, y1=3.6, from_lane=1, to_lane=2, design_speed_mps=12.0, t0=1.1, slope0=0.0, curv0=0.0) = LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853).path
+E    +    where LaneChangeDecision(target_lane=2, state='changing', reason='committed', incentive_mps2=0.0, safety_margin_mps2=2.49999... t0=1.1, slope0=0.0, curv0=0.0), abort_clearance_m=nan, abort_turnaround_m=nan, in_lane_predicted_s=2.9896396614789853) = step(LaneChangeObservation(t=1.1, station_m=13.200000000000001, speed_mps=12.0, free_flow_speed_mps=12.0, lane_count=3, lan...8206538, in_lane_upper_s=4.0, qualification_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')))
+E    +      where step = <behavior.lane_change.LaneChangePlanner object at 0x11dd53790>.step
+=========================== short test summary info ============================
+FAILED tests/test_coordinated_confirmation_ownership.py::test_confirmed_current_gap_cannot_depart_without_current_full_trajectory
+FAILED tests/test_coordinated_confirmation_ownership.py::test_fresh_complete_pass_commits_after_existing_gap_confirmation_without_extra_dwell
+FAILED tests/test_coordinated_confirmation_ownership.py::test_earlier_full_pass_cannot_be_reused_when_latest_candidate_is_blocked
+FAILED tests/test_coordinated_confirmation_ownership.py::test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback[epoch]
+FAILED tests/test_coordinated_confirmation_ownership.py::test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback[station]
+FAILED tests/test_coordinated_confirmation_ownership.py::test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback[qualification]
+FAILED tests/test_coordinated_confirmation_ownership.py::test_stale_or_mismatched_qualified_timing_cannot_use_legacy_fallback[destination]
+========================= 7 failed, 8 passed in 1.57s ==========================

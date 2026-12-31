@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "runtime_head": "dc407640ccfa8d3ce3e43661d3fe90cbb5e78830",
+  "independent_trajectories": 6,
+  "correlated_future_observations": 33703,
+  "envelope_violations": 0,
+  "driving_goal_complete": false
+}

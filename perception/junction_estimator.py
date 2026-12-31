@@ -86,7 +86,7 @@ class JunctionLaneEstimator:
         for sensor, localization in available:
             if sensor.time_s < candidate.motion.time_s:
                 continue
-            candidate.advance(self._motion(sensor))
+            candidate.advance(self._motion(sensor), measured_speed_step_s=sensor.fixed_delta_time_s)
             if localization is not None:
                 candidate.observe_station(localization)
         if candidate.motion.time_s < time_s:

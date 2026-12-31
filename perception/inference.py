@@ -8,12 +8,90 @@ import cv2
 from typing import List, Optional, Tuple
 from pathlib import Path
 import logging
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+from time import perf_counter, thread_time
 
 from .device_utils import resolve_torch_device
 from .models.lane_detection import LaneDetectionModel, SimpleLaneDetector, load_pretrained_model
 from .models.segmentation_model import load_segmentation_model
 
 logger = logging.getLogger(__name__)
+
+
+class SegmentationPrefetch:
+    """Overlap the pure network pass with I/O, never the stateful lane fit.
+
+    One producer offers the newest raw image and a single controller consumes
+    a selected image. No queue of speculative work. Keep two associations so a
+    newer arrival cannot immediately displace the one the controller just took.
+    """
+
+    def __init__(self, predict):
+        self._predict = predict
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="front-mask")
+        self._lock = Lock()
+        self._recent = deque(maxlen=2)
+        self._last = None
+        self._closed = False
+        self._selected = None
+        self.timing = {"selected_masks": 0, "on_demand": 0, "peaks": {}}
+
+    def _run(self, pixels, submitted):
+        start = perf_counter()
+        cpu_start = thread_time()
+        mask = self._predict(pixels)
+        return mask, submitted, start, perf_counter(), thread_time() - cpu_start
+
+    def offer(self, image):
+        with self._lock:
+            if self._closed or (self._last is not None and not self._last.done()):
+                return
+            # Own the bytes until the worker finishes. Frame IDs can restart,
+            # and a mutable array may have been reused by a capture backend.
+            pixels = image.copy()
+            self._last = self._executor.submit(self._run, pixels, perf_counter())
+            self._recent.append((image, pixels, self._last))
+
+    def take(self, image):
+        selected = perf_counter()
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("Closed segmentation prefetch")
+            for original, pixels, future in reversed(self._recent):
+                if original is image and pixels.dtype == image.dtype and np.array_equal(pixels, image):
+                    break
+            else:
+                # A skipped offer or an image from the synchronous path must
+                # run on its own pixels, on the same single model thread.
+                future = self._last = self._executor.submit(self._run, image.copy(), perf_counter())
+                self.timing["on_demand"] += 1
+        mask, submitted, start, finish, cpu = future.result()
+        self._selected = (submitted, start, finish, cpu, selected, perf_counter())
+        return mask, max(0., min(finish, selected) - start) * 1000.
+
+    def record_fit(self):
+        """Bounded diagnostics on the controller thread. Wait and prediction can overlap."""
+        fitted = perf_counter()
+        submitted, start, finish, cpu, selected, ready = self._selected
+        self._selected = None
+        self.timing["selected_masks"] += 1
+        sample = dict(submitted_mono_s=submitted, selected_mono_s=selected, fitted_mono_s=fitted,
+                      queue_ms=(start - submitted) * 1000., predict_ms=(finish - start) * 1000.,
+                      worker_cpu_ms=cpu * 1000., wait_ms=(ready - selected) * 1000.,
+                      fit_ms=(fitted - ready) * 1000.)
+        peaks = self.timing["peaks"]
+        for stage in ("queue_ms", "predict_ms", "wait_ms", "fit_ms"):
+            if stage not in peaks or sample[stage] > peaks[stage][stage]:
+                peaks[stage] = sample
+
+    def close(self):
+        with self._lock:
+            self._closed = True
+            self._recent.clear()
+            self._last = None
+        self._executor.shutdown(wait=True, cancel_futures=True)
 
 
 class LaneDetectionInference:
@@ -47,6 +125,8 @@ class LaneDetectionInference:
         self.device = resolve_torch_device(use_gpu=bool(use_gpu), prefer_mps=bool(prefer_mps))
         self.fallback_to_cv = fallback_to_cv
         self.segmentation_mode = segmentation_mode
+        self.mask_prefetch = None
+        self.last_mask_overlap_ms = 0.
         self.segmentation_input_size = segmentation_input_size
         if self.segmentation_mode:
             logger.info(
@@ -274,11 +354,8 @@ class LaneDetectionInference:
             self.last_detection_method = "ml"  # Even if failed, we tried ML
             return [None, None], 0.0
 
-    def _detect_with_segmentation(
-        self, image: np.ndarray
-    ) -> Tuple[List[Optional[np.ndarray]], float]:
-        """Run segmentation model and fit lane polynomials."""
-        original_shape = image.shape[:2]
+    def _predict_mask(self, image: np.ndarray) -> np.ndarray:
+        """Read-only model pass. No lane selection or diagnostic mutation."""
         target_w, target_h = self.segmentation_input_size[1], self.segmentation_input_size[0]
         resized = cv2.resize(image, (target_w, target_h), interpolation=cv2.INTER_LINEAR)
         tensor = (
@@ -293,6 +370,19 @@ class LaneDetectionInference:
         # Mask out bottom 20% (car hood) — matches CV detector ROI and training label prep
         hood_start = int(pred.shape[0] * 0.80)
         pred[hood_start:, :] = 0
+        return pred
+
+    def _detect_with_segmentation(
+        self, image: np.ndarray
+    ) -> Tuple[List[Optional[np.ndarray]], float]:
+        """Fit lanes and update diagnostics only for the selected image."""
+        original_shape = image.shape[:2]
+        prefetch = getattr(self, "mask_prefetch", None)
+        if prefetch is None:
+            pred = self._predict_mask(image)
+            self.last_mask_overlap_ms = 0.
+        else:
+            pred, self.last_mask_overlap_ms = prefetch.take(image)
         lane_coeffs, fit_left, fit_right, mask_resized = self._mask_to_lane_data(
             pred, original_shape
         )
@@ -308,6 +398,8 @@ class LaneDetectionInference:
         lane_ratio = lane_pixels / total_pixels if total_pixels > 0 else 0.0
         confidence = min(1.0, lane_ratio / 0.01)  # 1% lane coverage -> confidence 1.0
         self.last_detection_method = "segmentation"
+        if prefetch is not None:
+            prefetch.record_fit()
         return lane_coeffs, confidence
 
     # T-PERC-LANE-ASSIGNMENT (2026-12-03). Pixel heuristics derived from the lane geometry in the image, not tuned: at the fit band's near rows a
@@ -343,7 +435,9 @@ class LaneDetectionInference:
             for g in np.split(xs, np.flatnonzero(np.diff(xs) > gap_px) + 1):
                 if g.size < min_pixels_per_row:
                     continue
-                x_med = float(np.median(g))
+                # flatnonzero and split retain increasing pixel order. Read both
+                # middle ranks directly, including even-width stripes with holes.
+                x_med = (int(g[(g.size - 1) // 2]) + int(g[g.size // 2])) * .5
                 cls = int(np.bincount(mask_resized[y, g].astype(np.int64)).argmax())
                 best, best_d = None, None
                 for t in tracks:
