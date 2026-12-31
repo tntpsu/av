@@ -25,7 +25,8 @@ from tests.lane_change_harness import Actor, ActorProfile, ACTOR_IDM
 from control.acc_controller import idm_acceleration
 
 
-def run(track, cfg, *, enabled=True, requested=True, duration=80.0, dt=0.05, request_station=0.0):
+def run(track, cfg, *, enabled=True, requested=True, duration=80.0, dt=0.05, request_station=0.0,
+        collect_traffic=False):
     network = RoadNetwork.from_track(track)
     lc_cfg = LaneChangeConfig.from_config(cfg)
     lc = LaneChangePlanner(lc_cfg)
@@ -199,6 +200,8 @@ def run(track, cfg, *, enabled=True, requested=True, duration=80.0, dt=0.05, req
             )
         )
         vn = plant.step(v, throttle, brake, 0.0, dt)
+        if collect_traffic:
+            rows[-1]['traffic'] = []
         for a in actors:
             a.prev_station = a.station
             av = a.v if math.isfinite(a.v) else a.profile.speed_at(t)
@@ -210,10 +213,22 @@ def run(track, cfg, *, enabled=True, requested=True, duration=80.0, dt=0.05, req
                 for o in actors
                 if o is not a and o.lane == a.lane and o.station > a.station
             ]
+            ego_lead = None
             if a.station < 0 and abs(rfo - lane_center_offset(a.lane, 3, 3.6)) < 2.75:
-                ahead.append((-a.station - 4.465, av - v))
-            gap, dv = min(ahead, default=(1e9, 0.0))
+                ego_lead = (-a.station - 4.465, av - v)
+                ahead.append(ego_lead)
+            leader = min(ahead, default=(1e9, 0.0))
+            gap, dv = leader
             demand = idm_acceleration(ACTOR_IDM, av, max(0.1, a.profile.speed_at(t)), gap, dv)
+            if collect_traffic:
+                # Match the current tick's pre-integration state to its actual
+                # leader and IDM demand. Never pass these diagnostics to control.
+                if a.reaction != "idm":
+                    raise ValueError("Traffic diagnostics require IDM actors")
+                kind = 0 if not ahead else (2 if leader is ego_lead else 1)
+                rows[-1]['traffic'].append(dict(reaction=1, speed_mps=av, desired_speed_mps=a.profile.speed_at(t),
+                    idm_accel_mps2=demand, leader_gap_m=gap if ahead else -1., leader_kind=kind,
+                    station_m=station + a.station))
             a.v = max(0.0, av + demand * dt) if a.reaction == "idm" else a.profile.speed_at(t)
 
             a.station += (a.v - 0.5 * (v + vn)) * dt

@@ -1,13 +1,46 @@
 """Design probes only. Synthetic decisions never supply runtime credentials."""
 from copy import deepcopy
+import json
 
 import pytest
 import yaml
 
+from av_stack.config import load_config
+from data.traffic_actors import ACTOR_FIELDS
 from tests.exit_deck_preview import preview
+from tests.exit_yield_harness import run
+from tools.exit_traffic import grade_density
 from tests.test_response_holdout_qualification import intended_lab
 from tools.multilane_exit_deck import CASES, TEMPLATE, check_world, make_world
 from tools.exit_event_review import Decision, opportunities
+from tools.response_exit_scenes import TRAFFIC_REGISTRY
+
+
+def assert_traffic_present(result):
+    rules = json.loads(TRAFFIC_REGISTRY.read_bytes())['levels']['heavy']
+    counts = result['approach_counts']
+    assert counts['nearby_fraction'] >= rules['minimum_nearby_fraction']
+    assert counts['all_lanes_fraction'] >= rules['minimum_nearby_fraction']
+    assert all(n >= rules['minimum_nearby_cars'] for n in counts['at_preparation'])
+
+
+@pytest.mark.parametrize('world', ['opening', 'holding', 'closing', 'rear', 'future'])
+def test_staying_in_original_lane_keeps_traffic_nearby(intended_lab, world):
+    *_, domain, _, scope = intended_lab
+    track = make_world(world, yaml.safe_load(TEMPLATE.read_bytes()), domain, scope)
+    cfg = deepcopy(load_config())
+    cfg['behavior']['lane_change']['enabled'] = False
+    cfg['trajectory']['target_speed'] = track['speed_limit']
+    rows = run(track, cfg, enabled=False, requested=False, duration=75., collect_traffic=True)
+    assert all(r['physical'] == 0 and r['lc_reason'] != 'committed' for r in rows)
+    rules = json.loads(TRAFFIC_REGISTRY.read_bytes())['levels']['heavy']
+    rules['preparation_end_station_m'] = track['route_topology']['connections'][0]['decision_station_m']
+    assert rows[-1]['station'] > rules['preparation_end_station_m']
+    fields = {k: [[a[k.removeprefix('traffic_actor_')] for a in r['traffic']] for r in rows]
+              for k in ACTOR_FIELDS}
+    result = grade_density([r['t'] for r in rows], [r['station'] for r in rows], [r['speed'] for r in rows],
+                           fields, [a['lane'] for a in track['traffic_actors']], rules)
+    assert result['status'] == 'PASS', result
 
 
 def test_control_worlds_and_rejections_are_explicit(intended_lab):
@@ -64,6 +97,8 @@ def test_baseline_and_constant_motion_counterfactual(intended_lab, case):
     assert not result['late_commits'] and not result['branch_traversal_evaluated']
     commits = [r['lane'] for r in result['commits']]
     starts = result['starts']
+    if case.world in ('opening', 'holding', 'closing', 'rear', 'future'):
+        assert_traffic_present(result)
     assert all(not r['constant_motion_probe']['qualified'] for r in starts)
     if case.name in ('no_request', 'too_late'):
         assert not commits and not starts and result['lane_before_decision'] == 0
@@ -92,6 +127,7 @@ def test_baseline_and_constant_motion_counterfactual(intended_lab, case):
         # The uncoordinated baseline attempts both hops. The longer assessment
         # independently vetoes this second hop if the follower maintains speed.
         assert commits == [1, 2] and second['current_gap_safe']
+        assert other['actor_id'] == 'traffic/20' and other['relative_speed_mps'] > 2.
         assert other['signed_center_gap_m'] < 0 < other['constant_speed_gap_at_horizon_m']
         assert 'traffic_braking' in second['constant_motion_probe']['failed']
         row = Decision(second['time_s'], 1, 2, True, True, False, True, True, True, True,

@@ -55,12 +55,20 @@ CASES = (
 
 ORIGIN = (-105, -80, -55, -30, 32, 50, 67, 90)
 CLEAR = (-130, -105, -72, -47, 48, 70, 95, 120)
-# Offsets target the time of preparation after acceleration from rest.
-# Start the slower cases far enough back for the approaching car to still
-# be behind when the second decision is due. No actor is added or removed.
-PASS = (-300, -275, -250, -225, -108, 28, 50, 70)
-SECOND = (-290, -265, -240, -215, -140, 30, 52, 72)
-SLOW_CLEAR = (-320, -295, -270, -245, -215, 28, 50, 70)
+# At 6.5 m/s the 9 m/s traffic moves past the reference car. Stagger
+# groups upstream on both neighboring lanes so a second group arrives
+# during preparation. Each row is ordered by the original eight actor IDs.
+# Keep the same front car in lane 0 and space its platoon for IDM following.
+SLOW_ORIGIN = (-105, -80, -55, -30, 32, 52, 72, 92)
+# Two four-car groups per lane keep followers reacting after launch.
+# The front groups' trailing cars are the original traffic/12 and /20.
+PASS = (-227, -205, -183, -161, -66, -44, -22, 0)
+SECOND = (-249, -227, -205, -183, -89, -67, -45, -23)
+SLOW_CLEAR = (-228, -206, -184, -162, -41, -21, 0, 21)
+# Preserve two different second-hop stimuli. Traffic/19 is close enough to
+# block immediately. Traffic/20 approaches a gap that is initially clear.
+FAST_REAR = (-229, -207, -185, -162, -52, -28, -6, 16)
+FUTURE_RISK = (-255, -234, -212, -194, -175, -69, -46, -22)
 
 
 def make_world(name, template, domain, scope):
@@ -75,11 +83,11 @@ def make_world(name, template, domain, scope):
     if name == 'blocked':
         rows[1] = (-125, -100, -75, -50, -24, 45, 70, 95)
     if name in ('opening', 'holding', 'closing'):
-        rows[1:] = [PASS, SECOND]
+        rows = [SLOW_ORIGIN, PASS, SECOND]
     if name == 'rear':
-        rows[1:] = [SLOW_CLEAR, (-265, -240, -215, -165, -58, 30, 52, 72)]
+        rows = [SLOW_ORIGIN, SLOW_CLEAR, FAST_REAR]
     if name == 'future':
-        rows[1:] = [SLOW_CLEAR, (-295, -270, -245, -220, -178, 30, 52, 72)]
+        rows = [SLOW_ORIGIN, SLOW_CLEAR, FUTURE_RISK]
     for i, actor in enumerate(world['traffic_actors']):
         actor['start_distance_m'] = world['start_distance'] + rows[i // 8][i % 8]
     return world

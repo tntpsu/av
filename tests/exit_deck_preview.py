@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 import yaml
 
 from av_stack.config import load_config
@@ -14,6 +15,7 @@ from behavior.lane_change import LaneChangeConfig, LaneTraffic, change_duration_
 from behavior.response_policy import ORIGINAL_POLICY
 from tests.exit_yield_harness import run
 from tools.multilane_exit_deck import CASES
+from tools.response_exit_scenes import TRAFFIC_REGISTRY
 from tools.response_design_inputs import sha, write
 
 
@@ -40,6 +42,27 @@ def constant_motion_probe(track, step, origin, lane_cfg, deadline):
                     free_flow_mps=limit, straight_road=True)
     return dict(result=result['result'], qualified=result['qualified_for_admission'],
                 failed=[k for k, v in result['checks'].items() if v['status'] == 'fail'])
+
+
+def approach_counts(track, pre, starts):
+    """Fixed-step design diagnostic using the recorded grader's proximity rule."""
+    heavy = json.loads(TRAFFIC_REGISTRY.read_bytes())['levels']['heavy']
+    moving = [row for row in pre if row['speed'] > 2.]
+    if not moving:
+        raise ValueError('Missing moving approach')
+    lanes = np.asarray([a['lane'] for a in track['traffic_actors']])
+    stations = np.asarray([[s for s, _ in row['actors']] for row in moving])
+    if stations.shape != (len(moving), heavy['actor_count']) or not np.isfinite(stations).all():
+        raise ValueError('Continuous finite traffic positions required')
+    # Keep the same 1 m station allowance as tools.exit_traffic.grade_density.
+    offset = stations - np.asarray([row['station'] for row in moving])[:, None]
+    near = np.abs(offset) + 1. <= heavy['nearby_radius_m']
+    counts = near.sum(axis=1)
+    present = np.stack([near[:, lanes == i].any(axis=1) for i in range(track['lanes'])], axis=1)
+    at_time = {r['t']: int(n) for r, n in zip(moving, counts)}
+    return dict(nearby_fraction=float(np.mean(counts >= heavy['minimum_nearby_cars'])),
+                all_lanes_fraction=float(np.mean(present.all(axis=1))),
+                at_preparation=[at_time[step['time_s']] for step in starts])
 
 
 def preview(track, case):
@@ -85,6 +108,7 @@ def preview(track, case):
     commits = [dict(time_s=r['t'], lane=r['target'], station_m=r['station'])
                for r in rows if r['lc_reason'] == 'committed']
     return dict(starts=starts, commits=commits, lane_before_decision=pre[-1]['physical'],
+                approach_counts=approach_counts(track, pre, starts),
                 late_commits=sum(c['station_m'] >= deadline for c in commits),
                 decision_station_m=deadline, actor_count=24, branch_traversal_evaluated=False)
 

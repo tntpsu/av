@@ -22,10 +22,19 @@ traffic or a complete gap. Preserve all existing qualification requirements.
 
 The preview gives the existing point-mass harness a speed target equal to each
 road limit and ideal lateral tracking. It keeps coordination and yield off. The
-three response variants therefore share one baseline. Each preparation point
-also gets a separate 12 s constant-speed projection of all 24 actors through the
-existing maneuver assessor. This deliberately idealized assessment probes the
-scenario with zero forecast error. It cannot model native response, establish
+three response variants therefore share one baseline. The five 6.5 m/s
+layouts stagger groups within the same 24-actor IDM registry. Check
+`approach_counts` for nearby traffic throughout the moving approach and at
+each preparation point. The fixed-step preview uses the heavy traffic
+registry's radius and counts with the same 1 m station allowance as the
+recorded grader. The original-lane tests keep requests off and feed the
+synthetic actor states and IDM responses to the existing density grader.
+Repeat the isolated native preview to verify traffic continuity, density
+and braking responses before considering enabled tests.
+
+Each preparation point also gets a separate 12 s constant-speed projection
+of all 24 actors through the existing maneuver assessor. This deliberately
+idealized assessment probes the scenario with zero forecast error. It cannot model native response, establish
 model coverage, arm a drive or prove a physical exit. Never use its conditional
 result as admission evidence.
 
