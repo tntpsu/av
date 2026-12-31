@@ -31,9 +31,13 @@ def requires_isolated_writer(case):
 
 def verify_isolated_writer(recording):
     """Check the child's close acknowledgement against the original HDF datasets."""
-    meta = json.loads(recording.attrs['metadata'])
-    provenance = meta['recording_provenance']
-    evidence = provenance['native_observation_evidence']
+    meta = json.loads(recording.attrs.get('metadata', '{}'))
+    provenance = meta.get('recording_provenance', {}) if isinstance(meta, dict) else {}
+    if not isinstance(provenance, dict):
+        raise ValueError('Missing or incomplete isolated writer provenance')
+    evidence = provenance.get('native_observation_evidence')
+    if not isinstance(evidence, dict) or 'writer_error' not in evidence:
+        raise ValueError('Missing or incomplete isolated writer evidence')
     writer = provenance.get('native_recording_writer', {})
     frames = meta.get('total_frames')
     packets = evidence.get('received_packets')
@@ -44,8 +48,9 @@ def verify_isolated_writer(recording):
             or type(writer.get('closed_frames')) is not int or writer['closed_frames'] != frames
             or type(writer.get('closed_packets')) is not int or writer['closed_packets'] != packets
             or type(evidence.get('stored_packets')) is not int or evidence['stored_packets'] != packets
+            or 'native_observations/packets_json' not in recording
             or len(recording['native_observations/packets_json']) != packets
-            or any(len(recording[key]) != frames for key in (
+            or any(key not in recording or len(recording[key]) != frames for key in (
                 'vehicle/physics_clock_json', 'camera/images', 'camera/frame_ids', 'control/lane_feedback_json'))):
         raise ValueError('Missing or incomplete isolated writer evidence')
 

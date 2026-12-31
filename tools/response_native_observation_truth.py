@@ -89,9 +89,6 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
     they cannot extend the registered future or create a longer drive.
     """
     policy=case.get('native_observation_policy')
-    from data.native_observations import requires_isolated_writer, verify_isolated_writer
-    if requires_isolated_writer(case):
-        verify_isolated_writer(f)
     if policy not in SUPPORTED_POLICIES:
         raise ValueError('Prospectively pinned native receipt policy required')
     meta = _json(f.attrs.get('metadata', '{}'))
@@ -108,6 +105,9 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
             or evidence.get('stored_packets') != len(dataset) or evidence.get('writer_error') is not None
             or evidence.get('capture_scope') != 'decoded vehicle GET receipts during run, before stop cleanup'):
         raise ValueError('Complete original native receipt write evidence required')
+    from data.native_observations import requires_isolated_writer, verify_isolated_writer
+    if requires_isolated_writer(case):
+        verify_isolated_writer(f)
     camera_clocks = [_json(x) for x in f['vehicle/physics_clock_json'][:]]
     camera_times = np.array([c['physics_time_s'] for c in camera_clocks], float)
     if len(camera_times) < 2 or not np.isfinite(camera_times).all() or np.any(np.diff(camera_times) < 0):

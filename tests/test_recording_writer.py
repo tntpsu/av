@@ -102,6 +102,12 @@ def test_child_acknowledgement_must_match_original_rows(tmp_path, monkeypatch):
     path = record(tmp_path, monkeypatch, True)
     with h5py.File(path, 'r+') as f:
         original = f.attrs['metadata']
+        for field in ('native_observation_evidence', 'native_recording_writer'):
+            meta = json.loads(original)
+            del meta['recording_provenance'][field]
+            f.attrs['metadata'] = json.dumps(meta)
+            with pytest.raises(ValueError, match='isolated writer'):
+                verify_isolated_writer(f)
         for field, wrong in [('closed_frames', 6), ('closed_packets', 6),
                              ('closed_packets', 7.), ('policy', 'legacy')]:
             meta = json.loads(original)
@@ -111,5 +117,8 @@ def test_child_acknowledgement_must_match_original_rows(tmp_path, monkeypatch):
                 verify_isolated_writer(f)
         f.attrs['metadata'] = original
         f['control/lane_feedback_json'].resize((6,))
+        with pytest.raises(ValueError, match='isolated writer'):
+            verify_isolated_writer(f)
+        del f['control/lane_feedback_json']
         with pytest.raises(ValueError, match='isolated writer'):
             verify_isolated_writer(f)
