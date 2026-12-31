@@ -14,6 +14,9 @@ from scipy.linalg import expm
 from control.sideslip_plant import NEUTRAL_BICYCLE_2026_11_13, SideslipLead
 
 
+BICYCLE_MIN_SPEED_MPS = .5
+
+
 def wrap_angle(value: float) -> float:
     return (float(value) + math.pi) % (2 * math.pi) - math.pi
 
@@ -131,7 +134,7 @@ class LaneStateResult:
 def _dynamics(state, sample):
     d, body_yaw, vy_left = state
     speed = sample.speed_horizontal_mps
-    if speed < .5:
+    if speed < BICYCLE_MIN_SPEED_MPS:
         return np.array([0., sample.yaw_rate_right_radps, 0.])
     vx = math.sqrt(max(speed * speed - vy_left * vy_left, .25))
     beta = math.atan2(vy_left, vx)

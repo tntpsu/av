@@ -114,3 +114,7 @@ unity/AVSimulation/mybuild.app.stamp
 # MCAP exports (tools/analyze/export_mcap.py) — regenerated on demand
 data/exports/
 data/osm_cache/
+
+# Explicit local actor prediction build; frozen by qualification identity.
+behavior/_actor_motion_native*.so
+behavior/actor_motion_build.json

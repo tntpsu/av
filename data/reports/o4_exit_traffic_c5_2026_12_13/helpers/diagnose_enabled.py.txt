@@ -1,0 +1,31 @@
+from pathlib import Path
+import json,collections,hashlib,sys
+import h5py,numpy as np
+D=Path(__file__).resolve().parent;C=D/'repo';sys.path.insert(0,str(C))
+from tools.exit_execution import recorded_network
+from tools.coordinated_prediction_validation import completed_artifact
+E=D/'artifacts/admission-traffic-exit-c5';out=E/'awake_enabled';rec=json.loads((out/'receipt.json').read_text())['recordings'][0]
+with Path(rec['path']).open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==rec['sha256']
+data=dict(recording=rec,scope='Read-only retained failure diagnosis, no qualification credit')
+with h5py.File(rec['path'],'r') as f:
+ rows=[json.loads(x) for x in f['control/route_intent_json']]; decisions=[r.get('coordination_decision') or {} for r in rows]
+ groups=collections.defaultdict(list);counts=collections.Counter()
+ for i,d in enumerate(decisions):
+  counts[(d.get('result'),d.get('reason'))]+=1
+  if d.get('assessment_wall_ms') is not None:groups[(d.get('result'),(d.get('recovery_delivery') or {}).get('kind'))].append((i,d['assessment_wall_ms']))
+ data['decision_counts']=[dict(result=k[0],reason=k[1],count=v) for k,v in counts.items()]
+ data['wall_ms_groups']=[dict(result=k[0],delivery=k[1],count=len(v),percentiles=np.percentile([x[1] for x in v],[0,50,90,95,99,100]).tolist(),frames=[x[0] for x in v]) for k,v in groups.items()]
+ data['hdf_latency_fields']=[k for k in f.get('latency',{})]
+ data['hdf_timing_fields']=[k for k in f['control'] if any(x in k for x in ('time','ms','latency'))]
+ frame=742;row=rows[frame];d=decisions[frame]
+ refs=[r['coordination_prediction'] for r in rows if (r.get('coordination_prediction') or {}).get('source_recording_frame')==frame and (r.get('coordination_prediction') or {}).get('role')=='executed_commit']
+ assert len(refs)==1
+ p=completed_artifact(refs[0],rec['path']);n=recorded_network(f);cfg=json.loads(f['meta/runtime_config_json'][0]);conn=n.topology.connections[cfg['behavior']['route_intent']['connection_id']];layout=list(n.topology.roads[conn.from_road].section(p['path']['u0']).layout(p['path']['u0']).values())
+ feedback=json.loads(f['control/lane_feedback_json'][frame])
+ data['commit']=dict(frame=frame,route_time_s=row['time_s'],decision=d,reference=refs[0],prediction_path=p['path'],source_prediction_keys=list(p),layout=layout,native_lane_count=int(f['ground_truth/lane_count'][frame]),native_lane_width=float(f['ground_truth/lane_width_m'][frame]),feedback=feedback)
+ data['native_camera_slices']={k:np.asarray(f['ground_truth'][k][max(0,frame-2):frame+3]).tolist() for k in f['ground_truth'] if 'lane_' in k and ('width' in k or 'count' in k)}
+ data['prediction_geometry']={k:v for k,v in p.items() if any(s in k for s in ('lane','input','source')) and not isinstance(v,list)}
+ data['expiry_assessment_frames']=[dict(frame=i,time_s=rows[i].get('time_s'),result=d.get('result'),reason=d.get('reason'),wall_ms=d.get('assessment_wall_ms')) for i,d in enumerate(decisions) if d.get('assessment_wall_ms',0)>45]
+(D/'enabled-diagnosis.json').write_text(json.dumps(data,indent=2)+'\n')
+print(json.dumps({k:v for k,v in data.items() if k in ('decision_counts','wall_ms_groups','hdf_latency_fields','hdf_timing_fields','native_camera_slices','prediction_geometry')},indent=2))
+print('commit path',data['commit']['prediction_path'],'layout',layout,'native width',data['commit']['native_lane_width'])

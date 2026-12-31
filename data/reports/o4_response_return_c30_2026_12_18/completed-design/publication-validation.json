@@ -1,0 +1,18 @@
+{
+  "status": "C30_EVIDENCE_PUBLICATION_CHECKS_PASS",
+  "publication_parent": "ec4a9e8086d9803c706bfec29f8bf9e5dac2ae28",
+  "executable_and_test_sources_equal_to_parent": true,
+  "verified_source_files": 944,
+  "packaged_files_verified": 193,
+  "lossless_archives_verified": 49,
+  "json_documents_parsed": 149,
+  "python_snapshot_syntax_checked": 20,
+  "new_document_links_verified": 24,
+  "full_python_reused": 8739,
+  "focused_reused": 80,
+  "isolated_timing_reused": 4,
+  "golden_reused": 83,
+  "native_reused": 169,
+  "fresh_tests_or_native_drives_required_for_docs_only": false,
+  "full_B05_complete": false
+}

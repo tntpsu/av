@@ -1,0 +1,162 @@
+"""Freeze fresh independent checks for the lead-speed profile correction, no capture."""
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import copy
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import yaml
+
+D=Path(__file__).resolve().parent
+C=D/'repo'
+W=D.parent
+OLD=W/'exit-coordination-admission-20261210/artifacts/holdout-c3'
+ORIGINAL=Path('/Users/philtullai/av')
+sys.path.insert(0,str(C))
+from av_stack.config import load_config
+from behavior.coordination_evidence import digest,model_config,model_identity
+from tools.export_connected_drive import export
+from ssd_native_capture import sha,write
+
+os.environ['GIT_OPTIONAL_LOCKS']='0'
+base=D/'artifacts/holdout-traffic-exit-c3'
+assert not base.exists()
+assert json.loads((D/'artifacts/ssd-capture-setup-receipt.json').read_text())['status']=='PASS'
+old=json.loads((OLD/'plan.json').read_text())
+base.mkdir()
+registry=json.loads((C/'tracks/exits/yield_cases.json').read_text())
+selected=[c for c in registry['cases'] if c['id'] in ('yield_behind','available_gap')]
+braking=copy.deepcopy(next(c['case'] for c in old['cells'] if c['case']['id']=='braking_follow'))
+track=base/'braking_follow.yml'
+track.write_bytes((OLD/'braking_follow.yml').read_bytes())
+braking['track']=str(track)
+selected.append(braking)
+assert [(c['id'],c['duration_s']) for c in selected]==[
+    ('yield_behind',120),('available_gap',90),('braking_follow',120)]
+registry['cases']=selected
+registry['purpose']='Fresh independent unchanged-policy model check for exact early rejection'
+registry_path=base/'registry.json'
+write(registry_path,registry)
+assets={}
+identity=None
+configuration=None
+for case in selected:
+    a=export(C/case['track'],C/'tests/fixtures/o4_junction_mounted_surface_spec.yml',
+             base/'assets'/case['id'],requested=case['requested'],request_station_m=case['request_station_m'])
+    p=Path(a['overlay'])
+    cfg=yaml.safe_load(p.read_text())
+    cfg['behavior']['route_intent'].update(yield_behind=True,coordination_mode='shadow')
+    p.write_text(yaml.safe_dump(cfg,sort_keys=False))
+    assets[case['id']]=a
+    current=model_identity(load_config(p))
+    if identity is None:
+        identity=current
+        configuration=model_config(load_config(p))
+    assert current==identity
+prior=old['motion_error_contract']['model_identity']
+changed=[p for p,h in prior['source_sha256'].items() if identity['source_sha256'].get(p)!=h]
+assert set(changed)=={'av_stack/orchestrator.py','av_stack/exit_coordination.py','behavior/coordinated_prediction.py'},changed
+assert identity['config_sha256']==prior['config_sha256']
+contract=copy.deepcopy(old['motion_error_contract'])
+contract.update(candidate_index=1,candidate_limit=1,model_identity=identity,
+                model_configuration=configuration,
+                calibration='Unchanged policy qualified on the prior source. This prospective attempt checks exact interval rejection and unchanged full passing rollouts; no envelope,50ms step,domain or physical gate is retuned. Old data is excluded; a functional failure cannot be retried unchanged.',
+                scope='Model prediction only; enabled traffic driving and full release require separate evidence.')
+assert digest(contract['policy'])==contract['prospective_policy_sha256']
+development=set(contract['development_recording_sha256'])
+for p in (W/'ssd-archive-expansion-20261213/events.jsonl',):
+    for line in p.read_text().splitlines():
+        row=json.loads(line)
+        if row['status']=='RELOCATED' and Path(row['source']).suffix=='.h5':
+            development.add(row['sha256'])
+for line in (W/'exit-coordination-admission-20261210/artifacts/ssd-migration-20261212/copy-events-20261213.jsonl').read_text().splitlines():
+    row=json.loads(line)
+    if row['status']=='VERIFIED':
+        development.add(row['sha256'])
+for root in [W/'exit-coordination-20261210/artifacts',W/'exit-coordination-admission-20261210/artifacts']:
+    for p in root.glob('*/**/receipt.json'):
+        if any(x in p.parts for x in ('frozen-source-bundle','ssd-migration-20261212')):
+            continue
+        row=json.loads(p.read_text())
+        development.update(r['sha256'] for r in row.get('recordings',[]) if 'sha256' in r)
+for p in (W/'exit-traffic-coordination-20261213/artifacts/holdout-traffic-exit-c1').glob('*/receipt.json'):
+    development.update(r['sha256'] for r in json.loads(p.read_text()).get('recordings',[]))
+for b in ['holdout-source-history-c1','admission-source-history-c1']:
+    for p in (W/'exit-source-history-20261212/artifacts'/b).glob('*/receipt.json'):
+        development.update(r['sha256'] for r in json.loads(p.read_text()).get('recordings',[]))
+for b in ['holdout-traffic-exit-c2','admission-traffic-exit-c2']:
+    for p in (W/'exit-traffic-coordination-c2-20261213/artifacts'/b).glob('*/receipt.json'):
+        development.update(r['sha256'] for r in json.loads(p.read_text()).get('recordings',[]))
+contract['development_recording_sha256']=sorted(development)
+assert len(development)==1159, len(development)
+cells=[dict(id=regime+'_'+case['id'],case=case,regime=regime,
+            assets=assets[case['id']],duration_s=case['duration_s'])
+       for regime in ('awake','asleep') for case in selected]
+paths=set()
+for args in (['ls-files','-z'],['ls-files','--others','--exclude-standard','-z']):
+    paths.update(x for x in subprocess.check_output(['git',*args],cwd=C,text=True).split('\0') if x)
+extensions={'.py','.cs','.meta','.yml','.yaml','.sh','.unity','.prefab','.shader','.hlsl','.cginc','.asmdef'}
+pins={str(C/p):sha(C/p) for p in sorted(paths) if Path(p).suffix in extensions
+      and not p.startswith('data/reports/')}
+old_native=json.loads((W/'o4-exit-driving-20261208/native-followup3/native-sources-final.json').read_text())['files']
+native_changed=[]
+for row in old_native:
+    rel=Path(row['path']).relative_to(ORIGINAL)
+    p=Path(row['path']) if str(rel).startswith('unity/AVSimulation/Library/') else C/rel
+    if sha(p)!=row['sha256']:
+        native_changed.append(str(rel))
+    pins[str(p)]=sha(p)
+assert set(native_changed)=={'unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs', 'unity/AVSimulation/Assets/Scripts/TrackPath.cs', 'unity/AVSimulation/Assets/Editor/Tests/GroundTruthReporterTests.cs'}
+model=ORIGINAL/'data/segmentation_dataset/checkpoints/segnet_best.pt'
+assert sha(model)=='0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261'
+pins[str(model)]=sha(model)
+player=D/'artifacts/private-player/AVSimulation.app'
+backup=D/'artifacts/frozen-private-player-backup/AVSimulation.app'
+for root in [base/'assets',player,backup]:
+    for p in root.rglob('*'):
+        if p.is_file():
+            pins[str(p)]=sha(p)
+for p in [track,registry_path,Path(str(player)+'.stamp'),Path(str(backup)+'.stamp'),
+          Path(__file__),D/'ssd_native_capture.py',D/'test_ssd_capture_contract.py',
+          D/'verify_ssd_capture_setup.py',D/'assess_holdout.py',D/'assess_enabled_drive.py',
+          D/'artifacts/private-player-copy-receipt.json',
+          D/'artifacts/ssd-capture-budget-20261213.json',D/'artifacts/ssd-capture-setup-receipt.json',
+          D/'storage-guard-tests-20261213.log',D/'external-capture-destination-20261213.json',
+          C/'tracks/exits/yield_cases.json',C/'tests/fixtures/longitudinal_plant_witness.json']:
+    pins[str(p)]=sha(p)
+budget=json.loads((D/'artifacts/ssd-capture-budget-20261213.json').read_text())
+rate=budget['reserved_allocation_rate_bytes_per_sim_second']
+capture_root=Path(json.loads((D/'external-capture-destination-20261213.json').read_text())['recording_output_root'])/'model-holdout-20261213-c3'
+assert not capture_root.exists()
+plan=dict(schema_version='exit_motion_independent_holdout_plan_v1',
+    created_at=datetime.now(ZoneInfo('America/New_York')).isoformat(),
+    baseline_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=C,text=True).strip(),
+    purpose='Fresh unchanged-policy holdout after exact interval safety rejection; shadow only',
+    qualifying_full_milestone=False,player=str(player),checkpoint=str(model),registry=registry,
+    registry_path=str(registry_path),cells=cells,source_sha256=pins,motion_error_contract=contract,
+    capture_root=str(capture_root),native_dependencies_unchanged=len(old_native)-len(native_changed),native_dependencies_changed=native_changed,
+    storage_budget=dict(reserve_bytes=15*2**30,reserved_allocation_rate_bytes_per_sim_second=rate,
+        per_cell_reservation_bytes={c['id']:rate*c['duration_s'] for c in cells},
+        total_output_reservation_bytes=rate*sum(c['duration_s'] for c in cells),
+        basis='Measured complete ExFAT allocation including sidecars/macOS metadata plus25% headroom'),
+    runtime_environment=dict(PYTHONDONTWRITEBYTECODE='1',OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1'),
+    policy='Keep failures. No unchanged functional retry, implicit build, rebaseline, display interaction during acquisition, or simultaneous heavy analysis. New private app only; preserve old app/evidence.')
+assert all(p.startswith(('data/reports/','docs/')) for p in subprocess.check_output(['git','diff','HEAD','--name-only'],cwd=C,text=True).splitlines())
+write(base/'plan.json',plan)
+entries=[]
+for original,expected in pins.items():
+    p=Path(original)
+    rel=p.relative_to(C) if p.is_relative_to(C) else None
+    target=base/'frozen-source-bundle'/('repo' if rel else 'external')/(rel if rel else str(p).lstrip('/'))
+    target.parent.mkdir(parents=True,exist_ok=True)
+    subprocess.run(['/bin/cp','-c',str(p),str(target)],check=True)
+    assert sha(target)==expected and p.stat().st_ino!=target.stat().st_ino
+    entries.append(dict(original=original,frozen=str(target),sha256=expected))
+write(base/'frozen-source-bundle-manifest.json',dict(entries=entries,all_expected_sha256_verified=True))
+print(json.dumps(dict(status='FROZEN_FRESH_SOURCE',plan=str(base/'plan.json'),source_pins=len(pins),
+    cells=[c['id'] for c in cells],old_data_excluded=len(development),changed_model_sources=changed,
+    policy_unchanged=True,model_config_unchanged=True,capture_root=str(capture_root),
+    reservation_GiB=plan['storage_budget']['total_output_reservation_bytes']/2**30),indent=2))

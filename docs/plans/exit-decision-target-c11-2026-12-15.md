@@ -1,0 +1,25 @@
+# Separate logical lane decisions from sent-command targets — C11
+
+B05 remains active before B06. C10's six-model qualification and CI287 pass; its enabled drive physically exits and clears99% camera availability at99.5007%, with all five empirical3sigma metrics100% and all layers99.68–100. OverallNOT_MET remains preserved on decision/reference/commit replay. The commit row combines new logical decision state with old already-sent target1, so the analyzer reads1→1. Original hash-bound actual planner and admitted1→2paths are byte-value equal; event-destination-only diagnostic replay is5.45s. The original recording/verdict are unchanged and receive no retrospective pass.
+
+## Change and end condition
+
+Keep actual control/target_lane_index as the target really published to Unity, stamped at camera send so later owner/model changes cannot relabel it. Add control/lane_change_target_lane_index from the actual planner decision. The recorder covers the field's complete create/list/extract/resize/write/schema path and defaults legacy ControlCommand callers to their sent target. Decision events and committed-path reconstruction use the logical destination when explicitly recorded. Historical files retain their original reader behavior. Command transport, selected-lane identity and command-based maneuver windows keep the actual sent target.
+
+Do not infer a destination from a future frame, replace the command lane label, change a path or turn a failed old recording into qualifying evidence. Wrong or malformed decision destinations and reference corruption remain failures under the original numeric gates. Preserve C10 early camera publication, source/first-command/deadline/safety ownership and the single live PID/planner steps. Controller/model/CNN/scene and all physical/source/uncertainty/comfort/scoring tolerances stay unchanged.
+
+The next end condition is a fresh original enabled traffic exit passing every existing gate, including original commit replay and reference/decision checks, followed by matched display/off controls. This closes a targeted design prerequisite only; the remaining causal/control families, two unbound multi-lane/curved preparation families and separate full release still precede B06.
+
+## Verification and progression
+
+The original C10 writer fails three causal regressions: the new logical target is absent, analysis reads1→1, and a later model refresh relabels an already-sent target. C11 checks the real camera→production record writer→HDF path, independent multi-row recorder alignment, delayed publication, historical readers/API callers, malformed metadata and unchanged wrong-path/reference failures. Nine new tests plus existing recorder/staging checks pass46focused cases.
+
+Required: full Python, isolated timing,66scoring/comfort, runbook enforcement, all-writer/recorder/analysis controls, unchanged native129-dependency audit/independent189-file player and backup,49native source-test reuse only under equality,5SSDguards and8MBHDFreadback. Freeze code and source/compiled backend/player/assets/acquisition/grading; exclude1205old recording hashes. Orchestrator producer identity changes, so acquire a fresh six-cell model holdout with unchanged policy before enabled driving. Exact runtimeCI and all six must actually pass first. Stop/retain functional failure; never retry unchanged. Keep every registered duration/actor and the protected01:30–05:30America/New_York window, preserving other jobs. Full release remains separate unattended work after stabilization.
+
+## Local checkpoint
+
+**C11 local checkpoint:**46affected checks PASS(9new real-writer/recorder/analysis regressions),full7,773PythonPASS(16skip/8xfail),4isolated timing+existingXPASS,66scoring/comfort and5SSDguards PASS.189-file active/backup player and129native dependencies verified;49native source tests reused under equality,8MBHDFroundtripPASS. Actual command target and logical decision destination are separate without changing control math or gates; historical files and corruption failures are preserved. Commit/CI,fresh six-model qualification and enabled driving remain pending; B05/full release open beforeB06. [Evidence](../../data/reports/o4_exit_decision_target_c11_2026_12_15/README.md).
+
+## Retained fresh outcome
+
+**C11 fresh outcome:** Six models PASS(33,489correlated observations,zero violations),runtimeCI289PASS. Enabled camera99.0518%passes99%,all5sigma100%,but zero commits/noexit; originalNOT_MET retained. The measured-gap/source preconditions hold for133consecutive assessments/10.06s, while full candidate passes fragment(max0.64s) and reset the shared confirmation flag.129blocked candidates retain original braking/time limits. The recording change has no committed native event to exercise. All7raw and3unrun comparisons preserved. Next isolate measured-gap preparation confirmation from the fresh complete departure gate without changing its1s bar or any safety/model bound. B05/fullrelease remain open beforeB06. [Evidence](../../data/reports/o4_exit_decision_target_c11_2026_12_15/outcome/summary.json).

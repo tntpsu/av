@@ -1,0 +1,59 @@
+{
+  "cell": {
+    "id": "awake_late_request",
+    "case": {
+      "id": "late_request",
+      "track": "tracks/exits/o4_late_missed_exit.yml",
+      "duration_s": 40,
+      "expected": "mainline",
+      "physical_case": "late_missed_exit",
+      "requested": true,
+      "request_station_m": 710.0,
+      "yield_behind": true,
+      "coordination_mode": "enabled",
+      "families": [
+        "late_request"
+      ],
+      "definition_provenance": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/route-overlay.yaml",
+        "sha256": "db4ad6466d4bae9badd1f5a26c407b68885c52dad31c9cee348bf80a38acfcc4"
+      },
+      "grading_adapter": "existing exit whole-drive grader, late_missed_exit case"
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/assets/late_request/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/artifacts/safety-body-lead-c23/assets/late_request/route-overlay.yaml",
+      "track": "/Users/philtullai/.codex/worktrees/exit-body-lead-c23-20261215/av/tracks/exits/o4_late_missed_exit.yml",
+      "track_sha256": "a6d7bfce0f3fd05c144265dd5db7024bed7369e3b93e2835622e40f2793f374a",
+      "surface_sha256": "772fbb577f68db7fc3b4b4ba0c1f0adcf6bc8f7f0c922d49545532953b4d6abf",
+      "geometry_sha256": "431b2c6cd5a1f6002cadc8b84f4ee6598159f9f7cd40ac7adc31c2d1ee1e70c6",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 40
+  },
+  "started_at": "2026-12-16T00:51:18.002100-05:00",
+  "finished_at": "2026-12-16T00:52:04.781495-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-body-lead-c23-20261215/safety-body-lead-c23/awake_late_request/recordings/recording_20261216_005120.h5",
+      "sha256": "5f10abe47c63a870b43ac832ef775e6b8504efdf003663d3b84ac6e5d268c70d"
+    }
+  ],
+  "sidecar_artifacts": [],
+  "purpose": "C23 qualified body-occupied lead association: closer-rear plus refusal/recovery/control coverage. Original failures retained; not full release",
+  "qualifying_full_milestone": false,
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "storage_stop_reason": null,
+  "storage_final": {
+    "device": 16777237,
+    "external_free": 348052520960,
+    "internal_free": 199519428608,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}

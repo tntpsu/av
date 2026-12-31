@@ -1,0 +1,68 @@
+"""Offline scorer diagnosis only; retain all original frozen inputs/reports."""
+from pathlib import Path
+import json
+import sys
+from datetime import datetime, timezone
+import h5py
+
+workspace = Path(__file__).resolve().parents[1]
+analysis_root = workspace / 'c32-collinear-truth-chart-20261228/repo'
+sys.path.insert(0, str(analysis_root))
+from behavior.coordination_evidence import file_sha
+from tools.response_prediction_validation import analyze
+from tools.response_holdout_registration import load_registration, verify_producer_contexts
+from tools.response_mechanism_validation import assess_mechanism
+from tools.response_native_observation_truth import load_native_truth
+from response_prediction_contract import load_domain
+
+audit_path = Path(__file__).parent / 'original-audit.json'
+audit = json.loads(audit_path.read_text())
+control = workspace / 'c32-independent-control-20261227-r1'
+registration_path = control / 'registration.json'
+assert file_sha(registration_path) == audit['registration_sha256']
+assert file_sha(control / 'acquisition.json') == audit['acquisition_sha256']
+assert file_sha(control / 'STOP.json') == audit['stop_sha256']
+registration = load_registration(registration_path, audit['registration_sha256'], root=audit['frozen_source_root'])
+by_id = {c['id']: c for c in registration['cells']}
+domain = load_domain(dict(domain_path=registration['domain']['path'], domain_sha256=registration['domain']['sha256']))[0]
+selected = sys.argv[1:] or [audit['cases'][2]['id']]
+for selected_id in selected:
+    original = next(c for c in audit['cases'] if c['id'] == selected_id)
+    cell = by_id[selected_id]
+    path = Path(original['recording'])
+    assert file_sha(path) == original['recording_sha256']
+    out = Path(__file__).parent / selected_id
+    out.mkdir(exist_ok=False)
+    prediction = analyze(path, out / 'prediction', cell['validation_case']['path'],
+        case_sha256=cell['validation_case']['sha256'], registration_path=registration_path,
+        registration_sha256=audit['registration_sha256'], registration_source_root=audit['frozen_source_root'])
+    forecasts = json.loads((out / 'prediction/report.json').read_text())
+    verify_producer_contexts(forecasts, cell)
+    parent_ref = cell['permissions']['departure']
+    parent = json.loads(Path(parent_ref['path']).read_text())
+    old_grade = path.parent.parent / 'grade'
+    # These unchanged source/return graders already ran under the original
+    # frozen collector. Pin their original reports rather than change labels.
+    source_path = old_grade / 'source-assessment.json'
+    returns_path = old_grade / 'physical-return-assessment.json'
+    source = json.loads(source_path.read_text())
+    returns = json.loads(returns_path.read_text())
+    with h5py.File(path, 'r') as f:
+        truth = load_native_truth(f, json.loads(Path(cell['validation_case']['path']).read_text()), domain,
+            parent=parent, parent_sha256=parent_ref['sha256'])
+        mechanism = assess_mechanism(f, cell, parent, parent_ref['sha256'], domain, source,
+            forecasts['forecasts'], returns, native_truth=truth)
+    (out / 'mechanism-assessment.json').write_text(json.dumps(mechanism, indent=2, allow_nan=False)+'\n')
+    assert file_sha(path) == original['recording_sha256']
+    result = dict(schema='c32_offline_truth_chart_revalidation_v1', created_at=datetime.now(timezone.utc).isoformat(),
+        id=selected_id, scope='OFFLINE_SCORER_DIAGNOSIS_ONLY', qualification_issued=False,
+        original_audit_sha256=file_sha(audit_path), original=original,
+        scorer_sources={n:file_sha(analysis_root/n) for n in (
+            'tools/coordinated_prediction_validation.py','tools/response_prediction_validation.py')},
+        unchanged_source_assessment_sha256=file_sha(source_path), unchanged_return_assessment_sha256=file_sha(returns_path),
+        prediction_status=prediction['status'], mechanism_status=mechanism['status'],
+        mechanism_failures=mechanism['failures'], scored_future_points=prediction['scored_future_points'],
+        envelope_violations=prediction['envelope_violations'], truth_chart=forecasts['truth_chart'],
+        raw_unchanged=True, traffic_exit_goal_complete=False)
+    (out / 'offline-assessment.json').write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
+    print(json.dumps(result), flush=True)

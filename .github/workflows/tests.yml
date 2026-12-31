@@ -13,6 +13,7 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
       MPLBACKEND: Agg
+      AV_REQUIRE_ACTOR_KERNEL: '1'
     
     steps:
     - uses: actions/checkout@v3
@@ -35,6 +36,9 @@ jobs:
         pip install -r requirements.txt
         pip install pytest pytest-cov
     
+    - name: Build exact actor motion kernel
+      run: python tools/build_actor_motion_kernel.py
+
     - name: Enforce script runbook updates
       shell: bash
       env:

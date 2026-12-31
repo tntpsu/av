@@ -1,0 +1,31 @@
+{
+  "status": "DIAGNOSTIC_REPLAY_PASS",
+  "recording": "/Volumes/KINGSTON/AV/captures/response-holdout-c33-curvature-20261229-r1/c33indcurvature20261229r1_awake_close_ahead_keep_coupled/recordings/recording_20261229_060342.h5",
+  "case_id": "c33indcurvature20261229r1_awake_close_ahead_keep_coupled",
+  "interval_s": [
+    96.63996575963718,
+    96.65996575255102
+  ],
+  "speed_mps": [
+    7.715101718902588,
+    6.812344074249268
+  ],
+  "station_assistance": "existing simulator GNSS scalar; no lateral/body truth",
+  "original_innovation_limit": 25.0,
+  "original_source_freshness_s": 0.2,
+  "original_failed_drive_qualification_credit": false,
+  "results": {
+    "original_hold": {
+      "accepted": false,
+      "innovation_squared": 89.40869965664926,
+      "station_error_m": 0.01860682016285864,
+      "minimum_covariance_eigenvalue": 7.755772589814044e-07
+    },
+    "completed_native_step": {
+      "accepted": true,
+      "innovation_squared": 0.07859592452327499,
+      "station_error_m": 0.00014246813634599675,
+      "minimum_covariance_eigenvalue": 7.417528957411823e-07
+    }
+  }
+}

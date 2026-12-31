@@ -1,0 +1,305 @@
+# Controlled reactive queue; registry declares insertion gaps and acceptance.
+name: o4_heavy_exit
+lanes: 3
+lane_width_m: 3.6
+road_width: 10.8
+ego_lane: 1
+lane_change_permitted: true
+loop: false
+start_distance: 300
+speed_limit: 15
+segments:
+- type: straight
+  length: 1000
+- type: arc
+  radius: 500
+  angle_deg: 30
+  direction: left
+route_topology:
+  schema_version: road_topology_v1
+  root_road_id: main
+  roads:
+    main:
+      sections:
+      - id: main_section
+        start_m: 0
+        end_m: 1261.7993877991494
+        left_edge_m: -5.4
+        lanes:
+        - id: main/lane/0
+          width_m: 3.6
+        - id: main/lane/1
+          width_m: 3.6
+        - id: main/lane/2
+          width_m: 3.6
+        boundary_ids:
+        - main/b0
+        - main/b1
+        - main/b2
+        - main/b3
+        crossable_boundary_ids:
+        - main/b1
+        - main/b2
+    exit:
+      segments:
+      - type: straight
+        length: 30
+      - type: arc
+        radius: 500
+        angle_deg: 25
+        direction: right
+      - type: straight
+        length: 1.8338435007088094
+      sections:
+      - id: exit_section
+        start_m: 0
+        end_m: 250
+        left_edge_m: -1.8
+        lanes:
+        - id: exit/lane/0
+          width_m: 3.6
+        boundary_ids:
+        - exit/b0
+        - exit/b1
+  connections:
+  - id: exit_1
+    kind: exit
+    from_road: main
+    from_lane: main/lane/2
+    from_station_m: 800
+    to_road: exit
+    to_lane: exit/lane/0
+    to_station_m: 0
+    decision_station_m: 700
+  no_cross_areas:
+  - id: exit_gore
+    road: main
+    start_m: 700
+    end_m: 800
+    boundary_ids:
+    - main/b2
+start_x: 17
+start_y: 2
+start_z: -25
+offset_x: 3
+offset_y: 1
+offset_z: 7
+start_heading_deg: 37
+traffic_actors:
+- start_distance_m: 200
+  lane: 0
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 225
+  lane: 0
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 250
+  lane: 0
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 275
+  lane: 0
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 325
+  lane: 0
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 350
+  lane: 0
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 375
+  lane: 0
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 400
+  lane: 0
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 7.5
+- start_distance_m: 200
+  lane: 1
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 225
+  lane: 1
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 250
+  lane: 1
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 275
+  lane: 1
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 325
+  lane: 1
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 350
+  lane: 1
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 375
+  lane: 1
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 400
+  lane: 1
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 7.5
+- start_distance_m: 155
+  lane: 2
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 180
+  lane: 2
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 205
+  lane: 2
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 230
+  lane: 2
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 370
+  lane: 2
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 395
+  lane: 2
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 420
+  lane: 2
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 445
+  lane: 2
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 7.5
+ego_initial_speed_mps: 0.0

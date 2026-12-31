@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "requested_commit": "d8c73cad6af2af12fdee13a79df8a74c4d725b5f",
+  "event": "pull_request",
+  "run_id": 49211528354,
+  "url": "https://github.com/tntpsu/av/actions/runs/49211528354",
+  "new_admission_allowed": false,
+  "reason": "Actual runtime CI283 success. All six independent model checks remain required before enabled driving.",
+  "job_id": 151392130851
+}

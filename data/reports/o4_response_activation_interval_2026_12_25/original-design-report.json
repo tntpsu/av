@@ -1,0 +1,14 @@
+{
+  "id": "c31power20261224r1_awake_behind_recovery",
+  "status": "NOT_MET",
+  "failures": [
+    "original_selective_drive_prerequisite_or_grade"
+  ],
+  "error": "Every forecast must retain its exact actual case producer identity",
+  "schema": "response_selective_design_cell_v1",
+  "plan_sha256": "3c86886d33d51401258c09efefc86253898d9868d46f539f678a4d493c23110b",
+  "acquisition_sha256": "9a6c346cd2509d1ba18c5acb18eba01d7d1c022e77e71ee3911234290d9e00e7",
+  "independent_qualification_credit": false,
+  "model_qualification_issued": false,
+  "driving_release_complete": false
+}

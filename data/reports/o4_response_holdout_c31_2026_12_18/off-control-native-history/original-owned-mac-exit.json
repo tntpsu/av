@@ -1,0 +1,9 @@
+{
+  "source_revision": "1c33370fd870ee222cbd2ba10690bea80ce15366",
+  "session": 81732,
+  "exit_code": 130,
+  "readiness_issued": false,
+  "owned_process_group_confirmed_empty": true,
+  "original_log_sha256": "3bb6154c1262a69e7c816b8201280090cdd8ba5a113f14e695af7e402d502f14",
+  "reason": "Prospective native missing-history correction required before captures"
+}

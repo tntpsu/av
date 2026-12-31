@@ -1,0 +1,33 @@
+{
+  "status": "READER_AFFECTED_PASS_DELIVERY_FAILURE_RETAINED",
+  "prior_source": "2e91605d4205be423e1ad23cc465a10d37e5542c",
+  "affected_passed": 232,
+  "original_raw": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-pending-hold-design-20261219/c31h20261219_awake_behind_recovery/recordings/recording_20261219_070139.h5",
+    "sha256": "4d2af4c56115c7197e69124c136c021a985b40ab65a1bffb76804b6b99280b40",
+    "bytes": 721632277
+  },
+  "original_grade": "NOT_MET",
+  "diagnostic_prediction": {
+    "status": "PASS",
+    "correlated_future_points": 45775,
+    "envelope_violations": 0
+  },
+  "diagnostic_physical": {
+    "status": "NOT_MET",
+    "failures": [
+      "display_regime",
+      "native_moving_camera_availability"
+    ],
+    "native_moving_camera_availability_pct": 81.5330286663897,
+    "cadence": "slow",
+    "render_hz": 36.85293589053909
+  },
+  "other_seven_cases_unrun": true,
+  "runtime_model_native_changed": false,
+  "full_mac_checks": "PENDING",
+  "exact_head_ci": "PENDING",
+  "diagnostic_only": true,
+  "independent_qualification_issued": false,
+  "full_exit_goal_complete": false
+}

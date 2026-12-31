@@ -8,6 +8,7 @@ from control_trace import ControlJournal
 import base64
 import io
 import json
+import logging
 import os
 import queue as _queue
 import threading
@@ -21,6 +22,8 @@ import requests
 from PIL import Image
 
 from sync_contract import (
+    CAMERA_PAIR_DEFAULT_WAIT_MS,
+    CAMERA_PAIR_MAX_WAIT_MS,
     PACKET_CONSUME_POLICY_FIFO_STRICT,
     PACKET_CONSUME_POLICY_FRESHEST_WITHIN_BUDGET,
     PACKET_CONSUME_POLICY_LATEST_DEBUG,
@@ -67,6 +70,9 @@ class UnityBridgeClient:
         self.session = self._new_bridge_session()
         # Second session for parallel vehicle GET (Session is not thread-safe across threads).
         self._vehicle_parallel_session = self._new_bridge_session()
+        self._native_observation_sink = None
+        self._native_observation_lock = threading.RLock()
+        self._native_observation_cursor_s = None
         # Persistent executor for parallel vehicle fetch — reused every frame to avoid
         # per-call thread creation/join overhead (~20-80 ms on macOS per call).
         self._parallel_executor = concurrent.futures.ThreadPoolExecutor(
@@ -110,6 +116,7 @@ class UnityBridgeClient:
 
         # Optional background fetch of latest front camera (dedicated Session — not thread-safe with self.session).
         self._prefetch_camera_id = "front_center"
+        self.prepare_front_image = None
         self.require_new_camera_prefetch_frames = False
         self._cam_ready = threading.Event()
         self._cam_lock = threading.Lock()
@@ -125,7 +132,7 @@ class UnityBridgeClient:
         return sess
 
     @staticmethod
-    def _parse_raw_camera_response(response: requests.Response) -> Tuple[np.ndarray, float, Optional[int], Dict]:
+    def _parse_raw_camera_response(response: requests.Response, *, payload: Optional[bytes] = None) -> Tuple[np.ndarray, float, Optional[int], Dict]:
         """Decode octet-stream body + X-AV-* headers from /api/camera/*/raw."""
         shape_s = (response.headers.get("X-AV-Shape") or "").strip()
         if not shape_s:
@@ -134,7 +141,7 @@ class UnityBridgeClient:
         if len(parts) != 3:
             raise ValueError(f"invalid X-AV-Shape: {shape_s!r}")
         h, w, c = parts
-        buf = response.content
+        buf = response.content if payload is None else payload
         expected = h * w * c
         if len(buf) != expected:
             raise ValueError(f"raw camera size mismatch: got {len(buf)} expected {expected}")
@@ -216,21 +223,86 @@ class UnityBridgeClient:
         with self._cam_lock:
             self._cam_slot = None
 
+    def wait_for_camera_or_timeout(self, timeout_s: float) -> None:
+        """Interrupt an idle poll only for a fresh front frame, without consuming it."""
+        if (self.require_new_camera_prefetch_frames and self._prefetch_camera_id == "front_center"
+                and self._cam_thread is not None and self._cam_thread.is_alive()
+                and not self._cam_stop.is_set()):
+            self._cam_ready.wait(timeout_s)
+        else:
+            time.sleep(timeout_s)
+
+    def _take_prefetched_camera(self, fresh):
+        with self._cam_lock:
+            slot = self._cam_slot
+            self._cam_slot = None
+            if fresh:
+                self._cam_ready.clear()
+            return slot
+
+    def _newer_camera_for_vehicle(self, selected, vehicle):
+        """Take an already queued, causally usable frame after a slow state GET.
+
+        The latest-only reader may be holding an older frame during this GET.
+        Do not wait, extrapolate a pose, or consume an image ahead of that pose.
+        """
+        from physics_clock_contract import parse_physics_clock
+
+        def camera_clock(frame):
+            if (not isinstance(frame, tuple) or len(frame) != 4 or type(frame[2]) is not int
+                    or not isinstance(frame[3], dict) or type(frame[3].get("unity_frame_count")) is not int):
+                return None
+            return parse_physics_clock(
+                frame[3].get("capture_clock_json"), expected_kind="camera",
+                expected_frame_id=frame[2], expected_unity_frame_count=frame[3]["unity_frame_count"],
+            ).clock
+
+        if not isinstance(vehicle, dict) or type(vehicle.get("unityFrameCount")) is not int:
+            return None
+        pose = parse_physics_clock(
+            vehicle.get("physicsClockJson"), expected_kind="vehicle",
+            expected_unity_frame_count=vehicle["unityFrameCount"],
+        ).clock
+        old = camera_clock(selected)
+        with self._cam_lock:
+            candidate = self._cam_slot
+            new = camera_clock(candidate)
+            if self._cam_stop.is_set() or not all(c and c.pose_clock_supported for c in (old, new, pose)):
+                return None
+            if not (old.source_frame_id < new.source_frame_id
+                    and old.unity_frame_count < new.unity_frame_count <= pose.unity_frame_count
+                    and old.physics_time_s < new.physics_time_s <= pose.physics_time_s
+                    and old.fixed_delta_time_s == new.fixed_delta_time_s == pose.fixed_delta_time_s):
+                return None
+            self._cam_slot = None
+            self._cam_ready.clear()
+            return candidate
+
     def _camera_prefetch_loop(self) -> None:
         worker_session = self._new_bridge_session()
         cam = self._prefetch_camera_id
+        # Stay subscribed across the 50-100 ms arrival gaps. The server wakes
+        # on publication. Only this dedicated worker waits, never the controller.
+        wait_ms = 100 if cam == "front_center" else 50
         last_frame_id = None
         while not self._cam_stop.is_set():
             try:
                 fresh = bool(self.require_new_camera_prefetch_frames)
                 data = (self._sync_get_latest_camera_frame_with_metadata(cam, session=worker_session,
-                            after_frame_id=last_frame_id, wait_ms=50) if fresh else
+                            after_frame_id=last_frame_id, wait_ms=wait_ms) if fresh else
                         self._sync_get_latest_camera_frame_with_metadata(cam, session=worker_session))
                 if data is not None:
                     if fresh and data[2] == last_frame_id:
                         self._cam_stop.wait(.002) # compatibility with an older server
                         continue
                     last_frame_id = data[2]
+                    prepare = getattr(self, "prepare_front_image", None)
+                    if fresh and cam == "front_center" and prepare is not None:
+                        try:
+                            prepare(data[0])
+                        except Exception:
+                            # Speculation cannot suppress a real camera receipt.
+                            logging.getLogger(__name__).exception("Unable to prepare front image")
                     with self._cam_lock:
                         self._cam_slot = data
                         self._cam_ready.set()
@@ -268,20 +340,29 @@ class UnityBridgeClient:
                 params = {"camera_id": camera_id}
                 if after_frame_id is not None:
                     params.update(after_frame_id=int(after_frame_id), wait_ms=int(wait_ms))
+                # A 640x480 RGB frame fits in one 1 MiB read. Avoid ~90 small
+                # Python reads contending with perception on the fresh path.
+                streaming = camera_id == "front_center" and after_frame_id is not None
                 raw_resp = session.get(
                     f"{self.base_url}/api/camera/latest/raw",
                     params=params,
                     timeout=0.5,
+                    stream=streaming,
                 )
-                if raw_resp.status_code == 204:
-                    return None
-                if raw_resp.status_code == 200:
-                    try:
-                        return self._parse_raw_camera_response(raw_resp)
-                    except ValueError:
-                        pass
-                elif raw_resp.status_code != 404:
-                    raw_resp.raise_for_status()
+                try:
+                    if raw_resp.status_code == 204:
+                        return None
+                    if raw_resp.status_code == 200:
+                        payload = b"".join(raw_resp.iter_content(chunk_size=1 << 20)) if streaming else None
+                        try:
+                            return self._parse_raw_camera_response(raw_resp, payload=payload)
+                        except ValueError:
+                            pass
+                    elif raw_resp.status_code != 404:
+                        raw_resp.raise_for_status()
+                finally:
+                    if streaming:
+                        raw_resp.close()
 
             response = session.get(
                 f"{self.base_url}/api/camera/latest",
@@ -356,11 +437,7 @@ class UnityBridgeClient:
             fresh = bool(getattr(self, 'require_new_camera_prefetch_frames', False))
             if fresh:
                 self._cam_ready.wait(.003) # yield CPU while preserving inter-frame updates
-            with self._cam_lock:
-                slot = self._cam_slot
-                self._cam_slot = None
-                if fresh:
-                    self._cam_ready.clear()
+            slot = self._take_prefetched_camera(fresh)
             if slot is not None or fresh:
                 return slot
 
@@ -471,15 +548,61 @@ class UnityBridgeClient:
         except requests.RequestException:
             return None
     
-    def _sync_get_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None) -> Optional[Dict]:
-        """GET /api/vehicle/state/latest using the given Session (thread-local for parallel fetch)."""
+    def set_native_observation_sink(self, sink):
+        """Attach an opt-in recorder at actual decoded vehicle GET receipts."""
+        if sink is not None and not callable(sink):
+            raise TypeError("Native observation sink must be callable or None")
+        lock=getattr(self,"_native_observation_lock",None)
+        if lock is None:
+            lock=self._native_observation_lock=threading.RLock()
+        with lock:
+            self._native_observation_sink = sink
+            self._native_observation_cursor_s = None
+
+    def _sync_get_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:
+        """GET a current state; opt-in capture serializes its history cursor."""
+        if getattr(self,"_native_observation_sink",None) is None:
+            return self._request_latest_vehicle_state(session,own_history_after_physics_s=own_history_after_physics_s,
+                include_response_history=include_response_history)
+        with self._native_observation_lock:
+            return self._request_latest_vehicle_state(session,own_history_after_physics_s=own_history_after_physics_s,
+                include_response_history=include_response_history)
+
+    def refresh_repeated_vehicle_frame(self, frame, **history):
+        """One short, serialized retry. Both actual GETs go to the native recorder."""
+        with self._native_observation_lock:
+            return self._request_latest_vehicle_state(self.session, wait_after_unity_frame=frame, **history)
+
+    def _request_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None,
+                                      include_response_history=False, wait_after_unity_frame=None,
+                                      camera_pair_wait_ms=None):
+        if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
+            raise ValueError('Response history requires an explicit own-history cursor')
+        # A request belongs to the capture epoch active when it was sent.
+        sink = getattr(self, "_native_observation_sink", None)
         try:
             kwargs = {'timeout': 0.5}
             if own_history_after_physics_s is not None:
                 kwargs['params'] = {'own_history_after_physics_s': float(own_history_after_physics_s)}
+                if include_response_history:kwargs['params']['include_response_history']=True
+            if wait_after_unity_frame is not None:
+                params = kwargs.setdefault('params', {})
+                params['wait_after_unity_frame'] = wait_after_unity_frame
+                wait_ms = CAMERA_PAIR_DEFAULT_WAIT_MS
+                if camera_pair_wait_ms is not None:
+                    if type(camera_pair_wait_ms) is not int or not 0 <= camera_pair_wait_ms <= CAMERA_PAIR_MAX_WAIT_MS:
+                        raise ValueError('Invalid camera pair wait budget')
+                    wait_ms = params['camera_pair_wait_ms'] = camera_pair_wait_ms
+                # Reserve the original 12 ms for transport and history serialization.
+                kwargs['timeout'] = (wait_ms + 12) / 1000.
+            if sink is not None:
+                if self._native_observation_cursor_s is None:
+                    kwargs.setdefault('params',{})['native_observation_history']=True
+                else:
+                    kwargs.setdefault('params',{})['native_observation_after_physics_s']=self._native_observation_cursor_s
             response = session.get(f"{self.base_url}/api/vehicle/state/latest", **kwargs)
             response.raise_for_status()
-            return response.json()
+            data = response.json()
         except requests.exceptions.Timeout:
             return None
         except requests.exceptions.HTTPError as e:
@@ -488,17 +611,35 @@ class UnityBridgeClient:
             return None
         except requests.RequestException:
             return None
+        if sink is not None:
+            from data.native_observations import HISTORY_KEY
+            sink(data)
+            if type(data) is dict:
+                if HISTORY_KEY not in data:
+                    raise ValueError('Opt-in native capture requires original bridge receive history')
+                # Diagnostic history is never passed to the controller/planner.
+                data.pop(HISTORY_KEY)
+                try:
+                    epoch=json.loads(data['physicsClockJson'])['physics_time_s']
+                    if type(epoch) in (int,float) and np.isfinite(epoch) and (self._native_observation_cursor_s is None or epoch>=self._native_observation_cursor_s):
+                        self._native_observation_cursor_s=float(epoch)
+                except (ValueError,KeyError,TypeError):pass
+        return data
 
-    def get_latest_vehicle_state(self, *, own_history_after_physics_s=None) -> Optional[Dict]:
+    def get_latest_vehicle_state(self, *, own_history_after_physics_s=None, include_response_history=False) -> Optional[Dict]:
         """
         Get latest vehicle state from Unity.
 
         Returns:
             Vehicle state dictionary or None if not available
         """
+        if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
+            raise ValueError('Response history requires an explicit own-history cursor')
         if own_history_after_physics_s is None:
             return self._sync_get_latest_vehicle_state(self.session)
-        return self._sync_get_latest_vehicle_state(self.session, own_history_after_physics_s=own_history_after_physics_s)
+        options=dict(own_history_after_physics_s=own_history_after_physics_s)
+        if include_response_history:options['include_response_history']=True
+        return self._sync_get_latest_vehicle_state(self.session,**options)
 
     def _sync_get_latest_sync_packet(self, session: requests.Session) -> Optional[Dict]:
         """GET /api/sim/packet/latest using the given Session."""
@@ -525,6 +666,9 @@ class UnityBridgeClient:
     def get_latest_camera_and_vehicle_parallel(
         self,
         camera_id: str = "front_center",
+        *,
+        own_history_after_physics_s=None,
+        include_response_history=False,
     ) -> Tuple[
         Optional[Tuple[np.ndarray, float, Optional[int], Dict]],
         Optional[Dict],
@@ -541,14 +685,38 @@ class UnityBridgeClient:
         Returns:
             (frame_data, vehicle_state_dict, front_ready_mono_s, vehicle_ready_mono_s)
         """
+        if type(include_response_history) is not bool or include_response_history and own_history_after_physics_s is None:
+            raise ValueError('Response history requires an explicit own-history cursor')
+        options = {}
+        if own_history_after_physics_s is not None:
+            options['own_history_after_physics_s'] = own_history_after_physics_s
+            if include_response_history:
+                options['include_response_history'] = True
+
         def _vehicle_worker() -> Tuple[Optional[Dict], float]:
-            d = self._sync_get_latest_vehicle_state(self._vehicle_parallel_session)
+            d = self._sync_get_latest_vehicle_state(self._vehicle_parallel_session, **options)
             return d, time.monotonic()
 
         fut = self._parallel_executor.submit(_vehicle_worker)
         frame_data = self.get_latest_camera_frame_with_metadata(camera_id=camera_id)
         front_ready_mono_s = time.monotonic()
         vehicle_state_dict, vehicle_ready_mono_s = fut.result()
+        if (frame_data is not None and own_history_after_physics_s is not None
+                and getattr(self, "require_new_camera_prefetch_frames", False)
+                and camera_id == self._prefetch_camera_id == "front_center"
+                and self._cam_ready.is_set() and not self._cam_stop.is_set()):
+            newer = self._newer_camera_for_vehicle(frame_data, vehicle_state_dict)
+            if newer is not None:
+                frame_data = newer
+                front_ready_mono_s = time.monotonic()
+        # An image can arrive while waiting for the parallel vehicle GET. Take
+        # it exactly once, with its own clock and an honest completion time.
+        if (frame_data is None and getattr(self, "require_new_camera_prefetch_frames", False)
+                and camera_id == self._prefetch_camera_id and self._cam_ready.is_set()
+                and not self._cam_stop.is_set()):
+            frame_data = self._take_prefetched_camera(True)
+            if frame_data is not None:
+                front_ready_mono_s = time.monotonic()
         return frame_data, vehicle_state_dict, front_ready_mono_s, vehicle_ready_mono_s
 
     def get_next_vehicle_state(self) -> Optional[Dict]:
@@ -1444,12 +1612,24 @@ class UnityBridgeClient:
                 raise ValueError('Feedback deadline must be an explicit finite physics epoch')
             command['feedback_deadline_physics_s'] = deadline
             command['feedback_deadline_enabled'] = True
+        feedback = ((trace_context or {}).get('feedback') or {})
+        if 'response_qualification_sha256' in feedback or 'response_path_epoch' in feedback:
+            from behavior.response_native_qualification import command_fields as response_command_fields
+            command.update(response_command_fields(feedback))
+        if feedback.get('indication_request') is not None:
+            from indication_contract import command_fields
+            command.update(command_fields(feedback['indication_request'],feedback,feedback_deadline_physics_s))
         route = ((trace_context or {}).get('feedback') or {}).get('route')
         if route is not None:
             names={'route_road_id':'command_road_id','route_connection_id':'connection_id','route_track_sha256':'track_sha256'}
             if any(not isinstance(route.get(key),str) or not route[key] for key in names.values()):
                 raise ValueError('Incomplete connected-road command metadata')
             command.update({name:route[key] for name,key in names.items()})
+            if 'command_connection_id' in route:
+                if (route['command_connection_id']!='' or route.get('handoff') is not None
+                        or route.get('command_road_id')!=route.get('road_id')):
+                    raise ValueError('Explicit no-connection command requires unchanged road provenance and no handoff')
+                command['route_connection_id']=''
         journal = getattr(self, "_control_trace", None)
         if journal is None:
             self._control_trace = journal = ControlJournal()

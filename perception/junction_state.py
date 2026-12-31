@@ -12,7 +12,8 @@ import math
 import numpy as np
 from scipy.linalg import expm
 
-from perception.lane_state import LaneStateObserver, ObserverSettings, MotionSample, _dynamics, wrap_angle
+from perception.lane_state import (BICYCLE_MIN_SPEED_MPS, LaneStateObserver, MotionSample,
+                                   ObserverSettings, _dynamics, wrap_angle)
 
 
 def covariance(value, size=4):
@@ -134,7 +135,7 @@ class JointLaneStateObserver:
     def dynamics(self, x, sample):
         mapped = self._map_motion(sample, x)
         lateral = _dynamics(x[1:], mapped)
-        vy = x[3] if sample.speed_horizontal_mps >= .5 else 0.
+        vy = x[3] if sample.speed_horizontal_mps >= BICYCLE_MIN_SPEED_MPS else 0.
         vx = math.sqrt(max(sample.speed_horizontal_mps ** 2 - vy ** 2, .25))
         course = x[2] - math.atan2(vy, vx) - mapped.map_heading_right_rad
         scale = 1 + mapped.map_curvature_left_per_m * x[1]
@@ -152,8 +153,17 @@ class JointLaneStateObserver:
         a = derivative(lambda value: self.dynamics(value, sample), midpoint)
         speed = sample.speed_horizontal_mps
         delta = 1e-5
-        high = replace(sample, speed_horizontal_mps=speed + delta)
-        low = replace(sample, speed_horizontal_mps=max(0., speed - delta))
+        # Differentiate the measured motion model. Straddling the discrete
+        # creep/bicycle switch divides the model jump by 2*delta and creates
+        # spurious process noise. Use a one-sided derivative at that boundary.
+        lo, hi = max(0., speed - delta), speed + delta
+        if lo < BICYCLE_MIN_SPEED_MPS <= hi:
+            if speed < BICYCLE_MIN_SPEED_MPS:
+                hi = speed
+            else:
+                lo = speed
+        high = replace(sample, speed_horizontal_mps=hi)
+        low = replace(sample, speed_horizontal_mps=lo)
         g = (self.dynamics(midpoint, high) - self.dynamics(midpoint, low)) / (high.speed_horizontal_mps - low.speed_horizontal_mps)
         q = np.outer(g, g) * self.joint_settings.station_speed_noise_mps_per_sqrt_hz ** 2
         q[2, 2] += self.settings.gyro_noise_radps_per_sqrt_hz ** 2
@@ -163,8 +173,21 @@ class JointLaneStateObserver:
         self.mean = rk4(x, dt); self.mean[2] = wrap_angle(self.mean[2])
         self.p = covariance(f @ self.p @ f.T + transition[:4, 4:] @ f.T)
 
-    def advance(self, sample):
+    def advance(self, sample, *, measured_speed_step_s=None):
+        """Predict causally, using a measured speed endpoint only for one native step.
+
+        Ordinary/future predictions retain the existing zero-order hold. A
+        validated native own-sensor endpoint can supply the speed used by its
+        completed semi-implicit physics step; no future sample or station truth
+        is used. Gaps spanning multiple steps keep the original hold model.
+        """
         sample.validate()
+        if measured_speed_step_s is not None and (
+                isinstance(measured_speed_step_s, bool)
+                or not isinstance(measured_speed_step_s, (int, float))
+                or not math.isfinite(measured_speed_step_s)
+                or not 0 < measured_speed_step_s <= 1):
+            raise ValueError('A finite positive native physics step is required')
         duration = sample.time_s - self.motion.time_s
         if duration < -1e-9:
             raise ValueError('Future state cannot be rewritten by past own sensors')
@@ -172,9 +195,15 @@ class JointLaneStateObserver:
             return False  # preserve first input at a native epoch
         if duration > self.settings.max_unobserved_s + 1e-9:
             raise ValueError('Own-sensor gap exceeded; no moving spawn reset')
+        interval_motion = self.motion
+        if (measured_speed_step_s is not None
+                and abs(duration - measured_speed_step_s) <= 1e-6):
+            # The endpoint is already observed at this native epoch. Keep the
+            # original gyro/wheel hold while integrating its measured speed.
+            interval_motion = replace(self.motion, speed_horizontal_mps=sample.speed_horizontal_mps)
         steps = max(1, math.ceil(duration / self.settings.integration_step_s))
         for _ in range(steps):
-            self._step(self.motion, duration / steps)  # causal zero-order hold
+            self._step(interval_motion, duration / steps)
         self.motion = self._map_motion(sample, self.mean)
         if self.settings.standstill_velocity_bound_mps > 0 and sample.speed_horizontal_mps <= self.settings.standstill_velocity_bound_mps:
             self.mean[3] = 0.

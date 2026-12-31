@@ -1,0 +1,13 @@
+{
+  "schema": "ci_progress_recovery_decision_v1",
+  "decided_at": "2026-12-19T20:56:35.165021+00:00",
+  "run_id": 50535842085,
+  "job_id": 155932478878,
+  "head_sha": "541bdf940b788b47d5b25a7a3d2d1f59334f3d44",
+  "action": "requested cancellation; await terminal state before one exact-head diagnostic retry",
+  "basis": "All four workers last published progress20:36:31-40UTC; repeated connected and direct uncached REST logs/status agree, no published CI progress for nearly20minutes. Prior full run644seconds. No test failure or causal source attribution has been observed.",
+  "classification": "unresolved_stall_original_retained",
+  "qualification_credit": false,
+  "source_change": false,
+  "new_simulator_started": false
+}

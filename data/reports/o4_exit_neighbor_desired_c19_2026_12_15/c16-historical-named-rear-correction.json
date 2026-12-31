@@ -1,0 +1,57 @@
+{
+  "schema": "named_fast_rear_attribution_v1",
+  "status": "NOT_MET",
+  "failures": [
+    "named_fast_rear_future_risk_not_exercised"
+  ],
+  "actor_id": "traffic/1",
+  "generic_future_unsafe_frames": [
+    354,
+    815,
+    839
+  ],
+  "named_current_rear_future_unsafe_frames": [],
+  "details": [
+    {
+      "frame": 354,
+      "source_time_s": 15.999994331065759,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "3879f0582f1237cd3d5984dd2a9ef85018864e1269c9b41d16c0f9d8c007e74f",
+      "current_named_rear_closing": true,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 815,
+      "source_time_s": 36.47998707482993,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "a97998ec65e6fe9d4a56a7b3748c2bc9b1d093452efc78c5313847dd81452115",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    },
+    {
+      "frame": 839,
+      "source_time_s": 37.49998671343537,
+      "actor_id": "traffic/1",
+      "artifact_sha256": "20f8bfdec72131a0698731e812564bb1762551fc51ee3661a1b886b0d0bc978c",
+      "current_named_rear_closing": false,
+      "generic_future_unsafe": true,
+      "named_future_risk": false,
+      "named_checks": {},
+      "complete_original_assessment_reproduced": true
+    }
+  ],
+  "scope": "Additional attribution only; every original source/whole-drive/physical/uncertainty/comfort/scoring gate remains",
+  "diagnostic_only": true,
+  "qualification_credit": false,
+  "original_causal_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-camera-delivery-c16-20261215/artifacts/safety-camera-delivery-c16-r2/awake_fast_rear_future_unsafe/causal-assessment-v2/causal-report.json",
+  "original_verdict_retained": true,
+  "assessment_source_sha256": "3740b7b4e4d7d6a51a67ee75c27b2960da998851d0710bf351e964a0e2d4119a",
+  "assessment_source_equal_between_candidates": true,
+  "interpretation": "Original generic vetoes do not establish a named-rear future-risk veto. This supplemental historical diagnostic cannot qualify a native drive."
+}

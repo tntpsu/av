@@ -1,0 +1,137 @@
+{
+  "schema": "native_named_timing_summary_v1",
+  "purpose": "diagnostic_no_lane_change_world_24_actors",
+  "wall_seconds": 42.248000000000005,
+  "render_frames": 2184,
+  "render_hz": 51.694754781291415,
+  "regions_are_inclusive_and_must_not_be_summed": true,
+  "rows": [
+    {
+      "method": "GroundTruthReporter.FindTOnPath.sample",
+      "calls": 176478,
+      "total_ms": 12467.814199999997,
+      "max_ms": 0.2374,
+      "mean_ms": 0.07064797991817676,
+      "calls_per_s": 4177.191819731111,
+      "region_ms_per_wall_s": 295.11016379473574
+    },
+    {
+      "method": "AVBridge.Update",
+      "calls": 2184,
+      "total_ms": 10133.295399999999,
+      "max_ms": 12.7706,
+      "mean_ms": 4.6397872710622705,
+      "calls_per_s": 51.694754781291415,
+      "region_ms_per_wall_s": 239.85266521492136
+    },
+    {
+      "method": "AVBridge.FixedUpdate",
+      "calls": 2112,
+      "total_ms": 4309.5655,
+      "max_ms": 2.8857,
+      "mean_ms": 2.04051396780303,
+      "calls_per_s": 49.990532096193895,
+      "region_ms_per_wall_s": 102.00637900018934
+    },
+    {
+      "method": "AVBridge.UpdateReactiveTrafficLeaders",
+      "calls": 2112,
+      "total_ms": 3834.8567000000003,
+      "max_ms": 2.6744,
+      "mean_ms": 1.8157465435606062,
+      "calls_per_s": 49.990532096193895,
+      "region_ms_per_wall_s": 90.77013586441961
+    },
+    {
+      "method": "CameraCapture.OnCompleteReadback",
+      "calls": 1506,
+      "total_ms": 2651.8330000000005,
+      "max_ms": 3.1911,
+      "mean_ms": 1.7608452855245686,
+      "calls_per_s": 35.646657829956446,
+      "region_ms_per_wall_s": 62.768249384586255
+    },
+    {
+      "method": "GroundTruthReporter.FindTOnPath.segment",
+      "calls": 18443,
+      "total_ms": 1268.0780999999997,
+      "max_ms": 0.1141,
+      "mean_ms": 0.06875660684270453,
+      "calls_per_s": 436.5413747396326,
+      "region_ms_per_wall_s": 30.015103673546665
+    },
+    {
+      "method": "TrackPath.ProjectToDistance",
+      "calls": 18443,
+      "total_ms": 1265.4079000000002,
+      "max_ms": 0.1139,
+      "mean_ms": 0.06861182562489834,
+      "calls_per_s": 436.5413747396326,
+      "region_ms_per_wall_s": 29.951900681689075
+    },
+    {
+      "method": "CameraCapture.Update",
+      "calls": 4368,
+      "total_ms": 575.8737999999998,
+      "max_ms": 1.1475,
+      "mean_ms": 0.1318392399267399,
+      "calls_per_s": 103.38950956258283,
+      "region_ms_per_wall_s": 13.630794357129327
+    },
+    {
+      "method": "CameraCapture.CaptureAndSend",
+      "calls": 1506,
+      "total_ms": 574.1271,
+      "max_ms": 1.146,
+      "mean_ms": 0.3812264940239044,
+      "calls_per_s": 35.646657829956446,
+      "region_ms_per_wall_s": 13.589450388184055
+    },
+    {
+      "method": "AVBridge.UpdateDriverGapResponses",
+      "calls": 2112,
+      "total_ms": 473.42930000000007,
+      "max_ms": 0.2906,
+      "mean_ms": 0.2241616003787879,
+      "calls_per_s": 49.990532096193895,
+      "region_ms_per_wall_s": 11.205957678469987
+    },
+    {
+      "method": "TrackWaypointFollower.FixedUpdate",
+      "calls": 50688,
+      "total_ms": 301.43170000000003,
+      "max_ms": 0.0353,
+      "mean_ms": 0.005946805950126264,
+      "calls_per_s": 1199.7727703086534,
+      "region_ms_per_wall_s": 7.1348158492709715
+    },
+    {
+      "method": "TrackWaypointFollower.SetArcDistanceInternal",
+      "calls": 50688,
+      "total_ms": 280.7998,
+      "max_ms": 0.0332,
+      "mean_ms": 0.005539768781565656,
+      "calls_per_s": 1199.7727703086534,
+      "region_ms_per_wall_s": 6.646463737928422
+    },
+    {
+      "method": "TrajectoryVisualizer.Update",
+      "calls": 2184,
+      "total_ms": 22.4101,
+      "max_ms": 0.7379,
+      "mean_ms": 0.010261034798534798,
+      "calls_per_s": 51.694754781291415,
+      "region_ms_per_wall_s": 0.5304416777125543
+    },
+    {
+      "method": "CameraCapture.FixedUpdate",
+      "calls": 4224,
+      "total_ms": 0.1631,
+      "max_ms": 0.0006,
+      "mean_ms": 3.861268939393939e-05,
+      "calls_per_s": 99.98106419238779,
+      "region_ms_per_wall_s": 0.0038605377769361858
+    }
+  ],
+  "qualification_credit": false
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "c31_pending_signal_hold_candidate_v1",
+  "status": "AFFECTED_AND_FRESH_NATIVE_PASS_FULL_CHECKS_PENDING",
+  "prior_source": "4ffc1ec5f2adc1231de895644e044fdc237433c2",
+  "original_failure": {
+    "case_id": "c31d20261219_awake_behind_recovery",
+    "acquisition_valid": false,
+    "failures": [
+      "exactly_one_original_whole_recording"
+    ],
+    "process_exit_code": 0,
+    "original_duration_target_s": 350,
+    "original_end_reason": "duration",
+    "recording": {
+      "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/recordings/recording_20261219_060052.h5",
+      "sha256": "bd06bf0b5546deccf8c140ba0b9fdfdee87b28a42a12ffa30dc62cb5e69a1e2b",
+      "bytes": 719912860
+    },
+    "metadata_sidecar": {
+      "path": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/recordings/._recording_20261219_060052.h5",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "bytes": 4096,
+      "header_hex": "00051607000200004d6163204f53205820202020202020200002"
+    },
+    "actual_recoveries": 0,
+    "other_seven_cases_unrun": true
+  },
+  "confirmed_race": {
+    "first_applied_command_seq": 2122,
+    "first_applied_physics_s": 76.31997295918367,
+    "camera_cancel_command_seq": 2123,
+    "cancel_physics_s": 76.35997294501134,
+    "cause": "New camera role enclosure ambiguous while earlier interframe candidate awaits actual application receipt"
+  },
+  "current_validation": {
+    "affected_python_passed": 299,
+    "fresh_native_passed": 226,
+    "fresh_native_failed": 0,
+    "fresh_native_skipped": 0,
+    "native_inputs": 202,
+    "new_private_player_build": "PENDING",
+    "new_loaded_operating_probe": "PENDING",
+    "full_mac_python": "PENDING",
+    "isolated_timing": "PENDING",
+    "scoring_comfort": "PENDING",
+    "exact_head_ci": "PENDING",
+    "fresh_corrected_designs": 0
+  },
+  "numerical_controller_model_error_gates_changed": false,
+  "raw_or_original_receipt_modified": false,
+  "independent_qualification_issued": false,
+  "driving_release_complete": false
+}

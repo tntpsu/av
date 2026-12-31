@@ -1,0 +1,2390 @@
+{
+  "files": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/completed-design-verification.json",
+      "published": "summary.json",
+      "original_sha256": "a28b85422b135e4ad22eff4d9146bd0d646002729b046fd562f08266d117e30a",
+      "published_sha256": "a28b85422b135e4ad22eff4d9146bd0d646002729b046fd562f08266d117e30a",
+      "encoding": "identity",
+      "original_bytes": 28407,
+      "published_bytes": 28407
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/completed-artifact-manifest.json",
+      "published": "artifact-manifest.json",
+      "original_sha256": "fe9af47f9eb87bbcc2c8e8f61630da5d1119f37784c6f0e57216e71b00349957",
+      "published_sha256": "fe9af47f9eb87bbcc2c8e8f61630da5d1119f37784c6f0e57216e71b00349957",
+      "encoding": "identity",
+      "original_bytes": 1468290,
+      "published_bytes": 1468290
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/grading-plan.json",
+      "published": "registration/grading-plan.json",
+      "original_sha256": "7e3286624a9e0cfb32b82d85fed8dfeb7e73e803ff2b883e6141259f355d5c1c",
+      "published_sha256": "7e3286624a9e0cfb32b82d85fed8dfeb7e73e803ff2b883e6141259f355d5c1c",
+      "encoding": "identity",
+      "original_bytes": 289928,
+      "published_bytes": 289928
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/grading-freeze.json",
+      "published": "registration/grading-freeze.json",
+      "original_sha256": "69d1b82a6aeefacbf820d32ff8156d1f7608d3f2e174f7cbbec2f44fa56cf12d",
+      "published_sha256": "69d1b82a6aeefacbf820d32ff8156d1f7608d3f2e174f7cbbec2f44fa56cf12d",
+      "encoding": "identity",
+      "original_bytes": 509,
+      "published_bytes": 509
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/regrade-checkpoint.json",
+      "published": "registration/regrade-checkpoint.json",
+      "original_sha256": "8380d89cf2a9b67359ee8821abcd088c4918f3b24b496f9892ef9ccb8ab64d6c",
+      "published_sha256": "8380d89cf2a9b67359ee8821abcd088c4918f3b24b496f9892ef9ccb8ab64d6c",
+      "encoding": "identity",
+      "original_bytes": 1754,
+      "published_bytes": 1754
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/remaining-cells-started.json",
+      "published": "registration/remaining-cells-started.json",
+      "original_sha256": "42648ad119f0cc4efe8e67e21bd19d27318dbe781aa329689ce2d66d8adb715e",
+      "published_sha256": "42648ad119f0cc4efe8e67e21bd19d27318dbe781aa329689ce2d66d8adb715e",
+      "encoding": "identity",
+      "original_bytes": 395,
+      "published_bytes": 395
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/remaining-cells-result.json",
+      "published": "registration/remaining-cells-result.json",
+      "original_sha256": "2b25b939eab633ddae055b04b07cfb24899c369e8da6bf87de09ad698d07065b",
+      "published_sha256": "2b25b939eab633ddae055b04b07cfb24899c369e8da6bf87de09ad698d07065b",
+      "encoding": "identity",
+      "original_bytes": 1022,
+      "published_bytes": 1022
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/preflight-r1.json",
+      "published": "registration/preflight-r1.json",
+      "original_sha256": "6da22a2e9df98efeb2f77a9614f7249ef90b53dd5af8d3fad272d9052108ebe8",
+      "published_sha256": "6da22a2e9df98efeb2f77a9614f7249ef90b53dd5af8d3fad272d9052108ebe8",
+      "encoding": "identity",
+      "original_bytes": 856,
+      "published_bytes": 856
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/next-qualification-requirements-audit.json",
+      "published": "registration/next-qualification-requirements-audit.json",
+      "original_sha256": "5233bdea5b531f77ebeef0abf81cc861f06b7bd1466116e6cf300d00435f5fcd",
+      "published_sha256": "5233bdea5b531f77ebeef0abf81cc861f06b7bd1466116e6cf300d00435f5fcd",
+      "encoding": "identity",
+      "original_bytes": 2898,
+      "published_bytes": 2898
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/plan.json",
+      "published": "registration/original-plan.json",
+      "original_sha256": "65550ff9032bb5338750b6d47408cad42a805566efaa628b3d27613e33cc5368",
+      "published_sha256": "65550ff9032bb5338750b6d47408cad42a805566efaa628b3d27613e33cc5368",
+      "encoding": "identity",
+      "original_bytes": 401762,
+      "published_bytes": 401762
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/freeze-receipt.json",
+      "published": "registration/original-freeze-receipt.json",
+      "original_sha256": "94dbffead8b853c58ad0dd0f14c82a605e2373debf750562a7b77dffff16e251",
+      "published_sha256": "94dbffead8b853c58ad0dd0f14c82a605e2373debf750562a7b77dffff16e251",
+      "encoding": "identity",
+      "original_bytes": 373,
+      "published_bytes": 373
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/frozen-source-bundle-manifest.json",
+      "published": "registration/original-frozen-source-bundle-manifest.json",
+      "original_sha256": "1541c2a1dd9a1a9af056c551ef35e6b2246c4a4f116bb9bce3e3070508f1ee15",
+      "published_sha256": "1541c2a1dd9a1a9af056c551ef35e6b2246c4a4f116bb9bce3e3070508f1ee15",
+      "encoding": "identity",
+      "original_bytes": 965112,
+      "published_bytes": 965112
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-20261218/ci-pass.json",
+      "published": "validation/ci-pass.json",
+      "original_sha256": "34e953d6b55cace7215107cac0ed370e8d7a2c8fcf2b0da2112603fe7e091918",
+      "published_sha256": "34e953d6b55cace7215107cac0ed370e8d7a2c8fcf2b0da2112603fe7e091918",
+      "encoding": "identity",
+      "original_bytes": 3353,
+      "published_bytes": 3353
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-20261218/local-validation.json",
+      "published": "validation/local-validation.json",
+      "original_sha256": "1bb4eb145ea19f71263a74d5f0d68f1432ac26ac84900e9876274f7362ff5983",
+      "published_sha256": "1bb4eb145ea19f71263a74d5f0d68f1432ac26ac84900e9876274f7362ff5983",
+      "encoding": "identity",
+      "original_bytes": 2876,
+      "published_bytes": 2876
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-20261218/runtime-equality.json",
+      "published": "validation/runtime-equality.json",
+      "original_sha256": "c06acbd3d94dccad3a4a6163a7b3d311a1932d1c7b2810096fe45657364746d7",
+      "published_sha256": "c06acbd3d94dccad3a4a6163a7b3d311a1932d1c7b2810096fe45657364746d7",
+      "encoding": "identity",
+      "original_bytes": 8418,
+      "published_bytes": 8418
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-20261218/candidate-source-pins.json",
+      "published": "validation/candidate-source-pins.json",
+      "original_sha256": "c30b5e0279d98514576c039bf29978be071cec99bcecdca074a9468f4e9dd6c4",
+      "published_sha256": "c30b5e0279d98514576c039bf29978be071cec99bcecdca074a9468f4e9dd6c4",
+      "encoding": "identity",
+      "original_bytes": 206,
+      "published_bytes": 206
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-20261218/ci-pass.json",
+      "published": "validation/runtime-ci-pass.json",
+      "original_sha256": "5abc4019a4c570ac6328634e1729b65b2e655721c5eae91cf72f33777b2eeec7",
+      "published_sha256": "5abc4019a4c570ac6328634e1729b65b2e655721c5eae91cf72f33777b2eeec7",
+      "encoding": "identity",
+      "original_bytes": 3360,
+      "published_bytes": 3360
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-20261218/native-reuse.json",
+      "published": "validation/native-reuse.json",
+      "original_sha256": "a131943ab9870ebbfd1bb98d76cd2089f6ce3402b088d15b37a51c2855093d92",
+      "published_sha256": "a131943ab9870ebbfd1bb98d76cd2089f6ce3402b088d15b37a51c2855093d92",
+      "encoding": "identity",
+      "original_bytes": 79733,
+      "published_bytes": 79733
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/helper-guards-r1.log",
+      "published": "validation/helper-guards-r1.log.gz",
+      "original_sha256": "e93454ecbaeca5f98b92f406f30e1aef98ec6bff5a21510b9555f38487471b57",
+      "published_sha256": "4a11c18820e8b7bdd390a7f12c2d447d71804251e1f4a950baa46a12423bd90b",
+      "encoding": "gzip",
+      "original_bytes": 45079,
+      "published_bytes": 1667
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/helper-guards-r2.log",
+      "published": "validation/helper-guards-r2.log",
+      "original_sha256": "b09985b94bd55b022e5bf57663c98e850a73d654830001c3c2a629422c718945",
+      "published_sha256": "b09985b94bd55b022e5bf57663c98e850a73d654830001c3c2a629422c718945",
+      "encoding": "identity",
+      "original_bytes": 180,
+      "published_bytes": 180
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/freeze-grading-r1.log",
+      "published": "validation/freeze-grading-r1.log",
+      "original_sha256": "bffaa65bbc03e94962619977fe22db0b8ce07b18f162bdeb0abf5bc03181e7f2",
+      "published_sha256": "bffaa65bbc03e94962619977fe22db0b8ce07b18f162bdeb0abf5bc03181e7f2",
+      "encoding": "identity",
+      "original_bytes": 42,
+      "published_bytes": 42
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/completed-verification-r2.log",
+      "published": "validation/completed-verification-r2.log",
+      "original_sha256": "276ae31510dff0ce6c5ead5a462972c872b74c27fbb920249fb0956db6f41aea",
+      "published_sha256": "276ae31510dff0ce6c5ead5a462972c872b74c27fbb920249fb0956db6f41aea",
+      "encoding": "identity",
+      "original_bytes": 699,
+      "published_bytes": 699
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/completed-verification-r1.log",
+      "published": "validation/completed-verification-r1.log",
+      "original_sha256": "ffbe9463d9ff750bc486056b0b64bc3e89c8f22fcfaf448e533995b913240a5a",
+      "published_sha256": "ffbe9463d9ff750bc486056b0b64bc3e89c8f22fcfaf448e533995b913240a5a",
+      "encoding": "identity",
+      "original_bytes": 543,
+      "published_bytes": 543
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/remaining-cells-r1.log",
+      "published": "validation/remaining-cells-r1.log",
+      "original_sha256": "2c540161d384bd7efcec4542aef0c6b35bd9f85d516d8eeb9c136933f500e560",
+      "published_sha256": "2c540161d384bd7efcec4542aef0c6b35bd9f85d516d8eeb9c136933f500e560",
+      "encoding": "identity",
+      "original_bytes": 1208,
+      "published_bytes": 1208
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/run_one_design.py",
+      "published": "helper-snapshots/run_one_design.py",
+      "original_sha256": "1e291c67a222eb9a77a28bbe4d7326760d4c54944dde8ec49c7691245d733fe0",
+      "published_sha256": "1e291c67a222eb9a77a28bbe4d7326760d4c54944dde8ec49c7691245d733fe0",
+      "encoding": "identity",
+      "original_bytes": 1905,
+      "published_bytes": 1905
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/test_run_window.py",
+      "published": "helper-snapshots/test_run_window.py",
+      "original_sha256": "43dfc0b347f0b50f570f7cda04e7232b7c6299824215ab6a782eecb1954b65eb",
+      "published_sha256": "43dfc0b347f0b50f570f7cda04e7232b7c6299824215ab6a782eecb1954b65eb",
+      "encoding": "identity",
+      "original_bytes": 456,
+      "published_bytes": 456
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/departure_evidence.py",
+      "published": "helper-snapshots/departure_evidence.py",
+      "original_sha256": "04863ea4dc66df4ca0732b3930cd669d03de3dff8879149d37e9c878e0b8e38d",
+      "published_sha256": "04863ea4dc66df4ca0732b3930cd669d03de3dff8879149d37e9c878e0b8e38d",
+      "encoding": "identity",
+      "original_bytes": 9370,
+      "published_bytes": 9370
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/test_grading_registration.py",
+      "published": "helper-snapshots/test_grading_registration.py",
+      "original_sha256": "b657284d79c678aa9a5423811b9d267bc926039c2d5c2d34f157cdb8edffd517",
+      "published_sha256": "b657284d79c678aa9a5423811b9d267bc926039c2d5c2d34f157cdb8edffd517",
+      "encoding": "identity",
+      "original_bytes": 1847,
+      "published_bytes": 1847
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/run_remaining.py",
+      "published": "helper-snapshots/run_remaining.py",
+      "original_sha256": "ab974e0f9833541b6ab5636abf6572c915b2152d349f5903138e65239dd3941e",
+      "published_sha256": "ab974e0f9833541b6ab5636abf6572c915b2152d349f5903138e65239dd3941e",
+      "encoding": "identity",
+      "original_bytes": 1697,
+      "published_bytes": 1697
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/serialized_limits.py",
+      "published": "helper-snapshots/serialized_limits.py",
+      "original_sha256": "247e96ed676371e210914ee5921899104f0fcd9ba6ddce1d1a089aaeaf014084",
+      "published_sha256": "247e96ed676371e210914ee5921899104f0fcd9ba6ddce1d1a089aaeaf014084",
+      "encoding": "identity",
+      "original_bytes": 5032,
+      "published_bytes": 5032
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/signal_evidence.py",
+      "published": "helper-snapshots/signal_evidence.py",
+      "original_sha256": "9a7b02c55fe85b68bdbc7370d041b49afacd40bebe28e4b3a8dbe5dca786373e",
+      "published_sha256": "9a7b02c55fe85b68bdbc7370d041b49afacd40bebe28e4b3a8dbe5dca786373e",
+      "encoding": "identity",
+      "original_bytes": 11140,
+      "published_bytes": 11140
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/ssd_native_capture_original_c24_lensfix.py",
+      "published": "helper-snapshots/ssd_native_capture_original_c24_lensfix.py",
+      "original_sha256": "040ad44411c3f26e526e3d3726a069682cee1d4dd703146392290f5c7b7cd670",
+      "published_sha256": "040ad44411c3f26e526e3d3726a069682cee1d4dd703146392290f5c7b7cd670",
+      "encoding": "identity",
+      "original_bytes": 11244,
+      "published_bytes": 11244
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/grading_registration.py",
+      "published": "helper-snapshots/grading_registration.py",
+      "original_sha256": "0c765f8d4a34e42fe37e1b64577fa3f30bb5e15f41c77f4b5f5f36b8ef6e996c",
+      "published_sha256": "0c765f8d4a34e42fe37e1b64577fa3f30bb5e15f41c77f4b5f5f36b8ef6e996c",
+      "encoding": "identity",
+      "original_bytes": 2899,
+      "published_bytes": 2899
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/test_ssd_capture_lensfix.py",
+      "published": "helper-snapshots/test_ssd_capture_lensfix.py",
+      "original_sha256": "d7b5ac646b54d515fd7168049f46df61379ca8906e3b192323a2933a904276a2",
+      "published_sha256": "d7b5ac646b54d515fd7168049f46df61379ca8906e3b192323a2933a904276a2",
+      "encoding": "identity",
+      "original_bytes": 3324,
+      "published_bytes": 3324
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/test_departure_evidence.py",
+      "published": "helper-snapshots/test_departure_evidence.py",
+      "original_sha256": "cf45edd72a1c628c1ebb7b9e8a6eef2f65383fe67dd69ade79467156e97c489b",
+      "published_sha256": "cf45edd72a1c628c1ebb7b9e8a6eef2f65383fe67dd69ade79467156e97c489b",
+      "encoding": "identity",
+      "original_bytes": 6119,
+      "published_bytes": 6119
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/test_signal_evidence.py",
+      "published": "helper-snapshots/test_signal_evidence.py",
+      "original_sha256": "2ad9be62642a2457c9139e1429c2b0680a78bd38108dca00674078ef97234968",
+      "published_sha256": "2ad9be62642a2457c9139e1429c2b0680a78bd38108dca00674078ef97234968",
+      "encoding": "identity",
+      "original_bytes": 5886,
+      "published_bytes": 5886
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/run_window.py",
+      "published": "helper-snapshots/run_window.py",
+      "original_sha256": "f578c3b36e2fa19362dfd74faf8e82566d97523dda0182fabe99706b1c6a7d18",
+      "published_sha256": "f578c3b36e2fa19362dfd74faf8e82566d97523dda0182fabe99706b1c6a7d18",
+      "encoding": "identity",
+      "original_bytes": 369,
+      "published_bytes": 369
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/test_runtime_limits.py",
+      "published": "helper-snapshots/test_runtime_limits.py",
+      "original_sha256": "1efdf88b2625415f2eb0e6acbc41f6dd65cd2ecec4454b58bffe8a79928610b9",
+      "published_sha256": "1efdf88b2625415f2eb0e6acbc41f6dd65cd2ecec4454b58bffe8a79928610b9",
+      "encoding": "identity",
+      "original_bytes": 2349,
+      "published_bytes": 2349
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/grade_design.py",
+      "published": "helper-snapshots/grade_design.py",
+      "original_sha256": "03d7439e5dd224a1116e96efd8a8eab89af55410e59111927123ea12cee74882",
+      "published_sha256": "03d7439e5dd224a1116e96efd8a8eab89af55410e59111927123ea12cee74882",
+      "encoding": "identity",
+      "original_bytes": 7542,
+      "published_bytes": 7542
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/ssd_native_capture_lensfix.py",
+      "published": "helper-snapshots/ssd_native_capture_lensfix.py",
+      "original_sha256": "73b9e98efd199cf91bdde473fdb628c5df222c0229025551f888cd3e0e4a8ad4",
+      "published_sha256": "73b9e98efd199cf91bdde473fdb628c5df222c0229025551f888cd3e0e4a8ad4",
+      "encoding": "identity",
+      "original_bytes": 11545,
+      "published_bytes": 11545
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/test_serialized_limits.py",
+      "published": "helper-snapshots/test_serialized_limits.py",
+      "original_sha256": "5f1df83b0d1b51540bfa57873678499d9ed52acfae7b45178a54072c9df1341b",
+      "published_sha256": "5f1df83b0d1b51540bfa57873678499d9ed52acfae7b45178a54072c9df1341b",
+      "encoding": "identity",
+      "original_bytes": 2446,
+      "published_bytes": 2446
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/freeze_grading.py",
+      "published": "helper-snapshots/freeze_grading.py",
+      "original_sha256": "b0b7f33a8ec6caca1a3b3a38128b820e0d746c92c5f7c443b151bc6253bab78b",
+      "published_sha256": "b0b7f33a8ec6caca1a3b3a38128b820e0d746c92c5f7c443b151bc6253bab78b",
+      "encoding": "identity",
+      "original_bytes": 7090,
+      "published_bytes": 7090
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/test_c30_campaign.py",
+      "published": "helper-snapshots/test_c30_campaign.py",
+      "original_sha256": "412139fe73e196bd35bc3d0afa227fbd582dd9bdc05d4d8782b082e11488089b",
+      "published_sha256": "412139fe73e196bd35bc3d0afa227fbd582dd9bdc05d4d8782b082e11488089b",
+      "encoding": "identity",
+      "original_bytes": 3907,
+      "published_bytes": 3907
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c30_verify_completed_design.py",
+      "published": "helper-snapshots/verify_completed_design.py",
+      "original_sha256": "bedd0daa77889de35b95ff8a9816d628d026dc195ce40c3384019470b9ffcdeb",
+      "published_sha256": "bedd0daa77889de35b95ff8a9816d628d026dc195ce40c3384019470b9ffcdeb",
+      "encoding": "identity",
+      "original_bytes": 11623,
+      "published_bytes": 11623
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/departure-disabled.json",
+      "published": "inputs/departure-disabled.json",
+      "original_sha256": "167d487ee860ad44c47aff04c26c37c55cbe6f615c1f5649c80f76afe2146c62",
+      "published_sha256": "167d487ee860ad44c47aff04c26c37c55cbe6f615c1f5649c80f76afe2146c62",
+      "encoding": "identity",
+      "original_bytes": 1252,
+      "published_bytes": 1252
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/departure-holding.json",
+      "published": "inputs/departure-holding.json",
+      "original_sha256": "af76ac3783b3ec57d693ce73b01356b0eb6a20d267205f896d4a2b2b93199e82",
+      "published_sha256": "af76ac3783b3ec57d693ce73b01356b0eb6a20d267205f896d4a2b2b93199e82",
+      "encoding": "identity",
+      "original_bytes": 1251,
+      "published_bytes": 1251
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/return-late.json",
+      "published": "inputs/return-late.json",
+      "original_sha256": "dd82912451721fefdaab397fe2a39e3e5fbfe3a74578bf59fa35bff9f3edba7c",
+      "published_sha256": "dd82912451721fefdaab397fe2a39e3e5fbfe3a74578bf59fa35bff9f3edba7c",
+      "encoding": "identity",
+      "original_bytes": 844,
+      "published_bytes": 844
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/registry.json",
+      "published": "inputs/registry.json",
+      "original_sha256": "7e9ceb760eb1ed2f6a73171fd117e5a9c3a0a5bb9d88b18bd30ec4279b424635",
+      "published_sha256": "7e9ceb760eb1ed2f6a73171fd117e5a9c3a0a5bb9d88b18bd30ec4279b424635",
+      "encoding": "identity",
+      "original_bytes": 6318,
+      "published_bytes": 6318
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/validation-holding.json",
+      "published": "inputs/validation-holding.json",
+      "original_sha256": "644cfeebc88ad7ab6bffca1f179dbecb0bdd914629c60d0647df75fbf5808941",
+      "published_sha256": "644cfeebc88ad7ab6bffca1f179dbecb0bdd914629c60d0647df75fbf5808941",
+      "encoding": "identity",
+      "original_bytes": 768,
+      "published_bytes": 768
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/late.yml",
+      "published": "inputs/late.yml",
+      "original_sha256": "cfdd92e85ba7349e0b512e110606b949e2f2877acec96d8117497c4c6d1406f1",
+      "published_sha256": "cfdd92e85ba7349e0b512e110606b949e2f2877acec96d8117497c4c6d1406f1",
+      "encoding": "identity",
+      "original_bytes": 2416,
+      "published_bytes": 2416
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/return-reachable.json",
+      "published": "inputs/return-reachable.json",
+      "original_sha256": "3506816715df94a59797de5eca77c84284ae3783abdc3899de93c71dbce8085d",
+      "published_sha256": "3506816715df94a59797de5eca77c84284ae3783abdc3899de93c71dbce8085d",
+      "encoding": "identity",
+      "original_bytes": 847,
+      "published_bytes": 847
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/disabled.yml",
+      "published": "inputs/disabled.yml",
+      "original_sha256": "1561fb826c6803bfe85610fe0616b201aea4c56453b5a208d4410b3118bf3526",
+      "published_sha256": "1561fb826c6803bfe85610fe0616b201aea4c56453b5a208d4410b3118bf3526",
+      "encoding": "identity",
+      "original_bytes": 2420,
+      "published_bytes": 2420
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/return-disabled.json",
+      "published": "inputs/return-disabled.json",
+      "original_sha256": "f2fb8e5e50177ac9cc8790bcd837cac7d6f9342b4d9b927eebfbca81add33dd5",
+      "published_sha256": "f2fb8e5e50177ac9cc8790bcd837cac7d6f9342b4d9b927eebfbca81add33dd5",
+      "encoding": "identity",
+      "original_bytes": 836,
+      "published_bytes": 836
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/holding.yml",
+      "published": "inputs/holding.yml",
+      "original_sha256": "f577662c0a14ba0f46ea685a64d2f7f74c35aea16c3d5b01d9b15bc60dc52d2d",
+      "published_sha256": "f577662c0a14ba0f46ea685a64d2f7f74c35aea16c3d5b01d9b15bc60dc52d2d",
+      "encoding": "identity",
+      "original_bytes": 2419,
+      "published_bytes": 2419
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/departure-reachable.json",
+      "published": "inputs/departure-reachable.json",
+      "original_sha256": "60897c2ed891b6e97b3ee7fbbb30ea7e2818bb5234118d8a094e8adb1a39b274",
+      "published_sha256": "60897c2ed891b6e97b3ee7fbbb30ea7e2818bb5234118d8a094e8adb1a39b274",
+      "encoding": "identity",
+      "original_bytes": 1253,
+      "published_bytes": 1253
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/reachable.yml",
+      "published": "inputs/reachable.yml",
+      "original_sha256": "5b78264e1bc5c6acf9ef9d3ea6960ce43c6a75f48c78c2323628c40d293dab9c",
+      "published_sha256": "5b78264e1bc5c6acf9ef9d3ea6960ce43c6a75f48c78c2323628c40d293dab9c",
+      "encoding": "identity",
+      "original_bytes": 2421,
+      "published_bytes": 2421
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/validation-disabled.json",
+      "published": "inputs/validation-disabled.json",
+      "original_sha256": "c62223a7f11949f092b79d4238a78738ca682519003b6606208a5c508bb464f8",
+      "published_sha256": "c62223a7f11949f092b79d4238a78738ca682519003b6606208a5c508bb464f8",
+      "encoding": "identity",
+      "original_bytes": 778,
+      "published_bytes": 778
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/return-holding.json",
+      "published": "inputs/return-holding.json",
+      "original_sha256": "f2ff0268869dca251dfd8decb677fd3af55c894eebaa91ba789011a9edf5c1a9",
+      "published_sha256": "f2ff0268869dca251dfd8decb677fd3af55c894eebaa91ba789011a9edf5c1a9",
+      "encoding": "identity",
+      "original_bytes": 845,
+      "published_bytes": 845
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/validation-reachable.json",
+      "published": "inputs/validation-reachable.json",
+      "original_sha256": "d0e8a8ec99107d7006716b78e6666748e56b7e689c38568d86fe5457b8017d9d",
+      "published_sha256": "d0e8a8ec99107d7006716b78e6666748e56b7e689c38568d86fe5457b8017d9d",
+      "encoding": "identity",
+      "original_bytes": 773,
+      "published_bytes": 773
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/response-domain.json",
+      "published": "inputs/response-domain.json",
+      "original_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+      "published_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+      "encoding": "identity",
+      "original_bytes": 536,
+      "published_bytes": 536
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/validation-late.json",
+      "published": "inputs/validation-late.json",
+      "original_sha256": "5d2171fd592ffc9bf445dfcd2db2a37d59b8e5cc05ca2bfc42e7c1f9993c8991",
+      "published_sha256": "5d2171fd592ffc9bf445dfcd2db2a37d59b8e5cc05ca2bfc42e7c1f9993c8991",
+      "encoding": "identity",
+      "original_bytes": 774,
+      "published_bytes": 774
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/departure-late.json",
+      "published": "inputs/departure-late.json",
+      "original_sha256": "bbb75ed5f9b90b582b79c990969f21775eb3b11e8f8d6b79556672f7adac0803",
+      "published_sha256": "bbb75ed5f9b90b582b79c990969f21775eb3b11e8f8d6b79556672f7adac0803",
+      "encoding": "identity",
+      "original_bytes": 1248,
+      "published_bytes": 1248
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-disabled/geometry.json",
+      "published": "inputs/assets-disabled/geometry.json.gz",
+      "original_sha256": "6ad77a154d7a633dbaff100137b54557d5a11bdd92f530782e420af24aa011d0",
+      "published_sha256": "e64e819e76cc2edef8541f7706c899ba363ff5cd607413fbfa53d3da43f1b3bf",
+      "encoding": "gzip",
+      "original_bytes": 5277361,
+      "published_bytes": 1474109
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-disabled/surface.json",
+      "published": "inputs/assets-disabled/surface.json.gz",
+      "original_sha256": "402fd353bd8c809d4c4f2e83b2e42da66de60419e95547cd68067d325083ac24",
+      "published_sha256": "ad5dab8468906248eafdab553093e053bbf24de2f881f5ba7c163b6da7cb31eb",
+      "encoding": "gzip",
+      "original_bytes": 7454408,
+      "published_bytes": 2086569
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-disabled/route-overlay.yaml",
+      "published": "inputs/assets-disabled/route-overlay.yaml",
+      "original_sha256": "9bb1676299b42257dd30588e3c4cc6248f675cfa846a724fb31b114e41aed857",
+      "published_sha256": "9bb1676299b42257dd30588e3c4cc6248f675cfa846a724fb31b114e41aed857",
+      "encoding": "identity",
+      "original_bytes": 1931,
+      "published_bytes": 1931
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-disabled/native-manifest.json",
+      "published": "inputs/assets-disabled/native-manifest.json",
+      "original_sha256": "82a87145f8115eaff8bacc4bc9e9b60aa7bbc3a7d6db82f838d502a7663b0183",
+      "published_sha256": "82a87145f8115eaff8bacc4bc9e9b60aa7bbc3a7d6db82f838d502a7663b0183",
+      "encoding": "identity",
+      "original_bytes": 1091,
+      "published_bytes": 1091
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-holding/geometry.json",
+      "published": "inputs/assets-holding/geometry.json.gz",
+      "original_sha256": "e0dc6babd8c399b229aba6e177d5bd9350a9618111988991151ed4ebd5a8d0ed",
+      "published_sha256": "fb1c06adcd11dfe163d912fb3410a1d0032f829f9a192eb85a012574e6e20a4a",
+      "encoding": "gzip",
+      "original_bytes": 5277361,
+      "published_bytes": 1474119
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-holding/surface.json",
+      "published": "inputs/assets-holding/surface.json.gz",
+      "original_sha256": "45b73f3b4466f4668f103860631bd01230123ecb263b29b6c1a5cb9ac4874c37",
+      "published_sha256": "d2ac5b710a30e8d1f2911c6aca6141e3d70460684e956424c7f5b11e96d912ae",
+      "encoding": "gzip",
+      "original_bytes": 7454408,
+      "published_bytes": 2086573
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-holding/route-overlay.yaml",
+      "published": "inputs/assets-holding/route-overlay.yaml",
+      "original_sha256": "3cf758956fd9b3f9b8d0a790be687dc5fc13913c99575479dedd94d50f72bc23",
+      "published_sha256": "3cf758956fd9b3f9b8d0a790be687dc5fc13913c99575479dedd94d50f72bc23",
+      "encoding": "identity",
+      "original_bytes": 1927,
+      "published_bytes": 1927
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-holding/native-manifest.json",
+      "published": "inputs/assets-holding/native-manifest.json",
+      "original_sha256": "324d186ac934430dc21852c796948aa46b8cde3b99e52231de7b23387143270c",
+      "published_sha256": "324d186ac934430dc21852c796948aa46b8cde3b99e52231de7b23387143270c",
+      "encoding": "identity",
+      "original_bytes": 1088,
+      "published_bytes": 1088
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-late/geometry.json",
+      "published": "inputs/assets-late/geometry.json.gz",
+      "original_sha256": "9b8fdf194f030439ce14a126edb116d7fe46090e54816d6ee258c2c4bfaf9737",
+      "published_sha256": "2096aa6bacbe61dc75bb045523a3c75cc54e5408f004518c15dfcfbfff08cd53",
+      "encoding": "gzip",
+      "original_bytes": 5277361,
+      "published_bytes": 1474116
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-late/surface.json",
+      "published": "inputs/assets-late/surface.json.gz",
+      "original_sha256": "c5f28c72ace313a3c625026d5e108ca74164ed58597501487c5bf34b4c40f169",
+      "published_sha256": "59808fb19061a55987984d25bccaaf08dfcfb7d969bdc858c0c01b8a398c4a9d",
+      "encoding": "gzip",
+      "original_bytes": 7454408,
+      "published_bytes": 2086564
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-late/route-overlay.yaml",
+      "published": "inputs/assets-late/route-overlay.yaml",
+      "original_sha256": "c6e1ed5b46d4fe7b54a5e00b00b76e7bb15655d6cb2a1240b779b312d6e8a962",
+      "published_sha256": "c6e1ed5b46d4fe7b54a5e00b00b76e7bb15655d6cb2a1240b779b312d6e8a962",
+      "encoding": "identity",
+      "original_bytes": 1915,
+      "published_bytes": 1915
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-late/native-manifest.json",
+      "published": "inputs/assets-late/native-manifest.json",
+      "original_sha256": "0ec6842506b0455777107d9a75d3fcdd21b46ba8f905a196c750f3678969fab6",
+      "published_sha256": "0ec6842506b0455777107d9a75d3fcdd21b46ba8f905a196c750f3678969fab6",
+      "encoding": "identity",
+      "original_bytes": 1079,
+      "published_bytes": 1079
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-reachable/geometry.json",
+      "published": "inputs/assets-reachable/geometry.json.gz",
+      "original_sha256": "18845e8dfee32f0e96787e97eab433198336cb54280a2d4731c51105b2a38259",
+      "published_sha256": "3dc98b79e0e6d27441fb73fc81696f8b880634d4140fa827bb4df5e2e6b815f0",
+      "encoding": "gzip",
+      "original_bytes": 5277361,
+      "published_bytes": 1474115
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-reachable/surface.json",
+      "published": "inputs/assets-reachable/surface.json.gz",
+      "original_sha256": "072e130663b0e88b2350fc6abf9655c7d851ee05a75fb4d7e0edd9dfe50be466",
+      "published_sha256": "ca48116ee82af489aeddf465f2f3f5ef1404409dc06a5720b5393d3c082008c4",
+      "encoding": "gzip",
+      "original_bytes": 7454408,
+      "published_bytes": 2086566
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-reachable/route-overlay.yaml",
+      "published": "inputs/assets-reachable/route-overlay.yaml",
+      "original_sha256": "ffebdca5af3b560edee69368109f4ecf1aa1f8f59dc56ea6975986ea84d74fc5",
+      "published_sha256": "ffebdca5af3b560edee69368109f4ecf1aa1f8f59dc56ea6975986ea84d74fc5",
+      "encoding": "identity",
+      "original_bytes": 1935,
+      "published_bytes": 1935
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/artifacts/return-design/assets-reachable/native-manifest.json",
+      "published": "inputs/assets-reachable/native-manifest.json",
+      "original_sha256": "07a131d67cfe57f6c52207db35bc29a2fe2f8b2ec267f3675771083f8ecb0779",
+      "published_sha256": "07a131d67cfe57f6c52207db35bc29a2fe2f8b2ec267f3675771083f8ecb0779",
+      "encoding": "identity",
+      "original_bytes": 1094,
+      "published_bytes": 1094
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/design-report.json",
+      "published": "cases/awake_reachable_c30_native_body/design-report.json",
+      "original_sha256": "1c4e6f9ef79caf10d78c47d27f3c7a60274ac84138187c9208dd089b52674dfb",
+      "published_sha256": "1c4e6f9ef79caf10d78c47d27f3c7a60274ac84138187c9208dd089b52674dfb",
+      "encoding": "identity",
+      "original_bytes": 9872,
+      "published_bytes": 9872
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/physical-assessment/report.json",
+      "published": "cases/awake_reachable_c30_native_body/physical-assessment/report.json",
+      "original_sha256": "a9ed0fa989a9b0abe80f4398d966d7630fc2d0df962cb799ca79736ee80cb849",
+      "published_sha256": "a9ed0fa989a9b0abe80f4398d966d7630fc2d0df962cb799ca79736ee80cb849",
+      "encoding": "identity",
+      "original_bytes": 11405,
+      "published_bytes": 11405
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/physical-assessment/cadence.json",
+      "published": "cases/awake_reachable_c30_native_body/physical-assessment/cadence.json",
+      "original_sha256": "84bcc04f5bd917f56c9178c44ae1dfdf8e9489a4d56aafcd3578e19cf0010d30",
+      "published_sha256": "84bcc04f5bd917f56c9178c44ae1dfdf8e9489a4d56aafcd3578e19cf0010d30",
+      "encoding": "identity",
+      "original_bytes": 483,
+      "published_bytes": 483
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/physical-assessment/lint.json",
+      "published": "cases/awake_reachable_c30_native_body/physical-assessment/lint.json",
+      "original_sha256": "9642ac490cb67293c7d9e7179d34243c46ae9c0b4355c7e31b7434f49c34ed87",
+      "published_sha256": "9642ac490cb67293c7d9e7179d34243c46ae9c0b4355c7e31b7434f49c34ed87",
+      "encoding": "identity",
+      "original_bytes": 65802,
+      "published_bytes": 65802
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/prediction-assessment/report.json",
+      "published": "cases/awake_reachable_c30_native_body/prediction-assessment/report.json",
+      "original_sha256": "8fb037d4070e0bcf5be5bacc7dac9f1abab55d58d114d10e40beaa03367381d4",
+      "published_sha256": "8fb037d4070e0bcf5be5bacc7dac9f1abab55d58d114d10e40beaa03367381d4",
+      "encoding": "identity",
+      "original_bytes": 66450,
+      "published_bytes": 66450
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/prediction-assessment/response-assessment.json",
+      "published": "cases/awake_reachable_c30_native_body/prediction-assessment/response-assessment.json",
+      "original_sha256": "226f1bfb183aa480c7f481b24fc9a0a143d21ee4f417aca75e192d937e32d84c",
+      "published_sha256": "226f1bfb183aa480c7f481b24fc9a0a143d21ee4f417aca75e192d937e32d84c",
+      "encoding": "identity",
+      "original_bytes": 4413,
+      "published_bytes": 4413
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/physical-assessment/physical.json",
+      "published": "cases/awake_reachable_c30_native_body/physical-assessment/physical.json.gz",
+      "original_sha256": "c2af65e3d3c3e7763361c0e6bcfb5a45663c3b0855182e45ac1447cd11f2dd10",
+      "published_sha256": "6bf3fa28481ad7f055eb263f987f97babd84559cab7dc4d0524985b82c144db6",
+      "encoding": "gzip",
+      "original_bytes": 1627431,
+      "published_bytes": 276487
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/physical-assessment/summary.json",
+      "published": "cases/awake_reachable_c30_native_body/physical-assessment/summary.json.gz",
+      "original_sha256": "ec2f4e4fa00da604968ed4fb396a3b03d9f4ae9e7f94a40c6876811b3e0fa0c6",
+      "published_sha256": "a7e5e48a6c0de17a3d79130f376eedcb937a880b6f546cecdb18083b179d46e3",
+      "encoding": "gzip",
+      "original_bytes": 503441,
+      "published_bytes": 130550
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_reachable_c30_native_body/prediction-assessment/errors.json",
+      "published": "cases/awake_reachable_c30_native_body/prediction-assessment/errors.json.gz",
+      "original_sha256": "39888bdb60ec8f756c542e537d456f8b7c128ffae02287a114cafc1deb404d7f",
+      "published_sha256": "fa6fa2f13fa438ef161542f5c64cd067ec7fb58ab52b89d69a99f26839fcf3f6",
+      "encoding": "gzip",
+      "original_bytes": 282500,
+      "published_bytes": 51984
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/command.json",
+      "published": "cases/awake_reachable_c30_native_body/capture/command.json",
+      "original_sha256": "951295c1fdd0b8705128db8c80a229363049fc025b37383162af738ccd434819",
+      "published_sha256": "951295c1fdd0b8705128db8c80a229363049fc025b37383162af738ccd434819",
+      "encoding": "identity",
+      "original_bytes": 1187,
+      "published_bytes": 1187
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/storage-admission.json",
+      "published": "cases/awake_reachable_c30_native_body/capture/storage-admission.json",
+      "original_sha256": "b6565d1f5d8f478d90c8ceaa044cfc73dfb43bd0f90b6d0ab797dc77e32b1195",
+      "published_sha256": "b6565d1f5d8f478d90c8ceaa044cfc73dfb43bd0f90b6d0ab797dc77e32b1195",
+      "encoding": "identity",
+      "original_bytes": 364,
+      "published_bytes": 364
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/player.log",
+      "published": "cases/awake_reachable_c30_native_body/capture/player.log.gz",
+      "original_sha256": "c35326bbcc50c5bded8f062166791ab0e555ddf14e8ac3bb2c0df37000b82d0f",
+      "published_sha256": "b80cf5f79afa19ca89c296944cbb51d7efedffbab4b82e2ee98f0486b5c8f0a9",
+      "encoding": "gzip",
+      "original_bytes": 2324522,
+      "published_bytes": 163075
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/receipt.json",
+      "published": "cases/awake_reachable_c30_native_body/capture/receipt.json",
+      "original_sha256": "0aaa9351b0116eafecc8e6395feacd4ddf1739fe5f9fabdd5eab050bb5fb0877",
+      "published_sha256": "0aaa9351b0116eafecc8e6395feacd4ddf1739fe5f9fabdd5eab050bb5fb0877",
+      "encoding": "identity",
+      "original_bytes": 69320,
+      "published_bytes": 69320
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/launch.log",
+      "published": "cases/awake_reachable_c30_native_body/capture/launch.log.gz",
+      "original_sha256": "635bb0c6c3294d5f4da81db8b34e3a26512bb5229acf512ca88d6d03b119149e",
+      "published_sha256": "41b6e343a4ab220d8be6505147f070c1d405f709c2532065afa2f08920d0b02b",
+      "encoding": "gzip",
+      "original_bytes": 4851,
+      "published_bytes": 1227
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/design-report.json",
+      "published": "cases/awake_late_c30_native_body/design-report.json",
+      "original_sha256": "37df423605b4be2290807c0c5745dec3380380db1c2f51c4fe984425fa628c85",
+      "published_sha256": "37df423605b4be2290807c0c5745dec3380380db1c2f51c4fe984425fa628c85",
+      "encoding": "identity",
+      "original_bytes": 5624,
+      "published_bytes": 5624
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/physical-assessment/report.json",
+      "published": "cases/awake_late_c30_native_body/physical-assessment/report.json",
+      "original_sha256": "1f60d1c1796e7c428c7f2292e2b573e602dd1b78ce52efb2923a727b4ee3c51e",
+      "published_sha256": "1f60d1c1796e7c428c7f2292e2b573e602dd1b78ce52efb2923a727b4ee3c51e",
+      "encoding": "identity",
+      "original_bytes": 12771,
+      "published_bytes": 12771
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/physical-assessment/cadence.json",
+      "published": "cases/awake_late_c30_native_body/physical-assessment/cadence.json",
+      "original_sha256": "43734ed66697fee465321c8652fa098a1d849c82b9bdefb306b53af5c7af0114",
+      "published_sha256": "43734ed66697fee465321c8652fa098a1d849c82b9bdefb306b53af5c7af0114",
+      "encoding": "identity",
+      "original_bytes": 484,
+      "published_bytes": 484
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/physical-assessment/lint.json",
+      "published": "cases/awake_late_c30_native_body/physical-assessment/lint.json",
+      "original_sha256": "523f32dd5dfffc5ffdbfc5a9320e2b43fcdcbdd42f14467c5af7eadfab688f74",
+      "published_sha256": "523f32dd5dfffc5ffdbfc5a9320e2b43fcdcbdd42f14467c5af7eadfab688f74",
+      "encoding": "identity",
+      "original_bytes": 64783,
+      "published_bytes": 64783
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/prediction-assessment/report.json",
+      "published": "cases/awake_late_c30_native_body/prediction-assessment/report.json",
+      "original_sha256": "85acb85bb975635fb9b5933b4498cb43039aaa38baded28c49b1edb8c0be7d7f",
+      "published_sha256": "85acb85bb975635fb9b5933b4498cb43039aaa38baded28c49b1edb8c0be7d7f",
+      "encoding": "identity",
+      "original_bytes": 67298,
+      "published_bytes": 67298
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/prediction-assessment/response-assessment.json",
+      "published": "cases/awake_late_c30_native_body/prediction-assessment/response-assessment.json",
+      "original_sha256": "0734fd203aa8a328e6826f05e32f6a040a17f91f4f2a678af764911e9407a9d0",
+      "published_sha256": "0734fd203aa8a328e6826f05e32f6a040a17f91f4f2a678af764911e9407a9d0",
+      "encoding": "identity",
+      "original_bytes": 2207,
+      "published_bytes": 2207
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/physical-assessment/physical.json",
+      "published": "cases/awake_late_c30_native_body/physical-assessment/physical.json.gz",
+      "original_sha256": "70a6c2fbde9c176a0208e921537dc53bbc0db17eef9bd702438f836a61b6db78",
+      "published_sha256": "deb369e583a712cac28590e03028d7760365df04c950f7d744a7b8fc5f3fd208",
+      "encoding": "gzip",
+      "original_bytes": 1613702,
+      "published_bytes": 276528
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/physical-assessment/summary.json",
+      "published": "cases/awake_late_c30_native_body/physical-assessment/summary.json.gz",
+      "original_sha256": "f7a721c0beca32dea4d165c7c423f7b25ca268d9a59573eed3f941ddee4039c8",
+      "published_sha256": "5bccb6a34163b450f0da72de3aef916d176076292cb80d1cc143874198395bc6",
+      "encoding": "gzip",
+      "original_bytes": 500725,
+      "published_bytes": 129773
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_late_c30_native_body/prediction-assessment/errors.json",
+      "published": "cases/awake_late_c30_native_body/prediction-assessment/errors.json.gz",
+      "original_sha256": "87a6c639ef7b913e3ce9fdb4c35286a9b1b55fadc0c4ac0b101268b5a057a920",
+      "published_sha256": "97f731aee9ec1d6a8449bce4d8d9bd2834bd1e210f6ae766dbcce152a52df69e",
+      "encoding": "gzip",
+      "original_bytes": 551797,
+      "published_bytes": 101233
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/command.json",
+      "published": "cases/awake_late_c30_native_body/capture/command.json",
+      "original_sha256": "7ff0a1a40e439f36a17dcdbe123d864c2495e83ed89dc3f63fb8c5f827c9a011",
+      "published_sha256": "7ff0a1a40e439f36a17dcdbe123d864c2495e83ed89dc3f63fb8c5f827c9a011",
+      "encoding": "identity",
+      "original_bytes": 1172,
+      "published_bytes": 1172
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/storage-admission.json",
+      "published": "cases/awake_late_c30_native_body/capture/storage-admission.json",
+      "original_sha256": "c52e22251cf562feb3aa83196c25dd5e92fc3a82b55aa856077438466929b180",
+      "published_sha256": "c52e22251cf562feb3aa83196c25dd5e92fc3a82b55aa856077438466929b180",
+      "encoding": "identity",
+      "original_bytes": 364,
+      "published_bytes": 364
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/player.log",
+      "published": "cases/awake_late_c30_native_body/capture/player.log.gz",
+      "original_sha256": "7ae0d72d70a8c885e32c192bdd33c5facc59212b98483d574c4adb08acfb3b60",
+      "published_sha256": "0df3555c9ac9734151823455a9df21ed1c73ec0316b0eee3f43d5e3b85235305",
+      "encoding": "gzip",
+      "original_bytes": 2258512,
+      "published_bytes": 160603
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/receipt.json",
+      "published": "cases/awake_late_c30_native_body/capture/receipt.json",
+      "original_sha256": "b18a01121157b5f6f4de784b2609f2757c9d4fdec3393b88b4d211dcb6e44dfe",
+      "published_sha256": "b18a01121157b5f6f4de784b2609f2757c9d4fdec3393b88b4d211dcb6e44dfe",
+      "encoding": "identity",
+      "original_bytes": 70925,
+      "published_bytes": 70925
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/launch.log",
+      "published": "cases/awake_late_c30_native_body/capture/launch.log.gz",
+      "original_sha256": "d60c6bc34e33ab14e504eab005c81bc4c7f33aa507f4e78bc405a01427c3315c",
+      "published_sha256": "07d3376daf197de8697f2bbb95558736f296e3b88dfb082369201322006ee0fa",
+      "encoding": "gzip",
+      "original_bytes": 4773,
+      "published_bytes": 1172
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_disabled_c30_native_body/design-report.json",
+      "published": "cases/awake_disabled_c30_native_body/design-report.json",
+      "original_sha256": "c6895b2fa8b42467fd14b3a131716020035197beb7f00e4dec535b3e3406bdff",
+      "published_sha256": "c6895b2fa8b42467fd14b3a131716020035197beb7f00e4dec535b3e3406bdff",
+      "encoding": "identity",
+      "original_bytes": 5300,
+      "published_bytes": 5300
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_disabled_c30_native_body/physical-assessment/report.json",
+      "published": "cases/awake_disabled_c30_native_body/physical-assessment/report.json",
+      "original_sha256": "78aab7d44ad1fbfc2ebd9af6f18bbec1b7050c83f5fc62dde110e8177575140f",
+      "published_sha256": "78aab7d44ad1fbfc2ebd9af6f18bbec1b7050c83f5fc62dde110e8177575140f",
+      "encoding": "identity",
+      "original_bytes": 12070,
+      "published_bytes": 12070
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_disabled_c30_native_body/physical-assessment/cadence.json",
+      "published": "cases/awake_disabled_c30_native_body/physical-assessment/cadence.json",
+      "original_sha256": "20f9a873414d9d4da55e4e2b8d8b41d38148b2e5443b480f1295f2dc2e02890a",
+      "published_sha256": "20f9a873414d9d4da55e4e2b8d8b41d38148b2e5443b480f1295f2dc2e02890a",
+      "encoding": "identity",
+      "original_bytes": 484,
+      "published_bytes": 484
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_disabled_c30_native_body/physical-assessment/lint.json",
+      "published": "cases/awake_disabled_c30_native_body/physical-assessment/lint.json",
+      "original_sha256": "87edb677d1659934b53bd38ab5fdbac9a3634cf0daee252bc2fb57f1b38d0f7b",
+      "published_sha256": "87edb677d1659934b53bd38ab5fdbac9a3634cf0daee252bc2fb57f1b38d0f7b",
+      "encoding": "identity",
+      "original_bytes": 62146,
+      "published_bytes": 62146
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_disabled_c30_native_body/prediction-assessment/report.json",
+      "published": "cases/awake_disabled_c30_native_body/prediction-assessment/report.json",
+      "original_sha256": "ed2721e5ddeec29058075621b4a6cf94c376c25a88b3997fd91c3afe061dd8fc",
+      "published_sha256": "ed2721e5ddeec29058075621b4a6cf94c376c25a88b3997fd91c3afe061dd8fc",
+      "encoding": "identity",
+      "original_bytes": 67320,
+      "published_bytes": 67320
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_disabled_c30_native_body/prediction-assessment/response-assessment.json",
+      "published": "cases/awake_disabled_c30_native_body/prediction-assessment/response-assessment.json",
+      "original_sha256": "fd69e3aa3f01aede14a65cf68d0219dd1331f2c5aa524856acc794161bd72ce1",
+      "published_sha256": "fd69e3aa3f01aede14a65cf68d0219dd1331f2c5aa524856acc794161bd72ce1",
+      "encoding": "identity",
+      "original_bytes": 2058,
+      "published_bytes": 2058
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_disabled_c30_native_body/physical-assessment/physical.json",
+      "published": "cases/awake_disabled_c30_native_body/physical-assessment/physical.json.gz",
+      "original_sha256": "a8287c7d5a50d542b216d6f12dd753f34de9271597ec0cab29403c4cc768f003",
+      "published_sha256": "0f0c808acf4f7fdf16b4bcb3a436699f7ddc154f0d552b203c76ed7d7820203d",
+      "encoding": "gzip",
+      "original_bytes": 1601798,
+      "published_bytes": 274830
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_disabled_c30_native_body/physical-assessment/summary.json",
+      "published": "cases/awake_disabled_c30_native_body/physical-assessment/summary.json.gz",
+      "original_sha256": "e9f11c0082faaededf5e040d4175ee1981a796a1b42e6f540e93d7c3226810c9",
+      "published_sha256": "da89db5e172e8d403edc6a54cac11b3fbd492e533fedc9b6b69a4feb4cb9cb1d",
+      "encoding": "gzip",
+      "original_bytes": 486761,
+      "published_bytes": 127522
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_disabled_c30_native_body/prediction-assessment/errors.json",
+      "published": "cases/awake_disabled_c30_native_body/prediction-assessment/errors.json.gz",
+      "original_sha256": "39c130a9602e852bd4d3eb8e74dc345c66ee21b5b5bdefe5d58d2d2c650c7a18",
+      "published_sha256": "7c4dbbb01fc595b907ebdddcc11c962782509b6a58705a4087b77830480f3f27",
+      "encoding": "gzip",
+      "original_bytes": 551042,
+      "published_bytes": 100962
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/command.json",
+      "published": "cases/awake_disabled_c30_native_body/capture/command.json",
+      "original_sha256": "fa3e0fb6b3ddc7ad1e03bba020124db1d81d3f1cbc6fdaad6d608e9165a95ced",
+      "published_sha256": "fa3e0fb6b3ddc7ad1e03bba020124db1d81d3f1cbc6fdaad6d608e9165a95ced",
+      "encoding": "identity",
+      "original_bytes": 1184,
+      "published_bytes": 1184
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/storage-admission.json",
+      "published": "cases/awake_disabled_c30_native_body/capture/storage-admission.json",
+      "original_sha256": "223e38da7cb94a44df3f0285a22670dec751967c509d6f34fd28e192bbf4dae6",
+      "published_sha256": "223e38da7cb94a44df3f0285a22670dec751967c509d6f34fd28e192bbf4dae6",
+      "encoding": "identity",
+      "original_bytes": 364,
+      "published_bytes": 364
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/player.log",
+      "published": "cases/awake_disabled_c30_native_body/capture/player.log.gz",
+      "original_sha256": "fb00a9504fc9e7141abff9221a3c19cf5c62ed9aa86199bf75c113c0ca1276f4",
+      "published_sha256": "8dc281c5a565a7a962a7a85a15306d054dd41843af1bca8f881b1c194d22583d",
+      "encoding": "gzip",
+      "original_bytes": 2300478,
+      "published_bytes": 162533
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/receipt.json",
+      "published": "cases/awake_disabled_c30_native_body/capture/receipt.json",
+      "original_sha256": "b39708568b2510a718634f3735eb971c6afe95adffe4bced82265216cc411338",
+      "published_sha256": "b39708568b2510a718634f3735eb971c6afe95adffe4bced82265216cc411338",
+      "encoding": "identity",
+      "original_bytes": 71117,
+      "published_bytes": 71117
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/launch.log",
+      "published": "cases/awake_disabled_c30_native_body/capture/launch.log.gz",
+      "original_sha256": "a3da165823d8205393c913ffc9c0b131b1b05dccaeadf0905b30a2b286b5194d",
+      "published_sha256": "64899f766edb68ea039a7206ad65d16342747cd227fda31720bfec0ff266e136",
+      "encoding": "gzip",
+      "original_bytes": 4777,
+      "published_bytes": 1176
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_holding_c30_native_body/design-report.json",
+      "published": "cases/awake_holding_c30_native_body/design-report.json",
+      "original_sha256": "bc0049d510affdf7d6d2faac8fc6b7fb66f83e332ec78b5d6f064bf5d7293c35",
+      "published_sha256": "bc0049d510affdf7d6d2faac8fc6b7fb66f83e332ec78b5d6f064bf5d7293c35",
+      "encoding": "identity",
+      "original_bytes": 5173,
+      "published_bytes": 5173
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_holding_c30_native_body/physical-assessment/report.json",
+      "published": "cases/awake_holding_c30_native_body/physical-assessment/report.json",
+      "original_sha256": "6c0df5fd4707392b99eb50dacbd00305da1f0730641eec0ff81d8338a0d82ed6",
+      "published_sha256": "6c0df5fd4707392b99eb50dacbd00305da1f0730641eec0ff81d8338a0d82ed6",
+      "encoding": "identity",
+      "original_bytes": 7984,
+      "published_bytes": 7984
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_holding_c30_native_body/physical-assessment/cadence.json",
+      "published": "cases/awake_holding_c30_native_body/physical-assessment/cadence.json",
+      "original_sha256": "7d63ba07eee6c2a452002f4f217ea13e78c87626063e7ef7a4d77f2c27292149",
+      "published_sha256": "7d63ba07eee6c2a452002f4f217ea13e78c87626063e7ef7a4d77f2c27292149",
+      "encoding": "identity",
+      "original_bytes": 486,
+      "published_bytes": 486
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_holding_c30_native_body/physical-assessment/lint.json",
+      "published": "cases/awake_holding_c30_native_body/physical-assessment/lint.json",
+      "original_sha256": "aa1eaf39855c7d0b8e78995968754271662ec3dc87960897f71e2e4d6bd37d94",
+      "published_sha256": "aa1eaf39855c7d0b8e78995968754271662ec3dc87960897f71e2e4d6bd37d94",
+      "encoding": "identity",
+      "original_bytes": 60498,
+      "published_bytes": 60498
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_holding_c30_native_body/prediction-assessment/report.json",
+      "published": "cases/awake_holding_c30_native_body/prediction-assessment/report.json",
+      "original_sha256": "8f98040289d22b9250493ee966f71266c75948123485d9247631b46b4c163a28",
+      "published_sha256": "8f98040289d22b9250493ee966f71266c75948123485d9247631b46b4c163a28",
+      "encoding": "identity",
+      "original_bytes": 117997,
+      "published_bytes": 117997
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_holding_c30_native_body/prediction-assessment/response-assessment.json",
+      "published": "cases/awake_holding_c30_native_body/prediction-assessment/response-assessment.json",
+      "original_sha256": "7963e4c70dd2d2017b3908e39dc61bfe1ec551f3461ef56f9a250040bcfb8cf6",
+      "published_sha256": "7963e4c70dd2d2017b3908e39dc61bfe1ec551f3461ef56f9a250040bcfb8cf6",
+      "encoding": "identity",
+      "original_bytes": 2049,
+      "published_bytes": 2049
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_holding_c30_native_body/physical-assessment/physical.json",
+      "published": "cases/awake_holding_c30_native_body/physical-assessment/physical.json.gz",
+      "original_sha256": "d58e58fc0ff29d0ab8cdbb061d7cb2ffab81aa12eabebd7bc03d8343a4dc382f",
+      "published_sha256": "2a4c91fc9f0df294db5f6fe5339dd89a58b339883ba1e2babe6b6e87e0f9c771",
+      "encoding": "gzip",
+      "original_bytes": 1616382,
+      "published_bytes": 274616
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_holding_c30_native_body/physical-assessment/summary.json",
+      "published": "cases/awake_holding_c30_native_body/physical-assessment/summary.json.gz",
+      "original_sha256": "df5d0eaa005179cd5a5dca6210e58047443237acd395c6381e4255f0fad020bb",
+      "published_sha256": "b75445db7aadaf83761e638e18fc3edaa3ce1399413b2267fb37659850620288",
+      "encoding": "gzip",
+      "original_bytes": 495322,
+      "published_bytes": 127505
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/awake_holding_c30_native_body/prediction-assessment/errors.json",
+      "published": "cases/awake_holding_c30_native_body/prediction-assessment/errors.json.gz",
+      "original_sha256": "52c9337a09d87b2d50e131b15e3223e4a184a8fe7e76d32c952c8c2c70e1faa9",
+      "published_sha256": "0d85bd3d29bd0cfdeff766be75516d5b23ae9cbacb0fb367110780cbf5340133",
+      "encoding": "gzip",
+      "original_bytes": 8526945,
+      "published_bytes": 1476032
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/command.json",
+      "published": "cases/awake_holding_c30_native_body/capture/command.json",
+      "original_sha256": "83c2040d3baed641308bfe0063cb72da290ac12b93a5f56fd3a7b3b933b62a96",
+      "published_sha256": "83c2040d3baed641308bfe0063cb72da290ac12b93a5f56fd3a7b3b933b62a96",
+      "encoding": "identity",
+      "original_bytes": 1181,
+      "published_bytes": 1181
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/storage-admission.json",
+      "published": "cases/awake_holding_c30_native_body/capture/storage-admission.json",
+      "original_sha256": "b31d5bd42bdf9606bf2f97d412710545928e7c3c00dc7f2b7602d758c595fb8e",
+      "published_sha256": "b31d5bd42bdf9606bf2f97d412710545928e7c3c00dc7f2b7602d758c595fb8e",
+      "encoding": "identity",
+      "original_bytes": 364,
+      "published_bytes": 364
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/player.log",
+      "published": "cases/awake_holding_c30_native_body/capture/player.log.gz",
+      "original_sha256": "5c23ced87505c80ccdeaa63617ef61ea65a6978fa2a2294f265ad6e13d0dcbef",
+      "published_sha256": "24686ee3facd4cda2ed90444f5d413a73b666db327a38c35f00aa4d4a8f52d9f",
+      "encoding": "gzip",
+      "original_bytes": 2287362,
+      "published_bytes": 158401
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/receipt.json",
+      "published": "cases/awake_holding_c30_native_body/capture/receipt.json",
+      "original_sha256": "f744683253285574dd284a32f68cf971b8a5dafc48be79cc918ff3f4d9818ac3",
+      "published_sha256": "f744683253285574dd284a32f68cf971b8a5dafc48be79cc918ff3f4d9818ac3",
+      "encoding": "identity",
+      "original_bytes": 91303,
+      "published_bytes": 91303
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/launch.log",
+      "published": "cases/awake_holding_c30_native_body/capture/launch.log.gz",
+      "original_sha256": "f8f5d17b006fb2c9958be8400d06a73856f8752b4d0c927ba03b6d04ce22914b",
+      "published_sha256": "16035df4cc9306b53b138f40086a49a23d956e5f310190ef354169eec399dc2b",
+      "encoding": "gzip",
+      "original_bytes": 4776,
+      "published_bytes": 1174
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_reachable_c30_native_body/design-report.json",
+      "published": "cases/asleep_reachable_c30_native_body/design-report.json",
+      "original_sha256": "fad4313a1f7b76750d5bf1012d5aac34513b19e7a691598aec773dfa06aaccf4",
+      "published_sha256": "fad4313a1f7b76750d5bf1012d5aac34513b19e7a691598aec773dfa06aaccf4",
+      "encoding": "identity",
+      "original_bytes": 9899,
+      "published_bytes": 9899
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_reachable_c30_native_body/physical-assessment/report.json",
+      "published": "cases/asleep_reachable_c30_native_body/physical-assessment/report.json",
+      "original_sha256": "78dec3f79accacced47ebb3ed4501f9f952da19d5bc82ead1d6747e484ca7cf4",
+      "published_sha256": "78dec3f79accacced47ebb3ed4501f9f952da19d5bc82ead1d6747e484ca7cf4",
+      "encoding": "identity",
+      "original_bytes": 11382,
+      "published_bytes": 11382
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_reachable_c30_native_body/physical-assessment/cadence.json",
+      "published": "cases/asleep_reachable_c30_native_body/physical-assessment/cadence.json",
+      "original_sha256": "0b8774ef549fbd3fd258339fce81f18de1ce56279207b12fbdce8013de75f93b",
+      "published_sha256": "0b8774ef549fbd3fd258339fce81f18de1ce56279207b12fbdce8013de75f93b",
+      "encoding": "identity",
+      "original_bytes": 482,
+      "published_bytes": 482
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_reachable_c30_native_body/physical-assessment/lint.json",
+      "published": "cases/asleep_reachable_c30_native_body/physical-assessment/lint.json",
+      "original_sha256": "c82d6262f5790452077c50b4e17266ba3251fdcbe2ad9f969c78934716311b9d",
+      "published_sha256": "c82d6262f5790452077c50b4e17266ba3251fdcbe2ad9f969c78934716311b9d",
+      "encoding": "identity",
+      "original_bytes": 66079,
+      "published_bytes": 66079
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_reachable_c30_native_body/prediction-assessment/report.json",
+      "published": "cases/asleep_reachable_c30_native_body/prediction-assessment/report.json",
+      "original_sha256": "bd2807fa655c6d88fbcdb957b99fcf702851e3eed80e2ef213a4331f4ca0912e",
+      "published_sha256": "bd2807fa655c6d88fbcdb957b99fcf702851e3eed80e2ef213a4331f4ca0912e",
+      "encoding": "identity",
+      "original_bytes": 66441,
+      "published_bytes": 66441
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_reachable_c30_native_body/prediction-assessment/response-assessment.json",
+      "published": "cases/asleep_reachable_c30_native_body/prediction-assessment/response-assessment.json",
+      "original_sha256": "48addfab59ca36bb69d3183b4939bbd341745a1daaed9d01c90c759a2e8281be",
+      "published_sha256": "48addfab59ca36bb69d3183b4939bbd341745a1daaed9d01c90c759a2e8281be",
+      "encoding": "identity",
+      "original_bytes": 4417,
+      "published_bytes": 4417
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_reachable_c30_native_body/physical-assessment/physical.json",
+      "published": "cases/asleep_reachable_c30_native_body/physical-assessment/physical.json.gz",
+      "original_sha256": "74dee7d44ae79c3e2be1e4252f0e62d9205686cefd19c187481966b64e548805",
+      "published_sha256": "adb47be4d64b5dbc1ecd39ab3802e81fab22647c34db9bce7feadf420d2c27e2",
+      "encoding": "gzip",
+      "original_bytes": 1747627,
+      "published_bytes": 295900
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_reachable_c30_native_body/physical-assessment/summary.json",
+      "published": "cases/asleep_reachable_c30_native_body/physical-assessment/summary.json.gz",
+      "original_sha256": "7e46cdc0d2f1fef4a43eca4eb8486ae3e023003e1cf2313894b4778867b15d59",
+      "published_sha256": "793ec4dafc71cd8e12e1c3719b2571396232e71f66d31b63c86896c4aa7b639c",
+      "encoding": "gzip",
+      "original_bytes": 534650,
+      "published_bytes": 141073
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_reachable_c30_native_body/prediction-assessment/errors.json",
+      "published": "cases/asleep_reachable_c30_native_body/prediction-assessment/errors.json.gz",
+      "original_sha256": "31bb2545fb54c6a2aabd509369bfe8422703f00966ac967b7537e8b18cb1a49d",
+      "published_sha256": "c1a94564b0114b6ca04474599fd53c1702f6b9d614fc5de31610064f6dc74faa",
+      "encoding": "gzip",
+      "original_bytes": 282131,
+      "published_bytes": 51554
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/command.json",
+      "published": "cases/asleep_reachable_c30_native_body/capture/command.json",
+      "original_sha256": "1f13a1a474091d7eefbb190df70816849ac52482f4904d16b602444aa2e3d65f",
+      "published_sha256": "1f13a1a474091d7eefbb190df70816849ac52482f4904d16b602444aa2e3d65f",
+      "encoding": "identity",
+      "original_bytes": 1172,
+      "published_bytes": 1172
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/storage-admission.json",
+      "published": "cases/asleep_reachable_c30_native_body/capture/storage-admission.json",
+      "original_sha256": "166eeb0aadeed88223b6fe911ebdfc1790a0a3899641ece11a9d0491d9c99c5c",
+      "published_sha256": "166eeb0aadeed88223b6fe911ebdfc1790a0a3899641ece11a9d0491d9c99c5c",
+      "encoding": "identity",
+      "original_bytes": 364,
+      "published_bytes": 364
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/player.log",
+      "published": "cases/asleep_reachable_c30_native_body/capture/player.log.gz",
+      "original_sha256": "2002317582a73236a34bf86c2bd139d792117b6f4e936a7590631dad0305dd53",
+      "published_sha256": "8524376e1893fd199d9500805cd44da396b679e6cfe7182d38780d1d80c5763b",
+      "encoding": "gzip",
+      "original_bytes": 2385278,
+      "published_bytes": 173156
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/receipt.json",
+      "published": "cases/asleep_reachable_c30_native_body/capture/receipt.json",
+      "original_sha256": "327a5c922f65415401d7e8c278abeb8f9278425fd63460425c961493e55db89f",
+      "published_sha256": "327a5c922f65415401d7e8c278abeb8f9278425fd63460425c961493e55db89f",
+      "encoding": "identity",
+      "original_bytes": 70185,
+      "published_bytes": 70185
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/launch.log",
+      "published": "cases/asleep_reachable_c30_native_body/capture/launch.log.gz",
+      "original_sha256": "7f9826fc08d3495f1f957df62165221aa93acea784285dfb5e2f7d63224a7169",
+      "published_sha256": "d0d27fdcae3bc2d04c1652d90ebea180e363f536467a94250bd5c976e79f3ebd",
+      "encoding": "gzip",
+      "original_bytes": 4779,
+      "published_bytes": 1176
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_late_c30_native_body/design-report.json",
+      "published": "cases/asleep_late_c30_native_body/design-report.json",
+      "original_sha256": "5aac82f9913c73058dd1864cc0d69409b3a9b1ff3689b060cb0c4a2506cce3c8",
+      "published_sha256": "5aac82f9913c73058dd1864cc0d69409b3a9b1ff3689b060cb0c4a2506cce3c8",
+      "encoding": "identity",
+      "original_bytes": 5632,
+      "published_bytes": 5632
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_late_c30_native_body/physical-assessment/report.json",
+      "published": "cases/asleep_late_c30_native_body/physical-assessment/report.json",
+      "original_sha256": "9ae0bdd810f0190040b49eddc152c132a3b9186299589baf03a49bf691f8065a",
+      "published_sha256": "9ae0bdd810f0190040b49eddc152c132a3b9186299589baf03a49bf691f8065a",
+      "encoding": "identity",
+      "original_bytes": 12798,
+      "published_bytes": 12798
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_late_c30_native_body/physical-assessment/cadence.json",
+      "published": "cases/asleep_late_c30_native_body/physical-assessment/cadence.json",
+      "original_sha256": "329437a00b680763772f9c24f5f3fb0638e7f6d7e82e521514a7bbc16d5fae5b",
+      "published_sha256": "329437a00b680763772f9c24f5f3fb0638e7f6d7e82e521514a7bbc16d5fae5b",
+      "encoding": "identity",
+      "original_bytes": 481,
+      "published_bytes": 481
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_late_c30_native_body/physical-assessment/lint.json",
+      "published": "cases/asleep_late_c30_native_body/physical-assessment/lint.json",
+      "original_sha256": "be09db7835f866863e188546078830e0faa075290167147dfb15688ca10a1465",
+      "published_sha256": "be09db7835f866863e188546078830e0faa075290167147dfb15688ca10a1465",
+      "encoding": "identity",
+      "original_bytes": 64703,
+      "published_bytes": 64703
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_late_c30_native_body/prediction-assessment/report.json",
+      "published": "cases/asleep_late_c30_native_body/prediction-assessment/report.json",
+      "original_sha256": "db583477c1c77eb4de4580b079a3c93defc942cbc59c08c9bdba008203096f79",
+      "published_sha256": "db583477c1c77eb4de4580b079a3c93defc942cbc59c08c9bdba008203096f79",
+      "encoding": "identity",
+      "original_bytes": 67304,
+      "published_bytes": 67304
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_late_c30_native_body/prediction-assessment/response-assessment.json",
+      "published": "cases/asleep_late_c30_native_body/prediction-assessment/response-assessment.json",
+      "original_sha256": "cc2835eeaf7f62433fa3b64e7c77f05d7b855d8224c177c25a0cde7fa09b8c65",
+      "published_sha256": "cc2835eeaf7f62433fa3b64e7c77f05d7b855d8224c177c25a0cde7fa09b8c65",
+      "encoding": "identity",
+      "original_bytes": 2207,
+      "published_bytes": 2207
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_late_c30_native_body/physical-assessment/physical.json",
+      "published": "cases/asleep_late_c30_native_body/physical-assessment/physical.json.gz",
+      "original_sha256": "3ea827266a8162580a70ce2b47477b07c47d93e5b03d4f756bb6a2247e2c7387",
+      "published_sha256": "f6030ee5e7c2391c24b1b2b721797a574085e38dddb941dbaabd7728ec1c8128",
+      "encoding": "gzip",
+      "original_bytes": 1728230,
+      "published_bytes": 295188
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_late_c30_native_body/physical-assessment/summary.json",
+      "published": "cases/asleep_late_c30_native_body/physical-assessment/summary.json.gz",
+      "original_sha256": "70d51a57bd5409f4ea222d9dba234c1985579ed905f6ed32080740894fd76197",
+      "published_sha256": "656c8137e357fc182d416e85c81897503f0f86cba5027b2b4f2f3c15cecd153c",
+      "encoding": "gzip",
+      "original_bytes": 530055,
+      "published_bytes": 139970
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_late_c30_native_body/prediction-assessment/errors.json",
+      "published": "cases/asleep_late_c30_native_body/prediction-assessment/errors.json.gz",
+      "original_sha256": "560c4a8b00e897d949d4517dee58ca144cbc1a5eeeb1a10eca8e2e9898be36ac",
+      "published_sha256": "4e2204ab32b13b5567bcdfd3f20d3c512134f54b763e9d9c5ecacc26c737cc6c",
+      "encoding": "gzip",
+      "original_bytes": 551846,
+      "published_bytes": 100841
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/command.json",
+      "published": "cases/asleep_late_c30_native_body/capture/command.json",
+      "original_sha256": "c677b9159a0856a171219a61646cce46089e0908a01f5b6c462a4e0850aabfe5",
+      "published_sha256": "c677b9159a0856a171219a61646cce46089e0908a01f5b6c462a4e0850aabfe5",
+      "encoding": "identity",
+      "original_bytes": 1157,
+      "published_bytes": 1157
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/storage-admission.json",
+      "published": "cases/asleep_late_c30_native_body/capture/storage-admission.json",
+      "original_sha256": "4ff23ac518c4adfdec310da2e5eb81d1c15b91b5e9ec742453a2fc3ac1ef7807",
+      "published_sha256": "4ff23ac518c4adfdec310da2e5eb81d1c15b91b5e9ec742453a2fc3ac1ef7807",
+      "encoding": "identity",
+      "original_bytes": 364,
+      "published_bytes": 364
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/player.log",
+      "published": "cases/asleep_late_c30_native_body/capture/player.log.gz",
+      "original_sha256": "d03fba744fcb7e00503c2b4a784f14674687d6d8d5662a954661332b7859a29a",
+      "published_sha256": "ade9ef4a53b6833f515040375d3bdaecc68d7700dad94d999c7be0aae43f7f47",
+      "encoding": "gzip",
+      "original_bytes": 2348132,
+      "published_bytes": 170310
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/receipt.json",
+      "published": "cases/asleep_late_c30_native_body/capture/receipt.json",
+      "original_sha256": "8e62c50500a415c508a2cf4bb3d754a4fd89bd2345ff6f2520dd88c15e145bba",
+      "published_sha256": "8e62c50500a415c508a2cf4bb3d754a4fd89bd2345ff6f2520dd88c15e145bba",
+      "encoding": "identity",
+      "original_bytes": 71134,
+      "published_bytes": 71134
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/launch.log",
+      "published": "cases/asleep_late_c30_native_body/capture/launch.log.gz",
+      "original_sha256": "c55f738a0b893f1a05cbad1455edfd67c7b921e20a616ccbab96eb0cd21d7a45",
+      "published_sha256": "c9f33c4bc07c70341b6d17aee2e4cf8113f2d29a43f94c8ae30605311a1d0789",
+      "encoding": "gzip",
+      "original_bytes": 4847,
+      "published_bytes": 1223
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_disabled_c30_native_body/design-report.json",
+      "published": "cases/asleep_disabled_c30_native_body/design-report.json",
+      "original_sha256": "dce9a4d35b1be2d19a50421721ce7561b1c5022dd1c83c054bbab3ce053b4aae",
+      "published_sha256": "dce9a4d35b1be2d19a50421721ce7561b1c5022dd1c83c054bbab3ce053b4aae",
+      "encoding": "identity",
+      "original_bytes": 5308,
+      "published_bytes": 5308
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_disabled_c30_native_body/physical-assessment/report.json",
+      "published": "cases/asleep_disabled_c30_native_body/physical-assessment/report.json",
+      "original_sha256": "8eaafde95e88a4ef97e8ddd62b3ff4d9467afa5d8ad08f90931cb0eda72b31f3",
+      "published_sha256": "8eaafde95e88a4ef97e8ddd62b3ff4d9467afa5d8ad08f90931cb0eda72b31f3",
+      "encoding": "identity",
+      "original_bytes": 12081,
+      "published_bytes": 12081
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_disabled_c30_native_body/physical-assessment/cadence.json",
+      "published": "cases/asleep_disabled_c30_native_body/physical-assessment/cadence.json",
+      "original_sha256": "a553098a3adeebc1bc93df1e12977dff5144adf3d05bbef5ecc4a5f8fc8ca3ff",
+      "published_sha256": "a553098a3adeebc1bc93df1e12977dff5144adf3d05bbef5ecc4a5f8fc8ca3ff",
+      "encoding": "identity",
+      "original_bytes": 483,
+      "published_bytes": 483
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_disabled_c30_native_body/physical-assessment/lint.json",
+      "published": "cases/asleep_disabled_c30_native_body/physical-assessment/lint.json",
+      "original_sha256": "0366aacf4df06f6c2c8b60f7bfc7eb38a74d3b340d99eb855c24627828ea5bf7",
+      "published_sha256": "0366aacf4df06f6c2c8b60f7bfc7eb38a74d3b340d99eb855c24627828ea5bf7",
+      "encoding": "identity",
+      "original_bytes": 62311,
+      "published_bytes": 62311
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_disabled_c30_native_body/prediction-assessment/report.json",
+      "published": "cases/asleep_disabled_c30_native_body/prediction-assessment/report.json",
+      "original_sha256": "55b86fb9cecc7e0067147cd25af6cbbcec58dfab8e6807f18e1901cd8a524f6c",
+      "published_sha256": "55b86fb9cecc7e0067147cd25af6cbbcec58dfab8e6807f18e1901cd8a524f6c",
+      "encoding": "identity",
+      "original_bytes": 67712,
+      "published_bytes": 67712
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_disabled_c30_native_body/prediction-assessment/response-assessment.json",
+      "published": "cases/asleep_disabled_c30_native_body/prediction-assessment/response-assessment.json",
+      "original_sha256": "a2d6cead7f531cef4abb4b6d21d38d64fa7cb10e12d5fb28acd22be0f40d44e1",
+      "published_sha256": "a2d6cead7f531cef4abb4b6d21d38d64fa7cb10e12d5fb28acd22be0f40d44e1",
+      "encoding": "identity",
+      "original_bytes": 2058,
+      "published_bytes": 2058
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_disabled_c30_native_body/physical-assessment/physical.json",
+      "published": "cases/asleep_disabled_c30_native_body/physical-assessment/physical.json.gz",
+      "original_sha256": "f1479fd72d198bafbf4cab6b9b9494fb0db550cd4a8d9afdfa2791e7b84f593c",
+      "published_sha256": "00daece51bee10c3bbdf63c09cd48444bb393c03f7c28bcccd04e7593fbda53f",
+      "encoding": "gzip",
+      "original_bytes": 1724853,
+      "published_bytes": 295079
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_disabled_c30_native_body/physical-assessment/summary.json",
+      "published": "cases/asleep_disabled_c30_native_body/physical-assessment/summary.json.gz",
+      "original_sha256": "7a7fa901dfe59fef71f7aa9fdfe5443a44452c929d50fb43031a44c78d876fe6",
+      "published_sha256": "189dab0cc7e5e87908184be9ec7344b17b6c98bb6ee87ef80992ef689148c0a2",
+      "encoding": "gzip",
+      "original_bytes": 523186,
+      "published_bytes": 138516
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_disabled_c30_native_body/prediction-assessment/errors.json",
+      "published": "cases/asleep_disabled_c30_native_body/prediction-assessment/errors.json.gz",
+      "original_sha256": "1c9ac08410c7a86e9f45da9c81849f05f6ed3f1ad235a7ec6538c55db9e0c815",
+      "published_sha256": "4874aec557f3baf77c714a21cde6f79145bdf34586b50cefdee69b0a3fc160fe",
+      "encoding": "gzip",
+      "original_bytes": 616597,
+      "published_bytes": 113155
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/command.json",
+      "published": "cases/asleep_disabled_c30_native_body/capture/command.json",
+      "original_sha256": "7f85e9c33e8abb9d88d62deb8f363b56f79a8f1d0495f77604a1540b46ace43f",
+      "published_sha256": "7f85e9c33e8abb9d88d62deb8f363b56f79a8f1d0495f77604a1540b46ace43f",
+      "encoding": "identity",
+      "original_bytes": 1169,
+      "published_bytes": 1169
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/storage-admission.json",
+      "published": "cases/asleep_disabled_c30_native_body/capture/storage-admission.json",
+      "original_sha256": "c22efb82241b6a988fa45700c4191320329dd0ac29884759ed07292fa2dc5358",
+      "published_sha256": "c22efb82241b6a988fa45700c4191320329dd0ac29884759ed07292fa2dc5358",
+      "encoding": "identity",
+      "original_bytes": 364,
+      "published_bytes": 364
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/player.log",
+      "published": "cases/asleep_disabled_c30_native_body/capture/player.log.gz",
+      "original_sha256": "5bd7ca32360ddeeee1c66589018f2e48758b2fac15f38f55d5ca1fa70993eea9",
+      "published_sha256": "83c8e62cc2b5ae4ebbabd68806e22fc3739ff60aa2555d70acb0ba2cae8d6e02",
+      "encoding": "gzip",
+      "original_bytes": 2338935,
+      "published_bytes": 166568
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/receipt.json",
+      "published": "cases/asleep_disabled_c30_native_body/capture/receipt.json",
+      "original_sha256": "a4a24a036a226c7e42fc5654462a58b443b9bbfaba2d4ad9d78d3ec75355c3e3",
+      "published_sha256": "a4a24a036a226c7e42fc5654462a58b443b9bbfaba2d4ad9d78d3ec75355c3e3",
+      "encoding": "identity",
+      "original_bytes": 72648,
+      "published_bytes": 72648
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/launch.log",
+      "published": "cases/asleep_disabled_c30_native_body/capture/launch.log.gz",
+      "original_sha256": "0032c4d9996027f60ec2f2459af14f80fdcf5160e47839a7dd9612f9d12e9d3f",
+      "published_sha256": "d8030a16a40424df848eb4733b35cfdee171a603bdd53249fe970d92313b3d95",
+      "encoding": "gzip",
+      "original_bytes": 4778,
+      "published_bytes": 1175
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_holding_c30_native_body/design-report.json",
+      "published": "cases/asleep_holding_c30_native_body/design-report.json",
+      "original_sha256": "13e59a6d5bea07db85302a40541444582eb0e7efbfac75c8a8ce67641dcc4048",
+      "published_sha256": "13e59a6d5bea07db85302a40541444582eb0e7efbfac75c8a8ce67641dcc4048",
+      "encoding": "identity",
+      "original_bytes": 5183,
+      "published_bytes": 5183
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_holding_c30_native_body/physical-assessment/report.json",
+      "published": "cases/asleep_holding_c30_native_body/physical-assessment/report.json",
+      "original_sha256": "51b80c299ba7427593a49e14c2bd9c2caa084b35d3ab29b0050d5e239a935ed4",
+      "published_sha256": "51b80c299ba7427593a49e14c2bd9c2caa084b35d3ab29b0050d5e239a935ed4",
+      "encoding": "identity",
+      "original_bytes": 7961,
+      "published_bytes": 7961
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_holding_c30_native_body/physical-assessment/cadence.json",
+      "published": "cases/asleep_holding_c30_native_body/physical-assessment/cadence.json",
+      "original_sha256": "2838e9e8c60e64d855980726c2b15b3328e5464a22a3a508860b128012bce34d",
+      "published_sha256": "2838e9e8c60e64d855980726c2b15b3328e5464a22a3a508860b128012bce34d",
+      "encoding": "identity",
+      "original_bytes": 481,
+      "published_bytes": 481
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_holding_c30_native_body/physical-assessment/lint.json",
+      "published": "cases/asleep_holding_c30_native_body/physical-assessment/lint.json",
+      "original_sha256": "7d371dcf291fab22db1c267f7f4ce4968629b2cac7e4f5fcd3309bd68d74d20f",
+      "published_sha256": "7d371dcf291fab22db1c267f7f4ce4968629b2cac7e4f5fcd3309bd68d74d20f",
+      "encoding": "identity",
+      "original_bytes": 60539,
+      "published_bytes": 60539
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_holding_c30_native_body/prediction-assessment/report.json",
+      "published": "cases/asleep_holding_c30_native_body/prediction-assessment/report.json",
+      "original_sha256": "842d33c2f1fd070914b28cfb9f6bfb29999c6c853f1fb26688ac6208f94d968f",
+      "published_sha256": "842d33c2f1fd070914b28cfb9f6bfb29999c6c853f1fb26688ac6208f94d968f",
+      "encoding": "identity",
+      "original_bytes": 117968,
+      "published_bytes": 117968
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_holding_c30_native_body/prediction-assessment/response-assessment.json",
+      "published": "cases/asleep_holding_c30_native_body/prediction-assessment/response-assessment.json",
+      "original_sha256": "6115df47c4a3d34720a7e8f5040c12fa9289887b096c122ef000d39837e44e12",
+      "published_sha256": "6115df47c4a3d34720a7e8f5040c12fa9289887b096c122ef000d39837e44e12",
+      "encoding": "identity",
+      "original_bytes": 2049,
+      "published_bytes": 2049
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_holding_c30_native_body/physical-assessment/physical.json",
+      "published": "cases/asleep_holding_c30_native_body/physical-assessment/physical.json.gz",
+      "original_sha256": "11f9f14fb6cea7f0d2d8cb8d608c66d5df2a803f3d932358cb4ea41ec7362a08",
+      "published_sha256": "a16df3e01bacdd2107de8f4bfd2d9f8c531384b1f2abf9ad2f4e77c82b7f7e85",
+      "encoding": "gzip",
+      "original_bytes": 1773081,
+      "published_bytes": 299182
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_holding_c30_native_body/physical-assessment/summary.json",
+      "published": "cases/asleep_holding_c30_native_body/physical-assessment/summary.json.gz",
+      "original_sha256": "f94491017c318eb2fb2facb706b919d9a6584e776599208375d5abec43af2ebd",
+      "published_sha256": "e039b5551674d6d2f82a603615a546da6dbb235730bded01ec5c07fda9248aca",
+      "encoding": "gzip",
+      "original_bytes": 537769,
+      "published_bytes": 141200
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/assessments/asleep_holding_c30_native_body/prediction-assessment/errors.json",
+      "published": "cases/asleep_holding_c30_native_body/prediction-assessment/errors.json.gz",
+      "original_sha256": "807d9237f4039a62ce35be1f3782107121c814c54c78e3137cc1da3458d9f4ba",
+      "published_sha256": "d104996d1019d5da526ffeeff389767e828c8cde5a1d9f069a60be0ee8c53f8e",
+      "encoding": "gzip",
+      "original_bytes": 8513187,
+      "published_bytes": 1449416
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/command.json",
+      "published": "cases/asleep_holding_c30_native_body/capture/command.json",
+      "original_sha256": "6753159cba229f90e6b0043d024ab68c3f24fffeb8d6432860a2430ed1da1a2c",
+      "published_sha256": "6753159cba229f90e6b0043d024ab68c3f24fffeb8d6432860a2430ed1da1a2c",
+      "encoding": "identity",
+      "original_bytes": 1166,
+      "published_bytes": 1166
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/storage-admission.json",
+      "published": "cases/asleep_holding_c30_native_body/capture/storage-admission.json",
+      "original_sha256": "0bdf66dd415e67792a6b5d7651a3b51089ab0ddb5035d82b5036b89e7a3f2f25",
+      "published_sha256": "0bdf66dd415e67792a6b5d7651a3b51089ab0ddb5035d82b5036b89e7a3f2f25",
+      "encoding": "identity",
+      "original_bytes": 364,
+      "published_bytes": 364
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/player.log",
+      "published": "cases/asleep_holding_c30_native_body/capture/player.log.gz",
+      "original_sha256": "083b803292fd90dfdab9da7397d8c90d1032aa93151a6da2521f551371d20928",
+      "published_sha256": "baaa228ef3c444e1e76807d9f43a6a749be0f9cc9527d7e785280eb663d2619e",
+      "encoding": "gzip",
+      "original_bytes": 2325286,
+      "published_bytes": 166380
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/receipt.json",
+      "published": "cases/asleep_holding_c30_native_body/capture/receipt.json",
+      "original_sha256": "8734ba45c40aa543da4a9f862737031d9bf22c2ea63bb2086c0287cc9f967445",
+      "published_sha256": "8734ba45c40aa543da4a9f862737031d9bf22c2ea63bb2086c0287cc9f967445",
+      "encoding": "identity",
+      "original_bytes": 91572,
+      "published_bytes": 91572
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/launch.log",
+      "published": "cases/asleep_holding_c30_native_body/capture/launch.log.gz",
+      "original_sha256": "593c2b770664d098b9b24aa5db9ef6f05b5f00e4e2f50a7bb33b7d93700f0a90",
+      "published_sha256": "daf53a59fd3cbf7c1ea11598f50bb44e77589ab130841c513a7b524c3c0c2ddb",
+      "encoding": "gzip",
+      "original_bytes": 4849,
+      "published_bytes": 1227
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/assessments/awake_late_c30_native_body/design-report.json",
+      "published": "retained/original-late-not-met.json",
+      "original_sha256": "9f9d9600e755651cdfeec6648d2a6261f9c9f14773b378991c3ddbf0cb2d78fb",
+      "published_sha256": "9f9d9600e755651cdfeec6648d2a6261f9c9f14773b378991c3ddbf0cb2d78fb",
+      "encoding": "identity",
+      "original_bytes": 3340,
+      "published_bytes": 3340
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/assessments/awake_reachable_c30_native_body/design-report.json",
+      "published": "retained/original-awake-return-pass.json",
+      "original_sha256": "97dd294cfce02cbe60dcd73e5626e7900ce14680af63a110746fc622374169e5",
+      "published_sha256": "97dd294cfce02cbe60dcd73e5626e7900ce14680af63a110746fc622374169e5",
+      "encoding": "identity",
+      "original_bytes": 9474,
+      "published_bytes": 9474
+    },
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-native-body-driving-20261218/late-refusal-diagnostic-r1.json",
+      "published": "retained/late-refusal-diagnostic.json",
+      "original_sha256": "bea24fb3febc58b740fb832a649c92105f6aff11374a4a0a4359b1a7cb50bc65",
+      "published_sha256": "bea24fb3febc58b740fb832a649c92105f6aff11374a4a0a4359b1a7cb50bc65",
+      "encoding": "identity",
+      "original_bytes": 8262,
+      "published_bytes": 8262
+    }
+  ],
+  "all_published_bytes_verified": true,
+  "compressed_files_lossless_and_decompressed_hash_verified": true,
+  "original_data_removed": false,
+  "large_command_ledgers_and_raw_recordings_retained_at_manifest_paths": true,
+  "original_artifact_manifest_sha256": "fe9af47f9eb87bbcc2c8e8f61630da5d1119f37784c6f0e57216e71b00349957",
+  "excluded_filesystem_companions_retained_at_original_paths": [
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._recordings",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._power-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._display-before.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._command.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._storage-admission.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._launch.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._power-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._display-after.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._player.log",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._display-events.txt",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/._receipt.json",
+      "sha256": "98ffb0b2f7a8c62ff917693437d4c17fb7856dde489556304199d3ed3ace1b87",
+      "reason": "binary filesystem companion retained in original artifact manifest; not a JSON evidence document"
+    }
+  ],
+  "host_power_logs_retained_at_original_manifest_paths": [
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/power-before.txt",
+      "sha256": "6bbce38c9b48d1147aa29c0c63629f5e7fadd5a0f909ef566dfe612077e933c7",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/power-after.txt",
+      "sha256": "e69fb4ac54d31a3002492b8e93be5b814026f961910a199317af12fc2cb4a7bd",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_reachable_c30_native_body/display-events.txt",
+      "sha256": "72d9ce729ff8fe3b487eba3e10e1f1e29c1912e6944877e046bc757d0e4beb8f",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/power-before.txt",
+      "sha256": "76861a33d2a6e9a7dff7a6e9569e1d077a04f3cce899eb33c433f1bda4f6350f",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/power-after.txt",
+      "sha256": "28a0f072e9e226c6a44b4c84b18e5a3087b9a800eca532b87fcb2c59cbd91ccc",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_late_c30_native_body/display-events.txt",
+      "sha256": "ca9b6da91d946188343188a11cb694b0d4ac7541641f182499ca4731fd0bc819",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/power-before.txt",
+      "sha256": "bdff8addcf7d61fba119dbfe2912693e34b7b2feb1bdbf3bdc7097bac41b87af",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/power-after.txt",
+      "sha256": "bd5e574de5ba0acb96c812bf51e1d8a4adf39b2c192dfd5ccc5ada2b06760efc",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_disabled_c30_native_body/display-events.txt",
+      "sha256": "61262f02a2fe89646c108658cd42a2af766d8b47c2a6b79c2d601a390448a163",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/power-before.txt",
+      "sha256": "77b88243a727b3de75ca3c27d18a21f9c92cdaff8eb4336829e66e55096838d3",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/power-after.txt",
+      "sha256": "396e0fb80983d964ea2e576ae7aa2b91c3cd7f7035f2f4b284b165924ebdcc2b",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/awake_holding_c30_native_body/display-events.txt",
+      "sha256": "a13dc8cc4279f83d8fb7ac01d542000d1abcceb33bc713ef835a360e9f8128f8",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/power-before.txt",
+      "sha256": "991470bc5d4d2d28d02cdaed79f4c2b50a1a5cc4a20b04f7ebfa9d08cab021fa",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/power-after.txt",
+      "sha256": "9d754c61f3057ce55fd98bd52b19f1cee0f8777e6bf07ef96fe782daca963779",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_reachable_c30_native_body/display-events.txt",
+      "sha256": "ff6267be18855d7c3ece200270cec21feed0f86b6cbc81ac7eef3edc428c4343",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/power-before.txt",
+      "sha256": "527716ae61925fc88a56724a882ce1a64512732eda35aab5fbb4e7313901deb4",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/power-after.txt",
+      "sha256": "f46def32e69b105dbf9564319c0a6a481831676d94cd97eceda07babeab70277",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_late_c30_native_body/display-events.txt",
+      "sha256": "ff6267be18855d7c3ece200270cec21feed0f86b6cbc81ac7eef3edc428c4343",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/power-before.txt",
+      "sha256": "f04ed216e721efb06abab7e3e347e75c6b8f62f74aededa69426b79a4b68d0b7",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/power-after.txt",
+      "sha256": "a07b46754eed76ac04d14baf2873cdf5636a6f066330e968aa417f89d3052ef3",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_disabled_c30_native_body/display-events.txt",
+      "sha256": "ff6267be18855d7c3ece200270cec21feed0f86b6cbc81ac7eef3edc428c4343",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/power-before.txt",
+      "sha256": "89d2b692861e8c7f110ec1bc1bc1756c9a09ddefbf702c426bc1ffd32f5f0cbd",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/display-before.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/power-after.txt",
+      "sha256": "ffb70c6c1ea18ed5a3acfcc2af58c6ae0c19622de4aea124c75609e29ec1338a",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/display-after.txt",
+      "sha256": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+      "reason": "host power/display raw text retained at original manifest path"
+    },
+    {
+      "original": "/Volumes/KINGSTON/AV/captures/response-return-c30-native-body-driving-20261218/return-design/asleep_holding_c30_native_body/display-events.txt",
+      "sha256": "ff6267be18855d7c3ece200270cec21feed0f86b6cbc81ac7eef3edc428c4343",
+      "reason": "host power/display raw text retained at original manifest path"
+    }
+  ]
+}

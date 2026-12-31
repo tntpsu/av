@@ -1,0 +1,222 @@
+[
+  {
+    "path": "model/plan.json",
+    "sha256": "16da0fbb91a75b73bff2ff134e4b5f06ea0b7cc1d8a1bfcf5d8dd89ca070c9d4",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/plan.json"
+  },
+  {
+    "path": "model/qualification.json",
+    "sha256": "b1ee41c19744df7da8c8a54e07599552a3c047c985251ee7352b3642478d808e",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/independent-qualification/qualification.json"
+  },
+  {
+    "path": "model/frozen-source-bundle-manifest.json",
+    "sha256": "ba7d4e040a504edfd9852c7ad573599cc4d7c9dfdd249f1f02a6f9a4210fccc5",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/frozen-source-bundle-manifest.json"
+  },
+  {
+    "path": "enabled/plan.json",
+    "sha256": "6725bd1f96aba28258f6b47dd3766df6d4b3837cbfbc35e475a0b058590445ce",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/admission-traffic-exit-c6/plan.json"
+  },
+  {
+    "path": "enabled/awake_enabled/receipt.json",
+    "sha256": "688d89025a19c54429595ee492da323233e427e7bf5153ad7ce2e3d0a2620649",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/admission-traffic-exit-c6/awake_enabled/receipt.json"
+  },
+  {
+    "path": "enabled/awake_enabled/report.json",
+    "sha256": "47aac115366e5b1685d1c0eb467b53d2ea520c72f75707d19d9dd98974d6aaa7",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/admission-traffic-exit-c6/awake_enabled/assessment/report.json"
+  },
+  {
+    "path": "enabled/awake_enabled/coordination-driving-evidence.json",
+    "sha256": "f07d69feda99a46d259a3c099b4e927dd8b23a6040733423bb709f967842bf43",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/admission-traffic-exit-c6/awake_enabled/coordination-driving-evidence.json"
+  },
+  {
+    "path": "enabled/diagnosis.json",
+    "sha256": "57dc32d855ddef450154f9afbe2bf529f18ff6e5f3e317b0ee5d51584ea0bfeb",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/enabled-diagnosis.json"
+  },
+  {
+    "path": "enabled/expiry-correlation.json",
+    "sha256": "8af38593f6b9db57a23cc9f44711da4cb180d808c0577cf78be371466305c92a",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/expiry-correlation.json"
+  },
+  {
+    "path": "checks/executable-head-ci.json",
+    "sha256": "6719124a1304a99718b90f3b46d5cdbabc1194d2532ea8e9da814215cacf4a71",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/ci-receipt.json"
+  },
+  {
+    "path": "checks/ci-attempt-1-correction.json",
+    "sha256": "a210a4c6ac0663898829e9118cdff7e3616154d6376ff7cb185ec4ebd3546006",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/ci-attempt-1-final-diagnosis.json"
+  },
+  {
+    "path": "checks/local.json",
+    "sha256": "69de67c0aae0fa26ccecd34e5350a841d3221b2b8b3be2ee7956d0af97e1f92c",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/local-check-receipt.json"
+  },
+  {
+    "path": "checks/ssd.json",
+    "sha256": "eebf2cf7602cc01dfd8016ec9644766d76b79224bdf9945aacd18843539494f7",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/ssd-capture-setup-receipt.json"
+  },
+  {
+    "path": "checks/native-reuse.json",
+    "sha256": "4ac750e73b6e1ccd0d0b9b3500ce00148818b1617caffa798dc688da08c6a2fd",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/native-source-reuse-audit.json"
+  },
+  {
+    "path": "development/ufunc-clip-prototype.json",
+    "sha256": "d049438924a5b1eac7fc6831a65025ad5a48f43fcfb66a972e02e13d299bb603",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/ufunc-clip-prototype.json"
+  },
+  {
+    "path": "model/awake_yield_behind/receipt.json",
+    "sha256": "9191f3d400046a520c455b219c00c4fe8976b3229701f232c0b80a8432d0bb51",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/awake_yield_behind/receipt.json"
+  },
+  {
+    "path": "model/awake_yield_behind/report.json",
+    "sha256": "a8c4320b95d1e305942b5feef1bd981242ddc8953ed3825e34985f7b039b1e93",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/awake_yield_behind/assessment/report.json"
+  },
+  {
+    "path": "model/awake_yield_behind/incremental-check.json",
+    "sha256": "bd13b75556e2148d0067d95589c58c2ecd22fbe7f0421cac8d08e6c34749c4bc",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/incremental-checks/awake_yield_behind.json"
+  },
+  {
+    "path": "model/awake_available_gap/receipt.json",
+    "sha256": "7b9bc655227667450a3a7c5614bc4a11f1a3e1123414d06ac665b279a33c8a34",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/awake_available_gap/receipt.json"
+  },
+  {
+    "path": "model/awake_available_gap/report.json",
+    "sha256": "8c59da8dc544e2fa862c86121bd5b757344bd01c2759f2ac190b5090671a7543",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/awake_available_gap/assessment/report.json"
+  },
+  {
+    "path": "model/awake_available_gap/incremental-check.json",
+    "sha256": "94fe8a913451e9f8f4f10be1eb9f90697519d2b382464d4f9cf4d91474242c74",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/incremental-checks/awake_available_gap.json"
+  },
+  {
+    "path": "model/awake_braking_follow/receipt.json",
+    "sha256": "832103badcfe811f125c75ef5434cdc62c7b83a7b105271174695e4be6c7b10e",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/awake_braking_follow/receipt.json"
+  },
+  {
+    "path": "model/awake_braking_follow/report.json",
+    "sha256": "94f7b458ad6ddf489ac87c779cba908bbcbf7bd393763a184a1e67aa2898514b",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/awake_braking_follow/assessment/report.json"
+  },
+  {
+    "path": "model/awake_braking_follow/incremental-check.json",
+    "sha256": "8a7f1d1ffca6420a0015a15d5e9fb7f757309bf7dd5c662d0628c59e4a2dd657",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/incremental-checks/awake_braking_follow.json"
+  },
+  {
+    "path": "model/asleep_yield_behind/receipt.json",
+    "sha256": "2a5a30f629b273eb50e4c55baa9c5a83eb409ecd5f0ef3c8b685f081ce7b7c49",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/asleep_yield_behind/receipt.json"
+  },
+  {
+    "path": "model/asleep_yield_behind/report.json",
+    "sha256": "2fcb1f36920af53678eb7986678bd2e61b7ec0740a9d26959eafb056280159a0",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/asleep_yield_behind/assessment/report.json"
+  },
+  {
+    "path": "model/asleep_yield_behind/incremental-check.json",
+    "sha256": "865a343fe86010e1f2027970011495e9e99d930a9dc087a988a7f4133dbb9535",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/incremental-checks/asleep_yield_behind.json"
+  },
+  {
+    "path": "model/asleep_available_gap/receipt.json",
+    "sha256": "2cc77fa480c30871b078dd6ba1442742342677bf3406f8671d4b1282d6b0bd87",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/asleep_available_gap/receipt.json"
+  },
+  {
+    "path": "model/asleep_available_gap/report.json",
+    "sha256": "1641f0d95ec577a69315f26799733cb297cad0eaa7c7812a9552da2d3012cf83",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/asleep_available_gap/assessment/report.json"
+  },
+  {
+    "path": "model/asleep_available_gap/incremental-check.json",
+    "sha256": "3fbbf1c410847b2d6c06016100f652192362b9730ddb9174cb4c8224cf9cbee9",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/incremental-checks/asleep_available_gap.json"
+  },
+  {
+    "path": "model/asleep_braking_follow/receipt.json",
+    "sha256": "aded0a54180a7ed23cce0b5b3def259a71c6d866793e0acfb1fc57a362a78dd6",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/asleep_braking_follow/receipt.json"
+  },
+  {
+    "path": "model/asleep_braking_follow/report.json",
+    "sha256": "b28570a39884fca3e925314ecaf78bb86415fdc7969272b0fc12b9aebdc9b164",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/asleep_braking_follow/assessment/report.json"
+  },
+  {
+    "path": "model/asleep_braking_follow/incremental-check.json",
+    "sha256": "a845b9960e2acb1371739d7189c864681671f86d6d37dcc83e25f09f1ee9e82f",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/artifacts/holdout-traffic-exit-c6/incremental-checks/asleep_braking_follow.json"
+  },
+  {
+    "path": "helpers/ssd_native_capture.py.txt",
+    "sha256": "799502626ecef354d02ca795d657922e533d6dfcb0d65cb26b3db27271c64335",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/ssd_native_capture.py"
+  },
+  {
+    "path": "helpers/assess_enabled_drive.py.txt",
+    "sha256": "6bc7fe1051f3153aab25e9c79c6734283b436f9eb57b4ff15ded05468beb3f5a",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/assess_enabled_drive.py"
+  },
+  {
+    "path": "helpers/assess_holdout.py.txt",
+    "sha256": "c0b18a1ced6c9cb7ccd74fd5c851b285bc337a2c4ea2d3fe24c52bf819610ffe",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/assess_holdout.py"
+  },
+  {
+    "path": "helpers/finish_model_checks.py.txt",
+    "sha256": "0a5a8acc8e420d65afcec859a594a8c6d0da90dcab51348079dc9ebe2035e067",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/finish_model_checks.py"
+  },
+  {
+    "path": "helpers/diagnose_enabled.py.txt",
+    "sha256": "2c6bdd939c5f16a2c93c8b738e608346e8c78aef423b271812a822da9726218f",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/diagnose_enabled.py"
+  },
+  {
+    "path": "helpers/correlate_expiry.py.txt",
+    "sha256": "b09d41ca0301bcfa319eaced2aebd5b0c4098f5c9253587c8b875c8272923ca8",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/correlate_expiry.py"
+  },
+  {
+    "path": "helpers/prepare_fresh_model_holdout.py.txt",
+    "sha256": "6ef2270ed44e900804147dc045f937a7334a43a46795ed99e49e49feebf26d81",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/prepare_fresh_model_holdout.py"
+  },
+  {
+    "path": "helpers/prepare_fresh_enabled_exit.py.txt",
+    "sha256": "33bd4d680fde4733a30d81cff0850e0227e7296d6a5cc94f1afc7c4f09198c52",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/prepare_fresh_enabled_exit.py"
+  },
+  {
+    "path": "helpers/replay_worker_pair.py.txt",
+    "sha256": "d08fdbb9e761d08ef648ec9eb59f1874646290e7a48a653dd13ca706023ae8dd",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/replay_worker_pair.py"
+  },
+  {
+    "path": "helpers/prototype_ufunc_clip.py.txt",
+    "sha256": "25a97d27924da32067b0231944ba8f875178ab3dcb8cb8e3386a3effcb5ac4bc",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/prototype_ufunc_clip.py"
+  },
+  {
+    "path": "helpers/publish_c6_checkpoint.py.txt",
+    "sha256": "3d571403a7d999cc677dee9d93875f6a6408fe55c1081d594c63ae93dd75d2ee",
+    "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/publish_c6_checkpoint.py"
+  }
+]
