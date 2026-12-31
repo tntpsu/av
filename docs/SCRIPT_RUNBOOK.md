@@ -1759,3 +1759,15 @@ The private native player accepts an optional `--render-clock software|display` 
 ## C31 power-log byte handling — 2026-12-24
 
 `tools/response_display_bootstrap.py` exposes `decode_power_output` for original pmset bytes, retaining valid UTF-8 and explicitly escaping invalid bytes without dropping ASCII event markers. `tools/response_native_capture.py` preserves original snapshot bytes and a complete hashed `power-log.raw`; the existing wake/interaction interval rules are unchanged. `tools/response_holdout_qualification.py` decodes original power bytes and, when supplied, binds the complete raw log to the saved event list; altered or omitted evidence still fails. `tools/response_overnight.py` uses the same byte-safe reader for active-remote admission. This changes logging/inspection only, not physics, model, speeds, control or thresholds. [Plan and retained failure](plans/c31-power-log-text-2026-12-24.md).
+
+## Exit development logs and retention
+
+`start_av_stack.sh` clears the bridge log once at startup, then appends both access and diagnostic messages. Archive the previous log before reusing a destination. In a registered development capture, `AV_DEVELOPMENT_PLAYER_LOG` selects a separate Unity log. The player remains the owned process and `tools/buffer_player_log.py` drains its output. Wait for player exit and verify the final byte count before grading. Leave development-only logging and isolated recorder options unset for qualification.
+
+Preview redundant workspace copies from the repository root with the capture SSD mounted.
+
+```sh
+venv/bin/python -m tools.nightly.development_retention --workspace /absolute/path/to/study-parent
+```
+
+Review the proposed paths and retained originals before adding `--apply`. The tool takes the shared capture lock and only relinks matching workspace mirrors for eligible successful studies. It keeps the newest three per group and copies younger than 14 days. Raw captures stay in place. See [development storage](development_storage.md) for exclusions and recovery.
