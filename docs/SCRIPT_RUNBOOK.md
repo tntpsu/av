@@ -1,5 +1,58 @@
 # Script Runbook
 
+## Offline traffic forecast v2
+
+See the [paired comparison and decision](plans/b05-traffic-forecast-v2-2026-12-31.md).
+Work in the isolated checkout. Use a local workspace outside Git and capture
+storage. The original dataset, audit, model, validation files and freeze
+receipt must be available with their original source and numerical environment.
+The default v1 digest identifies the December 31 release. No Unity process,
+capture or driving config is required.
+
+For a **new study**, choose a fresh seed and reserve new unseen scenario
+families before fitting. December 31 used seed `2026123102` and 160 worlds
+per family. The test split for that study is spent. Set `V1_DATA`, `V1_PROOF`,
+`V1_RUN` to the original release paths. Set `DATA`, `PROOF`, `RUN` to new
+destinations. Run from the repository root in Bash or Zsh.
+
+```bash
+paths=("$V1_DATA" "$V1_PROOF" "$V1_RUN" "$DATA" "$PROOF" "$RUN")
+venv/bin/python -B -m training.traffic_v2_data "$DATA" --seed "$SEED" --worlds 160
+venv/bin/python -B -m training.traffic_v2_audit "$DATA" "$V1_DATA" "$PROOF"
+venv/bin/python -B -m training.traffic_v2_train "${paths[@]}"
+venv/bin/python -B -m training.traffic_v2_evaluate freeze "${paths[@]}"
+```
+
+Save the printed freeze SHA-256 separately. Inspect validation metrics and
+confirm the model choice before using the reserved test set once. The
+`data_only.npz` control is for validation alone. Preserve partial attempts.
+
+```bash
+venv/bin/python -B -m training.traffic_v2_evaluate challenge "${paths[@]}" --freeze-sha256 "$FREEZE_SHA256"
+```
+
+For a completed study, use only the reporting command below with the
+original six paths, the saved digest and a fresh output filename. It checks
+the completion receipt and stored hashes without generating new predictions.
+
+```bash
+venv/bin/python -B -m training.traffic_v2_report "${paths[@]}" --freeze-sha256 "$FREEZE_SHA256" --output "$HTML"
+venv/bin/python -B -m pytest -q tests/test_traffic_v2.py tests/test_traffic_forecast.py tests/test_traffic_dataset.py
+```
+
+For offline inference, use the v2 predictor because its residuals are
+relative to the neutral IDM trajectory. Pass the same six paths as
+`pathlib.Path` objects and the [original history shape](#offline-traffic-forecast).
+The raw intervals do not include validation adjustments.
+
+```python
+from training.traffic_v2_train import Study, models, predict
+
+study = Study(v1_data, v1_proof, v1_run, data, proof, run)
+v1, v2 = models(study)
+quantiles, probabilities = predict(v2, history)
+```
+
 ## Offline traffic forecast
 
 See the [first comparison](plans/b05-traffic-forecast-v1-2026-12-31.md).

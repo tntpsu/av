@@ -2,6 +2,14 @@
 
 **Updated December 31, 2026 · Current-speed exits**
 
+**Second offline forecast, December 31.** The [paired v2 study](../plans/b05-traffic-forecast-v2-2026-12-31.md)
+used 960 fresh synthetic worlds. V2 reduced five-second distance error to
+3.111 m versus 3.463 m for v1 and 3.259 m for math. A fast rear car exceeded
+v2's upper estimate in 444 of 2,444 windows, including 426 where the driver
+slowed and accelerated again. Keep v2 offline. Check renewed acceleration,
+steady traffic and conditional upper bounds on new worlds before considering
+shadow use. Neither B05 qualification nor its two-hop follow-up uses this work.
+
 **Offline forecast, December 31.** The [first learned model](../plans/b05-traffic-forecast-v1-2026-12-31.md)
 improved separation probability scores on 384 unseen synthetic worlds.
 It had larger five-second distance errors at the 95th percentile (14.75 m
