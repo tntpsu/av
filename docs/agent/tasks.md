@@ -4814,7 +4814,15 @@ outdated since the 2026-04-03 retraining. Corrected in CLAUDE.md (two lines), OD
 **Consequence.** T-PERC-MULTILANE-CV-FALLBACK's attribution was wrong — see its block. The "confidence 0.5" it cites is 0.5 % lane-pixel coverage, a coincidence with the CV
 constant. **Not tested:** whether the hood is still mislabelled by the 04-03 checkpoint (the code masks the bottom 20 % either way); the `--use-cv` path on any current track.
 
-### T-SENSOR-REAR-CORNER-RADAR-MODEL — the lane change's rear / side view is a ground-truth table; give it a sensor model (2026-11-16, FILED — design item, not started)
+### T-SENSOR-REAR-CORNER-RADAR-MODEL — replace simulated traffic tables with measured tracks
+
+**December 31, 2026 · Offline foundation.** The [plan and radar experiment](../plans/surround-perception-tracking-2026-12-31.md)
+cover synthetic anonymous measurements, tracking, occlusion and uncertainty.
+The driver still consumes simulator traffic. Native cameras, coverage and
+independent qualification remain open.
+
+Original design proposal from November 16, 2026
+
 The car carries one perception camera and one forward radar; nothing looks back or sideways. `behavior.lane_change.traffic_source: gt_lane_table` is omniscient: unlimited range,
 no field of view, no occlusion, no latency, exact speeds. Proposal: a third source `rear_corner_radar` = the GT table passed through a sensor model (range ≈ 70–100 m, two rear
 corner cones + the forward radar, line-of-sight occlusion by other actors, detection latency / dropout, range-rate noise), kill-switched, with MOBIL's safety term run on what the

@@ -1,5 +1,11 @@
 # Driving behaviors and capability roadmap
 
+**December 31, 2026 · B03, B05, B06, B08 and B09 shared capability.**
+[Surrounding vehicle perception and tracking](../plans/surround-perception-tracking-2026-12-31.md)
+has an offline radar foundation. The next step is camera coverage and native
+measurement recording in a separate development source. The frozen exit
+candidate still uses simulator assistance. This work confers no driving credit.
+
 **Last updated:** 2026-12-27 — C32 sequential exit behavior candidate. Previous: 2026-12-27 — console-property snapshot candidate.
 
 **C32 behavior candidate (2026-12-27):** Implemented coordinated lane-by-lane exit preparation: shared adjacent target for yield/signal/admission/path, preserved final exit goal, active-hop ownership, fresh gap search after completion, and staging inside the derived navigation window. Forbidden navigation waits and all qualification/source/three-mode/body/braking/confirmation/dwell gates remain. Final focused63unique (62+1) pass includes36new tests; prior affected146/staging87pass.211native inputs exactly match315-pass evidence. Full current Mac/CI and new source-bound driving are pending; no physical multi-lane exit or old584qualification credit. The user's development-first instruction holds the zero-start older capture worker. [Evidence](../../data/reports/o4_sequential_exit_preparation_c32_2026_12_27/README.md).

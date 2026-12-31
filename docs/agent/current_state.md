@@ -2,6 +2,15 @@
 
 **Updated December 31, 2026 · Current-speed exits**
 
+**Surround tracking, December 31.** [Offline radar baseline and plan](../plans/surround-perception-tracking-2026-12-31.md).
+A front and two rear-corner radar emulators feed an anonymous tracker.
+Both saved streams replayed byte for byte with only radar packets.
+In 60 fresh synthetic worlds, the degraded arm had no consecutive identity
+changes and 56 reacquisitions. None of 960 forecast windows had uninterrupted
+fresh support for the target, leader and follower. Next address forward
+flank coverage, camera observations and missing-neighbor histories before v3.
+No changes to the current sensor suite, B05 qualification or two-hop follow-up.
+
 **Second offline forecast, December 31.** The [paired v2 study](../plans/b05-traffic-forecast-v2-2026-12-31.md)
 used 960 fresh synthetic worlds. V2 reduced five-second distance error to
 3.111 m versus 3.463 m for v1 and 3.259 m for math. A fast rear car exceeded

@@ -1,5 +1,40 @@
 # Script Runbook
 
+## Surrounding vehicle radar development
+
+See the [plan and bounded results](plans/surround-perception-tracking-2026-12-31.md).
+Use a separate checkout and new local destinations outside capture storage.
+The development harness draws only synthetic scenes and accepts no driving
+inputs. It never launches Unity. The first development set used seed
+`2026123103` and 8 draws per family. The separate check used `2026123104`
+and 12 draws. That check took about 28 MiB before replay copies. Match the
+source and actor backend in the run plan for reproducibility.
+
+```bash
+venv/bin/python -B -m pytest -q tests/test_surround_tracking.py
+venv/bin/python -B -m training.surround_study "$RUN" --seed 2026123104 --worlds 12
+venv/bin/python -B -m training.surround_review "$RUN" "$HTML"
+```
+
+Each arm saves gzipped JSON lines of anonymous packets and tracks. Each
+line resets the clock and starts a new encounter. Truth stays in a separate
+file. The completion receipt binds the source plan, inputs, tracks and
+metrics. Keep incomplete attempts and use new paths for new runs. The
+interactive review opens locally and uses the stored fixture tracks.
+
+Reproduce estimates in isolation with only the packet file and a new
+output filename. Run the same check with `clean` for the ideal arm.
+
+```bash
+venv/bin/python -B -m perception.surround_replay "$RUN/degraded-scans.jsonl.gz" "$REPLAY"
+cmp "$RUN/degraded-tracks.jsonl.gz" "$REPLAY"
+```
+
+Report both visible and total counts. An observed track has an actual update
+at the latest capture. A coasting track carries older evidence projected
+to the current time. Neither certifies a free lane. No history from this
+experiment may silently replace a complete prediction input.
+
 ## Offline traffic forecast v2
 
 See the [paired comparison and decision](plans/b05-traffic-forecast-v2-2026-12-31.md).
