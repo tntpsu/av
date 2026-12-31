@@ -4,11 +4,24 @@ import io
 import logging
 import threading
 
+import pytest
 from uvicorn.logging import AccessFormatter
 
 import bridge.server as bridge
 from bridge.request_logging import defer_log_writes
 from tests.test_bridge_vehicle_state_sanitization import _base_state
+
+
+@pytest.fixture(autouse=True)
+def enable_request_logs():
+    # Other suites silence INFO and WARNING at collection time. Exercise real
+    # logger dispatch here, then give the worker its original threshold back.
+    previous = logging.root.manager.disable
+    logging.disable(logging.NOTSET)
+    try:
+        yield
+    finally:
+        logging.disable(previous)
 
 
 def local_logger(name, handler):
