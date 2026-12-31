@@ -56,6 +56,34 @@ are leads for investigation. The no-request archive cannot establish a missed
 route opportunity. Leave that delay unknown. Keep the independent physical
 exit grader, scoring, training-label review and qualification separate.
 
+## B05 coordinated exit inputs after the independent run
+
+Use a separate development checkout. The input command reads the independent
+worker's completed `DONE.json` and verifies its original display-on model
+receipt, source identity, native tree, actor domain and road assets. The four
+design results, passive previews and off controls cannot supply that receipt.
+
+```bash
+venv/bin/python -B -m tools.multilane_exit_inputs "$DECK/deck.json" "$INDEPENDENT/DONE.json" opening "$NEW_OUTPUT"
+venv/bin/python -B -m pytest -q tests/test_multilane_exit_inputs.py tests/test_multilane_exit_deck.py
+```
+
+Each invocation prepares one 120 s development case. The response predictor
+owns coordinated admission and the yield planner can lower speed. The separate
+fixed-preference coordinator stays off. The no-request and feature-off controls
+are excluded. Keep the original laboratory's lane-1 holdout contract intact.
+The new lane-0 designs have a different starting position and need their own
+physical evidence.
+
+The command checks the Python runtime in a separate process. It publishes a
+new overlay and the matching environment for the native player. It never
+launches a drive. Bind these files to a fresh development acquisition with the
+validated display, camera, storage and native player checks before driving.
+Measure each adjacent lane entry from the body footprint and require fresh
+gap evidence on the next hop. Check actual branch occupancy, correct refusals,
+moving density, active feedback, uncertainty, comfort and whole-drive safety
+independently. The no-request recorder cannot launch requested cases.
+
 ## Exit recording and timing
 
 `tools/response_design_inputs.py` and `tools/response_independent_inputs.py` bind

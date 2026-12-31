@@ -2,6 +2,16 @@
 
 **Updated December 31, 2026 · Current-speed exits**
 
+**B05 multi-lane development, December 31.** A 120.04 s awake Unity control
+on the dense opening layout kept the car in lane 0 past the ramp with no exit
+request. The minimum body clearance to the lane edge was 0.83 m. All 24 actors
+remained present and the command journal had zero feedback expirations. Keep
+this development recording out of independent evidence. Unity refused
+unqualified departure on all eight layouts. The nine coordinated requests
+still need the independent model result before any physical maneuver. See the
+[separate input procedure](../SCRIPT_RUNBOOK.md#b05-coordinated-exit-inputs-after-the-independent-run).
+No scheduled source or release setting changed.
+
 C36 entered the opening gap and held the lane, and refused a fast rear approach. Its opening drive failed the 200 ms feedback gate at 243.64 and 243.76 s. Preserve both recordings as development evidence. Qualification remains on hold pending fresh C37 checks.
 
 C37 registers a separate HDF5 writer process in new native cases. Its frame and packet acknowledgements must match the closed recording. The model, controller, input clocks, full-rate storage, uncertainty and safety gates are unchanged. Use the original command journal to count expirations, including events between sampled camera rows.
