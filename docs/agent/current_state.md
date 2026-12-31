@@ -1,6 +1,10 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-30 — B05 feedback design checks. Previous: 2026-12-27 — C32 sequential exit behavior candidate.
+**Updated December 31, 2026 · Current-speed exits**
+
+C35 passed all four awake designs and the first four independent drives. The fifth drive stopped at `close_behind_departure_core`. On all 455 eligible samples, a follower moving at 10.50 m/s was paired with a hypothetical 7.5 m/s preference despite an opening gap of 325–356 m. Keep the failed drive and all earlier attempts excluded. Nineteen cases did not run.
+
+C36 bounds the current follower preference only for a settled response that is measurably falling behind and cannot reach ego over the full registered horizon. The simulator's constant-base IDM speed ceiling and minimum free-road deceleration must rule out the slower target. The correction stops at the base prior and keeps all three future modes, the existing 3 m/s² brake limit, camera uncertainty and the independent clearance checks. The original braking margin replay matched within 0.000003 m/s² and the corrected margin was +1.29 m/s². This is a diagnostic on a prior failure. Fresh behavior, code checks and separate qualification are required.
 
 **B05 current-speed exit development (2026-12-30)**
 

@@ -11,10 +11,57 @@ from behavior.coordinated_prediction import MotionInput,SpeedOwners,FirstControl
 from behavior.exit_yield import YieldActor,YieldObservation,ExitYieldPlanner
 from behavior.response_observation import decode_observation, decode_active_continuation, ScalarStationReceipt
 from behavior.response_hypotheses import ResponseHistory,forecast_all_modes
+from behavior.response_policy import ORIGINAL_POLICY
 from behavior.lane_change import CoordinatedTiming,change_duration_s,mobil_terms,LaneTraffic
 from response_prediction_contract import config,load_domain
 from behavior.return_support import capture_source as capture_return_source, assess_source as assess_return_source
 from behavior.route_intent import adjacent_preparation_lane
+
+
+def _follower_preference(seeds, observed, actor, gap, base, idm):
+    """Bound the current IDM input without selecting a future response mode.
+
+    A low target paired with sustained fast motion can predict emergency
+    braking even on an empty road. Only use the base prior when a settled
+    target at or below base could not have produced the measured speed.
+    """
+    from av_stack.departure_experiment import idm_speed_ceiling
+
+    lower = min(s.response.preference(base) for s in seeds)
+    domain = seeds[0].domain
+    dt = observed.fixed_dt_s
+    # Preserve the worst case for closing, uncertain or reachable followers.
+    # gap already deducts the vehicle dimensions and position uncertainty.
+    if not (lower < base and 0 < dt <= domain.maximum_source_gap_s
+            and actor.lane == observed.indication.target_lane
+            and observed.own_speed_mps - ORIGINAL_POLICY['own_speed_mps'] >
+                actor.speed_mps + ORIGINAL_POLICY['actor_speed_mps']
+            and gap > domain.maximum_actor_speed_mps * ORIGINAL_POLICY['horizon_s']
+            and all(s.response.episode and s.response.role == -1
+                    and not s.response.release_requested and s.response.phase == 3
+                    for s in seeds)):
+        return lower
+
+    # Constant-base, same-direction IDM is checked by ResponseYieldRuntime.
+    # Subtract a whole observation interval at the settling boundary.
+    settled = min(s.response.age_s - s.response.bounds.delay_s - s.response.duration_s
+                  for s in seeds) - domain.maximum_source_gap_s
+    a, b = idm.max_accel_mps2, idm.comfortable_decel_mps2
+    speed = actor.speed_mps - ORIGINAL_POLICY['actor_speed_mps']
+    ceiling = idm_speed_ceiling(base, domain.bounds.delta_mps, a, dt)
+    if not (settled > 0 and idm_speed_ceiling(base, 0., a, dt) < speed <= ceiling):
+        return lower
+
+    # At or below base one Euler step cannot reach speed. Above base
+    # acceleration is nonpositive. Thus *every* preceding settled step would
+    # have to start at least this fast. Even without a leader, IDM decelerates
+    # by at least a*(v/base-1), using x^4-1 >= x-1 and the native brake clamp.
+    # Allow binary32 speed rounding on every step, including the last.
+    rounding = math.ldexp(max(ceiling, 1.), -22) / dt
+    decel = min(4*b, a*(speed/base - 1.)) - rounding
+    if decel > 0 and speed + decel * settled > ceiling:
+        return base
+    return lower
 
 
 class SelectiveSlowingStudy:
@@ -377,10 +424,14 @@ class ResponseCoordinationRuntime(ExitCoordinationRuntime):
             seeds=self.response_history.freeze();bases=dict(self.domain.base_preferences)
             traffic=LaneTraffic()
             for actor in current.actors:
-                preference=(min(s.response.preference(bases[actor.id]) for s in seeds)
-                    if actor.id==self.domain.responder_id else bases[actor.id])
                 delta=actor.station_m-current.station_m
                 gap=max(0.,abs(delta)-4.465-current.position_bound_m)
+                preference=bases[actor.id]
+                if actor.id==self.domain.responder_id:
+                    if delta < 0:
+                        preference=_follower_preference(seeds,observed,actor,gap,preference,self.route.lane_cfg.idm)
+                    else:
+                        preference=min(s.response.preference(preference) for s in seeds)
                 traffic.add(actor.lane,gap if delta>=0 else -gap,actor.speed_mps,ahead=delta>=0,desired_speed_mps=preference)
             return traffic
         # Preserve the active path/abort owner's measured kinematics when the
