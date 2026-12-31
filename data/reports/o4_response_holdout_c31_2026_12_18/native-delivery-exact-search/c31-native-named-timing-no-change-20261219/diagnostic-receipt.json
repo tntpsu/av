@@ -1,0 +1,22 @@
+{
+  "schema": "av_named_native_timing_receipt_v1",
+  "purpose": "no_lane_change_world_named_method_cost_diagnosis_only",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-no-change-20261219/recordings/recording_20261219_133339.h5",
+    "sha256": "f111242fd9d67b44b07ff9042cea0a7e953072fa17aec88eb28a89a22ce8938c"
+  },
+  "timings": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-no-change-20261219/native-timings.jsonl",
+    "sha256": "e3288d829bc62b4a4ddf7081b775e91c7eee8b8465537a2514e2ea548791e85c"
+  },
+  "timing_batches": 32,
+  "duration_s": 60.0,
+  "source_revision": "2b8654758844bb5150797a4d56e9af56e869b43d",
+  "original_case_unmodified": true,
+  "actor_count": 24,
+  "all_recorded_actor_rows_complete": true,
+  "world_lane_changes_prohibited": true,
+  "original_candidate_unchanged": true,
+  "qualification_credit": false,
+  "independent_qualification_issued": false
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/revalidate.py", line 25, in <module>
+    registration = load_registration(registration_path, audit['registration_sha256'], root=audit['frozen_source_root'])
+  File "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-truth-chart-20261228/repo/tools/response_holdout_registration.py", line 298, in load_registration
+    return _load_registration(path,expected_sha256,root=root)
+  File "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-truth-chart-20261228/repo/tools/response_holdout_registration.py", line 131, in _load_registration
+    raise ValueError('Registered production model source/configuration changed')
+ValueError: Registered production model source/configuration changed

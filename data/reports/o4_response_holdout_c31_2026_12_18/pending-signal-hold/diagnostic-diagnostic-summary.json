@@ -1,0 +1,11 @@
+{
+  "schema": "c31_failed_acquisition_diagnostic_v1",
+  "purpose": "DIAGNOSIS_ONLY_ORIGINAL_ACQUISITION_REMAINS_FAILED",
+  "recording": "/Volumes/KINGSTON/AV/captures/response-holdout-c31-design-20261219/c31d20261219_awake_behind_recovery/recordings/recording_20261219_060052.h5",
+  "recording_sha256": "bd06bf0b5546deccf8c140ba0b9fdfdee87b28a42a12ffa30dc62cb5e69a1e2b",
+  "source_revision": "4ffc1ec5f2adc1231de895644e044fdc237433c2",
+  "model_qualification_issued": false,
+  "driving_release_complete": false,
+  "prediction_status": "PREREQUISITE_REJECTED",
+  "error": "ValueError('Prospectively declared return/external-purpose source domain required')"
+}

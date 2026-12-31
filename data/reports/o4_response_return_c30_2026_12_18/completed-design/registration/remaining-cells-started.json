@@ -1,0 +1,12 @@
+{
+  "started_at": "2026-12-18T21:25:14.879551-05:00",
+  "grading_plan_sha256": "7e3286624a9e0cfb32b82d85fed8dfeb7e73e803ff2b883e6141259f355d5c1c",
+  "case_ids": [
+    "awake_disabled_c30_native_body",
+    "awake_holding_c30_native_body",
+    "asleep_reachable_c30_native_body",
+    "asleep_late_c30_native_body",
+    "asleep_disabled_c30_native_body",
+    "asleep_holding_c30_native_body"
+  ]
+}

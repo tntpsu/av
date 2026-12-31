@@ -11,6 +11,8 @@ import os
 import time
 import logging
 import math
+from contextlib import asynccontextmanager
+from weakref import WeakValueDictionary
 from collections import deque
 from pathlib import Path
 from typing import Any, Optional
@@ -19,12 +21,15 @@ from datetime import datetime
 import numpy as np
 from fastapi import FastAPI, File, Form, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool
 import uvicorn
 from PIL import Image
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
+from bridge.request_logging import defer_log_writes
 
 from sync_contract import (
+    CAMERA_PAIR_DEFAULT_WAIT_MS,
+    CAMERA_PAIR_MAX_WAIT_MS,
     PACKET_COHERENCE_REASON_COHERENT,
     PACKET_COHERENCE_REASON_COMPONENT_AGE_BUDGET_EXCEEDED,
     PACKET_COHERENCE_REASON_FRONT_VEHICLE_FRAME_DELTA_BUDGET_EXCEEDED,
@@ -87,7 +92,40 @@ from sync_contract import (
     SYNC_PACKET_SCHEMA_VERSION,
 )
 
-app = FastAPI(title="AV Stack Bridge Server")
+@asynccontextmanager
+async def _measure_bridge_delay(app):
+    """Measure service delays without sampling or modifying any vehicle clock."""
+    loop = asyncio.get_running_loop()
+    period = .020
+    peak = 0.
+    count = 0
+    report = loop.time() + 2.
+
+    def sample(due):
+        nonlocal peak, count, report, timer
+        now = loop.time()
+        lag = max(0., now - due)
+        peak = max(peak, lag)
+        count += 1
+        if now >= report or lag >= .050:
+            logger.info("[BRIDGE LOOP] delay_max_ms=%.2f samples=%d host_monotonic_s=%.6f",
+                        peak * 1000, count, time.monotonic())
+            peak, count, report = 0., 0, now + 2.
+        # Never schedule a burst of catch-up work after a stall.
+        timer = loop.call_at(now + period, sample, now + period)
+
+    first = loop.time() + period
+    timer = loop.call_at(first, sample, first)
+    try:
+        # start_av_stack redirects Uvicorn's access stream to the same local
+        # file as our diagnostics. Neither write belongs in the request loop.
+        with defer_log_writes(logger, logging.getLogger("uvicorn.access")):
+            yield
+    finally:
+        timer.cancel()
+
+
+app = FastAPI(title="AV Stack Bridge Server", lifespan=_measure_bridge_delay)
 
 # Log slow requests to identify Unity↔Python stalls.
 SLOW_REQUEST_SECONDS = 0.05
@@ -130,6 +168,8 @@ latest_frame_id: Optional[str] = None
 latest_camera_frames: dict[str, np.ndarray] = {}
 latest_frame_timestamps_by_id: dict[str, float] = {}
 latest_frame_ids_by_id: dict[str, str] = {}
+# Request-local futures on the ASGI event loop. No queued images or cursors.
+camera_frame_waiters: dict[asyncio.Future, str] = {}
 camera_frame_queues: dict[str, deque] = {}
 
 
@@ -184,6 +224,7 @@ SYNC_PACKET_MAX_COMPONENT_AGE_MS = _read_nonnegative_float_env(
 )
 
 vehicle_state_queue: deque = deque(maxlen=600)
+vehicle_frame_waiters: set[asyncio.Future] = set()
 latest_vehicle_state: Optional[dict] = None
 latest_control_command: Optional[dict] = None
 control_command_waiters: set = set()  # request-local futures; one native exit poll in flight
@@ -192,6 +233,7 @@ latest_unity_feedback: Optional[dict] = None  # Unity feedback/status data
 shutdown_requested: bool = False  # Track if AV stack is shutting down
 play_requested: bool = False  # Track if Unity should start playing
 camera_decode_in_flight: dict[str, bool] = {}
+_camera_decode_locks = WeakValueDictionary()
 camera_drop_count: dict[str, int] = {}
 last_camera_arrival_time: dict[str, Optional[float]] = {}
 last_camera_frame_id: dict[str, Optional[str]] = {}
@@ -2176,6 +2218,18 @@ def _raw_camera_response(
     return Response(content=body, media_type="application/octet-stream", headers=headers)
 
 
+def _decode_camera_pixels(image_data: bytes) -> np.ndarray:
+    """Only immutable JPEG bytes cross to the worker. No bridge state is shared."""
+    with Image.open(io.BytesIO(image_data)) as img:
+        return np.array(img)
+
+
+def _timed_camera_decode(image_data: bytes):
+    started = time.monotonic()
+    pixels = _decode_camera_pixels(image_data)
+    return pixels, started, time.monotonic()
+
+
 async def _decode_and_store_camera_frame(
     image_data: bytes,
     timestamp: str,
@@ -2227,12 +2281,29 @@ async def _decode_and_store_camera_frame(
     global camera_decode_in_flight, camera_drop_count
 
     start_time = time.time()
+    stored_arrival_wall_time = float(arrival_wall_time if arrival_wall_time is not None else start_time)
+    # Serialise each camera through publication. Do not block the event loop
+    # that accepts vehicle POSTs and serves control commands on JPEG work.
+    key = (asyncio.get_running_loop(), camera_id)
+    lock = _camera_decode_locks.setdefault(key, asyncio.Lock())
+    queued = time.monotonic()
+    await lock.acquire()
+    camera_decode_in_flight[camera_id] = True
+    phases = None
     try:
-        img = Image.open(io.BytesIO(image_data))
-        img_array = np.array(img)
-        stored_arrival_wall_time = float(arrival_wall_time if arrival_wall_time is not None else time.time())
+        submitted = time.monotonic()
+        img_array, began, finished = await asyncio.to_thread(_timed_camera_decode, image_data)
+        phases = (queued, submitted, began, finished, time.monotonic())
+        # Publish all metadata together with the image, never on arrival of a
+        # newer, still-decoding frame. Retain the original receive time.
+        stamp = float(timestamp)
+        last_camera_arrival_time[camera_id] = stored_arrival_wall_time
+        last_camera_frame_id[camera_id] = frame_id
+        last_camera_timestamp[camera_id] = stamp
+        last_camera_realtime[camera_id] = realtime_since_startup
+        last_camera_unscaled[camera_id] = unscaled_time
         latest_camera_frames[camera_id] = img_array
-        latest_frame_timestamps_by_id[camera_id] = float(timestamp)
+        latest_frame_timestamps_by_id[camera_id] = stamp
         latest_frame_ids_by_id[camera_id] = frame_id
         queue = camera_frame_queues.get(camera_id)
         if queue is None:
@@ -2362,18 +2433,30 @@ async def _decode_and_store_camera_frame(
             },
             now=stored_arrival_wall_time,
         )
+        # Publish only after installing pixels, frame ID and clock metadata.
+        for waiter, key in tuple(camera_frame_waiters.items()):
+            if camera_id == key and not waiter.done():
+                waiter.set_result(None)
     finally:
+        camera_decode_in_flight[camera_id] = False
+        lock.release()
         duration = time.time() - start_time
         if duration > SLOW_REQUEST_SECONDS:
+            detail = "incomplete"
+            if phases is not None:
+                labels = ("lock", "dispatch", "decode", "resume", "publish")
+                detail = " ".join(f"{name}_ms={(end - start) * 1000:.2f}"
+                                  for name, start, end in zip(labels, phases, (*phases[1:], time.monotonic())))
             logger.warning(
                 "[SLOW] /api/camera decode "
-                "duration=%.3fs bytes=%d frame_id=%s ts=%s",
+                "duration=%.3fs bytes=%d frame_id=%s ts=%s camera_id=%s %s",
                 duration,
                 len(image_data),
                 frame_id,
                 timestamp,
+                camera_id,
+                detail,
             )
-        camera_decode_in_flight[camera_id] = False
 
 
 class VehicleState(BaseModel):
@@ -2593,14 +2676,25 @@ class VehicleState(BaseModel):
     radar_fwd_target_speed_mps: float = float('nan')   # the candidate actor's road speed, accepted or not (Phase 3); NaN = pre-rebuild player
     # T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14): the ground-truth per-lane traffic table (nearest same-direction actor ahead / behind the ego per lane;
     # centre-to-centre arc gap m, road speed m/s; -1 = none; length = lane count; [] = pre-rebuild player). The behaviour layer's MOBIL view.
+    # 1 = complete current same-direction IDM table; 0 = legacy/unmodeled source.
+    gtLaneDesiredSpeedSchema: int = 0
+    gtLaneLeaderDesiredSpeedMps: list[float] = []
+    gtLaneFollowerDesiredSpeedMps: list[float] = []
     gtLaneLeaderGapM: list[float] = []
     gtLaneLeaderSpeedMps: list[float] = []
     gtLaneFollowerGapM: list[float] = []
     gtLaneFollowerSpeedMps: list[float] = []
     # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor — reaction (0 scripted / 1 idm), speed, desired speed, IDM accel, leader bumper gap (-1 none), leader kind (0/1 actor/2 ego)
+    egoAppliedIndicationJson: str = ""
+    responseDepartureExperimentJson: str = ""
+    responseQualificationJson: str = ""
+    responseOperatingSupportJson: str = ""
+    trafficDriverResponseObservationJson: str = ""
+    trafficDriverResponseAuditJson: str = ""
     trafficActorReaction: list[float] = []
     trafficActorSpeedMps: list[float] = []
     trafficActorDesiredSpeedMps: list[float] = []
+    trafficActorDesiredSpeedInitialized: list[StrictBool] = []
     trafficActorIdmAccelMps2: list[float] = []
     trafficActorLeaderGapM: list[float] = []
     trafficActorLeaderKind: list[float] = []
@@ -2619,6 +2713,10 @@ class VehicleState(BaseModel):
 
 class ControlCommand(BaseModel):
     """Control command to Unity."""
+    indication_enabled: bool = False
+    indication_hold_applied: bool = False
+    indication_target_lane: int = -1
+    indication_side: int = 0
     steering: float  # -1.0 to 1.0
     throttle: float  # -1.0 to 1.0
     brake: float     # 0.0 to 1.0
@@ -2632,6 +2730,8 @@ class ControlCommand(BaseModel):
     sun_azimuth_deg: float = -1.0   # Sun azimuth (0=north, 90=east, -1=no change)
     target_lane_index: int = -1     # T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Unity reads it; the radar follows it from Phase 3
     route_road_id: str = ""
+    response_qualification_sha256: str = ""
+    response_path_epoch: str = ""
     route_connection_id: str = ""
     route_track_sha256: str = ""
     trace_session: str = ""
@@ -2758,12 +2858,6 @@ async def receive_camera_frame(
                     last_frame,
                     camera_key,
                 )
-                print(
-                    "[ARRIVAL_GAP] /api/camera "
-                    f"gap={gap:.3f}s frame_id={frame_id} prev_frame_id={last_frame} camera_id={camera_key}"
-                )
-        last_camera_arrival_time[camera_key] = now
-        last_camera_frame_id[camera_key] = frame_id
         try:
             ts_value = float(timestamp)
         except ValueError:
@@ -2778,11 +2872,6 @@ async def receive_camera_frame(
                         frame_id,
                         camera_key,
                     )
-                    print(
-                        "[CAMERA_TIMESTAMP_GAP] "
-                        f"ts_gap={ts_gap:.3f}s frame_id={frame_id} camera_id={camera_key}"
-                    )
-            last_camera_timestamp[camera_key] = ts_value
 
         realtime_value = _parse_optional_float(realtime_since_startup)
         unscaled_value = _parse_optional_float(unscaled_time)
@@ -2872,8 +2961,6 @@ async def receive_camera_frame(
                     time_scale or "n/a",
                     camera_key,
                 )
-        last_camera_realtime[camera_key] = realtime_value or last_realtime
-        last_camera_unscaled[camera_key] = unscaled_value or last_unscaled
 
         try:
             frame_id_int = int(frame_id)
@@ -2891,8 +2978,6 @@ async def receive_camera_frame(
             )
 
         # Decode and store every frame to preserve deterministic capture ordering.
-        global camera_decode_in_flight, camera_drop_count
-        camera_decode_in_flight[camera_key] = True
         await _decode_and_store_camera_frame(
             image_data,
             timestamp,
@@ -3042,6 +3127,9 @@ async def receive_vehicle_state(state: VehicleState):
     latest_vehicle_state, replacements = _sanitize_json_compatible(raw_state)
     _record_vehicle_state_sanitization(replacements, context="receive_vehicle_state")
     vehicle_state_queue.append(latest_vehicle_state)
+    for waiter in tuple(vehicle_frame_waiters):
+        if not waiter.done():
+            waiter.set_result(None)
     _attach_vehicle_component(
         packet_key=_normalize_packet_key(state.syncPacketKey),
         unity_frame_count=_parse_optional_int(state.unityFrameCount),
@@ -3118,11 +3206,6 @@ async def receive_vehicle_state(state: VehicleState):
                 state.unityFrameCount,
                 state.unityTime,
             )
-            print(
-                "[ARRIVAL_GAP] /api/vehicle/state "
-                f"gap={gap:.3f}s request_id={state.requestId} "
-                f"unity_frame={state.unityFrameCount} unity_time={state.unityTime:.3f}"
-            )
     last_state_arrival_time = now
     if last_unity_time is not None:
         unity_time_gap = state.unityTime - last_unity_time
@@ -3132,11 +3215,6 @@ async def receive_vehicle_state(state: VehicleState):
                 unity_time_gap,
                 state.requestId,
                 state.unityFrameCount,
-            )
-            print(
-                "[UNITY_TIME_GAP] "
-                f"unity_time_gap={unity_time_gap:.3f}s request_id={state.requestId} "
-                f"unity_frame={state.unityFrameCount}"
             )
 
     if state.unitySendRealtime > 0.0 and last_unity_send_realtime is not None:
@@ -3153,12 +3231,6 @@ async def receive_vehicle_state(state: VehicleState):
                 state.requestId,
                 state.unityFrameCount,
             )
-            print(
-                "[TIME_DRIFT] "
-                f"unity_time_gap={unity_time_gap:.3f}s send_gap={send_gap:.3f}s "
-                f"drift={drift:.3f}s request_id={state.requestId} "
-                f"unity_frame={state.unityFrameCount}"
-            )
     if state.unitySendRealtime > 0.0:
         last_unity_send_realtime = state.unitySendRealtime
         last_unity_time = state.unityTime
@@ -3172,11 +3244,6 @@ async def receive_vehicle_state(state: VehicleState):
                 state.requestId,
                 state.unityFrameCount,
                 state.unityTime,
-            )
-            print(
-                "[ARRIVAL] /api/vehicle/state "
-                f"delay={arrival_delay_ms}ms request_id={state.requestId} "
-                f"unity_frame={state.unityFrameCount} unity_time={state.unityTime:.3f}"
             )
     if duration > SLOW_REQUEST_SECONDS:
         logger.warning(
@@ -3194,11 +3261,6 @@ async def receive_vehicle_state(state: VehicleState):
                 speed_limit_zero_streak,
                 state.unityFrameCount,
                 state.unityTime,
-            )
-            print(
-                "[SPEED_LIMIT_MISSING] "
-                f"streak={speed_limit_zero_streak} unity_frame={state.unityFrameCount} "
-                f"unity_time={state.unityTime:.3f}"
             )
     else:
         speed_limit_zero_streak = 0
@@ -3226,10 +3288,6 @@ async def get_control_command(request_id: int = 0, unity_send_utc_ms: int = 0,
                 gap,
                 request_id,
             )
-            print(
-                "[ARRIVAL_GAP] /api/vehicle/control "
-                f"gap={gap:.3f}s request_id={request_id}"
-            )
     last_control_arrival_time = now
 
     if unity_send_utc_ms:
@@ -3240,10 +3298,6 @@ async def get_control_command(request_id: int = 0, unity_send_utc_ms: int = 0,
                 "[ARRIVAL] /api/vehicle/control delay=%dms request_id=%s",
                 arrival_delay_ms,
                 request_id,
-            )
-            print(
-                "[ARRIVAL] /api/vehicle/control "
-                f"delay={arrival_delay_ms}ms request_id={request_id}"
             )
     
     if latest_control_command is None:
@@ -3423,7 +3477,16 @@ async def get_latest_camera_frame_raw(camera_id: str = "front_center", after_fra
             remaining = deadline - loop.time()
             if remaining <= 0:
                 return Response(status_code=204)
-            await asyncio.sleep(min(.002, remaining))
+            # No yield between the ID check and registration. Recheck the
+            # actual ID after wakeup (duplicate publication or timeout).
+            waiter = loop.create_future()
+            camera_frame_waiters[waiter] = camera_key
+            try:
+                await asyncio.wait_for(waiter, timeout=remaining)
+            except asyncio.TimeoutError:
+                pass
+            finally:
+                camera_frame_waiters.pop(waiter, None)
     frame = latest_camera_frames.get(camera_key)
     if frame is None and camera_key == "front_center":
         frame = latest_camera_frame
@@ -3575,7 +3638,47 @@ async def get_next_camera_frame_raw(camera_id: str = "front_center"):
 
 
 @app.get("/api/vehicle/state/latest")
-async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] = None):
+async def latest_vehicle_response(
+    own_history_after_physics_s: Optional[float] = None,
+    include_response_history: bool = False,
+    native_observation_after_physics_s: Optional[float] = None,
+    native_observation_history: bool = False,
+    wait_after_unity_frame: Optional[int] = None,
+    camera_pair_wait_ms: int = CAMERA_PAIR_DEFAULT_WAIT_MS,
+):
+    if wait_after_unity_frame is not None:
+        # A fresh front frame occasionally beats its vehicle POST. Allow one
+        # short rendezvous while still serving control and camera requests.
+        # Preserve the real packet even on timeout; duplicate rejection stays
+        # with the consumer. A duplicate POST must not reset the wait budget.
+        loop = asyncio.get_running_loop()
+        budget_ms = min(CAMERA_PAIR_MAX_WAIT_MS, max(0, camera_pair_wait_ms))
+        until = loop.time() + budget_ms / 1000.
+        while latest_vehicle_state and latest_vehicle_state.get("unityFrameCount") == wait_after_unity_frame:
+            remaining = until - loop.time()
+            if remaining <= 0:
+                break
+            waiter = loop.create_future()
+            vehicle_frame_waiters.add(waiter)
+            try:
+                await asyncio.wait_for(waiter, timeout=remaining)
+            except asyncio.TimeoutError:
+                break
+            finally:
+                vehicle_frame_waiters.discard(waiter)
+    state = await get_latest_vehicle_state(
+        own_history_after_physics_s, include_response_history,
+        native_observation_after_physics_s, native_observation_history,
+    )
+    if native_observation_history or native_observation_after_physics_s is not None:
+        # These large, already JSON-native receipts share the camera/control
+        # event loop. Avoid a second generic encoder traversal of every actor.
+        # JSONResponse still rejects non-finite history, as before.
+        return JSONResponse(state)
+    return state
+
+
+async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] = None, include_response_history: bool = False, native_observation_after_physics_s: Optional[float] = None, native_observation_history: bool = False):
     """
     Get latest vehicle state (for AV stack processing).
     
@@ -3587,6 +3690,8 @@ async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] 
     if latest_vehicle_state is None:
         raise HTTPException(status_code=404, detail="No vehicle state available")
 
+    if include_response_history and own_history_after_physics_s is None:
+        raise HTTPException(status_code=400,detail='Response history requires an own-history cursor')
     sanitized_state, replacements = _sanitize_json_compatible(latest_vehicle_state)
     _record_vehicle_state_sanitization(replacements, context="get_latest_vehicle_state")
     if own_history_after_physics_s is not None:
@@ -3602,6 +3707,8 @@ async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] 
         if end.clock is not None and end.clock.pose_clock_supported:
             fields = ('unityFrameCount','unityTime','physicsClockJson','position','rotation',
                       'angularVelocity','speed','wheelSteerAngleActual')
+            if include_response_history:
+                fields += ('trafficActorStationM','trafficActorSpeedMps','trafficActorReaction','egoAppliedIndicationJson')
             seen = set()
             for state in tuple(vehicle_state_queue) + (sanitized_state,):
                 # Render time is >= its physics epoch. This cheap lower filter
@@ -3614,12 +3721,34 @@ async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] 
                 if clock.clock is None or not clock.clock.pose_clock_supported:
                     continue
                 epoch = clock.clock.physics_time_s
-                if not own_history_after_physics_s < epoch <= end.clock.physics_time_s or epoch in seen:
+                if not own_history_after_physics_s < epoch <= end.clock.physics_time_s:
                     continue
+                if include_response_history:
+                    # Keep actual duplicate-body receipts for the observer's
+                    # existing contradiction checks. Never include a newer
+                    # render frame from an otherwise equal physics epoch.
+                    if state.get('unityFrameCount')>sanitized_state['unityFrameCount']:continue
+                elif epoch in seen:continue
                 seen.add(epoch)
-                history.append((epoch, {key:state[key] for key in fields if key in state}))
-            history.sort(key=lambda row:row[0])
+                row={key:state[key] for key in fields if key in state}
+                if include_response_history:row,_=_sanitize_json_compatible(row)
+                history.append((epoch,row))
+            history.sort(key=lambda row:(row[0],row[1]['unityFrameCount']) if include_response_history else (row[0],))
         sanitized_state = dict(sanitized_state, _camera_own_sensor_history=[row[1] for row in history])
+    if native_observation_history or native_observation_after_physics_s is not None:
+        from data.native_observations import HISTORY_KEY,receive_history
+        states=tuple(vehicle_state_queue)
+        if native_observation_after_physics_s is None:
+            # The first opted-in GET anchors the live capture. Do not import
+            # queue entries from before recording began.
+            states=()
+            try:native_observation_after_physics_s=json.loads(sanitized_state['physicsClockJson'])['physics_time_s']
+            except (ValueError,KeyError,TypeError):native_observation_after_physics_s=0.
+        try:
+            history=receive_history(states,sanitized_state,native_observation_after_physics_s)
+        except ValueError as error:
+            raise HTTPException(status_code=400,detail=str(error)) from error
+        sanitized_state=dict(sanitized_state,**{HISTORY_KEY:history})
     return sanitized_state
 
 

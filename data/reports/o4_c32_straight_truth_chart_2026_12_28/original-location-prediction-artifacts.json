@@ -1,0 +1,50 @@
+{
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_departure_core/prediction/activation-assessment.json": {
+    "sha256": "7b2b5244f5ba4fda548d102b40dc8c2e98d50eba4dd3805672fe620980c17983",
+    "bytes": 11896
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_departure_core/prediction/errors.json": {
+    "sha256": "f2b9ece7ca7f8ff4a520d35d0a87fc955e73399ae38c51f1dd4a3849bc2923a5",
+    "bytes": 13373532
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_departure_core/prediction/report.json": {
+    "sha256": "41e68d61b775b14947700dd9b4d158a45b54fd48fca3d67f99baf20bd05d8916",
+    "bytes": 151822
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_departure_core/prediction/response-assessment.json": {
+    "sha256": "a56c33fe060dbb34ab9a9e028a69eafc5a3fa7c5b42df74537b3a40c6248d5af",
+    "bytes": 84728
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_keep_core/prediction/activation-assessment.json": {
+    "sha256": "4f24a9a239f06a442dba9dbf31eec87fc4298be8e59a184bc01b81ce6b35f594",
+    "bytes": 11836
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_keep_core/prediction/errors.json": {
+    "sha256": "ffc1016d7b3bcd6414001caceafe413442d0610ec396fc444dc34dbbeaa044c8",
+    "bytes": 16525355
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_keep_core/prediction/report.json": {
+    "sha256": "7ba019a80b98f307392630544aecdc41cc71b5fd02cc6c705f2472e3c6e50f73",
+    "bytes": 171515
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_keep_core/prediction/response-assessment.json": {
+    "sha256": "64556a04e9c42842ccfc3ed5c17fd1f6fe53ed3884006db847c73f5142b6bde9",
+    "bytes": 84608
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_keep_coupled/prediction/activation-assessment.json": {
+    "sha256": "bf5125b5c2735e0890446da8f4ffa682c5adc1e5c4aa952c1e79d6c84dad589b",
+    "bytes": 11887
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_keep_coupled/prediction/errors.json": {
+    "sha256": "4210a7d6e2daf1140fe2e85b6b89d0a9bb223b0376541d42f00acb1cd4fce660",
+    "bytes": 16723822
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_keep_coupled/prediction/report.json": {
+    "sha256": "a1f7b03df1aee1475aaf0837ab474f71dcd53523a226c12786bc63895845a910",
+    "bytes": 173228
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-collinear-chart-offline-20261228-r1/c32indsequential20261227r1_awake_close_ahead_keep_coupled/prediction/response-assessment.json": {
+    "sha256": "c3221d899cc6024f469d79fc8081aa77aad8c45fa8d3ff0164a45f892653d41c",
+    "bytes": 84685
+  }
+}

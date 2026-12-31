@@ -188,3 +188,69 @@ def test_rejected_localization_cannot_refresh_the_last_accepted_source_epoch(obs
     bad=replace(first,time_s=1.02,frame_id=8,station_m=860.)
     assert not observer.observe_station(bad)
     assert observer.last_station.time_s==first.time_s
+
+
+class TestMeasuredNativeSpeedStep:
+    @staticmethod
+    def narrow(observer):
+        observer.p[0, :] = observer.p[:, 0] = 0.
+        observer.p[0, 0] = 1e-6
+        observer.motion = replace(observer.motion, speed_horizontal_mps=7.715101718902588)
+        return observer
+
+    def test_recorded_speed_cap_endpoint_does_not_invent_station_innovation(self, observer):
+        self.narrow(observer)
+        dt = .01999999291384
+        sample = replace(observer.motion, time_s=observer.motion.time_s + dt,
+                         speed_horizontal_mps=6.812344074249268)
+        expected = observer.mean[0] + sample.speed_horizontal_mps * dt
+        assert observer.advance(sample, measured_speed_step_s=.019999992102384567)
+        assert observer.mean[0] == pytest.approx(expected, abs=1e-10)
+        station = StationObservation(sample.time_s, 7, 'main', expected, .001,
+                                     'assisted_gnss_map_station', 'test_native_bounds')
+        assert observer.observe_station(station)
+        assert observer.last_station_innovation_squared == pytest.approx(0., abs=1e-10)
+        assert np.linalg.eigvalsh(observer.p).min() >= 0
+
+    @pytest.mark.parametrize('speed', [6.5, 9., 12.])
+    def test_ordinary_prediction_keeps_held_speed_without_measured_endpoint(self, observer, speed):
+        previous = observer.motion.speed_horizontal_mps
+        start = observer.mean[0]
+        observer.advance(replace(observer.motion, time_s=1.02, speed_horizontal_mps=speed))
+        assert observer.mean[0] == pytest.approx(start + previous*.02)
+
+    @pytest.mark.parametrize('step', [.01, .04])
+    def test_nonmatching_native_interval_keeps_original_gap_model(self, observer, step):
+        start = observer.mean[0]
+        observer.advance(replace(observer.motion, time_s=1.02, speed_horizontal_mps=6.5),
+                         measured_speed_step_s=step)
+        assert observer.mean[0] == pytest.approx(start + 12.*.02)
+
+    @pytest.mark.parametrize('step', [0., -1., True, float('nan'), float('inf'), 1.01])
+    def test_invalid_native_step_cannot_select_endpoint_propagation(self, observer, step):
+        with pytest.raises(ValueError, match='native physics step'):
+            observer.advance(replace(observer.motion, time_s=1.02), measured_speed_step_s=step)
+
+    def test_measured_endpoint_does_not_waive_source_gap_limit(self, observer):
+        with pytest.raises(ValueError, match='gap'):
+            observer.advance(replace(observer.motion, time_s=1.3), measured_speed_step_s=.02)
+
+
+@pytest.mark.parametrize('speed', [.4999919533729553, np.nextafter(.5, 0.), .5, .500005])
+def test_speed_noise_linearization_stays_in_measured_motion_regime(observer, speed):
+    """At creep the observed 0.5 m/s mode switch is not a noise derivative."""
+    observer.mean[3] = -.0486
+    observer.motion = replace(observer.motion, speed_horizontal_mps=speed,
+                              wheel_angle_left_rad=-.00079, yaw_rate_right_radps=.00086)
+    nearby = deepcopy(observer)
+    nearby.motion = replace(nearby.motion, speed_horizontal_mps=.49998 if speed < .5 else .50002)
+    for model in (observer, nearby):
+        model.advance(replace(model.motion, time_s=1.02))
+    # Compare to an ordinary centered difference just inside the same regime.
+    assert np.allclose(observer.p, nearby.p, rtol=2e-3, atol=1e-8)
+    assert np.linalg.eigvalsh(observer.p).min() >= 0.
+    assert observer.effective_covariance()[1, 1] >= .031**2
+    if speed < .5:
+        # In creep, yaw and longitudinal speed cannot inject lateral velocity noise.
+        assert observer.p[3, 3] == pytest.approx(.0001 + .02 * .03**2)
+        assert observer.p[0, 0] > .01

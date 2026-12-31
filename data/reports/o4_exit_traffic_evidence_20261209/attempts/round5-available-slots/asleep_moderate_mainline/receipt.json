@@ -1,0 +1,42 @@
+{
+  "cell": {
+    "id": "asleep_moderate_mainline",
+    "case": {
+      "id": "moderate_mainline",
+      "level": "moderate",
+      "track": "tracks/exits/o4_moderate_exit.yml",
+      "requested": false,
+      "physical_case": "stay_mainline",
+      "expected": "mainline",
+      "duration_s": 90,
+      "require_ego_response": false,
+      "declared_initial_insertion_slot_m": 130
+    },
+    "regime": "asleep",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_mainline/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_mainline/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_moderate_exit.yml",
+      "track_sha256": "f89a0081fa903ded44494374ff1b5d2d9aba0464f6fe1afe30584063e9c345ef",
+      "surface_sha256": "507eba8930c0fafddb5da4451b029fff65302bdffc34c35f6e44fc1841ecdf50",
+      "geometry_sha256": "5e591bd7fe997a7c185ca67013ea95724a946c7d828e5a6615d36f28cdbd3f7d",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 90
+  },
+  "started_at": "2026-12-09T13:14:20.638682-05:00",
+  "finished_at": "2026-12-09T13:15:57.089763-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_moderate_mainline/recordings/recording_20261209_131423.h5",
+      "sha256": "a4365b649d81c629d6f3dbf8bfb8fa5c2ad94e86d7063e353e177f8429653348"
+    }
+  ],
+  "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+  "qualifying_full_milestone": false
+}

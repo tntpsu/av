@@ -1,0 +1,27 @@
+{
+  "cell": "awake_lead_retention_control",
+  "status": "NOT_MET",
+  "checks": {
+    "physical_source_contract": true,
+    "native_body_truth_frame": true,
+    "source_model_identity": true,
+    "future_error_envelope": true,
+    "future_observation_count": true,
+    "future_horizon_coverage": true,
+    "first_command_parity": true,
+    "independent_recording": true,
+    "current_future_driver_source_parity": true,
+    "native_occupied_old_lane_lead_retained": false,
+    "exact_default_actor9_sources_exercised": true
+  },
+  "failures": [
+    "native_occupied_old_lane_lead_retained"
+  ],
+  "scored_future_points": 6419,
+  "raw_future_points": 6635,
+  "qualified_source_frames": 37,
+  "maximum_horizon_s": 10.794271096623115,
+  "first_command_maximum_abs": 8.452719135743081e-09,
+  "envelope_violations": [],
+  "full_six_case_qualification": false
+}

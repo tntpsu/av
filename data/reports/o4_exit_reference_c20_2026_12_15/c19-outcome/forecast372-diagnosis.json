@@ -1,0 +1,4607 @@
+[
+  {
+    "frame": 372,
+    "time_s": 17.039993962585033,
+    "elapsed": 0.0,
+    "predicted": {
+      "time_s": 0.0,
+      "station_m": 400.5943275533388,
+      "speed_mps": 8.077991485595703,
+      "target_mps": 8.084260635720806,
+      "reference_accel_mps2": -0.05438882174258208,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.006947208333333658,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 327.9998779296875,
+        "speed_mps": 7.927348613739014,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 346.99981689453125,
+        "speed_mps": 7.781487941741943,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 371.9997253417969,
+        "speed_mps": 7.783918857574463,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 396.9996643066406,
+        "speed_mps": 7.788488864898682,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 421.9996643066406,
+        "speed_mps": 7.788885116577148,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 446.9996032714844,
+        "speed_mps": 7.763403415679932,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 471.99957275390625,
+        "speed_mps": 7.6611151695251465,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 495.9996032714844,
+        "speed_mps": 7.499989032745361,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 296.9998779296875,
+        "speed_mps": 7.787801742553711,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 321.9998474121094,
+        "speed_mps": 7.813772678375244,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 346.99981689453125,
+        "speed_mps": 7.888247966766357,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 372.9997253417969,
+        "speed_mps": 8.026430130004883,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 421.9996643066406,
+        "speed_mps": 7.788885116577148,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 446.9996032714844,
+        "speed_mps": 7.763403415679932,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 471.99957275390625,
+        "speed_mps": 7.6611151695251465,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 495.9996032714844,
+        "speed_mps": 7.499989032745361,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 218.9999237060547,
+        "speed_mps": 7.763426303863525,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 263.9998779296875,
+        "speed_mps": 7.763426780700684,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 308.9998779296875,
+        "speed_mps": 7.763426780700684,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 353.9997863769531,
+        "speed_mps": 7.763441562652588,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 398.9996643066406,
+        "speed_mps": 7.763803958892822,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 443.9996337890625,
+        "speed_mps": 7.7674994468688965,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 488.99957275390625,
+        "speed_mps": 7.798299789428711,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 535.99951171875,
+        "speed_mps": 7.999968528747559,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 8.077991485595703,
+      "station": 400.5939636230469,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 17.039993962585033,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 8.07617852487095,
+        "cap_accel_mps2": 0.0,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 8.07617852487095,
+        "reference_cap_mps": 8.07617852487095,
+        "predicted_ready_s": 13.75,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 37.93730623572368,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        327.9998779296875,
+        346.99981689453125,
+        371.9997253417969,
+        396.9996643066406,
+        421.9996643066406,
+        446.9996032714844,
+        471.99957275390625,
+        495.9996032714844,
+        296.9998779296875,
+        321.9998474121094,
+        346.99981689453125,
+        372.9997253417969,
+        421.9996643066406,
+        446.9996032714844,
+        471.99957275390625,
+        495.9996032714844,
+        218.9999237060547,
+        263.9998779296875,
+        308.9998779296875,
+        353.9997863769531,
+        398.9996643066406,
+        443.9996337890625,
+        488.99957275390625,
+        535.99951171875
+      ],
+      "actors_speed": [
+        7.927348613739014,
+        7.781487941741943,
+        7.783918857574463,
+        7.788488864898682,
+        7.788885116577148,
+        7.763403415679932,
+        7.6611151695251465,
+        7.499989032745361,
+        7.787801742553711,
+        7.813772678375244,
+        7.888247966766357,
+        8.026430130004883,
+        7.788885116577148,
+        7.763403415679932,
+        7.6611151695251465,
+        7.499989032745361,
+        7.763426303863525,
+        7.763426780700684,
+        7.763426780700684,
+        7.763441562652588,
+        7.763803958892822,
+        7.7674994468688965,
+        7.798299789428711,
+        7.999968528747559
+      ],
+      "final_longitudinal_target_mps": 8.076178550720215,
+      "final_longitudinal_owner_code": "acc",
+      "acc_target_speed_mps": 8.076178550720215,
+      "governor_target_speed_mps": 10.859015464782715,
+      "throttle": 0.0,
+      "brake": 0.006947208195924759
+    }
+  },
+  {
+    "frame": 375,
+    "time_s": 17.159993920068025,
+    "elapsed": 0.1,
+    "predicted": {
+      "time_s": 0.1,
+      "station_m": 401.4016058245546,
+      "speed_mps": 8.06757380851237,
+      "target_mps": 8.064394182064875,
+      "reference_accel_mps2": -0.06913879342478269,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.0,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 328.792340182618,
+        "speed_mps": 7.923710283808472,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 347.77796020159536,
+        "speed_mps": 7.781415178627689,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 372.7781011247476,
+        "speed_mps": 7.783705105079162,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 397.77846466824553,
+        "speed_mps": 7.787845101468541,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 422.7784625032368,
+        "speed_mps": 7.787687564633516,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 447.77587948085966,
+        "speed_mps": 7.7625412944228875,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 472.76541312842,
+        "speed_mps": 7.6575167368680255,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 496.7496022609344,
+        "speed_mps": 7.499990171353569,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 297.778652506738,
+        "speed_mps": 7.787727693366281,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 322.78114621294776,
+        "speed_mps": 7.812744680435258,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 347.78881654578873,
+        "speed_mps": 7.89057044614012,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 373.8024327311426,
+        "speed_mps": 8.02726906784232,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 422.7784625032368,
+        "speed_mps": 7.787687564633516,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 447.77587948085966,
+        "speed_mps": 7.7625412944228875,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 472.76541312842,
+        "speed_mps": 7.6575167368680255,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 496.7496022609344,
+        "speed_mps": 7.499990171353569,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 219.77626664135045,
+        "speed_mps": 7.763430336148359,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 264.77622091285645,
+        "speed_mps": 7.763430815474249,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 309.7762209111002,
+        "speed_mps": 7.763430792565032,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 354.77613086304643,
+        "speed_mps": 7.763445920106403,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 399.7760437466404,
+        "speed_mps": 7.763791256327666,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 444.7763670215995,
+        "speed_mps": 7.76727868293969,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 489.7793788434399,
+        "speed_mps": 7.797985595965965,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 536.799508803721,
+        "speed_mps": 7.999971597139251,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 8.063393592834473,
+      "station": 401.56219482421875,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 17.159993920068025,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 8.061870878764454,
+        "cap_accel_mps2": -0.027999990079364066,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 8.062430878367628,
+        "reference_cap_mps": 8.061870878764454,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 37.96908474437528,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        328.9998474121094,
+        347.99981689453125,
+        372.9997253417969,
+        397.9996337890625,
+        422.9996643066406,
+        447.9996337890625,
+        472.99957275390625,
+        496.99957275390625,
+        297.9998779296875,
+        322.9998779296875,
+        347.99981689453125,
+        373.9997253417969,
+        422.9996643066406,
+        447.9996337890625,
+        472.99957275390625,
+        496.99957275390625,
+        219.99990844726562,
+        264.9998779296875,
+        309.9998779296875,
+        354.9997863769531,
+        399.99969482421875,
+        444.9996337890625,
+        489.9996032714844,
+        536.99951171875
+      ],
+      "actors_speed": [
+        7.9176554679870605,
+        7.781413555145264,
+        7.785201072692871,
+        7.787746906280518,
+        7.789003372192383,
+        7.762428283691406,
+        7.658674716949463,
+        7.499989032745361,
+        7.789253234863281,
+        7.814055442810059,
+        7.890942573547363,
+        8.0252046585083,
+        7.789003372192383,
+        7.762428283691406,
+        7.658674716949463,
+        7.499989032745361,
+        7.763432025909424,
+        7.763432502746582,
+        7.763432502746582,
+        7.763447284698486,
+        7.763789653778076,
+        7.767455577850342,
+        7.79860782623291,
+        7.999971389770508
+      ],
+      "final_longitudinal_target_mps": 8.061870574951172,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 8.062431335449219,
+      "governor_target_speed_mps": 10.875419616699219,
+      "throttle": 0.0,
+      "brake": 0.0
+    }
+  },
+  {
+    "frame": 377,
+    "time_s": 17.27999387755102,
+    "elapsed": 0.25,
+    "predicted": {
+      "time_s": 0.25,
+      "station_m": 402.6115247955711,
+      "speed_mps": 8.065837006429035,
+      "target_mps": 8.056478235251731,
+      "reference_accel_mps2": -0.08362055456942175,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.02519887817385476,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 329.9803452532204,
+        "speed_mps": 7.918188850793909,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 348.94516230831385,
+        "speed_mps": 7.781314566527962,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 373.94562662023014,
+        "speed_mps": 7.783405049185029,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 398.9465509333188,
+        "speed_mps": 7.786948998101606,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 423.9464481153982,
+        "speed_mps": 7.786029496311256,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 448.9401185594481,
+        "speed_mps": 7.761102004394075,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 473.91353208839115,
+        "speed_mps": 7.652476572817838,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 497.8746009383736,
+        "speed_mps": 7.499991661504389,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 298.9468019589287,
+        "speed_mps": 7.787633295573036,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 323.95293732050396,
+        "speed_mps": 7.811587071036007,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 348.9727335387109,
+        "speed_mps": 7.893859504140289,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 375.0066191472508,
+        "speed_mps": 8.028212878342163,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 423.9464481153982,
+        "speed_mps": 7.786029496311256,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 448.9401185594481,
+        "speed_mps": 7.761102004394075,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 473.91353208839115,
+        "speed_mps": 7.652476572817838,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 497.8746009383736,
+        "speed_mps": 7.499991661504389,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 220.9407817354541,
+        "speed_mps": 7.763435684971565,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 265.94073607916636,
+        "speed_mps": 7.7634361672814025,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 310.9407360714307,
+        "speed_mps": 7.763436120153844,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 355.94064833077806,
+        "speed_mps": 7.763451611520444,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 400.94061061777086,
+        "speed_mps": 7.763773226586684,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 445.9414295276546,
+        "speed_mps": 7.766991232500347,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 490.94903751506206,
+        "speed_mps": 7.797605326699843,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 537.9995049553032,
+        "speed_mps": 7.999975648021888,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 8.0582914352417,
+      "station": 402.5294189453125,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 17.27999387755102,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 8.05603972426299,
+        "cap_accel_mps2": -0.04199998511904859,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 8.057299723370132,
+        "reference_cap_mps": 8.05603972426299,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 37.0018709678517,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        329.9998779296875,
+        348.99981689453125,
+        373.9997253417969,
+        398.9996643066406,
+        423.9996032714844,
+        448.9996337890625,
+        473.99957275390625,
+        497.9995422363281,
+        298.9998779296875,
+        323.9998779296875,
+        348.99981689453125,
+        374.9997253417969,
+        423.9996032714844,
+        448.9996337890625,
+        473.99957275390625,
+        497.9995422363281,
+        219.99990844726562,
+        264.9998779296875,
+        309.9998779296875,
+        354.9997863769531,
+        399.99969482421875,
+        444.9996337890625,
+        490.99957275390625,
+        537.99951171875
+      ],
+      "actors_speed": [
+        7.908997058868408,
+        7.781363010406494,
+        7.784799098968506,
+        7.788629531860352,
+        7.789064407348633,
+        7.759718418121338,
+        7.656542778015137,
+        7.499989032745361,
+        7.7890305519104,
+        7.8158698081970215,
+        7.891829013824463,
+        8.025126457214355,
+        7.789064407348633,
+        7.759718418121338,
+        7.656542778015137,
+        7.499989032745361,
+        7.763435363769531,
+        7.763435363769531,
+        7.763435363769531,
+        7.76345157623291,
+        7.76377534866333,
+        7.7674174308776855,
+        7.798880577087402,
+        7.999974250793457
+      ],
+      "final_longitudinal_target_mps": 8.056039810180664,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 8.057299613952637,
+      "governor_target_speed_mps": 10.887649536132812,
+      "throttle": 0.0,
+      "brake": 0.0
+    }
+  },
+  {
+    "frame": 383,
+    "time_s": 17.539993785430838,
+    "elapsed": 0.49999999999999994,
+    "predicted": {
+      "time_s": 0.49999999999999994,
+      "station_m": 404.6255731813019,
+      "speed_mps": 8.040212780065305,
+      "target_mps": 8.036747085551657,
+      "reference_accel_mps2": -0.07772083540941943,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.023003606418829245,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 331.9585016750024,
+        "speed_mps": 7.908912793417501,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 350.8904683446044,
+        "speed_mps": 7.781166990614216,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 375.89140913543,
+        "speed_mps": 7.782954537613951,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 400.89308502404214,
+        "speed_mps": 7.785620244018387,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 425.8925795010889,
+        "speed_mps": 7.783567639429929,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 450.8799934906165,
+        "speed_mps": 7.7583841773294,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 475.8254964614183,
+        "speed_mps": 7.644906036970149,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 499.74959916448705,
+        "speed_mps": 7.499993660153838,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 300.8936944548144,
+        "speed_mps": 7.787539874221277,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 325.90565541800504,
+        "speed_mps": 7.810528087422485,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 350.946961589278,
+        "speed_mps": 7.898874061009561,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 377.0138591749173,
+        "speed_mps": 8.02929574434498,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 425.8925795010889,
+        "speed_mps": 7.783567639429929,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 450.8799934906165,
+        "speed_mps": 7.7583841773294,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 475.8254964614183,
+        "speed_mps": 7.644906036970149,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 499.74959916448705,
+        "speed_mps": 7.499993660153838,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 222.88164179219683,
+        "speed_mps": 7.7634430140015525,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 267.88159625703895,
+        "speed_mps": 7.763443499781771,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 312.8815962340452,
+        "speed_mps": 7.763443432256446,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 357.8815124160146,
+        "speed_mps": 7.76345920979674,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 402.8815497940979,
+        "speed_mps": 7.7637462176478635,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 447.88311817016546,
+        "speed_mps": 7.766612055047515,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 492.89836980175943,
+        "speed_mps": 7.797175909829436,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 539.9994997218486,
+        "speed_mps": 7.99998115679438,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 8.047204971313477,
+      "station": 404.623046875,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 17.539993785430838,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 8.040747199984446,
+        "cap_accel_mps2": -0.08399997023809469,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 8.0433857677124,
+        "reference_cap_mps": 8.040747199984446,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 37.908250546268974,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        331.9998779296875,
+        350.9997863769531,
+        375.9997253417969,
+        400.9996643066406,
+        425.9996032714844,
+        450.9996032714844,
+        475.99957275390625,
+        499.9996032714844,
+        300.9998779296875,
+        325.9998779296875,
+        350.9997863769531,
+        376.9997253417969,
+        425.9996032714844,
+        450.9996032714844,
+        475.99957275390625,
+        499.9996032714844,
+        221.99990844726562,
+        266.9998779296875,
+        311.9998779296875,
+        356.9997863769531,
+        401.9996643066406,
+        447.9996337890625,
+        492.99957275390625,
+        539.99951171875
+      ],
+      "actors_speed": [
+        7.894129753112793,
+        7.782610893249512,
+        7.78408145904541,
+        7.788628101348877,
+        7.788846015930176,
+        7.7565107345581055,
+        7.652438163757324,
+        7.499989032745361,
+        7.79026460647583,
+        7.817232608795166,
+        7.895120620727539,
+        8.022897720336914,
+        7.788846015930176,
+        7.7565107345581055,
+        7.652438163757324,
+        7.499989032745361,
+        7.763441562652588,
+        7.763441562652588,
+        7.763441562652588,
+        7.763457775115967,
+        7.763753890991211,
+        7.7676777839660645,
+        7.799261569976807,
+        7.999980449676514
+      ],
+      "final_longitudinal_target_mps": 8.04074764251709,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 8.04338550567627,
+      "governor_target_speed_mps": 10.83895206451416,
+      "throttle": 0.0,
+      "brake": 0.0
+    }
+  },
+  {
+    "frame": 395,
+    "time_s": 18.039993608276642,
+    "elapsed": 1.0000000000000002,
+    "predicted": {
+      "time_s": 1.0000000000000002,
+      "station_m": 408.6323970898378,
+      "speed_mps": 8.000205380315496,
+      "target_mps": 7.990197550715874,
+      "reference_accel_mps2": -0.07004731165146327,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.02684058270724836,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 335.9078974769867,
+        "speed_mps": 7.8906103113074435,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 354.78098438562296,
+        "speed_mps": 7.780932335055102,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 379.7826734595268,
+        "speed_mps": 7.782207801290176,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 404.78527629059164,
+        "speed_mps": 7.783455699925006,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 429.7831903200513,
+        "speed_mps": 7.779426623610574,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 454.7574985028312,
+        "speed_mps": 7.752116250850832,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 479.6443407864427,
+        "speed_mps": 7.632208822649959,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 503.4995967903362,
+        "speed_mps": 7.49999633506499,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 304.7874811518489,
+        "speed_mps": 7.787669370062796,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 329.81089415501236,
+        "speed_mps": 7.810844112263655,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 354.89881174826206,
+        "speed_mps": 7.907355545357061,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 381.0282314264735,
+        "speed_mps": 8.02775427196876,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 429.7831903200513,
+        "speed_mps": 7.779426623610574,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 454.7574985028312,
+        "speed_mps": 7.752116250850832,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 479.6443407864427,
+        "speed_mps": 7.632208822649959,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 503.4995967903362,
+        "speed_mps": 7.49999633506499,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 226.76336631087435,
+        "speed_mps": 7.763453213375992,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 271.7633210197103,
+        "speed_mps": 7.763453702663632,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 316.7633209619342,
+        "speed_mps": 7.763453637500742,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 361.7632450205198,
+        "speed_mps": 7.763469272986023,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 406.76341071513724,
+        "speed_mps": 7.763704328169595,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 451.76628072564733,
+        "speed_mps": 7.766138911295601,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 496.796851018474,
+        "speed_mps": 7.796882029503113,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 543.9994925387679,
+        "speed_mps": 7.999988717702611,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 7.972841739654541,
+      "station": 408.6274108886719,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 18.039993608276642,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 7.971700024430387,
+        "cap_accel_mps2": -0.013999995039682033,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 7.971840024331181,
+        "reference_cap_mps": 7.971700024430387,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 36.903851540520876,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        335.9998779296875,
+        354.9997863769531,
+        379.99969482421875,
+        404.9996337890625,
+        429.9996032714844,
+        454.9996032714844,
+        479.99957275390625,
+        503.99951171875,
+        304.9998779296875,
+        329.9998779296875,
+        354.9997863769531,
+        380.99969482421875,
+        429.9996032714844,
+        454.9996032714844,
+        479.99957275390625,
+        503.99951171875,
+        225.9999237060547,
+        270.9998779296875,
+        315.9998474121094,
+        360.9997863769531,
+        405.9996643066406,
+        450.9996032714844,
+        496.99957275390625,
+        543.99951171875
+      ],
+      "actors_speed": [
+        7.867793560028076,
+        7.781931400299072,
+        7.7859601974487305,
+        7.7882280349731445,
+        7.786014080047607,
+        7.751473903656006,
+        7.642727851867676,
+        7.499989032745361,
+        7.790737628936768,
+        7.822524547576904,
+        7.901473045349121,
+        8.017423629760742,
+        7.786014080047607,
+        7.751473903656006,
+        7.642727851867676,
+        7.499989032745361,
+        7.763453483581543,
+        7.763453483581543,
+        7.763453483581543,
+        7.763641357421875,
+        7.763856887817383,
+        7.767794132232666,
+        7.8001298904418945,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 7.971700191497803,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 7.971839904785156,
+      "governor_target_speed_mps": 10.852889060974121,
+      "throttle": 0.0,
+      "brake": 0.0
+    }
+  },
+  {
+    "frame": 408,
+    "time_s": 18.559993424036282,
+    "elapsed": 1.5000000000000007,
+    "predicted": {
+      "time_s": 1.5000000000000007,
+      "station_m": 412.6213475813717,
+      "speed_mps": 7.970331484721046,
+      "target_mps": 7.958143691350896,
+      "reference_accel_mps2": -0.06644378297611642,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.024953783064952186,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 339.84839740091206,
+        "speed_mps": 7.873338770180899,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 358.67140025414386,
+        "speed_mps": 7.780756635790491,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 383.67360949172644,
+        "speed_mps": 7.781616691366814,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 408.67652148764677,
+        "speed_mps": 7.781755168585349,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 433.671912780785,
+        "speed_mps": 7.775883018894123,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 458.6316728087608,
+        "speed_mps": 7.745199413454814,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 483.4575206466902,
+        "speed_mps": 7.6218621269358335,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 507.2495954178712,
+        "speed_mps": 7.499997881318155,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 308.6814614638136,
+        "speed_mps": 7.788269813010917,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 333.7169210162552,
+        "speed_mps": 7.813282641897855,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 358.854407619471,
+        "speed_mps": 7.914098827297185,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 385.04112808454306,
+        "speed_mps": 8.023905395778357,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 433.671912780785,
+        "speed_mps": 7.775883018894123,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 458.6316728087608,
+        "speed_mps": 7.745199413454814,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 483.4575206466902,
+        "speed_mps": 7.6218621269358335,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 507.2495954178712,
+        "speed_mps": 7.499997881318155,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 230.64509475589566,
+        "speed_mps": 7.763459439165646,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 275.645049709769,
+        "speed_mps": 7.763459929671879,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 320.64504962667485,
+        "speed_mps": 7.763459893348116,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 365.6449813748775,
+        "speed_mps": 7.763475053537582,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 410.64525500648585,
+        "speed_mps": 7.7636778644305995,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 455.6492831046866,
+        "speed_mps": 7.765925453893301,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 500.69533085924274,
+        "speed_mps": 7.7970788029610585,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 547.9994882379085,
+        "speed_mps": 7.999993244708463,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 7.942573547363281,
+      "station": 412.7669982910156,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 18.559993424036282,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 7.924430036452246,
+        "cap_accel_mps2": -0.22399992063492247,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 7.942563110311517,
+        "reference_cap_mps": 7.924430036452246,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 36.76419274901811,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        339.99981689453125,
+        358.9997863769531,
+        383.99969482421875,
+        408.9996643066406,
+        433.9996032714844,
+        458.9996032714844,
+        483.99957275390625,
+        507.9995422363281,
+        308.9998779296875,
+        333.9998779296875,
+        358.9997863769531,
+        384.99969482421875,
+        433.9996032714844,
+        458.9996032714844,
+        483.99957275390625,
+        507.9995422363281,
+        229.99990844726562,
+        274.9998779296875,
+        319.9998474121094,
+        364.9997863769531,
+        409.9996643066406,
+        454.9996032714844,
+        500.9995422363281,
+        548.99951171875
+      ],
+      "actors_speed": [
+        7.852237701416016,
+        7.781538963317871,
+        7.784243583679199,
+        7.789259433746338,
+        7.783363342285156,
+        7.743325233459473,
+        7.6364426612854,
+        7.499989032745361,
+        7.794102191925049,
+        7.82586669921875,
+        7.9059343338012695,
+        8.010217666625977,
+        7.783363342285156,
+        7.743325233459473,
+        7.6364426612854,
+        7.499989032745361,
+        7.763457298278809,
+        7.763457775115967,
+        7.763463497161865,
+        7.763577938079834,
+        7.763792514801025,
+        7.768143177032471,
+        7.800989151000977,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 7.924429893493652,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 7.942563056945801,
+      "governor_target_speed_mps": 10.827401161193848,
+      "throttle": 0.0,
+      "brake": 0.05484607070684433
+    }
+  },
+  {
+    "frame": 418,
+    "time_s": 19.079993239795918,
+    "elapsed": 2.000000000000001,
+    "predicted": {
+      "time_s": 2.000000000000001,
+      "station_m": 416.59719976800295,
+      "speed_mps": 7.941930264880329,
+      "target_mps": 7.933295874081615,
+      "reference_accel_mps2": -0.05674134949871368,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.021495950725364282,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 343.78067156934185,
+        "speed_mps": 7.857612349453004,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 362.56173979480843,
+        "speed_mps": 7.7806203433243635,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 387.5642809360608,
+        "speed_mps": 7.781131522551386,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 412.56700078865254,
+        "speed_mps": 7.7803384084689755,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 437.5589459747402,
+        "speed_mps": 7.772602130476893,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 462.5022932839843,
+        "speed_mps": 7.73797307926447,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 487.2659941756661,
+        "speed_mps": 7.613125911085254,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 510.99959462443815,
+        "speed_mps": 7.49999877514147,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 312.5758681892596,
+        "speed_mps": 7.789322239190819,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 337.6245321092711,
+        "speed_mps": 7.816943128474247,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 362.8129892382558,
+        "speed_mps": 7.919491788668204,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 389.0517609071814,
+        "speed_mps": 8.018974018270967,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 437.5589459747402,
+        "speed_mps": 7.772602130476893,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 462.5022932839843,
+        "speed_mps": 7.73797307926447,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 487.2659941756661,
+        "speed_mps": 7.613125911085254,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 510.99959462443815,
+        "speed_mps": 7.49999877514147,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 234.52682559771398,
+        "speed_mps": 7.763463239857319,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 279.52678079694374,
+        "speed_mps": 7.763463730664647,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 324.5267807066645,
+        "speed_mps": 7.763463735860194,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 369.5267199224729,
+        "speed_mps": 7.763478522420982,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 414.52708978245107,
+        "speed_mps": 7.763664515890349,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 459.53222667815834,
+        "speed_mps": 7.765874934453959,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 504.5939947658598,
+        "speed_mps": 7.797564094469315,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 551.9994856627446,
+        "speed_mps": 7.999995955197963,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 7.711660385131836,
+      "station": 416.8447265625,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 19.079993239795918,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 7.713310186055395,
+        "cap_accel_mps2": -0.5879997916666676,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 7.960922050850357,
+        "reference_cap_mps": 7.713310186055395,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 36.68630215476641,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        343.99981689453125,
+        362.9997863769531,
+        387.99969482421875,
+        412.9996643066406,
+        437.9996032714844,
+        462.9996032714844,
+        487.9995422363281,
+        511.99951171875,
+        312.9998779296875,
+        337.99981689453125,
+        362.9997863769531,
+        389.99969482421875,
+        437.9996032714844,
+        462.9996032714844,
+        487.9995422363281,
+        511.99951171875,
+        233.99990844726562,
+        278.9998779296875,
+        323.9998779296875,
+        368.9997253417969,
+        413.9996643066406,
+        458.9996032714844,
+        504.99951171875,
+        552.99951171875
+      ],
+      "actors_speed": [
+        7.829535007476807,
+        7.781331539154053,
+        7.785634994506836,
+        7.788456439971924,
+        7.780947685241699,
+        7.73659610748291,
+        7.6277289390563965,
+        7.499989032745361,
+        7.796371936798096,
+        7.8317975997924805,
+        7.907853603363037,
+        7.997520446777344,
+        7.780947685241699,
+        7.73659610748291,
+        7.6277289390563965,
+        7.499989032745361,
+        7.763457298278809,
+        7.763457775115967,
+        7.763463497161865,
+        7.763542652130127,
+        7.763907432556152,
+        7.768213272094727,
+        7.802041053771973,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 7.713310241699219,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 7.9609222412109375,
+      "governor_target_speed_mps": 10.800504684448242,
+      "throttle": 0.0,
+      "brake": 0.12777550518512726
+    }
+  },
+  {
+    "frame": 428,
+    "time_s": 19.519993083900225,
+    "elapsed": 2.499999999999999,
+    "predicted": {
+      "time_s": 2.499999999999999,
+      "station_m": 420.5601594017777,
+      "speed_mps": 7.9134611208657235,
+      "target_mps": 7.908425991500555,
+      "reference_accel_mps2": -0.053832612353753806,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.00023172428230893,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 347.7055688632607,
+        "speed_mps": 7.84367523208652,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 366.4520185718241,
+        "speed_mps": 7.780509023424266,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 391.45472941614696,
+        "speed_mps": 7.780712346990655,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 416.4568182476922,
+        "speed_mps": 7.779074356681627,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 441.44436405408914,
+        "speed_mps": 7.76939205103922,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 466.3692621071402,
+        "speed_mps": 7.73062773848537,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 491.0704275316921,
+        "speed_mps": 7.6055257187973515,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 514.7495941657187,
+        "speed_mps": 7.499999291822672,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 316.47091220104295,
+        "speed_mps": 7.790768603814462,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 341.53417351571227,
+        "speed_mps": 7.821265841992069,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 366.7739670524581,
+        "speed_mps": 7.923828484984947,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 393.0596491371354,
+        "speed_mps": 8.013120656311557,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 441.44436405408914,
+        "speed_mps": 7.76939205103922,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 466.3692621071402,
+        "speed_mps": 7.73062773848537,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 491.0704275316921,
+        "speed_mps": 7.6055257187973515,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 514.7495941657187,
+        "speed_mps": 7.499999291822672,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 238.40855790284283,
+        "speed_mps": 7.7634655605103235,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 283.4085133474986,
+        "speed_mps": 7.763466051405969,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 328.4085132738189,
+        "speed_mps": 7.7634661093537,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 373.40845984981274,
+        "speed_mps": 7.763480829900763,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 418.40892086481693,
+        "speed_mps": 7.763661617329414,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 463.4151751197236,
+        "speed_mps": 7.76592689868751,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 508.49295131106004,
+        "speed_mps": 7.798217445303166,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 555.9994841208196,
+        "speed_mps": 7.999997578069538,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 7.362564563751221,
+      "station": 420.1597595214844,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 19.519993083900225,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 7.4495502836744425,
+        "cap_accel_mps2": -0.6,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 8.058589008744358,
+        "reference_cap_mps": 7.4495502836744425,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 37.37131342559833,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        347.99981689453125,
+        365.999755859375,
+        390.99969482421875,
+        415.9996643066406,
+        440.9996337890625,
+        465.99957275390625,
+        490.99957275390625,
+        514.99951171875,
+        315.9998474121094,
+        340.99981689453125,
+        366.9997253417969,
+        392.99969482421875,
+        440.9996337890625,
+        465.99957275390625,
+        490.99957275390625,
+        514.99951171875,
+        237.99989318847656,
+        282.9998779296875,
+        327.9998779296875,
+        372.9997253417969,
+        417.9996643066406,
+        462.9996032714844,
+        507.9995422363281,
+        555.99951171875
+      ],
+      "actors_speed": [
+        7.825620651245117,
+        7.781247138977051,
+        7.7854485511779785,
+        7.786910533905029,
+        7.778316020965576,
+        7.7325944900512695,
+        7.621098041534424,
+        7.499989032745361,
+        7.798411846160889,
+        7.836253643035889,
+        7.909834861755371,
+        7.965872764587402,
+        7.778316020965576,
+        7.7325944900512695,
+        7.621098041534424,
+        7.499989032745361,
+        7.763457298278809,
+        7.763457775115967,
+        7.763463497161865,
+        7.763522148132324,
+        7.763836860656738,
+        7.768435001373291,
+        7.802857875823975,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 7.449550151824951,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 8.058588981628418,
+      "governor_target_speed_mps": 10.707052230834961,
+      "throttle": 0.0,
+      "brake": 0.14977481961250305
+    }
+  },
+  {
+    "frame": 441,
+    "time_s": 20.039992899659865,
+    "elapsed": 2.9999999999999973,
+    "predicted": {
+      "time_s": 2.9999999999999973,
+      "station_m": 424.5117663791104,
+      "speed_mps": 7.902108090492352,
+      "target_mps": 7.8868153047562615,
+      "reference_accel_mps2": -0.050703272948291245,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.02225879398911721,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 351.6240066870976,
+        "speed_mps": 7.831587976647572,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 370.34224592235825,
+        "speed_mps": 7.780411638492182,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 395.3449788319343,
+        "speed_mps": 7.780327161714393,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 420.34602325066265,
+        "speed_mps": 7.777869840086749,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 445.3281700509127,
+        "speed_mps": 7.766144515003983,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 470.2325515585101,
+        "speed_mps": 7.723269699623743,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 494.8712990367414,
+        "speed_mps": 7.598755259989717,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 518.4995939004831,
+        "speed_mps": 7.49999959049404,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 320.36677186048945,
+        "speed_mps": 7.792541056703103,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 345.4460739214423,
+        "speed_mps": 7.825902983306478,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 370.7368696258461,
+        "speed_mps": 7.927304318765357,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 397.0643893319618,
+        "speed_mps": 8.006606350800562,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 445.3281700509127,
+        "speed_mps": 7.766144515003983,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 470.2325515585101,
+        "speed_mps": 7.723269699623743,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 494.8712990367414,
+        "speed_mps": 7.598755259989717,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 518.4995939004831,
+        "speed_mps": 7.49999959049404,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 242.2902911015773,
+        "speed_mps": 7.763466977903416,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 287.2902467917562,
+        "speed_mps": 7.763467469140362,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 332.29024676472784,
+        "speed_mps": 7.763467593694903,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 377.2902007717752,
+        "speed_mps": 7.763482630742045,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 422.2907528030855,
+        "speed_mps": 7.763666775386956,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 467.2981685667004,
+        "speed_mps": 7.766043629791587,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 512.3922632570215,
+        "speed_mps": 7.798967069168884,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 559.9994831975333,
+        "speed_mps": 7.999998549743195,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 6.975607395172119,
+      "station": 423.87872314453125,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 20.039992899659865,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 7.1375503942186596,
+        "cap_accel_mps2": -0.6,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 8.32947169305698,
+        "reference_cap_mps": 7.1375503942186596,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 37.65240502619584,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        351.9997863769531,
+        369.999755859375,
+        394.9996643066406,
+        419.9996643066406,
+        444.9996337890625,
+        469.99957275390625,
+        494.9995422363281,
+        518.99951171875,
+        319.9998474121094,
+        345.99981689453125,
+        370.9997253417969,
+        396.9996643066406,
+        444.9996337890625,
+        469.99957275390625,
+        494.9995422363281,
+        518.99951171875,
+        241.99989318847656,
+        286.9998779296875,
+        331.9998779296875,
+        376.9997253417969,
+        421.9996643066406,
+        466.9996032714844,
+        511.99951171875,
+        559.99951171875
+      ],
+      "actors_speed": [
+        7.809669017791748,
+        7.782479286193848,
+        7.784781455993652,
+        7.786370277404785,
+        7.774568557739258,
+        7.726233005523682,
+        7.613490581512451,
+        7.499989032745361,
+        7.799725532531738,
+        7.8412041664123535,
+        7.908178806304932,
+        7.901251316070557,
+        7.774568557739258,
+        7.726233005523682,
+        7.613490581512451,
+        7.499989032745361,
+        7.763457298278809,
+        7.763457775115967,
+        7.763463497161865,
+        7.763513565063477,
+        7.764114856719971,
+        7.76856803894043,
+        7.803700923919678,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 7.137550354003906,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 8.329471588134766,
+      "governor_target_speed_mps": 10.800165176391602,
+      "throttle": 0.0,
+      "brake": 0.14816166460514069
+    }
+  },
+  {
+    "frame": 455,
+    "time_s": 20.5599927154195,
+    "elapsed": 3.4999999999999956,
+    "predicted": {
+      "time_s": 3.4999999999999956,
+      "station_m": 428.4558537874877,
+      "speed_mps": 7.885590227801542,
+      "target_mps": 7.869576083058562,
+      "reference_accel_mps2": -0.052427034674070505,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.023277753238202133,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 355.5368976578376,
+        "speed_mps": 7.821291849659683,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 374.23242633266057,
+        "speed_mps": 7.780319449248413,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 399.23503892161426,
+        "speed_mps": 7.779950452661833,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 424.23462667985393,
+        "speed_mps": 7.77665975381127,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 449.21032744228137,
+        "speed_mps": 7.762800373388259,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 474.0921730244591,
+        "speed_mps": 7.715958331583086,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 498.6689652308461,
+        "speed_mps": 7.592615067660147,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 522.2495937470923,
+        "speed_mps": 7.499999763143207,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 324.2635921674576,
+        "speed_mps": 7.794574993871063,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 349.3603270115872,
+        "speed_mps": 7.830639419875926,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 374.70131471495927,
+        "speed_mps": 7.930093344261533,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 401.06590616127875,
+        "speed_mps": 8.000096061624047,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 449.21032744228137,
+        "speed_mps": 7.762800373388259,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 474.0921730244591,
+        "speed_mps": 7.715958331583086,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 498.6689652308461,
+        "speed_mps": 7.592615067660147,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 522.2495937470923,
+        "speed_mps": 7.499999763143207,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 246.17202484623232,
+        "speed_mps": 7.763467844051804,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 291.1719807822626,
+        "speed_mps": 7.763468336254387,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 336.1719808397455,
+        "speed_mps": 7.7634685444204905,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 381.1719425436665,
+        "speed_mps": 7.76348428703872,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 426.17258907523404,
+        "speed_mps": 7.763678061915933,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 471.1812324823867,
+        "speed_mps": 7.7662016269733405,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 516.2919660700045,
+        "speed_mps": 7.799770202603579,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 563.999482644649,
+        "speed_mps": 7.999999131520285,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 6.621765613555908,
+      "station": 427.4087219238281,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 20.5599927154195,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 6.829409938310721,
+        "cap_accel_mps2": -0.5661630151520894,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 8.753183512342543,
+        "reference_cap_mps": 6.829409938310721,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 38.12234155843181,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        355.9997863769531,
+        373.9997253417969,
+        398.9996643066406,
+        423.9996032714844,
+        449.9996337890625,
+        474.99957275390625,
+        498.9995422363281,
+        522.99951171875,
+        323.9998779296875,
+        349.9997863769531,
+        374.9997253417969,
+        400.9996643066406,
+        449.9996337890625,
+        474.99957275390625,
+        498.9995422363281,
+        522.99951171875,
+        245.99989318847656,
+        290.9998779296875,
+        335.9998779296875,
+        380.99969482421875,
+        425.9996032714844,
+        470.9996032714844,
+        515.99951171875,
+        564.99951171875
+      ],
+      "actors_speed": [
+        7.803529262542725,
+        7.781895637512207,
+        7.7858567237854,
+        7.7844648361206055,
+        7.771779537200928,
+        7.7185282707214355,
+        7.607562065124512,
+        7.499989032745361,
+        7.802803039550781,
+        7.844219207763672,
+        7.901267051696777,
+        7.8164238929748535,
+        7.771779537200928,
+        7.7185282707214355,
+        7.607562065124512,
+        7.499989032745361,
+        7.763457775115967,
+        7.763457775115967,
+        7.763463497161865,
+        7.763505935668945,
+        7.7639617919921875,
+        7.7690110206604,
+        7.80442476272583,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 6.829410076141357,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 8.753183364868164,
+      "governor_target_speed_mps": 10.888529777526855,
+      "throttle": 0.0,
+      "brake": 0.1168932095170021
+    }
+  },
+  {
+    "frame": 466,
+    "time_s": 21.059992538265305,
+    "elapsed": 3.999999999999994,
+    "predicted": {
+      "time_s": 3.999999999999994,
+      "station_m": 432.39139468503316,
+      "speed_mps": 7.868305799326625,
+      "target_mps": 7.853951891880317,
+      "reference_accel_mps2": -0.05404223570852018,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.020833333333333336,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 359.4451034854011,
+        "speed_mps": 7.812655709513297,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 378.12256038034394,
+        "speed_mps": 7.780225308333232,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 403.12490815614086,
+        "speed_mps": 7.779561950514248,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 428.1226127194713,
+        "speed_mps": 7.775399263640015,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 453.090778710994,
+        "speed_mps": 7.759329397555407,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 477.9481598483969,
+        "speed_mps": 7.708727243418776,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 502.46370288508746,
+        "speed_mps": 7.586973694732181,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 525.9995936583541,
+        "speed_mps": 7.499999862944316,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 328.161487997482,
+        "speed_mps": 7.796814118676121,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 353.2769438788173,
+        "speed_mps": 7.835344620854933,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 378.66699376075735,
+        "speed_mps": 7.932311045521343,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 405.06409324710046,
+        "speed_mps": 7.993293597650835,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 453.090778710994,
+        "speed_mps": 7.759329397555407,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 477.9481598483969,
+        "speed_mps": 7.708727243418776,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 502.46370288508746,
+        "speed_mps": 7.586973694732181,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 525.9995936583541,
+        "speed_mps": 7.499999862944316,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 250.05375892462513,
+        "speed_mps": 7.7634683737974655,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 295.0537151072364,
+        "speed_mps": 7.76346886790712,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 340.05371529630696,
+        "speed_mps": 7.763469179151429,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 385.0536851515111,
+        "speed_mps": 7.763485992073719,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 430.05443232561413,
+        "speed_mps": 7.763694015829324,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 475.0643831915499,
+        "speed_mps": 7.7663862607258976,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 520.1920789626063,
+        "speed_mps": 7.800601394241974,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 567.9994823135379,
+        "speed_mps": 7.999999479851782,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 6.3488054275512695,
+      "station": 430.6443176269531,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 21.059992538265305,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 6.574449293141583,
+        "cap_accel_mps2": -0.44741320671022705,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 9.162261544844407,
+        "reference_cap_mps": 6.574449293141583,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 38.88676290654293,
+        "current_rear_gap_bound_m": 0.0
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        359.9997863769531,
+        377.9997253417969,
+        402.9996643066406,
+        427.9996032714844,
+        452.9996032714844,
+        477.99957275390625,
+        502.99957275390625,
+        526.99951171875,
+        327.9998779296875,
+        353.9997863769531,
+        378.99969482421875,
+        404.9996337890625,
+        452.9996032714844,
+        477.99957275390625,
+        502.99957275390625,
+        526.99951171875,
+        249.99989318847656,
+        294.9998779296875,
+        339.99981689453125,
+        384.99969482421875,
+        429.9996032714844,
+        474.99957275390625,
+        519.99951171875,
+        568.99951171875
+      ],
+      "actors_speed": [
+        7.800113677978516,
+        7.782660007476807,
+        7.7839555740356445,
+        7.784213542938232,
+        7.769448280334473,
+        7.710278511047363,
+        7.600008964538574,
+        7.499989032745361,
+        7.805215835571289,
+        7.8457112312316895,
+        7.889240741729736,
+        7.719466209411621,
+        7.769448280334473,
+        7.710278511047363,
+        7.600008964538574,
+        7.499989032745361,
+        7.763457775115967,
+        7.763457775115967,
+        7.763463973999023,
+        7.763714790344238,
+        7.764041423797607,
+        7.769169807434082,
+        7.805232524871826,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 6.574449062347412,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 9.162261962890625,
+      "governor_target_speed_mps": 10.961968421936035,
+      "throttle": 0.0,
+      "brake": 0.0807764008641243
+    }
+  },
+  {
+    "frame": 488,
+    "time_s": 22.039992191043083,
+    "elapsed": 4.99999999999999,
+    "predicted": {
+      "time_s": 4.99999999999999,
+      "station_m": 440.2416480744827,
+      "speed_mps": 7.834333835713948,
+      "target_mps": 7.822175612881078,
+      "reference_accel_mps2": -0.04769782054136007,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.0,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 367.2505064969194,
+        "speed_mps": 7.799666702368162,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 385.90267593587924,
+        "speed_mps": 7.7800079239881255,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 410.90402506208267,
+        "speed_mps": 7.778688514139711,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 435.89658407392903,
+        "speed_mps": 7.772615442218748,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 460.8462890353129,
+        "speed_mps": 7.7519644505990595,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 485.6494211117564,
+        "speed_mps": 7.69457747353847,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 510.0452518247598,
+        "speed_mps": 7.576862983552869,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 533.4995935772275,
+        "speed_mps": 7.499999953983632,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 335.9608423000695,
+        "speed_mps": 7.801728436905389,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 361.1170817230505,
+        "speed_mps": 7.844374008287534,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 386.60103365936544,
+        "speed_mps": 7.935325819010902,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 413.0501788472075,
+        "speed_mps": 7.979325799885861,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 460.8462890353129,
+        "speed_mps": 7.7519644505990595,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 485.6494211117564,
+        "speed_mps": 7.69457747353847,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 510.0452518247598,
+        "speed_mps": 7.576862983552869,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 533.4995935772275,
+        "speed_mps": 7.499999953983632,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 257.817227615171,
+        "speed_mps": 7.763468897489929,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 302.81718429544685,
+        "speed_mps": 7.763469399285654,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 347.8171849303252,
+        "speed_mps": 7.763469980737323,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 392.81717312610806,
+        "speed_mps": 7.763489891217724,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 437.81814742369784,
+        "speed_mps": 7.763735979577386,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 482.83098400049835,
+        "speed_mps": 7.766802461197645,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 527.9935674356699,
+        "speed_mps": 7.802293622627221,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 575.9994819963863,
+        "speed_mps": 7.999999813282702,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 6.091879844665527,
+      "station": 436.7102966308594,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 22.039992191043083,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 6.253181492354738,
+        "cap_accel_mps2": -0.22281667834060115,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 10.133927888779269,
+        "reference_cap_mps": 6.253181492354738,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 0.0,
+        "current_rear_gap_bound_m": 39.24305990254943
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        366.9997253417969,
+        385.99969482421875,
+        410.9996337890625,
+        435.9996032714844,
+        460.9996032714844,
+        485.99957275390625,
+        509.99951171875,
+        533.99951171875,
+        335.9998779296875,
+        360.9997863769531,
+        386.99969482421875,
+        412.9996643066406,
+        460.9996032714844,
+        485.99957275390625,
+        509.99951171875,
+        533.99951171875,
+        256.9998779296875,
+        301.9998779296875,
+        346.99981689453125,
+        391.9996337890625,
+        436.9996032714844,
+        481.99957275390625,
+        527.99951171875,
+        575.99951171875
+      ],
+      "actors_speed": [
+        7.788023471832275,
+        7.782690525054932,
+        7.786043167114258,
+        7.781164169311523,
+        7.760690212249756,
+        7.697118759155273,
+        7.592831611633301,
+        7.499989032745361,
+        7.8089799880981445,
+        7.845176696777344,
+        7.845827579498291,
+        7.515615940093994,
+        7.760690212249756,
+        7.697118759155273,
+        7.592831611633301,
+        7.499989032745361,
+        7.763457775115967,
+        7.763457775115967,
+        7.763467788696289,
+        7.763578414916992,
+        7.764217853546143,
+        7.769680976867676,
+        7.806884765625,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 6.253181457519531,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 10.133928298950195,
+      "governor_target_speed_mps": 11.236740112304688,
+      "throttle": 0.0,
+      "brake": 0.022094866260886192
+    }
+  },
+  {
+    "frame": 510,
+    "time_s": 23.039991836734693,
+    "elapsed": 5.999999999999987,
+    "predicted": {
+      "time_s": 5.999999999999987,
+      "station_m": 448.06557387370145,
+      "speed_mps": 7.817580676791209,
+      "target_mps": 7.791640803367129,
+      "reference_accel_mps2": -0.04655036815829572,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.02179215948676692,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 375.0453919729995,
+        "speed_mps": 7.791154754624073,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 393.68253996941866,
+        "speed_mps": 7.779719994982723,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 418.68216884186734,
+        "speed_mps": 7.777613498741946,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 443.667541143508,
+        "speed_mps": 7.769378965391835,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 468.5941390066834,
+        "speed_mps": 7.7440427786958566,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 493.3367805261053,
+        "speed_mps": 7.68090955132674,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 517.6173673584578,
+        "speed_mps": 7.567995706135279,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 540.9995935498997,
+        "speed_mps": 7.499999984404438,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 343.76531822937574,
+        "speed_mps": 7.807001321604326,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 368.96587485305656,
+        "speed_mps": 7.852660616319194,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 394.53721135239164,
+        "speed_mps": 7.936708081331146,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 421.0218659766719,
+        "speed_mps": 7.964723188015508,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 468.5941390066834,
+        "speed_mps": 7.7440427786958566,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 493.3367805261053,
+        "speed_mps": 7.68090955132674,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 517.6173673584578,
+        "speed_mps": 7.567995706135279,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 540.9995935498997,
+        "speed_mps": 7.499999984404438,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 265.58069663273113,
+        "speed_mps": 7.763469096582259,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 310.5806538216698,
+        "speed_mps": 7.763469612606082,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 355.58065521929785,
+        "speed_mps": 7.763470553769538,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 400.5806654352446,
+        "speed_mps": 7.76349463785991,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 445.58190975194,
+        "speed_mps": 7.763787416488819,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 490.59802112219876,
+        "speed_mps": 7.767253320955321,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 535.7967493351978,
+        "speed_mps": 7.8039828041682044,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 583.9994818824404,
+        "speed_mps": 7.999999932813003,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 6.044778347015381,
+      "station": 442.7716064453125,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 23.039991836734693,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 6.102169598465777,
+        "cap_accel_mps2": -0.09510607878047417,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 11.203792763180045,
+        "reference_cap_mps": 6.102169598465777,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 0.0,
+        "current_rear_gap_bound_m": 37.3043100221857
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        374.9997253417969,
+        393.99969482421875,
+        418.9996337890625,
+        443.9996337890625,
+        468.99957275390625,
+        493.9996032714844,
+        517.99951171875,
+        540.99951171875,
+        343.99981689453125,
+        368.9997253417969,
+        394.9996643066406,
+        419.9996643066406,
+        468.99957275390625,
+        493.9996032714844,
+        517.99951171875,
+        540.99951171875,
+        264.9998779296875,
+        309.9998779296875,
+        354.9997863769531,
+        399.99969482421875,
+        444.9996337890625,
+        489.9996032714844,
+        535.99951171875,
+        583.99951171875
+      ],
+      "actors_speed": [
+        7.786377429962158,
+        7.782293796539307,
+        7.784632205963135,
+        7.778069019317627,
+        7.7516255378723145,
+        7.686217784881592,
+        7.583102703094482,
+        7.499989032745361,
+        7.811926364898682,
+        7.836394309997559,
+        7.788148403167725,
+        7.313292980194092,
+        7.7516255378723145,
+        7.686217784881592,
+        7.583102703094482,
+        7.499989032745361,
+        7.763457775115967,
+        7.763457775115967,
+        7.763467788696289,
+        7.763533592224121,
+        7.764256477355957,
+        7.769885063171387,
+        7.808633327484131,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 6.102169513702393,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 11.203792572021484,
+      "governor_target_speed_mps": 11.510505676269531,
+      "throttle": 0.0,
+      "brake": 0.0
+    }
+  },
+  {
+    "frame": 558,
+    "time_s": 25.059991121031747,
+    "elapsed": 7.99999999999998,
+    "predicted": {
+      "time_s": 7.99999999999998,
+      "station_m": 463.6492142903544,
+      "speed_mps": 7.769141415827275,
+      "target_mps": 7.736737287265126,
+      "reference_accel_mps2": -0.040597226121818375,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.0,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 390.6173868574648,
+        "speed_mps": 7.782420885494778,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 409.2411334643962,
+        "speed_mps": 7.778810012164635,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 434.23454640302907,
+        "speed_mps": 7.774637160724691,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 459.19843665985803,
+        "speed_mps": 7.7613701231335765,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 484.0648125657644,
+        "speed_mps": 7.726783383708757,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 508.67187385668086,
+        "speed_mps": 7.65520497077931,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 532.7375829400843,
+        "speed_mps": 7.5531759137083005,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 555.9995935372051,
+        "speed_mps": 7.499999997966233,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 359.3904833871075,
+        "speed_mps": 7.817912204480665,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 384.6860895516957,
+        "speed_mps": 7.866606336889706,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 410.41013005127843,
+        "speed_mps": 7.935424376253425,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 436.920447618019,
+        "speed_mps": 7.9347941565442985,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 484.0648125657644,
+        "speed_mps": 7.726783383708757,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 508.67187385668086,
+        "speed_mps": 7.65520497077931,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 532.7375829400843,
+        "speed_mps": 7.5531759137083005,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 555.9995935372051,
+        "speed_mps": 7.499999997966233,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 281.107634971451,
+        "speed_mps": 7.763469209242464,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 326.10759324094255,
+        "speed_mps": 7.7634697784431825,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 371.10759748083484,
+        "speed_mps": 7.76347171793092,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 416.1076666088976,
+        "speed_mps": 7.763506834451383,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 461.1096064938362,
+        "speed_mps": 7.763910193511206,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 506.1334966448182,
+        "speed_mps": 7.768207270343476,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 551.4081175895011,
+        "speed_mps": 7.807282578961136,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 599.999481826356,
+        "speed_mps": 7.999999991024032,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 6.0310845375061035,
+      "station": 454.94110107421875,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 25.059991121031747,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 6.014748726269768,
+        "cap_accel_mps2": -0.014427522187591534,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 12.018402027603729,
+        "reference_cap_mps": 6.014748726269768,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 0.5901401490650253,
+        "current_rear_gap_bound_m": 33.47379881577872
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        390.99969482421875,
+        408.9996643066406,
+        433.9996032714844,
+        458.9996032714844,
+        483.99957275390625,
+        508.99951171875,
+        532.99951171875,
+        556.99951171875,
+        359.9997863769531,
+        384.99969482421875,
+        409.9996643066406,
+        433.9996032714844,
+        483.99957275390625,
+        508.99951171875,
+        532.99951171875,
+        556.99951171875,
+        280.9998779296875,
+        325.9998779296875,
+        370.9997253417969,
+        415.9996643066406,
+        460.9996032714844,
+        505.9994812011719,
+        550.99951171875,
+        600.99951171875
+      ],
+      "actors_speed": [
+        7.779302597045898,
+        7.7830891609191895,
+        7.782104015350342,
+        7.770299434661865,
+        7.734760284423828,
+        7.661186218261719,
+        7.564693927764893,
+        7.499989032745361,
+        7.811532974243164,
+        7.800858497619629,
+        7.61671257019043,
+        6.944793224334717,
+        7.734760284423828,
+        7.661186218261719,
+        7.564693927764893,
+        7.499989032745361,
+        7.763457775115967,
+        7.763457775115967,
+        7.763467788696289,
+        7.763516902923584,
+        7.764463901519775,
+        7.77091646194458,
+        7.811466693878174,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 6.014748573303223,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 12.018402099609375,
+      "governor_target_speed_mps": 12.018402099609375,
+      "throttle": 0.000498548150062561,
+      "brake": 0.0
+    }
+  },
+  {
+    "frame": 604,
+    "time_s": 27.059990412414965,
+    "elapsed": 10.000000000000007,
+    "predicted": {
+      "time_s": 10.000000000000007,
+      "station_m": 479.1403572388456,
+      "speed_mps": 7.651840520811063,
+      "target_mps": 7.610943223793352,
+      "reference_accel_mps2": -0.3500000000000049,
+      "yield_state": "yielding",
+      "throttle": 0.0,
+      "brake": 0.09989838614551326,
+      "offset_m": 0.0,
+      "estop": false
+    },
+    "actors_predicted": [
+      {
+        "id": "traffic/0",
+        "lane": 0,
+        "station_m": 406.17814987925885,
+        "speed_mps": 7.778886537912109,
+        "desired_speed_mps": 15.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/1",
+        "lane": 0,
+        "station_m": 424.79731004894495,
+        "speed_mps": 7.777287664104585,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/2",
+        "lane": 0,
+        "station_m": 449.7796579221553,
+        "speed_mps": 7.770348912874931,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/3",
+        "lane": 0,
+        "station_m": 474.7112090742967,
+        "speed_mps": 7.75132673854564,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/4",
+        "lane": 0,
+        "station_m": 499.49948883934684,
+        "speed_mps": 7.708193049259193,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/5",
+        "lane": 0,
+        "station_m": 523.957966418807,
+        "speed_mps": 7.631883108693558,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/6",
+        "lane": 0,
+        "station_m": 547.8314841791394,
+        "speed_mps": 7.541479305620618,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/7",
+        "lane": 0,
+        "station_m": 570.9995935352031,
+        "speed_mps": 7.499999999480492,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/8",
+        "lane": 1,
+        "station_m": 375.0373260275117,
+        "speed_mps": 7.828564705779648,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/9",
+        "lane": 1,
+        "station_m": 400.43051756681854,
+        "speed_mps": 7.876968372583485,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/10",
+        "lane": 1,
+        "station_m": 426.27575696785414,
+        "speed_mps": 7.929544645741122,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/11",
+        "lane": 1,
+        "station_m": 452.75779999236835,
+        "speed_mps": 7.900547786947323,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/12",
+        "lane": 1,
+        "station_m": 499.49948883934684,
+        "speed_mps": 7.708193049259193,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/13",
+        "lane": 1,
+        "station_m": 523.957966418807,
+        "speed_mps": 7.631883108693558,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/14",
+        "lane": 1,
+        "station_m": 547.8314841791394,
+        "speed_mps": 7.541479305620618,
+        "desired_speed_mps": 9.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/15",
+        "lane": 1,
+        "station_m": 570.9995935352031,
+        "speed_mps": 7.499999999480492,
+        "desired_speed_mps": 7.5,
+        "reactive": true
+      },
+      {
+        "id": "traffic/16",
+        "lane": 2,
+        "station_m": 296.63457342525425,
+        "speed_mps": 7.763469240205569,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/17",
+        "lane": 2,
+        "station_m": 341.6345329218227,
+        "speed_mps": 7.763469903344638,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/18",
+        "lane": 2,
+        "station_m": 386.6345424049374,
+        "speed_mps": 7.763473243333728,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/19",
+        "lane": 2,
+        "station_m": 431.63469593308537,
+        "speed_mps": 7.763522723509557,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/20",
+        "lane": 2,
+        "station_m": 476.63757178587895,
+        "speed_mps": 7.764054970462986,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/21",
+        "lane": 2,
+        "station_m": 521.6709279420098,
+        "speed_mps": 7.769205338430291,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/22",
+        "lane": 2,
+        "station_m": 567.0259557796595,
+        "speed_mps": 7.8104548473180815,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      },
+      {
+        "id": "traffic/23",
+        "lane": 2,
+        "station_m": 615.999481818465,
+        "speed_mps": 7.999999998504856,
+        "desired_speed_mps": 8.0,
+        "reactive": true
+      }
+    ],
+    "actual": {
+      "speed": 6.032243728637695,
+      "station": 466.9854736328125,
+      "yield_plan": {
+        "schema_version": "exit_yield_v1",
+        "time_s": 27.059990412414965,
+        "state": "yielding",
+        "reason": "selected_behind_gap",
+        "cap_mps": 6.002047037875666,
+        "cap_accel_mps2": -0.0020318695256553126,
+        "pair": [
+          "traffic/20",
+          "traffic/19"
+        ],
+        "initial_blockage": {
+          "time_s": 17.039993962585033,
+          "station_m": 400.5943275533388,
+          "speed_mps": 8.077991485595703,
+          "unsafe_reason": "unsafe_follower"
+        },
+        "target_lane": 2,
+        "speed_constraint_only": true,
+        "lane_change_authority": false,
+        "forecast_model": "current_constant_speed_gap_search_only",
+        "desired_speed_schema": 1,
+        "assistance": "complete_current_root_simulator_traffic",
+        "desired_cap_mps": 6.0,
+        "normal_target_mps": 12.0,
+        "reference_cap_mps": 6.002047037875666,
+        "predicted_ready_s": null,
+        "target_gap_currently_safe": false,
+        "current_front_gap_bound_m": 3.5456752011686667,
+        "current_rear_gap_bound_m": 30.518263763675083
+      },
+      "route_state": "approach",
+      "lane_change_reason": "not_permitted",
+      "camera_state": "image_updated",
+      "actors_station": [
+        405.9996643066406,
+        424.9996337890625,
+        449.9996337890625,
+        474.99957275390625,
+        499.9996032714844,
+        523.99951171875,
+        547.99951171875,
+        571.99951171875,
+        374.9997253417969,
+        399.99969482421875,
+        424.9996337890625,
+        447.9996337890625,
+        499.9996032714844,
+        523.99951171875,
+        547.99951171875,
+        571.99951171875,
+        295.9998779296875,
+        340.99981689453125,
+        385.99969482421875,
+        430.9996337890625,
+        475.99957275390625,
+        520.99951171875,
+        566.99951171875,
+        616.99951171875
+      ],
+      "actors_speed": [
+        7.781406879425049,
+        7.782023906707764,
+        7.778561592102051,
+        7.758204460144043,
+        7.715427875518799,
+        7.640646457672119,
+        7.551215171813965,
+        7.499989032745361,
+        7.796774387359619,
+        7.726774215698242,
+        7.398956298828125,
+        6.638442039489746,
+        7.715427875518799,
+        7.640646457672119,
+        7.551215171813965,
+        7.499989032745361,
+        7.763457775115967,
+        7.763457775115967,
+        7.763467788696289,
+        7.76352071762085,
+        7.764617443084717,
+        7.772054195404053,
+        7.814358711242676,
+        7.999988079071045
+      ],
+      "final_longitudinal_target_mps": 6.002047061920166,
+      "final_longitudinal_owner_code": "exit_yield",
+      "acc_target_speed_mps": 12.0,
+      "governor_target_speed_mps": 12.0,
+      "throttle": 2.834412043739576e-06,
+      "brake": 0.0
+    }
+  }
+]

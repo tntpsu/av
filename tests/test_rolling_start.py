@@ -252,12 +252,25 @@ class TestUnitySourcePins:
 
     def test_the_kick_is_one_shot_and_shares_the_drive_start_with_the_standing_release(self):
         kick = self.bridge.index("if (driveStartTime < 0f && command.rolling_start_speed_mps > 0f && carController != null")
-        standing = self.bridge.index("if (driveStartTime < 0f && command.throttle > 0.05f)")
+        standing = self.bridge.index("if (driveStartTime < 0f && !command.feedback_deadline_enabled && command.throttle > 0.05f)")
         assert kick < standing, "the rolling kick is tested first: a command with both starts the drive rolling"
         block = self.bridge[kick:standing]
         assert "&& carController.StartRolling(command.rolling_start_speed_mps))" in block
         assert "driveStartTime = Time.time;" in block, "one-shot, and the traffic actors start with the ego"
         assert self.bridge.count("rollingStartAppliedMps = command.rolling_start_speed_mps;") == 1 and "rollingStartAppliedMps = command.rolling_start_speed_mps;" in block
+        release = self.bridge[standing:].split("}", 1)[0]
+        assert release.index("driveStartTime = Time.time;") < release.index("carController.parkingBrakeHeld = false;")
+
+    def test_camera_standing_start_requires_matching_actuator_input_before_traffic_starts(self):
+        late = self.bridge[self.bridge.index("void LateUpdate()"):self.bridge.index("private void StartTrafficWhenDriving()")]
+        assert "driveStartTime >= 0f" in late and "!lastControlCommand.feedback_deadline_enabled" in late
+        release = late.index("!carController.TryReleaseCameraParkingBrake(lastControlCommand.trace_session, lastControlCommand.trace_seq)")
+        assert release < late.index("return;") < late.index("driveStartTime = Time.time;") < late.index("StartTrafficWhenDriving();")
+        body = self.car[self.car.index("public bool TryReleaseCameraParkingBrake("):]
+        body = body[:body.index("\n    }")]
+        assert "throttleInput <= 0.05f || brakeInput != 0f" in body
+        check = body.index("!commandTrace.HasCameraLaunchInput(session, seq, Time.fixedTimeAsDouble + Time.fixedDeltaTime)")
+        assert check < body.index("return false;") < body.index("parkingBrakeHeld = false;") < body.index("return true;")
 
     def test_the_reported_arm_is_the_applied_speed_not_the_request(self):
         assert "currentState.egoInitialSpeedMps = rollingStartAppliedMps;" in self.bridge

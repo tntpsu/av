@@ -56,6 +56,7 @@ from scoring_registry import (  # noqa: E402
     PERCEPTION_ACCURACY_SCORING,
     POSE_RATE_TIME_BASE,
     SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
+    SIGNAL_INTEGRITY_HEADING_SOURCE,
     LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,
     LANE_CHANGE_ABORT_SCORING,
     LANE_CHANGE_RUN_END_CENSORING,
@@ -73,6 +74,7 @@ from tools.drive_summary_core import (  # noqa: E402
     gt_out_of_lane_mask,
     oscillation_envelope_growth,
     resolve_rate_limit_saturation_flag,
+    resolve_heading_suppression_flag,
     scored_heading_rmse,
     select_lateral_error_frame,
     select_time_base,
@@ -107,6 +109,7 @@ def registry_switches() -> Dict[str, object]:
         "oscillation_growth_windows": OSCILLATION_GROWTH_WINDOWS,
         "lateral_error_lane_change_mode": LATERAL_ERROR_LANE_CHANGE_MODE,   # Phase 3 (2026-11-12)
         "signal_integrity_rate_limit_source": SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,   # T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13)
+        "signal_integrity_heading_source": SIGNAL_INTEGRITY_HEADING_SOURCE,
         "lane_time_in_target_excludes_manoeuvre": LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,   # Phase 4 (2026-11-14): successful changes leave the time-in-target fraction
         "lane_change_abort_window_scoring": LANE_CHANGE_ABORT_WINDOW_SCORING,   # 2026-11-14: a justified abort judged on safety, not the comfort term
         "oscillation_growth_exclude_manoeuvres": OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES,   # 2026-11-14: stationary windows exclude lane-change frames
@@ -128,6 +131,16 @@ def rate_limit_saturation_flag(f: h5py.File, n: Optional[int] = None):
     return resolve_rate_limit_saturation_flag(_read(f, "trajectory/diag_ref_x_rate_limit_active", n), _read(f, "control/pp_pipeline_bypass_active", n),
                                               _read(f, "control/regime", n), _read(f, "control/mpc_rate_limiter_active", n), n)
 
+
+
+def heading_suppression_flag(f: h5py.File, n: Optional[int] = None):
+    """Use the scorer's conservative active-heading resolver on original fields."""
+    def field(key):
+        return _read(f,key,n) if key in f and f[key].ndim == 1 else None
+    return resolve_heading_suppression_flag(field('trajectory/diag_heading_zero_gate_active'),
+        field('control/pp_pipeline_bypass_active'),field('control/regime'),
+        field('control/regime_blend_weight'),field('control/mpc_state_feedback_active'),
+        field('control/mpc_gt_heading_error_rad'),field('control/mpc_fallback_active'),n)
 
 def _read(f: h5py.File, key: str, n: Optional[int] = None) -> Optional[np.ndarray]:
     if key not in f:
@@ -172,6 +185,7 @@ def resolve(f: h5py.File, n: Optional[int] = None) -> Dict:
     out: Dict = {"schema_version": SCHEMA_VERSION, "n": n, "switches": registry_switches()}
     # ── SignalIntegrity rate-limiter flag: the active writer's (T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE, 2026-11-13) ───────
     out["rate_limit_flag"], out["rate_limit_flag_source"] = rate_limit_saturation_flag(f, n)
+    out["heading_gate_flag"], out["heading_gate_source"] = heading_suppression_flag(f, n)
 
     # ── lateral-error frame ───────────────────────────────────────────────────────────────────────────────────
     lookahead = _read(f, LOOKAHEAD_LATERAL_FIELD, n)
@@ -342,6 +356,10 @@ def labels(res: Dict) -> Dict:
             "source": res.get("heading_source"),
             "field": res.get("heading_field"),
             "rmse_deg": float(np.degrees(res["heading_rmse_rad"])) if res.get("heading_rmse_rad") is not None else None,
+        },
+        "heading_suppression": {
+            "source": res.get("heading_gate_source"),
+            "frames_suppressed": int(np.sum(np.asarray(res["heading_gate_flag"]) > .5)) if res.get("heading_gate_flag") is not None else None,
         },
         "rate_limit_saturation": {
             "source": res.get("rate_limit_flag_source"),

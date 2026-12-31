@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "requested_commit": "d8c73cad6af2af12fdee13a79df8a74c4d725b5f",
+  "full_python": {
+    "passed": 7692,
+    "skipped": 16,
+    "xfail": 8,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c8-20261213/full-python.log"
+  },
+  "isolated_timing": {
+    "passed": 4,
+    "existing_xpass": 1,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c8-20261213/isolated-timing.log"
+  },
+  "scoring_comfort_passed": 66,
+  "affected_passed": 165,
+  "source_parity": {
+    "status": "PASS",
+    "snapshots": 20,
+    "passing_snapshots": 4,
+    "all_full_traces_and_assessments_equal": true,
+    "inputs_unchanged": true,
+    "benchmark_scope": "diagnostic timing under an active remote workload; no native performance credit"
+  },
+  "native": {
+    "reused_passes": 49,
+    "all_129_dependencies_equal": true,
+    "audit": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c8-20261213/artifacts/native-source-reuse-audit.json"
+  },
+  "storage_guards_passed": 5,
+  "native_tree": "19543f5e0c117578554727f006907887b2fcc999"
+}

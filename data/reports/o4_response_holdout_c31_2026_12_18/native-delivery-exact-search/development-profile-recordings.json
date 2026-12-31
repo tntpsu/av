@@ -1,0 +1,57 @@
+[
+  {
+    "output": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219",
+    "recordings": [
+      {
+        "path": "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/recordings/recording_20261219_130531.h5",
+        "sha256": "548d3a117ee73bfccfea6a7c6064ca5b57808a80ce9124cff00e5e3801e592b5",
+        "bytes": 254141436
+      }
+    ],
+    "qualification_credit": false
+  },
+  {
+    "output": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-profile-20261219",
+    "recordings": [
+      {
+        "path": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-profile-20261219/recordings/recording_20261219_132016.h5",
+        "sha256": "87f54d2b76e62feb2fc0308e8d1b79942bea8c80d959bf04bc7f4c3680eca278",
+        "bytes": 463304
+      }
+    ],
+    "qualification_credit": false
+  },
+  {
+    "output": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-control-20261219",
+    "recordings": [
+      {
+        "path": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-control-20261219/recordings/recording_20261219_132338.h5",
+        "sha256": "266446f7ff65179f74455395f53077eef92f62376de7f71c988a12a4478b1b68",
+        "bytes": 182583641
+      }
+    ],
+    "qualification_credit": false
+  },
+  {
+    "output": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-no-change-20261219",
+    "recordings": [
+      {
+        "path": "/Volumes/KINGSTON/AV/captures/c31-native-named-timing-no-change-20261219/recordings/recording_20261219_133339.h5",
+        "sha256": "f111242fd9d67b44b07ff9042cea0a7e953072fa17aec88eb28a89a22ce8938c",
+        "bytes": 153339160
+      }
+    ],
+    "qualification_credit": false
+  },
+  {
+    "output": "/Volumes/KINGSTON/AV/captures/c31-native-point-index-no-change-20261219",
+    "recordings": [
+      {
+        "path": "/Volumes/KINGSTON/AV/captures/c31-native-point-index-no-change-20261219/recordings/recording_20261219_135235.h5",
+        "sha256": "16790d9e335045da07a3f7cb85e5e334d4f720d300e0f8848f2bdbadcbeb935d",
+        "bytes": 187102525
+      }
+    ],
+    "qualification_credit": false
+  }
+]

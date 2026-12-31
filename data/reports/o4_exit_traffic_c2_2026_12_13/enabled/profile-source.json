@@ -1,0 +1,25 @@
+{
+  "reference": {
+    "source_time_s": 34.239987868480725,
+    "role": "counterfactual_commit_now",
+    "source_recording_frame": 716,
+    "source_unity_frame_count": 2045,
+    "input_relative_path": "recording_20261213_190640.coordination/490fdd274294444e888907d0f070ad3b-17.pickle",
+    "input_sha256": "472c0a6954faa67e82570466eb7535cc8e57c287f881383ab18ab9b39a2ad56d",
+    "state": "shadow",
+    "artifact_relative_path": "recording_20261213_190640.coordination/490fdd274294444e888907d0f070ad3b-17.json",
+    "artifact_sha256": "4a311b9cf83e1b2c49d795c44e96eb4a8f2b545a527b657613325d28605f46df",
+    "computation_wall_s": 0.1922805830836296,
+    "delivery_kind": "bounded_background_snapshot",
+    "command_authority": false,
+    "qualified_for_admission": false,
+    "schema_version": "coupled_motion_prediction_v1",
+    "recorded_time_s": 34.49998777636054
+  },
+  "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c2-20261213/enabled-exit-20261213-c2/awake_enabled/recordings/recording_20261213_190640.coordination/490fdd274294444e888907d0f070ad3b-17.pickle",
+  "wall_ms": [
+    86.20654232800007,
+    86.13154105842113,
+    86.00379154086113
+  ]
+}

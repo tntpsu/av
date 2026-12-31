@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "source_manifest": "data/reports/o4_console_property_snapshot_2026_12_27/source-sha256.json",
+  "source_file_count": 211,
+  "all_current_native_inputs_equal": true,
+  "native_tests": 315,
+  "player_rebuild_required": false,
+  "driving_credit": false
+}

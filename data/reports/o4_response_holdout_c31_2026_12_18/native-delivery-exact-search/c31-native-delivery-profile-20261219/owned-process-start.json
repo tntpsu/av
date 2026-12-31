@@ -1,0 +1,30 @@
+{
+  "pid": 5827,
+  "process_group": 5827,
+  "started_at": "2026-12-19T13:05:28.146571-05:00",
+  "command": [
+    "caffeinate",
+    "-d",
+    "-u",
+    "-i",
+    "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/start_av_stack.sh",
+    "--run-unity-player",
+    "--skip-unity-build-if-clean",
+    "--unity-build-path",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-r2-20261219/artifacts/private-player/AVSimulation.app",
+    "--track-yaml",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-actual-design-inputs-pending-hold-20261219/worlds/behind_recovery.yml",
+    "--duration",
+    "120.0",
+    "--camera-stride",
+    "1",
+    "--config",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-actual-design-inputs-pending-hold-20261219/cases/c31h20261219_awake_behind_recovery/overlay.yml",
+    "--recording_dir",
+    "/Volumes/KINGSTON/AV/captures/c31-native-delivery-profile-20261219/recordings",
+    "--gt-ego-station-continuous",
+    "true",
+    "--segmentation-checkpoint",
+    "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt"
+  ]
+}

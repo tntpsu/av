@@ -1,0 +1,37 @@
+{
+  "source_revision": "9919eb69863484f133f687c3e0999cc9c6b5eaae",
+  "created_at": "2026-12-23T20:48:16.332449+00:00",
+  "purpose": "stationary matched native render-policy comparison",
+  "modes": [
+    "software",
+    "display"
+  ],
+  "private_player": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-display-clock-20261223-r3/private-player-receipt.json",
+    "sha256": "266aa130b725ba386b87972486205463a2fa7d3ac8e631d13617baef6e383a8c"
+  },
+  "native_tests": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-display-clock-20261223-r3/native-tests-receipt.json",
+    "sha256": "5cc5d0e2063ebac9327887fd8c72ddce85172ffde528b881ee1e9240b031bf9f"
+  },
+  "original_environment": {
+    "path": "/Volumes/KINGSTON/AV/captures/c31-console-lock-focused-20261223-r2/c31quiet20261223_awake_behind_recovery/environment.json",
+    "sha256": "a2f9ba227688447ff02107ee87d07c174d9daef35ebdbfded758395770dca550"
+  },
+  "current_native_declaration": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-display-clock-stationary-20261223-r2/native-development-declaration.json",
+    "sha256": "22711abea38c9a614a7e1660369291949b4ab58820a39a4d47fe5c5a2c249a40"
+  },
+  "world": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-console-lock-focused-inputs-20261223-r2/worlds/behind_recovery.yml",
+    "sha256": "bd825b2b023071a1dc3320e313a9bfa58c76d61c99d32d766d96a80cd87914a5"
+  },
+  "helper": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-collector-src/probe_native_display_clock_r2_20261223.py",
+    "sha256": "4b437b8118c80fa94b6372fa885d83eabef6889f831e55eca3d4fb5d6db46820"
+  },
+  "controller_started": false,
+  "recording_started": false,
+  "backup_never_launched": true,
+  "qualification_issued": false
+}

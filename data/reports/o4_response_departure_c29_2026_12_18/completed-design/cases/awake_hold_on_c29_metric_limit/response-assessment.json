@@ -1,0 +1,37 @@
+{
+  "schema": "driver_response_prediction_assessment_v1",
+  "status": "PASS",
+  "case": {
+    "schema": "driver_response_validation_case_v1",
+    "partition": "development",
+    "id": "c29_metric_limit_hold_on",
+    "truth_branch": "hold",
+    "signal_origin": "accepted_command",
+    "track_sha256": "5f1d6a73c795e618d02d6943da378d2ee77fe8807ffd2b6fcab67e0dbac2e869",
+    "domain_sha256": "fac0d8cb6d740566b895456c6ba6ebf695c0620ed30facb907a562f779eb4cd8",
+    "duration_s": 210,
+    "source_selection": "current_applied_indication_or_evolving_response_episode",
+    "departure_experiment_sha256": "cdb5a2730ecaf5a00eaee5ba62225fb792a671891160bbd99ab704c3d418fa77"
+  },
+  "prospective_case_sha256": "c1a964fa4df13b7cee44e328605715773f41d6496f71a0a8692d6c06648b8214",
+  "recording_sha256": "a5f796a14d16db7229c93f26b3cc84b462aaf9b05c349b232eaf457070ce12ef",
+  "policy": {
+    "horizon_s": 12,
+    "own_station_m": 0.1,
+    "own_station_rate_mps": 0.4,
+    "own_station_accel_mps2": 0,
+    "own_speed_mps": 1.2,
+    "own_speed_rate_mps2": 0,
+    "actor_station_m": 1,
+    "actor_station_rate_mps": 0.05,
+    "actor_station_accel_mps2": 0,
+    "actor_speed_mps": 0.15,
+    "actor_speed_rate_mps2": 0.01
+  },
+  "scored_future_points": 31920,
+  "envelope_violations": 0,
+  "violations": [],
+  "truth_branch_policy": "One prebound branch for every future point; other branches retained in original hashed artifacts",
+  "command_authority": false,
+  "qualified_for_admission": false
+}

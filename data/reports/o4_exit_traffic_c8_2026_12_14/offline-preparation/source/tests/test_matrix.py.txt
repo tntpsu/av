@@ -1,0 +1,40 @@
+import json
+from collections import Counter
+import pytest
+from prepare_matrix import build,load,W,C
+from campaign import validate_sealed
+
+@pytest.fixture(scope='module')
+def matrix(tmp_path_factory):return build(tmp_path_factory.mktemp('matrix')/'prepared')
+
+
+def test_all_118_original_cells_and_whole_durations_are_preserved(matrix):
+    old=load(W/'exit-coordination-admission-20261210/artifacts/release-matrix-inventory-draft.json')
+    original=matrix['cells'][:118]
+    assert [(c['id'],c['duration_s']) for c in original]==[(c['id'],c['duration_s']) for c in old['existing_required_cells']]
+    assert Counter(c['family'] for c in original)=={x['family']:x['cells'] for x in old['historical_sources']}
+
+
+def test_both_comparison_arms_stay_in_the_inventory(matrix):
+    pairs=[c for c in matrix['cells'][:118] if c['kind']=='pair']
+    assert len(pairs)==20
+    assert sum(c['role']=='comparison' for c in pairs)==10
+    assert Counter(c['arm'] for c in pairs)=={'A':10,'B':10}
+
+
+def test_complete_output_rate_and_unbound_families_are_explicit(matrix):
+    assert matrix['bound_case_count']==136 and matrix['bound_drive_seconds']==14320
+    assert matrix['bound_output_reservation_bytes']==14320*5600000
+    assert {r['family'] for r in matrix['coverage_gaps']}=={'multi_lane_exit_preparation','curved_exit_preparation'}
+    assert matrix['scheduled'] is False and matrix['full_qualification_credit'] is False
+
+
+def test_draft_is_not_launchable_even_though_case_inventory_exists(matrix):
+    assert all(c['execution_allowed'] is False for c in matrix['cells'])
+    with pytest.raises(ValueError,match='Draft'):validate_sealed(matrix)
+
+
+def test_no_old_native_assets_are_reused_as_current_acquisition_inputs(matrix):
+    for c in matrix['cells']:
+        assert 'native_manifest' not in c and 'player' not in c
+        assert c['asset_export'].startswith('REQUIRED')

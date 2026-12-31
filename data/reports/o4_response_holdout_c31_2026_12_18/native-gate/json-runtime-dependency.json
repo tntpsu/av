@@ -1,0 +1,9 @@
+{
+  "version": "3.2.2",
+  "source_sha256": {
+    "package.json": "29c4661a6f9d6839813f2ead6a232c890aaf67eaf44faf8ea2da85e816368558",
+    "Runtime/Newtonsoft.Json.dll": "7292d3eb508652d14726749dd27094f2d481aeccf2db6427b62f68a71460897e",
+    "Runtime/Newtonsoft.Json.dll.meta": "7676a8aeb8dec9519ae18030e548b2690ebc58e5b039c6f6ae769d22edaf7a93"
+  },
+  "policy": "Existing inherited project dependency; separately copied package cache, no prior project mutation."
+}

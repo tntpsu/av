@@ -6,6 +6,8 @@ import numpy as np
 import pytest
 
 from tests.test_lateral_sign_contract import TRACK_SPEED_LIMIT_MPS, VehicleController, _production_cfg
+from av_stack.lane_change_reference import LaneChangePath, apply_to_reference
+from control.regime_selector import ControlRegime
 
 
 def _vc(mode: str, t_handoff: float = 1.6) -> VehicleController:
@@ -55,3 +57,58 @@ class TestHandoffHorizon:
         assert reg['regime_preview_mode'] == 'handoff_horizon' and reg['stanley_handoff_preview_s'] == pytest.approx(1.6)
         ov = yaml.safe_load(open('config/exp_ab_regime_preview_legacy.yaml'))
         assert ov['control']['regime']['regime_preview_mode'] == 'curve_entry_preview'
+
+
+class TestRoadAndManeuverCurvature:
+    @staticmethod
+    def observed_path():
+        # Exact geometry/speed of the retained no-return C32 drive. This is a
+        # unit reproduction, not a reconstructed drive or qualification.
+        return LaneChangePath.minimum_jerk(0.,0.,3.6,33.46809810938359,1,2,
+            design_speed_mps=6.502276420593262,t0=0.)
+
+    def test_low_speed_lane_change_does_not_become_a_tight_road_curve(self):
+        vc=_vc('handoff_horizon');path=self.observed_path()
+        seen=[]
+        for u in np.linspace(0.,path.length_m,80,endpoint=False):
+            ref=_ref(1000.,0.)
+            apply_to_reference(ref,path,float(u))
+            k,d=vc._regime_preview_curvature(ref,{},path.design_speed_mps)
+            assert k==0., 'A straight road must stay straight for map-based controller selection'
+            regime,_=vc._regime_selector.update(speed=path.design_speed_mps,
+                curvature_abs=abs(path.curvature(u)),map_curvature_abs=k,mpc_fallback_active=False)
+            seen.append(regime)
+        assert set(seen)=={ControlRegime.LINEAR_MPC}
+
+    @pytest.mark.parametrize('road_k',[.0167,-.0167])
+    def test_real_tight_road_still_controls_selection_with_an_opposing_maneuver(self,road_k):
+        vc=_vc('handoff_horizon');path=self.observed_path()
+        ref=_ref(0.,road_k);apply_to_reference(ref,path,.12*path.length_m)
+        k,_=vc._regime_preview_curvature(ref,{},path.design_speed_mps)
+        assert k==pytest.approx(abs(road_k))
+        assert k>=vc._regime_selector.config.mpc_max_map_curvature
+        for _ in range(80):
+            regime,_=vc._regime_selector.update(speed=path.design_speed_mps,
+                curvature_abs=abs(path.curvature(.12*path.length_m)),map_curvature_abs=k,mpc_fallback_active=False)
+        assert regime!=ControlRegime.LINEAR_MPC
+
+    def test_actuator_feedforward_keeps_the_composite_curvature(self):
+        path=self.observed_path();ref=_ref(1000.,0.);original=ref['curvature_horizon_signed'].copy()
+        apply_to_reference(ref,path,.12*path.length_m)
+        assert max(abs(np.asarray(ref['curvature_horizon_signed'])))>.015
+        assert ref['road_curvature_horizon_signed']==pytest.approx(original)
+        assert not np.shares_memory(np.asarray(ref['road_curvature_horizon_signed']),ref['curvature_horizon_signed'])
+
+    def test_idle_path_clears_its_saved_road_horizon(self):
+        path=self.observed_path();ref=_ref(1000.,0.);apply_to_reference(ref,path,.12*path.length_m)
+        ref.update(_ref(0.,.02))
+        apply_to_reference(ref,None,0.)
+        assert 'road_curvature_horizon_signed' not in ref
+        assert 'road_curvature_horizon_distances' not in ref
+        assert _vc('handoff_horizon')._regime_preview_curvature(ref,{},6.5)[0]==.02
+
+    @pytest.mark.parametrize('bad', [None,[],[float('nan')],[.0,.0],[[.0]]])
+    def test_invalid_saved_road_horizon_preserves_conservative_existing_preview(self,bad):
+        ref=_ref(0.,.02)
+        ref.update(road_curvature_horizon_signed=bad,road_curvature_horizon_distances=[0.])
+        assert _vc('handoff_horizon')._regime_preview_curvature(ref,{},6.5)[0]==.02

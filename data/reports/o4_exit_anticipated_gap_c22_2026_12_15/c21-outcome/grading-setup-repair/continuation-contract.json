@@ -1,0 +1,21 @@
+{
+  "original_plan_sha256": "2ecebf4755b24015cc67f537d251ba60fcb7a96724bd377f99789b9c8930eec3",
+  "original_supervisor_sha256": "81437a8c9f0b6132fd603047aec2555d75e4f2835e9bb0462a8ca7eaaef0eac0",
+  "continuation_sha256": "998e93eb052cc22e92c09266433cb09058ececac92fcce17a58bb4a4ab524e32",
+  "repair_registration_sha256": "6fcc676b1559ee29fcc53bf182ee2b75875d9a596c869604edc8d229b00d4b39",
+  "repaired_awake_report_sha256": "713da2ade5ff6648453c1510c1a5732375a84c4583a2ab03ad33047c39b30e0d",
+  "repaired_awake_model_check_sha256": "5ef640d3b3a7ab60e7395461278fb50a573a05a6839ee105f424893a61085a8b",
+  "retained_passed": [
+    "awake_yield_behind",
+    "awake_available_gap",
+    "awake_braking_follow",
+    "awake_ordinary_gap_control"
+  ],
+  "unacquired_unique_cells": [
+    "asleep_yield_behind",
+    "asleep_available_gap",
+    "asleep_braking_follow",
+    "asleep_ordinary_gap_control"
+  ],
+  "policy": "Only missing pre-existing risk3 grading settings supplied by the audited offline wrapper. All original source pins, acquisition plan, cases, durations, raw and passing criteria unchanged. No repeated native cells. Stop at first functional failure; no unchanged retry. Independent complete qualifier remains mandatory."
+}

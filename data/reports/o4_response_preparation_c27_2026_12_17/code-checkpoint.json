@@ -1,0 +1,51 @@
+{
+  "status": "LOCAL_CODE_CHECKPOINT_PASS_NATIVE_UNRUN",
+  "source_commit": "d049c57c020cac2bc1d481b94e61aeafa70ee53f",
+  "validation": {
+    "full-python-r1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-20261217/full-python-r1.log",
+      "sha256": "02db58956f754fc4effe83cd7d571b6e4a1466ce1764cb565370c7dc63d71720",
+      "expected_summary": "8290 passed, 16 skipped, 8 xfailed"
+    },
+    "isolated-timing-r1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-20261217/isolated-timing-r1.log",
+      "sha256": "0833fcab5dbd9e2c85e6cda9d0e38b6811c9ea57e0b578240c68e5be79954c3a",
+      "expected_summary": "4 passed"
+    },
+    "golden-scoring-comfort-r1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-20261217/golden-scoring-comfort-r1.log",
+      "sha256": "183ef584d16514f42088b6b3dd6c416fb3a2378c2c9820c5d1a0b72a56936364",
+      "expected_summary": "66 passed"
+    },
+    "affected-r2.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-20261217/affected-r2.log",
+      "sha256": "ec290f622604b95e26fa6af84207cb35678d52b1ba5b4dae29678da666cd4a71",
+      "expected_summary": "389 passed"
+    },
+    "helper-guards-r2.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-preparation-c27-20261217/helper-guards-r2.log",
+      "sha256": "81126a11781c03e86fb237157cdc41c6478834a0b334b6f8237817e3b6208aff",
+      "expected_summary": "57 passed"
+    }
+  },
+  "route_budget_refactor": "AST-identical existing function body after replacing self.cfg with explicit cfg; no math or threshold change",
+  "native": {
+    "inputs_equal": 221,
+    "player_files_equal": 189,
+    "editmode_tests": 143,
+    "fresh_tests": false,
+    "reused_under_complete_input_hash_equality": true
+  },
+  "prospective_cells": 8,
+  "native_captures": 0,
+  "independent_model_qualification": false,
+  "new_exit_authority": false,
+  "full_qualification": false,
+  "prior_c26_asleep": "Three frozen checks remain pending; C26 sources/evaluators unchanged",
+  "retained_early_attempts": [
+    "affected-first.log:126PASS",
+    "preparation-second.log:49PASS/1incorrect whole-horizon rear-follower expectation;corrected to permit response after hazard clears",
+    "preparation-third.log:54PASS/32repository-relative config failures from wrong working directory;rerun at checkout",
+    "helper-guards-r1.log:collection missing source search path;rerun with explicit source path"
+  ]
+}

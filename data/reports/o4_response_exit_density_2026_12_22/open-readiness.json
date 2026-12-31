@@ -1,0 +1,72 @@
+{
+  "schema": "response_exit_world_readiness_v1",
+  "status": "PROSPECTIVE_INPUTS_ONLY",
+  "duration_s": 120.0,
+  "root_length_m": 3100.0,
+  "required_open_root_length_m": 2718.895084971875,
+  "minimum_initial_same_lane_body_gap_m": 20.0,
+  "initial_nearby_actor_count": 10,
+  "traffic_preparation": {
+    "schema": "prospective_exit_density_context_v1",
+    "status": "NECESSARY_INPUTS_ONLY",
+    "source_registry": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-response-exit-density-20261222/repo/tracks/exits/traffic_levels.json",
+      "sha256": "3f34f49d073d8aa017a2e005e84941dd26be3f56b3d24cbcad337b8d70c8d58d"
+    },
+    "unchanged_heavy_density_thresholds": {
+      "actor_count": 24,
+      "nearby_radius_m": 75,
+      "minimum_nearby_cars": 10,
+      "minimum_nearby_fraction": 0.5,
+      "minimum_moving_preparation_s": 10,
+      "minimum_responding_actors": 12,
+      "minimum_response_duration_s": 0.5,
+      "speed_response_mps": 0.25,
+      "minimum_response_decel_mps2": 0.05
+    },
+    "station_projection_bound_m": 1.0,
+    "source_preparation_end_station_m": 700,
+    "station_translation_m": 700.0,
+    "preparation_end_station_m": 1400.0,
+    "initial_definitely_nearby_actor_ids": [
+      "traffic/2",
+      "traffic/3",
+      "traffic/4",
+      "traffic/5",
+      "traffic/6",
+      "traffic/8",
+      "traffic/9",
+      "traffic/20",
+      "traffic/21",
+      "traffic/22"
+    ],
+    "initial_definitely_nearby_actor_count": 10,
+    "initial_nearby_lanes": [
+      0,
+      1,
+      2
+    ],
+    "all_lane_neighbours_present": true,
+    "actual_moving_density_verified": false,
+    "native_reactive_interaction_verified": false
+  },
+  "blocker_actor_id": "traffic/20",
+  "blocker_initial_station_m": 1000.0,
+  "own_initial_station_m": 1000.0,
+  "exit_station_m": 1500.0,
+  "original_approach_distance_m": 500,
+  "original_no_cross_length_m": 100,
+  "compatibility": {
+    "status": "COMPATIBLE_INPUTS_ONLY",
+    "failures": [],
+    "native_parse_verified": false,
+    "model_qualification_issued": false
+  },
+  "actual_initial_blocking_verified": false,
+  "moving_traffic_density_verified": false,
+  "same_blocker_passage_verified": false,
+  "actual_exit_verified": false,
+  "camera_and_native_feasibility_proven": false,
+  "model_qualification_issued": false,
+  "driving_release_complete": false
+}

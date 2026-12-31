@@ -1,0 +1,8 @@
+{
+  "status": "NOT_QUALIFYING",
+  "reason": "Physical/source/traffic acceptance failed; model errors diagnostic only.",
+  "raw_preserved": true,
+  "calibration_credit": false,
+  "admission_credit": false,
+  "release_credit": false
+}

@@ -1,0 +1,21 @@
+from pathlib import Path
+import json,collections,hashlib
+import h5py
+D=Path(__file__).resolve().parent;E=D/'artifacts/admission-source-history-c1';O=D/'repo/data/reports/o4_exit_source_history_2026_12_13'
+r=json.loads((E/'awake_enabled/receipt.json').read_text())['recordings'][0];rows=[];counts=collections.Counter();reasons=collections.Counter();hist=collections.Counter();images=collections.Counter()
+with h5py.File(r['path'],'r') as f:
+ for i,raw in enumerate(f['control/route_intent_json']):
+  route=json.loads(raw);d=route.get('coordination_decision') or {};reasons[(d.get('result'),d.get('reason'))]+=1
+  if not d.get('primary'):continue
+  p=d['primary'];bad={k:v for k,v in p['checks'].items() if v['status']!='pass'}
+  for k,v in bad.items():counts[(k,v.get('reason'))]+=1
+  rows.append({'frame':i,'time_s':route.get('time_s'),'station_m':route.get('station_m'),'result':d['result'],'path':d.get('path'),'first_control':d.get('first_control'),'primary_metrics':p['metrics'],'failing_checks':bad,'recovery_result':d.get('recovery',{}).get('result')})
+ for raw in f['control/lane_feedback_json']:
+  j=json.loads(raw);hist[j.get('pre_frame_own_history_samples_admitted',0)]+=1;images[j.get('image_reason')]+=1
+assert len(rows)==77 and sum(k*n for k,n in hist.items())==165 and sum(n for k,n in hist.items() if k>0)==87
+assert counts[('traffic_braking','actor:traffic/20')]==60 and counts[('target_lane_time','unchanged_production_in_lane_ruler_and_bar')]==31
+out={'scope':'read-only derivation from recorded decisions; no new qualification','recording':r,'complete_candidates':len(rows),'passed_candidates':sum(x['result']!='blocked' for x in rows),'overlapping_failing_check_counts':[{'check':k,'reason':v,'count':n} for (k,v),n in sorted(counts.items())],'decision_counts':[{'result':k,'reason':v,'count':n} for (k,v),n in sorted(reasons.items(),key=lambda x:str(x[0]))],'history_sample_count_frequency':hist,'image_reason_counts':images,'candidates':rows}
+p=E/'recorded-decision-diagnosis.json';p.write_text(json.dumps(out,indent=2)+'\n')
+for src,rel in [(p,'enabled/recorded-decision-diagnosis.json'),(Path(__file__).resolve(),'helpers/derive_enabled_diagnosis_20261213.py.txt')]:
+ dst=O/rel;dst.write_bytes(src.read_bytes());m=O/'evidence-manifest.json';d=json.loads(m.read_text());d['files']=[x for x in d['files'] if x['file']!=rel]+[{'file':rel,'sha256':hashlib.sha256(dst.read_bytes()).hexdigest(),'original_path':str(src),'bytes':dst.stat().st_size}];m.write_text(json.dumps(d,indent=2)+'\n')
+print(json.dumps({'complete_candidates':len(rows),'counts':out['overlapping_failing_check_counts'],'history':hist,'image_reasons':images},indent=2))

@@ -1,0 +1,249 @@
+{
+  "assessments": [
+    {
+      "frame": 580,
+      "time_s": 26.839990490362812,
+      "result": "blocked",
+      "age": 0.03999998582766651,
+      "planning_ms": 94.21749877929688,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 590,
+      "time_s": 27.39999029195011,
+      "result": "blocked",
+      "age": 0.019999992913831477,
+      "planning_ms": 94.5555419921875,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 591,
+      "time_s": 27.53999024234694,
+      "result": "blocked",
+      "age": 0.019999992913831477,
+      "planning_ms": 92.10633087158203,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 1214,
+      "time_s": 55.199980442176866,
+      "result": "blocked",
+      "age": 0.039999985827662954,
+      "planning_ms": 95.07008361816406,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 1215,
+      "time_s": 55.33998039257369,
+      "result": "blocked",
+      "age": 0.039999985827662954,
+      "planning_ms": 94.14962768554688,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 1779,
+      "time_s": 80.37997152069161,
+      "result": "blocked",
+      "age": 0.059999978741501536,
+      "planning_ms": 109.68016815185547,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 1786,
+      "time_s": 80.77997137896826,
+      "result": "pass",
+      "age": 0.039999985827662954,
+      "planning_ms": 83.97025299072266,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 1787,
+      "time_s": 80.89997133645124,
+      "result": "pass",
+      "age": 0.059999978741501536,
+      "planning_ms": 86.70454406738281,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 1791,
+      "time_s": 81.15997124433106,
+      "result": "pass",
+      "age": 0.039999985827662954,
+      "planning_ms": 85.16699981689453,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 1792,
+      "time_s": 81.27997120181405,
+      "result": "pass",
+      "age": 0.07999997165532591,
+      "planning_ms": 83.27371215820312,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2366,
+      "time_s": 107.17996202522676,
+      "result": "blocked",
+      "age": 0.039999985827662954,
+      "planning_ms": 76.83645629882812,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2367,
+      "time_s": 107.25996199688208,
+      "result": "blocked",
+      "age": 0.039999985827662954,
+      "planning_ms": 76.57037353515625,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2368,
+      "time_s": 107.39996194727891,
+      "result": "blocked",
+      "age": 0.11999995748300307,
+      "planning_ms": 77.06083679199219,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2375,
+      "time_s": 107.81996179846938,
+      "result": "blocked",
+      "age": 0.07999997165532591,
+      "planning_ms": 78.16545867919922,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2376,
+      "time_s": 107.89996177012472,
+      "result": "blocked",
+      "age": 0.019999992913838582,
+      "planning_ms": 75.73699951171875,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2377,
+      "time_s": 108.01996172760771,
+      "result": "blocked",
+      "age": 0.059999978741501536,
+      "planning_ms": 76.63304138183594,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2381,
+      "time_s": 108.29996162840136,
+      "result": "blocked",
+      "age": 0.039999985827677165,
+      "planning_ms": 77.46866607666016,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2382,
+      "time_s": 108.43996157879818,
+      "result": "blocked",
+      "age": 0.07999997165532591,
+      "planning_ms": 74.55674743652344,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2389,
+      "time_s": 108.819961444161,
+      "result": "blocked",
+      "age": 0.019999992913838582,
+      "planning_ms": 76.39266967773438,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2390,
+      "time_s": 108.91996140873016,
+      "result": "blocked",
+      "age": 0.07999997165534012,
+      "planning_ms": 75.78253936767578,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2394,
+      "time_s": 109.21996130243764,
+      "result": "blocked",
+      "age": 0.039999985827662954,
+      "planning_ms": 76.91967010498047,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2399,
+      "time_s": 109.53996118905896,
+      "result": "blocked",
+      "age": 0.059999978741501536,
+      "planning_ms": 75.67920684814453,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2400,
+      "time_s": 109.63996115362811,
+      "result": "blocked",
+      "age": 0.07999997165532591,
+      "planning_ms": 76.10008239746094,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2401,
+      "time_s": 109.73996111819727,
+      "result": "blocked",
+      "age": 0.11999995748298886,
+      "planning_ms": 76.11425018310547,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2409,
+      "time_s": 110.21996094812924,
+      "result": "blocked",
+      "age": 0.059999978741487325,
+      "planning_ms": 77.81666564941406,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    },
+    {
+      "frame": 2410,
+      "time_s": 110.3199609126984,
+      "result": "blocked",
+      "age": 0.11999995748298886,
+      "planning_ms": 75.19970703125,
+      "image_reason": "image_updated",
+      "reason": "image_updated"
+    }
+  ],
+  "command_gap_ms": {
+    "p50": 37.966917268931866,
+    "p95": 67.38552153110504,
+    "p99": 113.14560219645487,
+    "max": 159.4398757442832
+  },
+  "feedback_reasons": {
+    "awaiting_first_image": 1,
+    "image_updated": 1161,
+    "localization_age_exceeded": 1478
+  }
+}

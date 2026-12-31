@@ -1,0 +1,42 @@
+"""Read-only prerequisite audit of three original captures; no qualification."""
+from pathlib import Path
+import json
+import sys
+from datetime import datetime, timezone
+
+workspace = Path(__file__).resolve().parents[1]
+frozen = workspace / 'c32-sequential-exit-preparation-20261227/repo'
+sys.path.insert(0, str(frozen))
+from behavior.coordination_evidence import file_sha
+from tools.response_holdout_registration import load_registration
+from tools.response_holdout_qualification import (
+    collection_contract, _acquisition_manifest, verify_acquisition, original_recording,
+)
+
+control = workspace / 'c32-independent-control-20261227-r1'
+registration_path = control / 'registration.json'
+registration_sha = file_sha(registration_path)
+registration = load_registration(registration_path, registration_sha)
+collection_contract(registration)
+acquisition_path = control / 'acquisition.json'
+acquisition_sha = file_sha(acquisition_path)
+acquisition = _acquisition_manifest(acquisition_path, acquisition_sha, registration, registration_sha)
+entries = {e['id']: e for e in acquisition['cells']}
+cases = []
+for cell in registration['cells'][:3]:
+    entry = entries[cell['id']]
+    receipt = verify_acquisition(cell, entry, acquisition, registration, registration_sha, acquisition_sha)
+    path = original_recording(entry, receipt)
+    grade = Path(entry['receipt_path']).parent / 'grade'
+    cases.append(dict(id=cell['id'], recording=str(path), recording_sha256=file_sha(path),
+        receipt_sha256=file_sha(entry['receipt_path']),
+        original_assessment_sha256=file_sha(grade / 'assessment.json'),
+        original_prediction_sha256=file_sha(grade / 'prediction/report.json'),
+        original_mechanism_sha256=file_sha(grade / 'mechanism-assessment.json')))
+    print(json.dumps(dict(id=cell['id'], original_acquisition='PASS')), flush=True)
+result = dict(schema='c32_original_capture_audit_v1', created_at=datetime.now(timezone.utc).isoformat(),
+    frozen_source_root=str(frozen), registration_sha256=registration_sha, acquisition_sha256=acquisition_sha,
+    original_source_closure_pass=True, original_acquisition_pass=True,
+    stop_sha256=file_sha(control / 'STOP.json'), cases=cases, qualification_issued=False)
+with (Path(__file__).parent / 'original-audit.json').open('x') as stream:
+    json.dump(result, stream, indent=2); stream.write('\n')
