@@ -1,5 +1,38 @@
 # Script Runbook
 
+## Offline traffic prediction data
+
+Use fresh local destinations outside the capture and qualification directories.
+No service, simulator, recording, model update or scheduled action is needed.
+Keep generated files outside Git. The default draw takes about 97 MiB.
+Use the same generator revision, simulation backend and configuration for verification.
+For the explicit compiled backend, use the repository's existing actor kernel setup.
+
+```bash
+venv/bin/python -B -m training.traffic_dataset "$DATASET" --seed 20261231 --worlds 192
+venv/bin/python -B -m training.traffic_audit "$DATASET" "$AUDIT_JSON"
+venv/bin/python -B -m training.traffic_report "$DATASET" "$AUDIT_JSON" "$REPORT_DIR"
+venv/bin/python -B -m pytest -q tests/test_traffic_dataset.py tests/test_driver_response_model.py tests/test_native_driver_response_reference.py tests/test_actor_motion_kernel.py tests/test_traffic_reactive_actors.py tests/test_exit_replay.py
+```
+
+Open `index.html` in the report directory. The report uses training data only.
+A quick development check can set `--worlds 4` and use new destinations.
+The audit can verify the raw files without starting a training job.
+
+```python
+from pathlib import Path
+from training.traffic_audit import load_development
+
+root = Path("../traffic-v1")
+audit_file = Path("../audit.json")
+history, motion, separation = load_development(root, audit_file)
+val_history, val_motion, val_separation = load_development(root, audit_file, "validation")
+```
+
+Read the [data description](plans/b05-traffic-training-data-2026-12-31.md)
+before fitting. The histories include simulator-assisted traffic observations.
+No campaign recordings or independent qualification examples belong in this package.
+
 ## B05 decision replay and B06 preparation
 
 Work outside all campaign and capture directories, using a new replay directory.

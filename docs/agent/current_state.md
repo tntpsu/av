@@ -2,6 +2,12 @@
 
 **Updated December 31, 2026 · Current-speed exits**
 
+**Synthetic traffic prediction, December 31.** The first [offline dataset](../plans/b05-traffic-training-data-2026-12-31.md)
+contains 2,304 worlds, 9,216 matched paths and 36,864 forecast windows.
+All paths agreed with the scalar reference. Families, reaction delays and
+worlds are separate across splits. Keep this work separate from B05 driving
+and the conditional two-hop runs. No model was trained or enabled.
+
 **Offline decision review, December 31.** The [replay](../plans/b05-event-learning-2026-12-31.md)
 indexes 87 events in ten archived development drives. The 96 simulator-assisted
 histories cover 71 distinct moments. No training or driving authority was
