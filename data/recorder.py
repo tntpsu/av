@@ -12738,6 +12738,12 @@ class DataRecorder:
                     self._isolated_writer.finish(
                         self.frame_count, self._native_observation_count,
                         failed=self._native_observation_error is not None)
+                    # finish() requires matching child counts, closed HDF and a clean exit.
+                    if self._native_observation_error is None:
+                        from data.native_observations import ISOLATED_WRITER
+                        self.metadata['recording_provenance']['native_recording_writer'] = dict(
+                            policy=ISOLATED_WRITER, closed_frames=self.frame_count,
+                            closed_packets=self._native_observation_count)
                 except Exception as error:
                     self._native_observation_error = repr(error)
                 self.metadata['isolated_writer_timing'] = self._collection_timing.finish()

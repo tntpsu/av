@@ -1,5 +1,23 @@
 # Script Runbook
 
+## Exit recording and timing
+
+`tools/response_design_inputs.py` and `tools/response_independent_inputs.py` bind
+`native_recording_writer=single_owner_hdf5_v1` in each new native case.
+`tools/response_native_capture.py` derives the isolated writer setting from the
+frozen case. It preserves full-rate images and the native receipt policy.
+Legacy cases retain their original launch settings. The development player log
+remains development-only. The recorder must drain its child process before
+final metadata is written. Acquisition, `tools/response_holdout_qualification.py`
+and `tools/response_native_observation_truth.py` check the closed counts against
+the recording. Keep failed recordings and exclude them from future qualification.
+
+Inspect `recording_provenance.segmentation_timing` in the HDF5 metadata for
+selected-frame peaks in worker queue delay, mask prediction, controller wait
+and lane fitting. The prediction and wait intervals can overlap. Correlate
+their monotonic timestamps with `isolated_writer_timing` and the original
+camera and command clocks. These diagnostics grant no drive credit.
+
 ## C31 response-aware exit world preparation
 
 `python -m tools.response_exit_scenes` requires the checked `--base-plan`, exact

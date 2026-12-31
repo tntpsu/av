@@ -75,6 +75,7 @@ def test_registered_independent_cases_load_real_permissions_without_model_author
         assert (rt.return_experiment is not None)==(spec['family']=='recovery')
         assert cell['collection']['coupled']==spec['coupled']
         case=json.loads(Path(cell['validation_case']['path']).read_bytes())
+        assert case['native_recording_writer']=='single_owner_hdf5_v1'
         assert case['partition']=='independent_holdout' and case['duration_s']==350.
         for permission in cell['permissions'].values():
             value=json.loads(Path(permission['path']).read_bytes())

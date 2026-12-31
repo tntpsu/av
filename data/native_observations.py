@@ -12,11 +12,44 @@ import math
 LEGACY_POLICY = 'recorded_vehicle_get_receipts_v2'
 LEGACY_SCHEMA = 'recorded_native_vehicle_receipt_v2'
 POLICY = 'recorded_vehicle_get_and_post_history_v3'
+ISOLATED_WRITER = 'single_owner_hdf5_v1'
 SCHEMA = 'recorded_native_vehicle_receipt_v3'
 SUPPORTED_POLICIES = (LEGACY_POLICY, POLICY)
 HISTORY_KEY = '_native_observation_receive_history'
 HISTORY_SCHEMA = 'original_bridge_vehicle_receive_history_v1'
 HISTORY_CAPACITY = 600
+
+
+def requires_isolated_writer(case):
+    """Older cases keep their original capture contract, including the writer."""
+    if 'native_recording_writer' not in case:
+        return False
+    if case['native_recording_writer'] != ISOLATED_WRITER or case.get('native_observation_policy') != POLICY:
+        raise ValueError('Unknown writer or missing native observation policy')
+    return True
+
+
+def verify_isolated_writer(recording):
+    """Check the child's close acknowledgement against the original HDF datasets."""
+    meta = json.loads(recording.attrs['metadata'])
+    provenance = meta['recording_provenance']
+    evidence = provenance['native_observation_evidence']
+    writer = provenance.get('native_recording_writer', {})
+    frames = meta.get('total_frames')
+    packets = evidence.get('received_packets')
+    if (not isinstance(writer, dict) or writer.get('policy') != ISOLATED_WRITER
+            or provenance.get('native_observation_policy') != POLICY
+            or evidence.get('writer_error') is not None
+            or type(frames) is not int or frames <= 0 or type(packets) is not int or packets <= 0
+            or type(writer.get('closed_frames')) is not int or writer['closed_frames'] != frames
+            or type(writer.get('closed_packets')) is not int or writer['closed_packets'] != packets
+            or type(evidence.get('stored_packets')) is not int or evidence['stored_packets'] != packets
+            or len(recording['native_observations/packets_json']) != packets
+            or any(len(recording[key]) != frames for key in (
+                'vehicle/physics_clock_json', 'camera/images', 'camera/frame_ids', 'control/lane_feedback_json'))):
+        raise ValueError('Missing or incomplete isolated writer evidence')
+
+
 FIELDS = (
     'unityFrameCount', 'physicsClockJson', 'position', 'rotation', 'velocity', 'speed',
     'trafficActorStationM', 'trafficActorSpeedMps',

@@ -14723,6 +14723,9 @@ class AVStack:
             if isinstance(_provenance, dict):
                 _provenance["run_end_reason"] = getattr(self, '_run_end_reason', '') or "unspecified"
                 _provenance["map_odometer_seed"] = getattr(self, '_map_odometer_seed_record', None)
+                worker = getattr(getattr(self, 'perception', None), 'mask_prefetch', None)
+                if worker is not None and isinstance(getattr(worker, 'timing', None), dict):
+                    _provenance["segmentation_timing"] = worker.timing
             self.recorder.close()
             logger.info(f"Recorded {self.frame_count} frames")
             if getattr(self, '_steering_injection_log', None):

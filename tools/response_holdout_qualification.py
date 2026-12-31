@@ -363,6 +363,11 @@ def verify_acquisition(cell,entry,acquisition,registration,registration_sha256,a
     expected_environment = capture_environment(registration, entry, cell, execution, duration, expected_command)[1]
     if environment != expected_environment:
         raise ValueError('Actual public capture environment differs from original duration/permission/source inputs')
+    from data.native_observations import requires_isolated_writer, verify_isolated_writer
+    if requires_isolated_writer(_read_ref(cell['validation_case'], registration['source_sha256'])):
+        import h5py
+        with h5py.File(path, 'r') as recording:
+            verify_isolated_writer(recording)
     if 'AV_DEVELOPMENT_PLAYER_LOG' in expected_environment:
         from tools.buffer_player_log import verified
         if not verified(Path(expected_environment['AV_DEVELOPMENT_PLAYER_LOG'])):

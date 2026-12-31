@@ -89,6 +89,9 @@ def load_native_truth(f, case, domain, *, parent=None, parent_sha256=None, scope
     they cannot extend the registered future or create a longer drive.
     """
     policy=case.get('native_observation_policy')
+    from data.native_observations import requires_isolated_writer, verify_isolated_writer
+    if requires_isolated_writer(case):
+        verify_isolated_writer(f)
     if policy not in SUPPORTED_POLICIES:
         raise ValueError('Prospectively pinned native receipt policy required')
     meta = _json(f.attrs.get('metadata', '{}'))

@@ -11,7 +11,7 @@ import logging
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
-from time import perf_counter
+from time import perf_counter, thread_time
 
 from .device_utils import resolve_torch_device
 from .models.lane_detection import LaneDetectionModel, SimpleLaneDetector, load_pretrained_model
@@ -35,11 +35,14 @@ class SegmentationPrefetch:
         self._recent = deque(maxlen=2)
         self._last = None
         self._closed = False
+        self._selected = None
+        self.timing = {"selected_masks": 0, "on_demand": 0, "peaks": {}}
 
-    def _run(self, pixels):
+    def _run(self, pixels, submitted):
         start = perf_counter()
+        cpu_start = thread_time()
         mask = self._predict(pixels)
-        return mask, start, perf_counter()
+        return mask, submitted, start, perf_counter(), thread_time() - cpu_start
 
     def offer(self, image):
         with self._lock:
@@ -48,7 +51,7 @@ class SegmentationPrefetch:
             # Own the bytes until the worker finishes. Frame IDs can restart,
             # and a mutable array may have been reused by a capture backend.
             pixels = image.copy()
-            self._last = self._executor.submit(self._run, pixels)
+            self._last = self._executor.submit(self._run, pixels, perf_counter())
             self._recent.append((image, pixels, self._last))
 
     def take(self, image):
@@ -62,9 +65,26 @@ class SegmentationPrefetch:
             else:
                 # A skipped offer or an image from the synchronous path must
                 # run on its own pixels, on the same single model thread.
-                future = self._last = self._executor.submit(self._run, image.copy())
-        mask, start, finish = future.result()
+                future = self._last = self._executor.submit(self._run, image.copy(), perf_counter())
+                self.timing["on_demand"] += 1
+        mask, submitted, start, finish, cpu = future.result()
+        self._selected = (submitted, start, finish, cpu, selected, perf_counter())
         return mask, max(0., min(finish, selected) - start) * 1000.
+
+    def record_fit(self):
+        """Bounded diagnostics on the controller thread. Wait and prediction can overlap."""
+        fitted = perf_counter()
+        submitted, start, finish, cpu, selected, ready = self._selected
+        self._selected = None
+        self.timing["selected_masks"] += 1
+        sample = dict(submitted_mono_s=submitted, selected_mono_s=selected, fitted_mono_s=fitted,
+                      queue_ms=(start - submitted) * 1000., predict_ms=(finish - start) * 1000.,
+                      worker_cpu_ms=cpu * 1000., wait_ms=(ready - selected) * 1000.,
+                      fit_ms=(fitted - ready) * 1000.)
+        peaks = self.timing["peaks"]
+        for stage in ("queue_ms", "predict_ms", "wait_ms", "fit_ms"):
+            if stage not in peaks or sample[stage] > peaks[stage][stage]:
+                peaks[stage] = sample
 
     def close(self):
         with self._lock:
@@ -378,6 +398,8 @@ class LaneDetectionInference:
         lane_ratio = lane_pixels / total_pixels if total_pixels > 0 else 0.0
         confidence = min(1.0, lane_ratio / 0.01)  # 1% lane coverage -> confidence 1.0
         self.last_detection_method = "segmentation"
+        if prefetch is not None:
+            prefetch.record_fit()
         return lane_coeffs, confidence
 
     # T-PERC-LANE-ASSIGNMENT (2026-12-03). Pixel heuristics derived from the lane geometry in the image, not tuned: at the fit band's near rows a

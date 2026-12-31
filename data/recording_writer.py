@@ -1,4 +1,4 @@
-"""Single-owner HDF5 writing for opt-in native development recordings."""
+"""Single-owner HDF5 writing for registered native recordings."""
 import multiprocessing
 import time
 
@@ -36,6 +36,8 @@ def _write(connection, path, stride, debug):
                     connection.send('written')
                 if len(writer.h5_file['native_observations/packets_json']) != packets:
                     raise RuntimeError('Native packet count differs from appended data')
+                if len(writer.h5_file['vehicle/physics_clock_json']) != frames:
+                    raise RuntimeError('Frame count differs from appended data')
             # Acknowledge ownership transfer only after the file has closed.
             connection.send(('closed', frames, packets))
         except Exception as exc:

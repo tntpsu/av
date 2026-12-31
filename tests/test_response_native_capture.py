@@ -178,6 +178,32 @@ def test_native_observation_capture_flag_comes_only_from_the_pinned_case(acquisi
         capture.launch_command(registration,cell,plan['cells'][0],execution,350.)
 
 
+@pytest.mark.parametrize('partition', ['independent_holdout', 'development'])
+def test_pinned_single_owner_writer_is_independent_of_inherited_flags(acquisition, monkeypatch, partition):
+    from data.native_observations import POLICY, ISOLATED_WRITER
+    registration, plan, _, _, save = acquisition
+    registration['partition'] = partition
+    cell, entry = registration['cells'][0], plan['cells'][0]
+    case = json.loads(Path(cell['validation_case']['path']).read_bytes())
+    case.update(native_observation_policy=POLICY, native_recording_writer=ISOLATED_WRITER)
+    cell['validation_case'] = save('single-owner.json', case)
+    execution = capture.execution_contract(registration, cell)
+    cmd = capture.launch_command(registration, cell, entry, execution, 350.)
+    monkeypatch.setenv('AV_ISOLATED_HDF5_WRITER', '0')
+    for env in capture.capture_environment(registration, entry, cell, execution, 350., cmd):
+        assert env['AV_ISOLATED_HDF5_WRITER'] == '1'
+        assert 'AV_DEVELOPMENT_PLAYER_LOG' not in env
+    with pytest.raises(ValueError, match='requires native observations'):
+        capture.capture_environment(registration, entry, cell, execution, 350., [])
+    for i, invalid in enumerate([dict(native_observation_policy=None), dict(native_recording_writer='unknown')]):
+        cell['validation_case'] = save(f'invalid-{i}.json', dict(case, **invalid))
+        with pytest.raises(ValueError, match='Unknown writer'):
+            capture.capture_environment(registration, entry, cell, execution, 350., cmd)
+    Path(cell['validation_case']['path']).write_text('{}')
+    with pytest.raises(ValueError, match='changed'):
+        capture.capture_environment(registration, entry, cell, execution, 350., cmd)
+
+
 @pytest.mark.parametrize('partition,purpose,buffered,isolated', [
     ('independent_holdout', 'isolated_recorder_development', False, False),
     ('development', 'unrelated', False, False),

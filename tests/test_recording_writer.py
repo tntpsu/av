@@ -6,8 +6,9 @@ import h5py
 import numpy as np
 import pytest
 
-from data.formats.data_format import CameraFrame, RecordingFrame, VehicleState
+from data.formats.data_format import CameraFrame, ControlCommand, RecordingFrame, VehicleState
 from data.recorder import DataRecorder
+from data.native_observations import verify_isolated_writer
 from tests.test_native_observation_capture import raw, with_history
 
 
@@ -27,8 +28,9 @@ def record(directory, monkeypatch, isolated):
                                  velocity=(0., 0., 12.), angular_velocity=(0., 0., 0.), speed=12.,
                                  steering_angle=0., motor_torque=0., brake_torque=0.)
             image = np.full((720, 1280, 3), i + 1, dtype=np.uint8)
+            control = ControlCommand(t, 0., 0., 0., lane_feedback_json=json.dumps({'row': i}))
             rec.record_frame(RecordingFrame(t, i, camera_frame=CameraFrame(image, t, i),
-                                            vehicle_state=state))
+                                            vehicle_state=state, control_command=control))
         rec.set_control_trace_tail('{"client":1}', '{"unity":2}')
     finally:
         rec.close()
@@ -61,6 +63,9 @@ def test_isolated_writer_matches_evidence_including_final_partial_batch(tmp_path
             elif a[name].size:
                 np.testing.assert_equal(a[name][()], b[name][()], err_msg=name)
         meta = json.loads(b.attrs['metadata'])
+        verify_isolated_writer(b)
+        with pytest.raises(ValueError, match='isolated writer'):
+            verify_isolated_writer(a)
         assert meta['total_frames'] == 7
         assert meta['isolated_writer_timing']['max_gc_s'] >= 0
         assert 'isolated_writer_timing' not in json.loads(a.attrs['metadata'])
@@ -91,3 +96,20 @@ def test_isolated_writer_rejects_loss_and_preserves_file(tmp_path, monkeypatch, 
     with h5py.File(rec.output_file) as f:
         evidence = json.loads(f.attrs['metadata'])['recording_provenance']['native_observation_evidence']
         assert evidence['writer_error']
+
+
+def test_child_acknowledgement_must_match_original_rows(tmp_path, monkeypatch):
+    path = record(tmp_path, monkeypatch, True)
+    with h5py.File(path, 'r+') as f:
+        original = f.attrs['metadata']
+        for field, wrong in [('closed_frames', 6), ('closed_packets', 6),
+                             ('closed_packets', 7.), ('policy', 'legacy')]:
+            meta = json.loads(original)
+            meta['recording_provenance']['native_recording_writer'][field] = wrong
+            f.attrs['metadata'] = json.dumps(meta)
+            with pytest.raises(ValueError, match='isolated writer'):
+                verify_isolated_writer(f)
+        f.attrs['metadata'] = original
+        f['control/lane_feedback_json'].resize((6,))
+        with pytest.raises(ValueError, match='isolated writer'):
+            verify_isolated_writer(f)

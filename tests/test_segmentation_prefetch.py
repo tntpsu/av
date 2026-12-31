@@ -7,6 +7,27 @@ from bridge.client import UnityBridgeClient
 from perception.inference import SegmentationPrefetch
 
 
+def test_timing_tracks_only_fitted_masks_and_bounds_diagnostics():
+    worker = SegmentationPrefetch(lambda x: x * 2)
+    try:
+        for i in range(12):
+            image = np.array([i])
+            if i % 2:
+                worker.offer(image)
+            mask, _ = worker.take(image)
+            assert mask.tolist() == [2 * i]
+            worker.record_fit()
+        assert worker.timing['selected_masks'] == 12
+        assert worker.timing['on_demand'] == 6
+        peaks = worker.timing['peaks']
+        assert set(peaks) == {'queue_ms', 'predict_ms', 'wait_ms', 'fit_ms'}
+        for stage, row in peaks.items():
+            assert row[stage] >= 0 and row['worker_cpu_ms'] >= 0
+            assert row['fitted_mono_s'] >= max(row['submitted_mono_s'], row['selected_mono_s'])
+    finally:
+        worker.close()
+
+
 def test_network_pass_overlaps_input_wait_without_building_a_backlog():
     entered = threading.Event()
     release = threading.Event()

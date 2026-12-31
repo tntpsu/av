@@ -63,6 +63,7 @@ def test_assembled_case_loads_real_world_and_owners_without_qualification(tmp_pa
             assert (rt.return_experiment is not None)==(kind=='behind_recovery')
             assert rt.model_identity==cell['producer_model_identity']
         case=json.loads(Path(cell['validation_case']['path']).read_bytes())
+        assert case['native_recording_writer']=='single_owner_hdf5_v1'
         if kind=='behind_recovery':
             assert case['return_source_policy']=='independently_verified_external_purpose_v1'
         else:

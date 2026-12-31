@@ -2,6 +2,10 @@
 
 **Updated December 31, 2026 · Current-speed exits**
 
+C36 entered the opening gap and held the lane, and refused a fast rear approach. Its opening drive failed the 200 ms feedback gate at 243.64 and 243.76 s. Preserve both recordings as development evidence. Qualification remains on hold pending fresh C37 checks.
+
+C37 registers a separate HDF5 writer process in new native cases. Its frame and packet acknowledgements must match the closed recording. The model, controller, input clocks, full-rate storage, uncertainty and safety gates are unchanged. Use the original command journal to count expirations, including events between sampled camera rows.
+
 C35 passed all four awake designs and the first four independent drives. The fifth drive stopped at `close_behind_departure_core`. On all 455 eligible samples, a follower moving at 10.50 m/s was paired with a hypothetical 7.5 m/s preference despite an opening gap of 325–356 m. Keep the failed drive and all earlier attempts excluded. Nineteen cases did not run.
 
 C36 bounds the current follower preference only for a settled response that is measurably falling behind and cannot reach ego over the full registered horizon. The simulator's constant-base IDM speed ceiling and minimum free-road deceleration must rule out the slower target. The correction stops at the base prior and keeps all three future modes, the existing 3 m/s² brake limit, camera uncertainty and the independent clearance checks. The original braking margin replay matched within 0.000003 m/s² and the corrected margin was +1.29 m/s². This is a diagnostic on a prior failure. Fresh behavior, code checks and separate qualification are required.

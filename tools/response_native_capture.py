@@ -144,8 +144,15 @@ def launch_environment(cell,execution,duration,command,*,operating_profile=None)
 def capture_environment(registration, entry, cell, execution, duration, command):
     """Derive the exact public launch values from registered inputs on both sides."""
     from behavior.response_operating_profile import registered_profile
+    from data.native_observations import requires_isolated_writer
+    from tools.response_holdout_registration import _read_ref
     env, public = launch_environment(cell, execution, duration, command,
                                      operating_profile=registered_profile(registration))
+    case = _read_ref(cell['validation_case'], registration['source_sha256'])
+    if requires_isolated_writer(case):
+        if '--record-native-observations' not in command:
+            raise ValueError('Isolated recording requires native observations')
+        public['AV_ISOLATED_HDF5_WRITER'] = env['AV_ISOLATED_HDF5_WRITER'] = '1'
     if registration.get('partition') == 'development':
         purpose = registration.get('purpose')
         if purpose in ('buffered_player_log_development', 'isolated_recorder_development'):
@@ -389,6 +396,12 @@ def capture_case(registration,registration_sha256,acquisition,acquisition_sha256
         with h5py.File(records[0],'r') as f:
             provenance=json.loads(f.attrs.get('metadata','{}')).get('recording_provenance',{})
             run_reason=provenance.get('run_end_reason')
+            if public.get('AV_ISOLATED_HDF5_WRITER') == '1':
+                from data.native_observations import verify_isolated_writer
+                try:
+                    verify_isolated_writer(f)
+                except (KeyError, ValueError, TypeError, OSError) as error:
+                    failures.append('isolated_writer:' + str(error))
             if provenance.get('duration_target_s')!=duration or run_reason!='duration':failures.append('original_duration_provenance')
         if cell['regime']=='asleep' and startup is not None:
             from tools.response_display_bootstrap import verify_recording_start
