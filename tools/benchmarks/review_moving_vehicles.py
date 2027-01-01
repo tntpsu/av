@@ -9,15 +9,15 @@ import cv2
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
-from perception.image_tracks import ImageTracker, Observation, SHAPE
+from perception.image_tracks import ImageTracker, Observation, RIG, SHAPE
 from perception.vehicle_mask import Box
 from tools.benchmarks.moving_camera import ARMS, REVIEW, deliveries, exposures, inventory, save, truth
 from tools.benchmarks.surround_budget import require, sha
 
 
-def track(scene, rows, arm, *, stable_motion=False):
+def track(scene, rows, arm, *, stable_motion=False, calibration=RIG):
     """Independent per-view clocks. Never consult labels or filenames inside the estimator."""
-    trackers = {view: ImageTracker(view, stable_motion=stable_motion) for view in SHAPE}
+    trackers = {view: ImageTracker(view, stable_motion=stable_motion, calibration=calibration) for view in SHAPE}
     accepted = {f.key: now for now, f, state in deliveries(scene, arm) if state == "received"}
     result = {}
     for f in exposures(scene):
@@ -26,7 +26,7 @@ def track(scene, rows, arm, *, stable_motion=False):
         if f.key in accepted:
             require(accepted[f.key] == now, "unexpected nominal arrival")
             packet = Observation(f.view, f.capture_ns, f.capture_ns+10_000_000, now,
-                                 tuple(Box(**d) for d in rows[f.key]["boxes"]))
+                                 tuple(Box(**d) for d in rows[f.key]["boxes"]), calibration)
         result[f.key] = trackers[f.view].step(now, packet)
     return result
 

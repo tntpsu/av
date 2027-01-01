@@ -7,6 +7,8 @@ from perception.vehicle_mask import Box
 
 SHAPE = {"front": (640, 480), "rear": (320, 240), "left": (320, 240), "right": (320, 240)}
 RIG = "moving_lab_v1"
+REAR_RIG = "moving_lab_rear640_v1"
+SHAPES = {RIG: SHAPE, REAR_RIG: dict(SHAPE, rear=(640, 480))}
 MAX_AGE_NS = 100_000_000
 HOLD_NS = 300_000_000
 
@@ -25,11 +27,12 @@ class Observation:
     calibration: str = RIG
 
     def __post_init__(self):
-        if (type(self.view) is not str or self.view not in SHAPE or self.calibration != RIG
+        if (type(self.view) is not str or self.view not in SHAPE or type(self.calibration) is not str
+                or self.calibration not in SHAPES
                 or not all(clock(t) for t in (self.capture_ns, self.publish_ns, self.receipt_ns))
                 or not self.capture_ns <= self.publish_ns <= self.receipt_ns):
             raise ValueError("Unsupported camera or invalid timestamp")
-        w, h = SHAPE[self.view]
+        w, h = SHAPES[self.calibration][self.view]
         if (type(self.boxes) is not tuple or any(type(b) is not Box or b.x1>w or b.y1>h
                                                for b in self.boxes)
                 or len({(b.center, b.size) for b in self.boxes}) != len(self.boxes)):
@@ -106,10 +109,11 @@ class _Track:
 
 class ImageTracker:
     """One tracker per camera. Predict from exposure time and never refresh age on a miss."""
-    def __init__(self, view, *, stable_motion=False):
-        if view not in SHAPE:
+    def __init__(self, view, *, stable_motion=False, calibration=RIG):
+        if view not in SHAPE or calibration not in SHAPES:
             raise ValueError("Unknown camera")
         self.view = view
+        self.calibration = calibration
         self._stable_motion = stable_motion
         self._tracks = []
         self._now = self._capture = -1
@@ -142,6 +146,7 @@ class ImageTracker:
         if not clock(now_ns) or now_ns <= self._now:
             raise ValueError("Non-increasing decision clock")
         if obs is not None and (type(obs) is not Observation or obs.view != self.view
+                or obs.calibration != self.calibration
                 or obs.capture_ns <= self._capture or obs.receipt_ns > now_ns
                 or now_ns-obs.capture_ns >= MAX_AGE_NS):
             raise ValueError("Wrong view, repeated, premature or stale observation")

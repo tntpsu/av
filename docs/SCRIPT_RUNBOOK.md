@@ -165,6 +165,20 @@ venv/bin/python -B -m pytest -q tests/test_distant_vehicles.py tests/test_image_
 
 The comparison writes a plan, detection files, nine separate track histories, a summary and output hashes per root. The `detector` arm uses the previous association and velocity rules with the new boxes. The `candidate` arm also enables the short motion fit. Compare their paired errors on identical exposures. Keep the dropped slots, missed objects, false positives and interruptions in the report. Model weights and rendered inputs stay local.
 
+## Paired rear cameras and offline radar fusion
+
+Follow the [private Edit Mode procedure](#moving-camera-fixtures-and-visual-track-replay) and [study boundaries](plans/rear-camera-fusion-2027-01-01.md). Keep the same exclusive host lock, absolute stop time and storage reserve. Do not modify a qualification build. Use the frozen two-output distance checkpoint for `WEIGHTS`. Render `rear-exit` and `pass-exit` on `tracks/exits/o4_heavy_exit.yml`, then `rear-highway` and `pass-highway` on `tracks/highway_3lane.yml`. Verify Editor and monitor exits and the map digest each time. Each render root contains the ordinary four views, a simultaneous `rear640` subtree and `rig.csv`. Only the straight pass runs supply `bodies.csv`.
+
+Set `RENDER` to each completed render root and use a different new `PAIRED` output each time. Use the second command only for a pass root and its corresponding paired result, with a new `FUSION` path.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.rear_camera_study "$RENDER" "$WEIGHTS" "$PAIRED" --device mps
+venv/bin/python -B -m tools.benchmarks.fusion_study "$RENDER" "$PAIRED" "$FUSION" --draws 10
+venv/bin/python -B -m pytest -q tests/test_surround_fusion.py tests/test_surround_tracking.py tests/test_image_tracks.py tests/test_distant_vehicles.py tests/test_moving_camera.py
+```
+
+Compare native and shared-label results in the paired summary. Review the frozen packet and output hashes, per-episode transitions in the fusion summary and paired fault samples in `additional_draws.json`. Keep misses, unverified links, incorrect links and ID changes distinct. Reproduce the primary inference with `fusion_study.replay` using only the scene schedule, anonymous packet list, calibrated camera box rows and camera fault mode. Keep imagery, detections and sensor traces outside the repository.
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).
