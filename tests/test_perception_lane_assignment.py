@@ -159,3 +159,122 @@ def test_nearest_pair_uses_true_rank_median_across_holes(stripe):
     for base, points in ((210, left), (430, right)):
         assert len(points) >= 6
         assert all(x == base + np.median(stripe) for x, y in points)
+
+SHADOW = "nearest_pair_unambiguous"
+
+
+@pytest.mark.parametrize("keys", [("2_3250", "2_3252", "2_3255"), ("3_1872", "3_1875", "3_1877")])
+def test_two_pixel_perturbation_does_not_reassign_a_shared_marking(keys):
+    # Standalone lab, January 1. Original unmodified 640x480 segmentation
+    # outputs from both the staggered and front-only arms, including neighbors.
+    with np.load(FIXTURES.parent / "lane_shared_cluster.npz", allow_pickle=False) as frames:
+        masks = [frames[k] for k in keys]
+    assert list(np.flatnonzero(masks[0][263] != masks[1][263])) == [340, 341]
+
+    def results(mode):
+        model = _decoder(mode, True)
+        model.segmentation_fit_max_row_ratio = .8
+        model.segmentation_ransac_residual_px = 10.
+        model.segmentation_ransac_min_inliers = 8
+        model.segmentation_ransac_max_trials = 100
+        fitted = []
+        for mask in masks:
+            lines, left, right, _ = model._mask_to_lane_data(mask, mask.shape)
+            assert all(c is not None for c in lines)
+            if mode == SHADOW:
+                assert model.last_shared_lane_clusters == 1
+                assert all(y != 253 for _, y in left + right)
+            fitted.append(np.array([np.polyval(c, np.arange(263, 354)) for c in lines]))
+        return np.max(np.abs(np.diff(fitted, axis=0)), axis=(1, 2))
+
+    assert np.all(results("nearest_pair") > 4)
+    assert np.all(results(SHADOW) < .5)
+
+
+@pytest.mark.parametrize("mirror", [False, True])
+def test_shifted_convergence_uses_geometry_not_center_or_row(mirror):
+    with np.load(FIXTURES.parent / "lane_shared_cluster.npz", allow_pickle=False) as frames:
+        mask = np.roll(frames["2_3252"], (10, 13), axis=(0, 1))
+    if mirror:
+        mask = np.fliplr(mask)
+    d = _decoder(SHADOW)
+    d.segmentation_fit_max_row_ratio = .8
+    lanes, left, right, _ = d._mask_to_lane_data(mask, mask.shape)
+    assert d.last_shared_lane_clusters == 1 and all(y != 263 for _, y in left + right)
+    assert len(lanes) == 2 and all(c is not None for c in lanes)
+
+
+@pytest.mark.parametrize("dashed", [False, True])
+def test_single_supported_marking_and_separated_lines_preserve_the_original_fit(dashed):
+    mask = np.zeros((H, W), np.uint8)
+    _line(mask, 225, 300, 2, dashed=dashed)
+    for add_right in [False, True]:
+        if add_right:
+            _line(mask, 415, 345, 2, dashed=dashed)
+        a, al, ar, _ = _decoder("nearest_pair")._mask_to_lane_data(mask, mask.shape)
+        model = _decoder(SHADOW)
+        b, bl, br, _ = model._mask_to_lane_data(mask, mask.shape)
+        assert (al, ar) == (bl, br) and model.last_shared_lane_clusters == 0
+        for x, y in zip(a, b):
+            np.testing.assert_equal(x, y)
+        assert (b[1] is not None) == add_right
+
+
+def test_rejecting_a_shared_sample_cannot_create_support_for_missing_lines():
+    d = _decoder(SHADOW)
+    for count in (0, 5):
+        mask = np.zeros((H, W), np.uint8)
+        for i in range(count):
+            mask[359 - i * 5, [298, 299, 341, 342]] = 1
+        mask[334, 294:346] = 1
+        lanes, _, _, _ = d._mask_to_lane_data(mask, mask.shape)
+        assert lanes == [None, None]
+        assert d.last_shared_lane_clusters == int(count > 0)
+
+
+def test_wide_sample_with_a_clear_winner_is_retained():
+    mask = np.zeros((H, W), np.uint8)
+    mask[214:360, [298, 299, 340, 341]] = 2
+    # Both predicted positions are inside this group. Only the right fit
+    # wins within rounding uncertainty, without suppressing its row.
+    mask[209, 296:347] = 2
+    mask[209, 299:318] = 0
+    mask[209, 301:314] = 2
+    model = _decoder(SHADOW)
+    _, left, right, _ = model._mask_to_lane_data(mask, mask.shape)
+    assert model.last_shared_lane_clusters == 0
+    assert any(y == 209 for _, y in right) and all(y != 209 for _, y in left)
+
+
+@pytest.mark.parametrize("sign", [-1, 1])
+def test_exit_fork_does_not_pull_the_pair_to_the_diverging_line(sign):
+    # Looking up from the car, the outside marking approaches the right
+    # divider then disappears. Mirror the same fork for a left-hand exit.
+    m = np.zeros((H, W), np.uint8)
+    for y in range(180, 360):
+        t = (359-y)/180
+        centre = 320 + 16*t*t
+        half = 85 - 46*t
+        for x in [centre-half, centre+half, centre+half+115*(1-t)]:
+            k = int(round(x))
+            m[y, k-2:k+3] = 2
+    if sign < 0:
+        m = np.fliplr(m)
+    curves, left, right, _ = _decoder(SHADOW)._mask_to_lane_data(m, m.shape)
+    assert all(line is not None for line in curves)
+    assert len(left) >= 6 and len(right) >= 6
+    anchor = 320 if sign > 0 else 319
+    assert abs(_x_near(curves[0]) - (anchor-85)) < 2
+    assert abs(_x_near(curves[1]) - (anchor+85)) < 2
+
+
+@pytest.mark.parametrize("path", sorted(FIXTURES.glob("frame_*.png")), ids=lambda p: p.stem)
+def test_shadow_preserves_real_three_lane_pair(path):
+    mask = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    original, _, _, _ = _decoder("nearest_pair")._mask_to_lane_data(mask, (H, W))
+    lines, _, _, _ = _decoder(SHADOW)._mask_to_lane_data(mask, (H, W))
+    # Two masks lack enough left-hand dashes. Neither mode may invent a line.
+    assert [c is None for c in lines] == [c is None for c in original]
+    for old, new in zip(original, lines):
+        if old is not None:
+            assert abs(_x_near(old)-_x_near(new)) < 2

@@ -423,6 +423,9 @@ class LaneDetectionInference:
         candidates (bottom-up, the near rows first; a dashed gap is bridged by extrapolating the track), each candidate is fitted like the legacy
         line, and the nearest candidate left of the image centre and the nearest right of it are the ego lane. The number of candidates is
         recorded (`perception/num_lines_detected`). One line per class on a two-line road gives the same pair as the legacy decoder."""
+        # Only the opt-in shadow decoder abstains on a shared cluster.
+        reject_shared = getattr(self, "lane_assignment", None) == "nearest_pair_unambiguous"
+        self.last_shared_lane_clusters = 0
         lane = mask_resized > 0
         gap_px = max(4.0, self.LANE_CLUSTER_GAP_FRAC * w)
         assoc_px = max(4.0, self.LANE_TRACK_ASSOC_FRAC * w)
@@ -440,19 +443,39 @@ class LaneDetectionInference:
                 x_med = (int(g[(g.size - 1) // 2]) + int(g[g.size // 2])) * .5
                 cls = int(np.bincount(mask_resized[y, g].astype(np.int64)).argmax())
                 best, best_d = None, None
+                # Adjacent pixel gaps can each be small enough to join while
+                # the whole group spans two distinct markings near convergence.
+                # A single median there can jump between two supported tracks.
+                wide = reject_shared and int(g[-1]) - int(g[0]) > gap_px
+                intervals = [] if wide else None
                 for t in tracks:
                     y_last, x_last = t["pts"][-1]
                     dy = y_last - y
                     if dy <= 0 or dy > max_gap_rows:
                         continue
-                    if len(t["pts"]) >= 2 and t["pts"][-2][0] != y_last:
-                        y0, x0 = t["pts"][-2]
-                        x_pred = x_last + (x_last - x0) / (y_last - y0) * (y - y_last)
+                    baseline = t["pts"][-2][0] - y_last if len(t["pts"]) >= 2 else 0
+                    if baseline:
+                        x0 = t["pts"][-2][1]
+                        x_pred = x_last + (x_last - x0) / baseline * dy
                     else:
                         x_pred = x_last
                     d = abs(x_pred - x_med)
-                    if d <= assoc_px + 0.1 * dy and (best_d is None or d < best_d):
+                    if d > assoc_px + 0.1 * dy:
+                        continue
+                    if wide and baseline > 0 and g[0] <= x_pred <= g[-1]:
+                        # Two measured centers each carry half a pixel of
+                        # rounding. Extrapolating by dy / baseline amplifies
+                        # that bound, plus half a pixel for the new median.
+                        uncertainty = 1.0 + dy / baseline
+                        intervals.append((d - uncertainty, d + uncertainty))
+                    if best_d is None or d < best_d:
                         best, best_d = t, d
+                if wide and len(intervals) > 1:
+                    smallest_upper = min(upper for _, upper in intervals)
+                    if sum(lo <= smallest_upper for lo, _ in intervals) > 1:
+                        # No update or new track. Keep support and gap limits.
+                        self.last_shared_lane_clusters += 1
+                        continue
                 if best is None:
                     tracks.append({"pts": [(float(y), x_med)], "cls": {cls: 1}})
                 else:
@@ -580,7 +603,7 @@ class LaneDetectionInference:
         max_row_ratio = float(np.clip(self.segmentation_fit_max_row_ratio, min_row_ratio + 0.02, 1.0))
         min_row = int(h * min_row_ratio)
         max_row = int(h * max_row_ratio)
-        if str(getattr(self, "lane_assignment", "class_median")) == "nearest_pair":
+        if getattr(self, "lane_assignment", "class_median") in ("nearest_pair", "nearest_pair_unambiguous"):
             return self._mask_to_lane_data_nearest_pair(mask_resized, h, w, min_row, max_row, row_step, min_rows, min_pixels_per_row)
         self.last_num_lines_detected = None
         ransac_used = {"left": False, "right": False}
