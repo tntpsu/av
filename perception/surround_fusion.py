@@ -11,7 +11,7 @@ import numpy as np
 
 from perception import image_tracks as camera
 from perception import surround_tracking as radar
-from perception.surround_radar import Packet, RIG, clock
+from perception.surround_radar import CALIBRATION, Packet, RIG, clock
 
 # Forward, right, yaw (degrees). Verified against the exported rig before replay.
 POSE = {"front": (0., 0., 0.), "left": (0., -.9, -75.),
@@ -178,14 +178,14 @@ class _Restart:
 
 class Fusion:
     """One instance per episode. Inputs are new, delivered measurements only."""
-    def __init__(self, *, calibration=camera.REAR_RIG, restart=False):
+    def __init__(self, *, calibration=camera.REAR_RIG, restart=False, radar_calibration=CALIBRATION):
         if calibration not in (camera.REAR_RIG, camera.WIDE_RIG, camera.BALANCED_RIG):
             raise ValueError("Unsupported fusion rig")
         if type(restart) is not bool:
             raise ValueError("Expected an explicit restart flag")
         self._restart = _Restart() if restart else None
         self._calibration = calibration
-        self._radar = radar.Tracker()
+        self._radar = radar.Tracker(calibration=radar_calibration)
         self._cameras = {v: camera.ImageTracker(v, stable_motion=True, calibration=calibration)
                          for v in POSE}
         self._last = {}

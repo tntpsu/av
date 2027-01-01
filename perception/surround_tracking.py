@@ -5,7 +5,7 @@ from math import atan2, cos, hypot, pi, sin
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
-from perception.surround_radar import MAX_DELAY_MS, Packet, RIG, SIGMA, clock
+from perception.surround_radar import CALIBRATION, MAX_DELAY_MS, Packet, RIG, SIGMA, OVERLAP, clock
 
 # Diagnostic association parameters for this experiment, never maneuver thresholds.
 GATE = 14.2
@@ -109,7 +109,10 @@ class Tracker:
     Keep the posterior at capture time. Extrapolation on readout cannot update
     the measurement clock, extend a track or reveal a packet before receipt.
     """
-    def __init__(self):
+    def __init__(self, *, calibration=CALIBRATION):
+        if calibration not in (CALIBRATION, OVERLAP):
+            raise ValueError("Unknown radar calibration")
+        self._calibration = calibration
         self._now = -1
         self._epoch = -1
         self._next = 1
@@ -160,7 +163,8 @@ class Tracker:
     def step(self, now_ms, packet=None):
         if not clock(now_ms) or now_ms <= self._now:
             raise ValueError("Decision clock must increase")
-        if packet is not None and (type(packet) is not Packet or packet.receipt_ms > now_ms
+        if packet is not None and (type(packet) is not Packet or packet.calibration != self._calibration
+                                   or packet.receipt_ms > now_ms
                                    or packet.capture_ms <= self._epoch
                                    or now_ms-packet.capture_ms > MAX_DELAY_MS):
             raise ValueError("Premature, stale or out-of-order scan")

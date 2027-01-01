@@ -13,13 +13,13 @@ from scipy.optimize import linear_sum_assignment
 
 from perception.image_tracks import Observation, REAR_RIG
 from perception.surround_fusion import Fusion, HEIGHT, POSE, VERTICAL
-from perception.surround_radar import Packet, RIG
+from perception.surround_radar import CALIBRATION, OVERLAP, Packet, RIG
 from perception.vehicle_mask import Box
 from tools.benchmarks.moving_camera import REVIEW, TICKS, deliveries, save, truth
 from tools.benchmarks.rear_camera_study import LargeRear, pair_inventory
 from tools.benchmarks.review_moving_vehicles import assignment, instances
 from tools.benchmarks.surround_budget import require, sha
-from training.surround_sensor import Body, Effects, capture
+from training.surround_sensor import Body, Effects, capture, wide_capture
 
 # Align 10 Hz decisions just after the staggered camera arrivals. The same
 # latency applies to every radar arm, including ideal measurements.
@@ -64,28 +64,30 @@ def geometry(path, *, actors=5):
     return result
 
 
-def scans(bodies, scene, arm, draw=0):
+def scans(bodies, scene, arm, draw=0, *, extended=False):
     # First scan withheld until we have a past sample for relative velocity.
+    render = wide_capture if extended else capture
     packets = []
     for tick in TICKS_10HZ:
         ms = tick//6*100
         offline = not tick or (arm == "blackout" and 4600 <= ms < 5600)
-        packet = capture(bodies[scene, tick].values(), ms, 81000+10*draw+scene, ARMS[arm][1],
+        packet = render(bodies[scene, tick].values(), ms, 81000+10*draw+scene, ARMS[arm][1],
                          healthy=() if offline else tuple(RIG))
         packets.append(packet.wire())
     return packets
 
 
-def replay(scene, rows, packets, camera_arm, *, calibration=REAR_RIG, withheld=(), restart=False):
+def replay(scene, rows, packets, camera_arm, *, calibration=REAR_RIG, withheld=(), restart=False, extended=False):
     """No geometry, asset paths, masks or simulator IDs enter this replay."""
-    tracker = Fusion(calibration=calibration, restart=restart)
+    sensor = OVERLAP if extended else CALIBRATION
+    tracker = Fusion(calibration=calibration, restart=restart, radar_calibration=sensor)
     incoming = iter((now, f) for now, f, status in deliveries(scene, camera_arm)
                     if status == "received" and f.key not in withheld)
     pending = next(incoming, None)
     snapshots = []
     for tick, wire in zip(TICKS_10HZ, packets, strict=True):
         now = tick//6*100+DELAY
-        packet = Packet.parse(wire)
+        packet = Packet.parse(wire, calibration=sensor)
         require(packet.receipt_ms == now and packet.capture_ms == now-DELAY, "scan clock drift")
         images = []
         while pending and pending[0] <= now*10**6:

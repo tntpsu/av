@@ -4577,5 +4577,21 @@
     "prevention": "Veto shared boxes before proposing identities. Require corroborated footprint and return evidence, then verify blocker ownership on three-car replays and sensor outages.",
     "detection_method": "Paired noisy radar replay, original camera association trace and order scoring on both highways.",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2027-01-01",
+    "commit_summary": "Compare software and wider simulated radar coverage on curved overtakes",
+    "issue": "When a third car overtook a blocked pair, distant images merged and rear radar coverage ended before stable forward measurements.",
+    "deduction_eliminated": "On fresh noise the hardest bend improved from 0 to 5 of 40 with software, then 30 of 40 with wider simulated radar. Interruptions increased. No driving score change.",
+    "tracks_affected": [
+      "o4_heavy_exit",
+      "highway_3lane"
+    ],
+    "root_cause": "A single mask scale missed small touching cars. The narrow front and corner beams left a coverage gap during a pass.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "Grade verified joint positions on each side of every physical change in order, compare identical sensor inputs and report altered coverage assumptions separately.",
+    "detection_method": "Paired RGB and radar traces on both highways, with camera dropouts, simultaneous loss and five-car controls.",
+    "detection_delay_iterations": 0
   }
 ]

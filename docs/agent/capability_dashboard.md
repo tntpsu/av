@@ -18,7 +18,7 @@ The frozen 67ad246b candidate uses simulated traffic observations. Offline track
 | --- | --- | --- | --- | --- |
 | Front and side overlap | 144 | 250 | Confirmed observations of the same car in both views. Rear and side overlap also rose from 111 to 123. | [Camera layouts](../plans/surround-recovery-2027-01-01.md#matching-side-views-to-the-front) |
 | Recovery within 300 ms | 64.0% | 73.4% | 504 to 578 of 788 recently tracked vehicle cases after 1–3 seconds of total loss. Each returning vehicle gets a fresh ID. | [Outage replay](../plans/surround-recovery-2027-01-01.md#what-counts-as-recovery) |
-| Hidden followers recovered | 18/40 | 24/40 | The revised blocker check helped in six more trials across both highways. Each of four physical occlusions used ten radar noise patterns. | [Blocked passes](../plans/three-car-order-2027-01-01.md#tracking-the-blocker) |
+| Verified changes in order | 88/140 | 123/140 | Software alone reached 93. The larger gain required wider simulated radar coverage. Ten fresh radar noise patterns per encounter. | [Curved passes](../plans/curved-pass-overlap-2027-01-01.md#fresh-noise-on-the-same-footage) |
 
 ## Capability register
 
@@ -39,7 +39,7 @@ The frozen 67ad246b candidate uses simulated traffic observations. Offline track
 | P01 | Perception | Multi-camera compute | On hold | Front p99 reached 28.05 ms in the stationary four-view lab. Exact frame agreement remains open. | Measure moving traffic, recording and the larger rear camera together before Stage 2. | [Benchmark](../plans/standalone-lane-pipeline-2027-01-01.md) |
 | P02 | Perception | Moving lane fitting | Offline | On the exit road, p95 fitting error fell from 4.47 to 4.19 px. Worst error stayed at 17.21 px. | Review the curve regression and tail errors on new roads. | [Lane fits](../plans/moving-camera-study-2027-01-01.md) |
 | P03 | Perception | Rear vehicle detection | Offline | The 640 × 480 rear camera confirmed 408 of 418 distant observations on the earlier undersized fixture. | Repeat distant recall on correctly sized vehicles with varied shapes. | [Rear study](../plans/rear-camera-fusion-2027-01-01.md) |
-| P04 | Perception | Camera and radar tracking | Offline | Verified 84 of 140 changes in order among three similar cars. All 60 straight cases passed. Only 24 of 80 curved cases passed. | Check joint camera and radar coverage when the third car overtakes a blocked pair. | [Three-car study](../plans/three-car-order-2027-01-01.md) |
+| P04 | Perception | Camera and radar tracking | Offline | On the hardest bend, verified changes rose from 0 to 5 of 40 with software and 30 with wider simulated radar. Interruptions increased. | Investigate the 11 remaining changes with adequate measurements but unstable identities. Test varied vehicle sizes and speeds. | [Coverage study](../plans/curved-pass-overlap-2027-01-01.md) |
 | L01 | Learning | Event capture and replay | Offline | 87 indexed events from ten development recordings. Qualification evidence is excluded. | Add diverse interactions and keep whole worlds separate by split. | [Replay study](../plans/b05-event-learning-2026-12-31.md) |
 | L02 | Learning | Traffic prediction | Offline | Five-second mean error fell from 3.259 m for math to 3.111 m for v2. Fast rear approaches remain underestimated. | Retain math in driving. Evaluate incomplete sensor histories before v3. | [Forecast study](../plans/b05-traffic-forecast-v2-2026-12-31.md) |
 

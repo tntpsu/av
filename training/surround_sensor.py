@@ -3,7 +3,8 @@ from dataclasses import dataclass
 from math import atan2, hypot, pi
 from random import Random
 
-from perception.surround_radar import Detection, MIN_RANGE_M, Packet, RIG, SIGMA, number
+from perception.surround_radar import (EXTRA_SECTORS, MIN_RANGE_M, OVERLAP, RIG, SIGMA, Detection,
+                                       Packet, WideDetection, extra_sector, number)
 
 
 @dataclass(frozen=True, order=True)
@@ -92,3 +93,33 @@ def capture(scene, stamp, seed, effects=DEGRADED, healthy=tuple(RIG)):
             hits.append(Detection(name, rng.uniform(MIN_RANGE_M, mount.range_m),
                                   rng.uniform(-mount.half_angle, mount.half_angle), rng.uniform(-9., 9.)))
     return Packet(stamp, stamp+effects.delay_ms, tuple(sorted(healthy)), tuple(sorted(hits)))
+
+
+def wide_capture(scene, stamp, seed, effects=DEGRADED, healthy=tuple(RIG)):
+    """Retain every original return. Sample the extra sectors independently."""
+    bodies = sorted(scene)
+    original = capture(bodies, stamp, seed, effects, healthy)
+    hits = [WideDetection(d.sensor, d.range_m, d.bearing_rad, d.rate_mps) for d in original.returns]
+    for name in original.healthy:
+        m = RIG[name]
+        rng = Random(f"wide/{name}/{seed}/{stamp}")
+        for body in bodies:
+            x, y = body.x-m.x_m, body.y-m.y_m
+            distance = hypot(x, y)
+            angle = (atan2(y, x)-m.yaw+pi) % (2*pi)-pi
+            if (not extra_sector(name, distance, angle)
+                    or any(blocks(m, body, other) for other in bodies if other is not body)
+                    or rng.random() < effects.miss):
+                continue
+            rate = (x*body.vx+y*body.vy)/distance
+            if effects.noise:
+                distance, angle, rate = (v+rng.gauss(0, s) for v, s in zip(
+                    (distance, angle, rate), SIGMA, strict=True))
+            if extra_sector(name, distance, angle):
+                hits.append(WideDetection(name, distance, angle, rate))
+        if rng.random() < effects.clutter:
+            limit, reach = EXTRA_SECTORS[name]
+            sign = rng.choice((-1, 1)) if name == "front" else (1 if limit > 0 else -1)
+            angle = sign*rng.uniform(m.half_angle, abs(limit))
+            hits.append(WideDetection(name, rng.uniform(MIN_RANGE_M, reach), angle, rng.uniform(-9., 9.)))
+    return Packet(stamp, original.receipt_ms, original.healthy, tuple(sorted(hits)), OVERLAP)

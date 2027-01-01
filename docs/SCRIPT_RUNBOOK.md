@@ -250,6 +250,19 @@ venv/bin/python -B -m pytest -q tests/test_blocker_evidence.py tests/test_pass_h
 
 Both new modes reject merged boxes before updating either identity history. Only the revised observer uses the additional geometry and interrupted-return checks in `perception/blocker_evidence.py`. The default `history` mode preserves the prior study. Check every result inventory, paired report counts, verified blockers and outage controls. Review the per-pair order decisions from `tools/benchmarks/vehicle_order.py` against the [three-car results](plans/three-car-order-2027-01-01.md). Keep missing evidence in the denominator.
 
+## Camera and radar coverage on curves
+
+Reuse the verified [three-car and passing-pair renders](#tracking-three-similar-cars), matching balanced detections and the identical frozen RGB weights. Use new output directories per map in the isolated development checkout. The overlap comparison runs on CPU. It needs no fresh Unity capture.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.pass_history_study "$TRIO_RENDER" "$TRIO_IMAGES" "$MATCHED_OUT" --review trio --overlap-weights "$WEIGHTS" --draws 10 --first-draw 1110
+venv/bin/python -B -m tools.benchmarks.pass_history_study "$NEW_RENDER" "$NEW_IMAGES" "$CONTROL_OUT" --review blocker --overlap-weights "$WEIGHTS" --draws 10 --first-draw 810
+venv/bin/python -B -m tools.benchmarks.pass_history_study "$TRIO_RENDER" "$TRIO_IMAGES" "$FRESH_OUT" --review trio --overlap-weights "$WEIGHTS" --draws 10 --first-draw 1210
+venv/bin/python -B -m pytest -q tests/test_curve_overlap.py tests/test_blocker_evidence.py tests/test_surround_tracking.py tests/test_surround_fusion.py tests/test_surround_recovery.py
+```
+
+In `tools/benchmarks/curve_overlap.py`, the baseline arm reproduces the previous blocker observer. The vision arm adds `perception/rear_separation.py` and `perception/pass_overlap.py` on the same radar packets. The wide arm also selects the experimental radar calibration. Check the model and evidence hashes, `changes.json`, shared packet contents and independent scan hashes. Retain both gains and losses in joint support. Review identity errors, interruption counts, side-camera loss and complete blindness separately. Compare the [coverage results](plans/curved-pass-overlap-2027-01-01.md) without changing the qualification rig.
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).

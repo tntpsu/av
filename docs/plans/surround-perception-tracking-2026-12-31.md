@@ -24,7 +24,9 @@ The [full-size vehicle and outage study](surround-recovery-2027-01-01.md) correc
 
 The [full-size passing follow-up](full-size-pass-history-2027-01-01.md) uses evidence from the nearby blocker to reconnect a returning follower’s history. On new layouts, 18 of 40 hidden followers regained their earlier labels and 106 of 140 passes kept one identity. Blocker evidence accounted for 12 of the 22 misses. Preserve the distinction between history and fresh observed state.
 
-The [three-car study](three-car-order-2027-01-01.md) improved recovery to 24 of 40 on those passes. When three similar cars changed order, 84 of 140 changes were verified on new noisy replays. The main remaining problem is observing both cars together when a third car overtakes a blocked pair on a bend.
+The [three-car study](three-car-order-2027-01-01.md) improved recovery to 24 of 40 on those passes. When three similar cars changed order, 84 of 140 changes were verified on new noisy replays. The main limitation was observing both cars together when a third car overtakes a blocked pair on a bend.
+
+The [curved-pass coverage study](curved-pass-overlap-2027-01-01.md) verified 88 of 140 order changes with the previous observer on fresh noise, 93 with software alone and 123 with wider simulated radar. Eleven of the remaining misses had enough measured positions but unstable identities. Investigate those histories and interruptions before integrating any new sensor calibration.
 
 ### Current boundary
 

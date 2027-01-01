@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from perception.image_tracks import REAR_RIG, WIDE_RIG
+from perception.pass_overlap import FlankSupport
 from perception.reacquisition import History, contested_boxes
 from perception.visual_continuity import Continuity
 from tools.benchmarks import fusion_study as study
@@ -95,12 +96,16 @@ def coverage(scene, snaps, refs, bodies):
     return counts
 
 
-def evaluate(scene, snaps, refs, bodies, *, outage=None, linker=None, reports=None, gate_merged=False):
+def evaluate(scene, snaps, refs, bodies, *, outage=None, linker=None, reports=None, gate_merged=False,
+             flank=False):
     observer, history = Continuity(), History(linker=linker)
+    extra = FlankSupport() if flank else None
     original, updated, events = [], [], []
     for snap in snaps:
         before = observer.step(snap, exclude=contested_boxes(snap) if gate_merged else ())
         after, joins = history.step(snap, before)
+        if extra:
+            after = extra.step(snap, after)
         original.append(before)
         updated.append(after)
         events.append(joins)

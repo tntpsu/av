@@ -64,7 +64,8 @@ def blackout(scene, packets, start, end):
                 or (start-100+study.DELAY)*MS < ns <= (end-100+study.DELAY)*MS}
     result = list(packets)
     for stamp in range(start, end, 100):
-        result[stamp//100] = Packet(stamp, stamp+study.DELAY, (), ()).wire()
+        calibration = packets[stamp//100]["calibration"]
+        result[stamp//100] = Packet(stamp, stamp+study.DELAY, (), (), calibration).wire()
     return result, withheld
 
 
