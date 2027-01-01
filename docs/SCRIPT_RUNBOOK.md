@@ -165,6 +165,12 @@ venv/bin/python -B -m pytest -q tests/test_distant_vehicles.py tests/test_image_
 
 The comparison writes a plan, detection files, nine separate track histories, a summary and output hashes per root. The `detector` arm uses the previous association and velocity rules with the new boxes. The `candidate` arm also enables the short motion fit. Compare their paired errors on identical exposures. Keep the dropped slots, missed objects, false positives and interruptions in the report. Model weights and rendered inputs stay local.
 
+## Capability dashboard
+
+At a milestone review, update the dated [Markdown snapshot](agent/capability_dashboard.md) first. Keep candidate and historical evidence distinct. Each register row needs a stable ID, group, observable capability, status, evidence limits, next step and local Markdown source. Keep the three signal comparisons tied to the studies that measured them.
+
+Run `venv/bin/python -B -m tools.capability_dashboard` to refresh the [interactive file](agent/capability_dashboard.html) in place. Open it locally to search or filter, or read the Markdown table on GitHub. Run `venv/bin/python -B -m tools.capability_dashboard --check` to verify links and generated content without writing. Neither command reads a live queue or launches the simulator.
+
 ## Paired rear cameras and offline radar fusion
 
 Follow the [private Edit Mode procedure](#moving-camera-fixtures-and-visual-track-replay) and [study boundaries](plans/rear-camera-fusion-2027-01-01.md). Keep the same exclusive host lock, absolute stop time and storage reserve. Do not modify a qualification build. Use the frozen two-output distance checkpoint for `WEIGHTS`. Render `rear-exit` and `pass-exit` on `tracks/exits/o4_heavy_exit.yml`, then `rear-highway` and `pass-highway` on `tracks/highway_3lane.yml`. Verify Editor and monitor exits and the map digest each time. Each render root contains the ordinary four views, a simultaneous `rear640` subtree and `rig.csv`. Only the straight pass runs supply `bodies.csv`.

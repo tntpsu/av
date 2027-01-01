@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>AV capability dashboard</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e3a;--muted:#48636e;--teal:#006858;--line:#d8e3e3;--paper:#f5f8f7}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+main,footer{width:min(1200px,92%);margin:auto}
+header,header strong,footer,.controls,.controls div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;font-size:14px;color:var(--muted);padding:22px 0;border-bottom:1px solid var(--line)}
+header strong{color:var(--ink);font-size:16px}
+i{width:28px;height:28px;border-radius:8px;background:linear-gradient(115deg,#0e3942 34%,#61e2bf 35% 43%,#0e3942 44% 54%,#61e2bf 55% 63%,#0e3942 64%)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.046em;line-height:1.16;margin:28px 0 22px}
+h2{font-size:23px;letter-spacing:-.035em}
+h3{font-size:16px}
+a{color:var(--teal);font-weight:600;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+.focus{position:relative;overflow:hidden;border-radius:20px;color:white;background:#102f3a}
+.focus div{position:relative;z-index:1;max-width:69%;padding:30px 34px}
+.focus small,th small{text-transform:uppercase;letter-spacing:.11em;font-size:12px;font-weight:700;display:block;color:#83efd0;margin-bottom:6px}
+.focus h2{font-size:clamp(24px,3vw,32px);line-height:1.2}
+.focus p{color:#e0efef;margin-top:10px}
+.focus p:last-child{font-size:14px;color:#bcd6dc}
+.road{display:none}
+.focus svg{position:absolute;right:0;top:0;width:32%;height:100%}
+.scope,#count{color:var(--muted);font-size:14px;margin:12px 0 26px}
+.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 32px}
+article{background:white;border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column}
+article p{margin:6px 0 15px;color:var(--muted);font-size:14px;flex:1}
+article a,td a{font-size:14px}
+.metric{color:var(--muted);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin-top:6px}
+.metric b{color:var(--teal);font-size:34px}
+.controls h2{margin-right:auto}
+.controls div{gap:4px}
+button,input{font:600 14px system-ui;color:var(--ink);background:transparent;border:1px solid transparent;padding:10px 14px;border-radius:22px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+button[aria-pressed=true]{background:var(--ink);color:white}
+input{background:white;border-color:#bccdce;cursor:text;width:220px;font-weight:400}
+:focus-visible{outline:3px solid #098f79;outline-offset:3px}
+#count{margin:10px 0}
+table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:15px;text-align:left;background:white}
+th,td{padding:18px;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{font-size:13px;background:#e4edeb;padding:14px 18px}
+th:first-child{width:21%}th:nth-child(2){width:17%}th:nth-child(3){width:32%}
+th small{color:var(--muted);font-size:11px}
+td a{display:inline-block;margin-top:8px}
+td strong{display:none}
+.badge{font:650 13px/1.4 system-ui;display:inline-block;background:#eaf0f1;border-radius:10px;padding:5px 9px;color:#35515d}
+[data-area=Perception] .badge,[data-area=Learning] .badge{background:#edf0ff;color:#414881}
+tr[data-status="Qualified baseline"] .badge{background:#d3f5e7;color:#04553d}
+tr[data-status="In progress"] .badge,tr[data-status="On hold"] .badge{background:#fff0d0;color:#754507}
+tr[data-status="In progress"]{box-shadow:inset 4px 0 #ce790b}
+footer{border:0;padding-bottom:48px}
+[hidden]{display:none!important}
+@media(max-width:920px){
+ .controls h2{width:100%}.controls{justify-content:space-between}
+ .signals{grid-template-columns:1fr}
+ article{padding:16px 18px}
+ .focus div{padding:25px}
+ table,tbody,tr,th,td{display:block;width:auto!important}
+ thead{display:none}
+ table{background:transparent}
+ tr{border:1px solid var(--line);border-radius:14px;margin-bottom:14px;padding:18px;background:white}
+ th,td{border:0;padding:0}th{font-size:18px}td{margin-top:12px}td strong{display:block;font-size:13px}
+}
+@media(max-width:660px){
+ .focus div{max-width:none;padding:22px}.focus svg{display:none}
+ .controls div{width:100%;gap:2px;justify-content:space-between}
+ button{padding:10px 6px;font-size:13px}
+ input{width:100%}header{gap:6px;font-size:12px}
+}
+@media print{.controls div,input,svg{display:none}.focus div{max-width:none}.focus,.focus p,.focus small,.focus p:last-child{color:black}tr,article{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<!-- generated start -->
+<header><strong><i aria-hidden="true"></i> AV / Engineering</strong><span>Snapshot · January 1, 2027 · Unity simulation</span></header>
+<h1>Capability dashboard</h1>
+<section class="focus"><div><small>Driving priority</small><h2>B05 · Coordinated traffic exits</h2>
+<p>Finish exits at current speeds before physical on-ramp merges. Higher speeds remain a separate milestone.</p><p>C38 is queued for four display-on design drives. The 24 independent cases depend on all four passing. Exit, recovery and release checks follow. The prior C37 close-ahead failure stays recorded.</p></div></section><p class="scope">This is a dated review of the frozen 67ad246b candidate. The active driving stack still uses simulator assistance for surrounding traffic. Offline studies have no steering or clearance authority.</p>
+<h2>Research signals</h2><section class="signals">
+<article><h3>Distant rear recall</h3><div class="metric">83.0% → <b>97.6%</b></div>
+<p>At least 40 m behind, native labels on both range routes.</p><a href="../plans/rear-camera-fusion-2027-01-01.md">Rear study <span aria-hidden="true">↗</span></a></article>
+<article><h3>Handoffs with noisy radar</h3><div class="metric">100% → <b>82%</b></div>
+<p>Ideal radar versus ten noise draws with normal cameras.</p><a href="../plans/rear-camera-fusion-2027-01-01.md">Handoffs <span aria-hidden="true">↗</span></a></article>
+<article><h3>Handoffs with camera faults</h3><div class="metric">82% → <b>52%</b></div>
+<p>Noisy radar throughout. Ten passes repeated ten times.</p><a href="../plans/rear-camera-fusion-2027-01-01.md">Interruptions <span aria-hidden="true">↗</span></a></article>
+</section><section class="controls"><h2>Capability register</h2>
+<div role="group" aria-label="Filter by area">
+<button aria-pressed="true">All</button>
+<button aria-pressed="false">Driving</button>
+<button aria-pressed="false">Perception</button>
+<button aria-pressed="false">Learning</button>
+</div><input type="search" placeholder="Search capabilities" aria-label="Search capabilities"></section>
+<p id="count" aria-live="polite">18 capabilities</p>
+<table aria-label="Capability register"><thead><tr><th>Capability</th><th>Status</th>
+<th>Evidence and limits</th><th>Next step</th></tr></thead><tbody>
+<tr data-area="Driving"><th scope="row"><small>B01 · Driving</small>Lane following</th>
+<td><span class="badge">Qualified baseline</span></td><td>Camera-led feedback on 39 registered cases in both display states. Maps still assist planning and localization.<br><a href="../plans/perception-lane-feedback-integration-report-2026-12-06.md">Lane release <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Recheck shared steering changes against that scope.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B02 · Driving</small>Cruise and following</th>
+<td><span class="badge">Baseline</span></td><td>Adaptive cruise and longitudinal controls have scenario coverage.<br><a href="capability_roadmap.md#behavior-families">Roadmap <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Validate speed response throughout coordinated maneuvers.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B03 · Driving</small>Lane changes</th>
+<td><span class="badge">Assisted</span></td><td>Adjacent lane changes and recovery use simulated side and rear observations.<br><a href="../plans/surround-perception-tracking-2026-12-31.md">Sensing plan <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Validate gap decisions with measured tracks and missing coverage.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B04 · Driving</small>Exit lane and branch</th>
+<td><span class="badge">Targeted</span></td><td>Two dense exits passed on C23. This evidence belongs to the earlier source.<br><a href="../plans/traffic-exit-c23-outcome-2026-12-16.md">Exit drives <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Repeat physical exits and safe misses on the current candidate.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B05 · Driving</small>Coordinated traffic exits</th>
+<td><span class="badge">In progress</span></td><td>C38 queued after a command attribution failure. Prior passes do not transfer.<br><a href="../plans/c31-display-on-qualification-2026-12-26.md">Qualification plan <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Verify departure and return, independent cases, real follower risk, multi-lane and curved exits.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B06 · Driving</small>On-ramp merges</th>
+<td><span class="badge">Planned next</span></td><td>12 of 12 advisory scenarios met expectations using simulated traffic. Physical execution remains open.<br><a href="../plans/b06-onramp-preparation-2026-12-31.md">Merge plan <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Finish B05, then test gap matching, merging, holding and aborting.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B07 · Driving</small>Whole highway journey</th>
+<td><span class="badge">Planned</span></td><td>Entry, cruise, lane choice and exit each need compatible evidence.<br><a href="capability_roadmap.md#behavior-families">Roadmap <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Combine a qualified merge and exit on a single route.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B08 · Driving</small>Complex traffic</th>
+<td><span class="badge">Planned</span></td><td>Fixed-lane traffic leaves cut-ins, obstructions and stop-and-go interactions open.<br><a href="capability_roadmap.md#behavior-families">Roadmap <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Add lateral actor motion and interaction tests.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B09 · Driving</small>Degraded operation</th>
+<td><span class="badge">Partial</span></td><td>Some source losses trigger stops or refusals. General recovery remains open.<br><a href="capability_roadmap.md#behavior-families">Roadmap <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Exercise sensor loss during a maneuver and verify safe recovery.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B10 · Driving</small>Intersections</th>
+<td><span class="badge">Proposed</span></td><td>No evidence for urban priority, signals or crossing conflicts.<br><a href="capability_roadmap.md#behavior-families">Roadmap <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Define right-of-way and vulnerable road user tests.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B11 · Driving</small>Parking and reversing</th>
+<td><span class="badge">Proposed</span></td><td>Near-field coverage and reversing remain unproven.<br><a href="capability_roadmap.md#behavior-families">Roadmap <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Define obstacle coverage and low-speed maneuver tests.</td></tr>
+<tr data-area="Driving"><th scope="row"><small>B12 · Driving</small>Higher speeds</th>
+<td><span class="badge">Deferred</span></td><td>Current-speed tests provide no higher-speed qualification.<br><a href="../plans/b06-onramp-preparation-2026-12-31.md">Scope <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Set separate timing, stopping, perception and recovery requirements.</td></tr>
+<tr data-area="Perception"><th scope="row"><small>P01 · Perception</small>Multi-camera compute</th>
+<td><span class="badge">On hold</span></td><td>Front p99 reached 28.05 ms in the stationary four-view lab. Exact frame agreement remains open.<br><a href="../plans/standalone-lane-pipeline-2027-01-01.md">Benchmark <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Measure moving traffic, recording and the larger rear camera together before Stage 2.</td></tr>
+<tr data-area="Perception"><th scope="row"><small>P02 · Perception</small>Moving lane fitting</th>
+<td><span class="badge">Offline</span></td><td>On the exit road, p95 fitting error fell from 4.47 to 4.19 px. Worst error stayed at 17.21 px.<br><a href="../plans/moving-camera-study-2027-01-01.md">Lane fits <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Review the curve regression and tail errors on new roads.</td></tr>
+<tr data-area="Perception"><th scope="row"><small>P03 · Perception</small>Rear vehicle detection</th>
+<td><span class="badge">Offline</span></td><td>408 of 418 distant observations confirmed at 640 × 480. Two false confirmations on the range routes.<br><a href="../plans/rear-camera-fusion-2027-01-01.md">Rear study <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Test varied vehicle shapes and budget the extra 4 ms per image.</td></tr>
+<tr data-area="Perception"><th scope="row"><small>P04 · Perception</small>Camera and radar tracking</th>
+<td><span class="badge">Offline</span></td><td>Ten clean handoffs succeeded. One second of radar loss broke every original identity.<br><a href="../plans/rear-camera-fusion-2027-01-01.md">Fusion study <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Measure recovery and ambiguous handoffs without extending stale tracks.</td></tr>
+<tr data-area="Learning"><th scope="row"><small>L01 · Learning</small>Event capture and replay</th>
+<td><span class="badge">Offline</span></td><td>87 indexed events from ten development recordings. Qualification evidence is excluded.<br><a href="../plans/b05-event-learning-2026-12-31.md">Replay study <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Add diverse interactions and keep whole worlds separate by split.</td></tr>
+<tr data-area="Learning"><th scope="row"><small>L02 · Learning</small>Traffic prediction</th>
+<td><span class="badge">Offline</span></td><td>Five-second mean error fell from 3.259 m for math to 3.111 m for v2. Fast rear approaches remain underestimated.<br><a href="../plans/b05-traffic-forecast-v2-2026-12-31.md">Forecast study <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Retain math in driving. Evaluate incomplete sensor histories before v3.</td></tr>
+</tbody></table>
+<!-- generated end -->
+</main>
+<footer><a href="capability_dashboard.md">Markdown snapshot</a><a href="capability_roadmap.md">Behavior roadmap</a><a href="testing.md">Validation policy</a></footer>
+<svg class="road" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#356069"/></pattern>
+<path id="exit" d="M136 282V238C136 92 327 178 327 -20"/>
+<path id="main" d="M92 282V-20"/>
+<g id="vehicle"><rect x="-10" y="-19" width="20" height="38" rx="6"/><rect x="-7" y="-12" width="14" height="8" rx="2" fill="#113641"/><rect x="-7" y="8" width="14" height="4" rx="2" fill="#113641"/></g>
+</defs>
+<rect width="360" height="260" fill="url(#dots)"/>
+<g fill="none" stroke="#51808a">
+<use href="#main" stroke-width="134"/><use href="#exit" stroke-width="46"/>
+<g stroke="#20434f"><use href="#main" stroke-width="130"/><use href="#exit" stroke-width="42"/></g>
+<path d="M70 275V-10M114 275V-10" stroke="#84a5ae" stroke-dasharray="10 10" stroke-width="2"/>
+<path d="M92 236C92 83 327 182 327 -20" stroke="#66e9c3" stroke-dasharray="5 9" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g fill="#91aeb7"><use href="#vehicle" x="48" y="109"/><use href="#vehicle" x="136" y="63"/><use href="#vehicle" x="48" y="229"/></g>
+<use href="#vehicle" fill="#66e9c3" x="92" y="218"/>
+</svg>
+<script>
+const road = document.querySelector('.road')
+road.classList.remove('road')
+document.querySelector('.focus').append(road)
+const buttons = document.querySelectorAll('button')
+const search = document.querySelector('input')
+const rows = Array.from(document.querySelectorAll('tbody tr'))
+for (const row of rows) row.dataset.status = row.querySelector('.badge').textContent
+function update() {
+  const area = document.querySelector('button[aria-pressed=true]').textContent
+  const words = search.value.trim().toLowerCase().split(/\s+/)
+  let shown = 0
+  for (const row of rows) {
+    row.hidden = (area !== 'All' && area !== row.dataset.area) ||
+        !words.every(word => row.textContent.toLowerCase().includes(word))
+    if (!row.hidden) shown++
+  }
+  document.querySelector('#count').textContent = shown ? shown + ' of ' + rows.length + ' capabilities' :
+      'No matching capabilities. Try another search or select All.'
+}
+for (const button of buttons) button.addEventListener('click', () => {
+  for (const b of buttons) b.setAttribute('aria-pressed', String(b === button))
+  update()
+})
+search.addEventListener('input', update)
+update()
+</script>
+</body>
+</html>

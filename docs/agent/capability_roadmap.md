@@ -1,5 +1,7 @@
 # Driving behaviors and capability roadmap
 
+[Capability dashboard](capability_dashboard.md) · [Interactive view](capability_dashboard.html) · Current driving priority, evidence, blockers and next steps.
+
 **December 31, 2026 · B03, B05, B06, B08 and B09 shared capability.**
 [Surrounding vehicle perception and tracking](../plans/surround-perception-tracking-2026-12-31.md)
 has an offline radar foundation. [Stage 1.5](../plans/surround-compute-budget-2026-12-31.md)
@@ -50,6 +52,7 @@ Status means: **qualified** for an exact tested source/condition set; **targeted
 | B09 | Continue or reach a defined safe condition when perception, traffic evidence or execution degrades | Explicit source/health state, supported stopping/holding/recovery, cancellation and operator visibility | Existing source-unavailable stop/refusal behavior is narrower than general degraded-driving capability. Broader fallback requires its own contract. | Cross-cutting dependency where needed; wider scope proposed |
 | B10 | Navigate intersections: priority, signals, turns and pedestrian/cyclist conflicts | Scene/object/agent semantics, right-of-way model, signal/sign perception, urban topology and new interaction/control validation | Not established by highway lane perception or exit tests. Separate future outcome. | Proposed later; user prioritizes |
 | B11 | Perform low-speed positioning, parking and reversing | Near-field all-around coverage, free-space/obstacle geometry, reverse control and maneuver/recovery planning | Not established. Separate future outcome. | Proposed later; user prioritizes |
+| B12 | Drive at higher highway speeds | Higher-speed timing, braking, perception range and recovery | Separate evidence required beyond the current speed envelope. | Deferred milestone |
 
 ## Reusable capability layers
 
