@@ -2807,6 +2807,7 @@ private float? lastCarT = null;
         try {
             if(connectedReportingRoad==null)connectedReportingRoad=FindFirstObjectByType<ConnectedRoadRuntime>();
             departureExperiment=ResponseDepartureExperiment.Load(trackCfg,connectedReportingRoad,carController);
+            if (departureExperiment != null) carController.BindDepartureExperiment(departureExperiment);
             responseQualification=ResponseQualification.Load(trackCfg,carController);
             responseOperatingSupport=responseQualification!=null ? responseQualification.DisplaySupport : ResponseDisplaySupport.LoadEnvironment();
             string noRequestDeclaration = Environment.GetEnvironmentVariable(ResponseNoRequestControl.EnvironmentName);

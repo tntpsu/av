@@ -1827,6 +1827,11 @@ public class CarController : MonoBehaviour
     public bool TryGetLastControlPhysicsSource(out string session,out long sequence,out double physicsTime)
         =>commandTrace.TryGetLastPhysicsSource(out session,out sequence,out physicsTime);
 
+    public void BindDepartureExperiment(ResponseDepartureExperiment monitor)
+    {
+        commandTrace.PhysicsInput += monitor.NotePhysicsUse;
+    }
+
     private ResponseNoRequestControl responseNoRequestControl;
     public void BindResponseNoRequestControl(ResponseNoRequestControl control)
     {

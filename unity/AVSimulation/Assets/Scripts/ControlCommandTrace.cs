@@ -40,6 +40,8 @@ public class ControlTraceBatch
 public class ControlCommandTrace
 {
     public const int Capacity = 64;
+    // Only signal the first recorded, unsuppressed fixed-step use of each copied input.
+    public event Action<string, long, double, double> PhysicsInput;
     private string pendingSession = "";
     private long pendingSeq;
     private string copiedSession = "";
@@ -165,5 +167,7 @@ public class ControlCommandTrace
         if (physicsSession == copiedSession && physicsSeq == copiedSeq) return;
         physicsSession = copiedSession; physicsSeq = copiedSeq;
         Add("physics_input", copiedSession, copiedSeq, simulation, physics, frame, fixedStep, steering, throttle, brake, copiedDeadline);
+        if (fixedStep && batch.physics_source_available)
+            PhysicsInput?.Invoke(copiedSession, copiedSeq, physics, copiedDeadline);
     }
 }

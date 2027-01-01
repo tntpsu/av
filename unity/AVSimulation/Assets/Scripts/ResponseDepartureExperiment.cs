@@ -36,6 +36,7 @@ public sealed class ResponseDepartureExperiment
         public bool bounds_valid, new_departure_allowed, committed, completed;
         public string commit_trace_session = "";
         public long commit_trace_seq;
+        [NonSerialized] internal bool clearanceValid;
     }
 
     public readonly Manifest Pin;
@@ -47,6 +48,16 @@ public sealed class ResponseDepartureExperiment
     private double lastTime = -1, largestOwnSpeed, commitTime = -1;
     private string commitSession = "";
     private long commitSequence;
+
+    // Receipt, Update and FixedUpdate can see different commands. Reserve the
+    // one departure at admission, then bind only the input used by physics.
+    private struct Admission {
+        public long sequence;
+        public double time, deadline;
+    }
+    private readonly List<Admission> pending = new List<Admission>();
+    private string reservedSession;
+    private bool returning;
 
     private ResponseDepartureExperiment(Manifest pin, string sha) { Pin=pin; Sha=sha; }
     private static bool Finite(double value) => !Double.IsNaN(value) && !Double.IsInfinity(value);
@@ -178,8 +189,9 @@ public sealed class ResponseDepartureExperiment
             clearance=Math.Min(clearance,Down(Down(Down(Math.Abs(delta))-Up(closing*Pin.horizon_s))-footprint));
         }
         r.minimum_clearance_m=clearance;
-        r.new_departure_allowed=!Committed&&!Completed&&physicalLane==Pin.origin_lane&&
+        r.clearanceValid=physicalLane==Pin.origin_lane&&
             now>=Pin.start_time_s&&now<=Pin.end_time_s&&clearance>0;
+        r.new_departure_allowed=reservedSession==null&&!Committed&&!Completed&&r.clearanceValid;
         r.reason=r.new_departure_allowed ? "independent_monitored_clearance" : "clearance_or_window_or_single_departure_owner";
         return r;
     }
@@ -189,7 +201,12 @@ public sealed class ResponseDepartureExperiment
         // The experiment adds permission only for a new target. Original-lane
         // priming/return commands retain the vehicle's existing native checks,
         // including its ordinary feedback deadline when supplied.
-        if(target==Pin.origin_lane)return true;
+        if(target==Pin.origin_lane) {
+            // A return can supersede the pending target. Never issue a second
+            // permit. An already copied input may still run before the return.
+            if(reservedSession!=null&&!Committed)returning=true;
+            return true;
+        }
         if(!deadlineEnabled||!Finite(deadline)||now>deadline||String.IsNullOrEmpty(session)||sequence<=0||current==null||
            current.physics_time_s!=now||current.manifest_sha256!=Sha||current.case_id!=Pin.case_id||
            current.native_tree!=Pin.native_tree||current.native_samples!=samples||current.violations!=violations)return false;
@@ -199,9 +216,37 @@ public sealed class ResponseDepartureExperiment
         // Current trace/deadline checks above and normal bridge checks stay.
         // Observed bound violations still latch and invalidate qualification.
         if(Committed)return true;
-        if(!current.bounds_valid)return false;
-        if(!current.new_departure_allowed)return false;
-        Committed=true;commitTime=now;commitSession=session;commitSequence=sequence;return true;
+        if(!current.bounds_valid||!current.clearanceValid||returning)return false;
+        if(reservedSession==null) {
+            if(!current.new_departure_allowed)return false;
+            reservedSession=session;
+        } else {
+            // A fresh replacement may reach the actuator first. Never extend
+            // the original permission, change session, or accept a replay.
+            if(session!=reservedSession||sequence<=pending[pending.Count-1].sequence||
+               now>pending[0].deadline||pending.Count>=ControlCommandTrace.Capacity)return false;
+        }
+        pending.Add(new Admission {sequence=sequence,time=now,deadline=deadline});
+        return true;
+    }
+
+    public void NotePhysicsUse(string session,long sequence,double usedTime,double deadline)
+    {
+        if(Committed||reservedSession==null||session!=reservedSession||!Finite(usedTime))return;
+        foreach(var candidate in pending) {
+            if(candidate.sequence!=sequence)continue;
+            if(deadline!=candidate.deadline||usedTime<candidate.time||
+               usedTime>candidate.deadline||usedTime>pending[0].deadline||violations!=0) {
+                Reject("departure_execution_outside_original_permission");
+                return;
+            }
+            Committed=true;
+            commitTime=usedTime;
+            commitSession=session;
+            commitSequence=sequence;
+            pending.Clear();
+            return;
+        }
     }
     public void NoteCompletion(int physicalLane,int selectedLane,bool roadFrameValid)
     {

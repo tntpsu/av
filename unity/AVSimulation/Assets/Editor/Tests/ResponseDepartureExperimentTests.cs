@@ -71,7 +71,11 @@ public class ResponseDepartureExperimentTests
         Assert.IsFalse(guard.AcceptTarget(0,156,"session",1,true,156.2,receipt));
         Assert.IsFalse(guard.AcceptTarget(2,156.02,"session",1,true,156.2,receipt));
         Assert.IsTrue(guard.AcceptTarget(2,156,"session",7,true,156.2,receipt));
-        var committed=Receipt(guard);Assert.IsTrue(committed.committed);Assert.IsFalse(committed.new_departure_allowed);
+        var waiting=Receipt(guard);
+        Assert.IsFalse(waiting.committed);Assert.IsFalse(waiting.new_departure_allowed);
+        Assert.AreEqual(0,waiting.commit_trace_seq);
+        guard.NotePhysicsUse("session",7,156.02,156.2);
+        var committed=Receipt(guard,156.02);Assert.IsTrue(committed.committed);Assert.IsFalse(committed.new_departure_allowed);
         Assert.AreEqual("session",committed.commit_trace_session);Assert.AreEqual(7,committed.commit_trace_seq);
         Assert.IsTrue(guard.AcceptTarget(1,156,"session",8,true,156.2,committed)); // original reachable return
         guard.NoteCompletion(2,1,true);Assert.IsFalse(Receipt(guard).completed);
@@ -80,10 +84,81 @@ public class ResponseDepartureExperimentTests
         guard.NoteCompletion(2,2,true);Assert.IsTrue(Receipt(guard).completed);
     }
 
+    [TestCase(false,9412)] [TestCase(true,9413)]
+    public void FirstFixedStepBindsCopiedTargetEvenWithAnInterframeReplacement(bool copyReplacement,long expected) {
+        var guard=Ready();
+        var trace=new ControlCommandTrace();
+        trace.PhysicsInput+=guard.NotePhysicsUse;
+        // Recorded failure order, with the same physics times relative to admission.
+        Assert.IsTrue(guard.AcceptTarget(2,156,"s",9412,true,156.12,Receipt(guard)));
+        trace.Receive("s",9412,156,156,10,false,.02f,.001f,0,156.12);
+        guard.Observe(156.02,9,9,new[]{9.0},true);
+        trace.CopyInput(true,156.02,156.02,11,false,.02f,.001f,0);
+        Assert.IsTrue(guard.AcceptTarget(2,156.02,"s",9413,true,156.12,Receipt(guard,156.02)));
+        trace.Receive("s",9413,156.02,156.02,12,false,.03f,.001f,0,156.12);
+        if(copyReplacement)trace.CopyInput(true,156.02,156.02,12,false,.03f,.001f,0);
+        Assert.IsFalse(guard.Committed);
+        trace.UsePhysics(156.04,156.04,13,true,copyReplacement ? .03f : .02f,.001f,0);
+        var r=Receipt(guard,156.04);
+        Assert.IsTrue(r.committed);
+        Assert.AreEqual(expected,r.commit_trace_seq);
+        Assert.AreEqual(156.04,r.commit_physics_time_s);
+        Assert.AreEqual("s",r.commit_trace_session);
+        trace.CopyInput(true,156.04,156.04,13,false,.03f,.001f,0);
+        trace.UsePhysics(156.06,156.06,14,true,.03f,.001f,0);
+        Assert.AreEqual(expected,Receipt(guard,156.06).commit_trace_seq);
+        Assert.AreEqual(156.04,Receipt(guard,156.06).commit_physics_time_s);
+    }
+
+    [TestCase("suppressed")] [TestCase("expired")] [TestCase("manual")]
+    [TestCase("notFixed")] [TestCase("wrongSession")] [TestCase("otherCommand")]
+    [TestCase("changedDeadline")] [TestCase("late")] [TestCase("before")]
+    public void UnusedOrInvalidSourcesHaveNoCommitOrCompletion(string fault) {
+        var guard=Ready();
+        var trace=new ControlCommandTrace();
+        trace.PhysicsInput+=guard.NotePhysicsUse;
+        Assert.IsTrue(guard.AcceptTarget(2,156,"s",11,true,156.12,Receipt(guard)));
+        trace.Receive(fault=="wrongSession"?"x":"s",fault=="otherCommand"?12:11,
+            156,156,1,false,0,0,0,fault=="changedDeadline"?156.2:156.12);
+        trace.CopyInput(fault!="manual",156,156,1,false,0,0,0);
+        if(fault=="suppressed")trace.SuppressPhysics();
+        if(fault=="expired")trace.MarkFeedbackExpired(156.14,156.14,2,true,0,0,0);
+        double used=fault=="late"?156.14:fault=="before"?155.98:156.02;
+        trace.UsePhysics(used,used,2,fault!="notFixed",0,0,0);
+        guard.NoteCompletion(2,2,true);
+        var r=Receipt(guard,used);
+        Assert.IsFalse(r.committed);Assert.IsFalse(r.completed);Assert.AreEqual(0,r.commit_trace_seq);
+        Assert.IsFalse(r.new_departure_allowed);
+    }
+
+    [Test]
+    public void PendingReplacementCannotBypassOriginalPermissionOrGrantANewDeparture() {
+        var guard=Ready();
+        Assert.IsTrue(guard.AcceptTarget(2,156,"s",11,true,156.12,Receipt(guard)));
+        Assert.IsFalse(guard.AcceptTarget(2,156,"s",11,true,156.2,Receipt(guard)));
+        Assert.IsFalse(guard.AcceptTarget(2,156,"x",12,true,156.2,Receipt(guard)));
+        Assert.IsFalse(guard.AcceptTarget(2,156,"s",12,true,156.2,Receipt(guard,156,1045)));
+        Assert.IsTrue(guard.AcceptTarget(2,156,"s",12,true,156.2,Receipt(guard)));
+        guard.NotePhysicsUse("s",12,156.14,156.2);
+        Assert.IsFalse(guard.Committed);
+        Assert.Greater(Receipt(guard).violations,0);
+    }
+
+    [Test]
+    public void ReturnBeforeFirstPhysicsUseDoesNotMintAnotherPermit() {
+        var guard=Ready();
+        Assert.IsTrue(guard.AcceptTarget(2,156,"s",7,true,156.2,Receipt(guard)));
+        Assert.IsTrue(guard.AcceptTarget(1,156,"s",8,true,156.2,Receipt(guard)));
+        guard.NotePhysicsUse("s",8,156.02,156.2);
+        Assert.IsFalse(guard.Committed);
+        Assert.IsFalse(guard.AcceptTarget(2,156,"s",9,true,156.2,Receipt(guard)));
+    }
+
     [TestCase(false)] [TestCase(true)]
     public void ExistingContinuationKeepsItsOwnerBeyondExperimentHorizon(bool reportCompletion) {
         var guard=Ready();
         Assert.IsTrue(guard.AcceptTarget(2,156,"session",7,true,156.2,Receipt(guard)));
+        guard.NotePhysicsUse("session",7,156.02,156.2);
         if(reportCompletion)guard.NoteCompletion(2,2,true);
         double now=156;
         for(int i=0;i<750;i++){now+=.02;guard.Observe(now,9,9,new[]{9.0},true);}
