@@ -1,5 +1,45 @@
 # Script Runbook
 
+## Surround camera compute budget
+
+[Stage 1.5](plans/surround-compute-budget-2026-12-31.md) is a development-only
+graphics probe. Check the active qualification, free space, memory pressure and
+display workload before starting. Use a separate checkout and an idle window.
+Allow space for each disposable Unity import and leave time for cleanup before
+scheduled jobs. The launcher has a time cutoff and cannot check the scheduler
+for you. Never point it at a capture root. Use the matching macOS Unity Editor
+with graphics, a valid license and the Apple command line tools. Run the two
+commands separately and recheck availability in between.
+
+```bash
+venv/bin/python -B -m pytest -q tests/test_surround_budget.py tests/test_surround_tracking.py
+# SCRATCH is an external working directory. Both output names must be unused.
+# STOP is an ISO timestamp with offset chosen before the next reservation.
+venv/bin/python -B -m tools.benchmarks.run_surround_budget "$SCRATCH/render" \
+  --editor "$UNITY" --seconds 8 --stop-by "$STOP"
+venv/bin/python -B -m tools.benchmarks.run_surround_budget "$SCRATCH/jpeg" \
+  --editor "$UNITY" --seconds 8 --jpeg --stop-by "$STOP"
+# Offline only. Run on the original benchmark revision.
+venv/bin/python -B -m tools.benchmarks.surround_budget "$SCRATCH/render" --seconds 8
+venv/bin/python -B -m tools.benchmarks.surround_budget "$SCRATCH/jpeg" --seconds 8
+```
+
+The launcher copies Assets, Packages and ProjectSettings to a new scratch
+project, excluding AutoPlayScene and its metadata. That script otherwise starts
+Play Mode on any `-executeMethod`. The benchmark lives outside the main
+Unity tree. The C monitor samples the private Editor and whole host every
+250 ms. Each output contains invocation, editor log, exit codes, exact probe
+sources, clock conversion, host CSV, seven reference images, rig, ticks,
+completion and audited JSON. Preserve partial runs separately. Compare the
+rig and frame hashes between runs. The sample images are RGBA32 with row
+zero at the bottom. Do not publish editor logs or absolute machine paths.
+
+The auditor checks the source and track against this checkout, both exit codes,
+image sizes, every numbered tick and view mask, cost accounting, host alignment
+and both repetitions. It exits nonzero on malformed evidence. Read
+`static_candidates` for the performance outcome of this one workload. An empty
+list is a measured hold. No result here grants driving credit.
+
 ## Surrounding vehicle radar development
 
 See the [plan and bounded results](plans/surround-perception-tracking-2026-12-31.md).

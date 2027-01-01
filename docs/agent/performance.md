@@ -1,5 +1,12 @@
 # AV Stack — Performance Brief
 
+**December 31, 2026 · [Surround camera budget](../plans/surround-compute-budget-2026-12-31.md).**
+Across 11,520 static editor ticks, staggering three 320 × 240 views at 10 Hz
+each gave a worst-repeat p99 of 7.69 ms through readback versus 9.17 ms
+concurrent. With synchronous texture upload and JPEG, both missed the 8.33 ms
+reserve target, as did the front baseline. Stage 2 stays on hold. Protect the
+existing 200 ms feedback deadline and measure the whole pipeline separately.
+
 **December 31, 2026 · Exit recorder contention.** In 2,429 complete 30-row batches across nine C35 drives, recorded perception time exceeded 20 ms in 510 of 14,574 rows at zero-based offsets 7–12, versus 166 of 58,247 measured rows outside those offsets. Both C36 drives together showed 66 of 2,406 versus 17 of 9,614. The 180.59 ms spike occurred at offset 7. Six earlier runs with independent HDF5 writing showed 20 of 5,784 versus 76 of 23,107. This is an association across different drives. It does not identify the exact blocking call in C36. C37 registers process isolation and records peak worker queue, prediction, controller wait and fit times on the host clock. The 20 ms analysis cutoff is descriptive only. Keep the original 200 ms command deadline.
 
 **Last updated:** 2026-12-27 — console-property snapshot candidate. Previous: 2026-12-27 — display-on runtime candidate.

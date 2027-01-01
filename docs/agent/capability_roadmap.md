@@ -2,8 +2,9 @@
 
 **December 31, 2026 · B03, B05, B06, B08 and B09 shared capability.**
 [Surrounding vehicle perception and tracking](../plans/surround-perception-tracking-2026-12-31.md)
-has an offline radar foundation. The next step is camera coverage and native
-measurement recording in a separate development source. The frozen exit
+has an offline radar foundation. [Stage 1.5](../plans/surround-compute-budget-2026-12-31.md)
+requires camera timing, processing and integrated performance evidence before
+Stage 2 native recording. The frozen exit
 candidate still uses simulator assistance. This work confers no driving credit.
 
 **Last updated:** 2026-12-27 — C32 sequential exit behavior candidate. Previous: 2026-12-27 — console-property snapshot candidate.
