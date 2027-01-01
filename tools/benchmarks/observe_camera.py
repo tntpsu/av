@@ -6,7 +6,7 @@ from pathlib import Path
 import struct
 import time
 
-from tools.benchmarks.camera_pipeline import CHECKPOINT, META, new_model, receive
+from tools.benchmarks.camera_pipeline import CHECKPOINT, META, new_model, receive, prime_model
 from tools.benchmarks.surround_budget import SEQUENCE, require, sha, timings
 
 
@@ -95,6 +95,7 @@ def main():
     p.add_argument("run", type=Path)
     p.add_argument("library", type=Path)
     p.add_argument("--seconds", type=int, choices=range(1, 11), required=True)
+    p.add_argument("--token", required=True)
     args = p.parse_args()
     clock = ctypes.CDLL(str(args.library.resolve()))
     clock.now = clock.camera_now
@@ -104,8 +105,13 @@ def main():
     with (args.run/"observer.json").open("x") as f:
         json.dump(dict(command_authority=False, transport="private file", device=str(model.device),
                        model=sha(CHECKPOINT), library=sha(args.library), options=options), f)
+    from tools.benchmarks.camera_readiness import publish
+    folder = args.run/"render"
+    result = prime_model(args.library, model, folder/"front-640.rgba")
+    publish(folder, args.token, result)
     rows = receive(clock, Journal(args.run/"render"), model, None)
-    (args.run/"observations.json").write_text(json.dumps(rows, allow_nan=False))
+    with (args.run/"observations.json").open("x") as stream:
+        json.dump(rows, stream, allow_nan=False)
     result = report(rows, args.seconds)
     (args.run/"observation-summary.json").write_text(json.dumps(result, indent=2, allow_nan=False))
     print("All fresh", result["all_fresh"])

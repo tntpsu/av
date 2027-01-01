@@ -1,6 +1,12 @@
 # AV Stack — Agent Memory: Current State
 
-**Updated December 31, 2026 · Current-speed exits**
+**Updated January 1, 2027 · Current-speed exits**
+
+**Surround camera startup, January 1.** The [readiness and memory study](../plans/surround-readiness-2027-01-01.md)
+kept all 9,504 images within the static diagnostic across two runs, including
+warmup. The capture editor peak fell to 2,380 MiB with reusable readbacks.
+Host pressure still reached warning despite zero additional swap-out pages.
+Keep Stage 2 on hold and preserve the registered exit capture unchanged.
 
 **Surround performance, December 31.** [Stage 1.5 results](../plans/surround-compute-budget-2026-12-31.md).
 Hold Stage 2 native recording. The [isolated worker experiment](../plans/surround-worker-2026-12-31.md)

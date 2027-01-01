@@ -29,7 +29,12 @@ def require(ok, reason):
 
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Avoid retaining an entire packet journal alongside both live processes.
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(256 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def quantile(values, fraction):
@@ -152,17 +157,29 @@ def verify_native(render, trials, seconds):
 
 def audit(run: Path, seconds: int):
     render = run / "render"
-    require(json.loads((run / "exit.json").read_text()) == {"editor": 0, "monitor": 0},
-            "failed editor or monitor")
-    legacy = sha(run / SOURCES[0]) == LEGACY_PROBE
+    command = json.loads((run / "invocation.json").read_text())
+    observed = "-budgetObserver" in command
+    codes = {"editor": 0, "monitor": 0}
+    if observed:
+        require(json.loads((run/"import-exit.json").read_text()) == codes, "failed project import")
+        codes.update(observer=0, observer_monitor=0)
+    require(json.loads((run / "exit.json").read_text()) == codes, "failed editor or monitor")
+    probe = sha(run / SOURCES[0])
+    previous = probe == "0dd748c1e49d60ce30bf0b05a5b4ff6759e2e7313a1adfb24eaafed9fbd98ef5"
+    # First gated run, before the pooled readback comparison.
+    initial_gate = probe == "90e9ee50f511745ce241c402f9cb5e676f0d5a4c41be2c2a440921c4697a0f73"
+    legacy = probe == LEGACY_PROBE
     sources = SOURCES[:2] if legacy else SOURCES
     for name in sources:
-        expected = LEGACY_PROBE if legacy and name == SOURCES[0] else sha(HERE / name)
+        if name == SOURCES[0] and (previous or legacy or initial_gate):
+            continue  # Exact historical source, matched above.
+        expected = sha(HERE / name)
         require(sha(run / name) == expected, f"changed source {name}")
     label = (render / "finished.txt").read_text().strip()
     native = label in ("native-sync", "native-worker")
     require(label in ("render-only", "jpeg-85") or (native and not legacy), "invalid receipt")
-    command = json.loads((run / "invocation.json").read_text())
+    require(not observed or (native and not legacy and not previous),
+            "observer requested without a readiness barrier")
     require("SurroundBudgetCLI.Measure" in command and "-batchmode" in command
             and ("-budgetNative" in command) == native
             and (not native or command[command.index("-budgetNative")+1] == label)
@@ -178,6 +195,11 @@ def audit(run: Path, seconds: int):
     scale = clock["numer"] / clock["denom"]
     inputs = [run / n for n in (*sources, "exit.json", "host.csv", "timebase.json", "invocation.json")]
     inputs += [render / n for n in ("ticks.csv", "finished.txt", "rig.txt")]
+    if observed:
+        inputs += [run / n for n in ("import-exit.json", "import-invocation.json", "import-host.csv",
+                                     "observer-host.csv", "observer.json", "observations.json",
+                                     "observation-summary.json")]
+        inputs += [render / n for n in ("prime-request.txt", "prime-ready.txt", "prime.json")]
     frames = set()
     for width, height in ((320, 240), (640, 480)):
         for name in ("front", "left", "right", "rear"):

@@ -15,12 +15,12 @@ from threading import Timer
 import time
 
 from tools.benchmarks.surround_budget import HERE, PHASES, audit, require, sha, timings
+from tools.benchmarks.camera_readiness import AGE_NS, prime
 
 ROOT = HERE.parents[1]
 CAMERAS = ("front", "right", "left", "rear")
 COUNTERS = ("submitted", "pending_replaced", "result_replaced", "expired", "failed", "retrieved")
 META = struct.Struct("=9q")
-AGE_NS = 100_000_000  # replay diagnostic only, never a driving threshold
 CHECKPOINT = ROOT / "data/segmentation_dataset/checkpoints/segnet_best.pt"
 MODEL_SHA = "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261"
 
@@ -77,9 +77,11 @@ def schedule(mode, tick):
             for v in range(4) if bits & (2 << v)]
 
 
-def images(source, seconds):
+def images(source, seconds, *, load=True):
     receipt = audit(source, seconds)
     require(receipt["kind"] == "render-only", "use original raw reference run")
+    if not load:
+        return {}
     return {(view, width): (source / "render" / f"{name}-{width}.rgba").read_bytes()
             for view, name in enumerate(CAMERAS)
             for width in ([640] if not view else [320, 640])}
@@ -116,6 +118,39 @@ def new_model():
     return model, options
 
 
+def front_result(model, image):
+    import numpy as np
+    lanes, confidence = model.detect(image)
+    require(model.last_detection_method == "segmentation" and np.isfinite(confidence)
+            and all(np.isfinite(c).all() for c in lanes if c is not None),
+            "invalid or fallback inference")
+    return dict(lines=sum(c is not None for c in lanes), confidence=float(confidence),
+                mask=hashlib.sha256(model.last_segmentation_debug["mask"].tobytes()).hexdigest())
+
+
+def prime_model(library, model, path):
+    """Encode one independent calibration image. No capture timestamps are reused."""
+    from bridge.server import _decode_camera_pixels
+    pixels = path.read_bytes()
+    require(len(pixels) == 640*480*4, "missing calibration image")
+    encoder = Camera(library, False)
+    try:
+        require(encoder.submit(0, 0, encoder.now(), pixels, 640), "stale calibration input")
+        frame = encoder.take()
+        require(frame and frame[0][:2] == (0, 0), "missing calibration JPEG")
+        payload = frame[1]
+    finally:
+        encoder.destroy()
+    del pixels, encoder
+
+    def evaluate():
+        image = _decode_camera_pixels(payload)
+        require(image.shape == (480, 640, 3), "wrong calibration shape")
+        return front_result(model, image)
+
+    return dict(prime(evaluate), frame=sha(path), jpeg=hashlib.sha256(payload).hexdigest())
+
+
 def send(cam, writer):
     # Neither pipe I/O nor compression can block the timed producer in worker mode.
     with writer:
@@ -131,7 +166,6 @@ def send(cam, writer):
 def receive(cam, reader, model, record):
     results = []
     with reader:
-        import numpy as np
         from bridge.server import _decode_camera_pixels
         while True:
             try:
@@ -153,15 +187,10 @@ def receive(cam, reader, model, record):
                 require(image.shape == (h, w, 3), "decoded shape mismatch")
                 row["decode_ms"] = (decoded-before)/1e6
                 if view == 0 and decoded-origin < AGE_NS:
-                    lanes, confidence = model.detect(image)
-                    require(model.last_detection_method == "segmentation" and np.isfinite(confidence)
-                            and all(np.isfinite(c).all() for c in lanes if c is not None),
-                            "invalid or fallback inference")
+                    row.update(front_result(model, image))
                     detect = (cam.now()-decoded)/1e6
                     row.update(detect_ms=detect, mask_ms=model.measured_mask_ms,
-                               fit_and_checks_ms=detect-model.measured_mask_ms,
-                               lines=sum(c is not None for c in lanes), confidence=float(confidence),
-                               mask=hashlib.sha256(model.last_segmentation_debug["mask"].tobytes()).hexdigest())
+                               fit_and_checks_ms=detect-model.measured_mask_ms)
             ready = cam.now()
             row.update(ready_ms=(ready-origin)/1e6, fresh=ready-origin < AGE_NS)
             if record is not None:
@@ -326,7 +355,7 @@ def main():
                 args.library.name == "libCameraWorker.dylib", "co-locate the measured adapter and library")
     out = args.out
     out.mkdir()
-    refs = images(args.source, 8)
+    refs = images(args.source, 8, load=not args.adapter)
     model, options = new_model() if args.pipeline else (None, None)
     summary = dict(command_authority=False, source=sha(args.source/"render/ticks.csv"),
                    code=sha(Path(__file__)), native=sha(HERE/"camera_worker.cpp"),
@@ -338,7 +367,12 @@ def main():
                        replay_source=sha(HERE/"CameraWorkerReplay.cs"))
     (out/"plan.json").write_text(json.dumps(summary, indent=2))
     import bridge.server  # load decoder before the first reader starts
-    # Exercise cold imports and model setup before timing. Retain missed warmup frames.
+    if model is not None:
+        readiness = prime_model(args.library, model, args.source/"render/front-640.rgba")
+        (out/"prime.json").write_text(json.dumps(readiness, allow_nan=False))
+        require(readiness["ready"], "model startup failed")
+
+    # Keep all warmup observations visible after the readiness barrier.
     def exercise(mode, worker, n, tag, journal=None):
         if args.adapter:
             return managed(args, mode, worker, n, model, journal, out/f"ticks-{tag}.csv")
@@ -346,6 +380,7 @@ def main():
 
     warmup = exercise(3, True, 60, "warmup")
     (out/"warmup.json").write_text(json.dumps(warmup, allow_nan=False))
+    summary["warmup"] = summarize(warmup, args.pipeline)
     fingerprints = {}
     masks = set()
     designs = [(0, False), (0, True), (3, False), (3, True)]
@@ -369,7 +404,8 @@ def main():
     summary["mask_fingerprints"] = sorted(masks)
     if args.radar:
         summary["radar_separate"] = measure_radar(args.radar)
-    summary["all_delivered"] = (len(fingerprints) == 4 and len(masks) == int(args.pipeline)
+    summary["all_delivered"] = (summary["warmup"]["complete"]
+                                and len(fingerprints) == 4 and len(masks) == int(args.pipeline)
                                 and all(t["complete"] for t in summary["trials"]))
     (out/"summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False))
     print("All delivered", summary["all_delivered"], "device", summary["device"])

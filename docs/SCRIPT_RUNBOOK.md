@@ -16,7 +16,7 @@ LIB="$SCRATCH/libCameraWorker.dylib"
   -I"$JPEG/include" tools/benchmarks/camera_worker.cpp "$JPEG/lib/libturbojpeg.a" -o "$LIB"
 "$MONO/mcs" -warnaserror -out:"$SCRATCH/WorkerReplay.exe" \
   tools/benchmarks/CameraWorker.cs tools/benchmarks/CameraWorkerReplay.cs
-venv/bin/python -B -m pytest -q tests/test_camera_worker.py tests/test_surround_budget.py tests/test_surround_tracking.py
+venv/bin/python -B -m pytest -q tests/test_camera_worker.py tests/test_camera_readiness.py tests/test_surround_budget.py tests/test_surround_tracking.py
 ```
 
 First compare the identical images and encoder with and without the worker. The input
@@ -30,24 +30,60 @@ venv/bin/python -B -m tools.benchmarks.camera_pipeline "$SCRATCH/render" "$LIB" 
 ```
 
 For the private Unity comparison, follow the same host checks and cutoff rules
-as the camera budget. Run the following observer and editor in separate processes.
-Start the observer once the output folder exists and before timed blocks start.
-It tails the bounded file and has no route to issue a command. The serial codec
-control uses `--serial-library` in place of `--worker-library` and a new folder.
+as the camera budget. The launcher imports into a private project first. When
+the import process exits, it starts a fresh editor using the same Library. The
+observer starts after the reference images exist. It must complete the
+[startup checks](plans/surround-readiness-2027-01-01.md) before camera traffic
+begins. Do not start a second observer. Use `--serial-library` in place of
+`--worker-library` and a new folder for the serial control. The explicit
+`--producer-only` option limits the probe to the codec and supplies no model or
+memory clearance.
 
 ```bash
 venv/bin/python -B -m tools.benchmarks.run_surround_budget "$SCRATCH/native" \
   --editor "$UNITY" --seconds 8 --stop-by "$STOP" --worker-library "$LIB"
-venv/bin/python -B -m tools.benchmarks.observe_camera "$SCRATCH/native" "$LIB" --seconds 8
 ```
 
-Keep the source, library, timings, packet journal, decoded observations, counters
-and both summaries. Verify matching library hashes, setup frames and scope. The
+Keep the source, library, timings, packet journal, decoded observations, counters,
+three memory traces and summaries. Check `render/prime.json`, `readiness.json`,
+`audit.json` and `observation-summary.json` together. A successful process exit
+only indicates that measurements completed. A pressure warning, swap increase,
+warmup miss or missing output keeps the corresponding screen on hold. The
 native tick column `encode_ms` includes the managed copy and handoff. Read
 the asynchronous encoding and pickup durations from packet timestamps. The
 observer's `pipe_ms` measures file transfer and polling in this mode. Report
 the camera time to lane fits alongside producer timing, warmups, overwritten
 frames, invalid frames and stale results. A static pass cannot promote the worker.
+
+To isolate memory use without starting Unity, replay the verified packet
+journal once under the same host window checks. Use a trusted local codec and
+meter. This command measures the Python observer PID in the monitor's
+`editor_bytes` column. The acquisition labels on the generic process launcher
+still say editor. The only job launched here is offline replay.
+
+```bash
+venv/bin/python -B - "$SCRATCH/native" "$LIB" "$SCRATCH/observer-only" "$STOP" <<'PY'
+from datetime import datetime
+from pathlib import Path
+import shutil, sys, time
+from tools.benchmarks.camera_readiness import memory_series
+from tools.benchmarks.run_surround_budget import measure
+source, library, out = (Path(arg).resolve() for arg in sys.argv[1:4])
+stop = datetime.fromisoformat(sys.argv[4]).timestamp()
+if stop - time.time() < 160:
+    raise SystemExit("Insufficient replay window")
+out.mkdir()
+shutil.copy2(source / "monitor", out / "monitor")
+measure([sys.executable, "-B", "-m", "tools.benchmarks.replay_camera_memory",
+         str(source), str(library), str(out / "control.json")], out, stop)
+print(memory_series(out / "host.csv"))
+PY
+```
+
+This control uses a single clock offset to preserve the recorded packet spacing
+and delays late processing without resetting the stream. Verify the input audit
+digest, image count, stale count, mask matches and pressure alongside the Unity
+run. Do not use replay timings as evidence of live render or transfer latency.
 
 ## Surround camera compute budget
 

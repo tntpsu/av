@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Unity.Collections;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -21,6 +22,9 @@ public static class SurroundBudgetCLI
     static readonly int[] Sequence = {0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 0};
     static readonly Camera[] Views = new Camera[5];
     static readonly RenderTexture[] Buffers = new RenderTexture[8];
+    // One reusable destination per sensor and size. Never reuse before Finish
+    // and the worker's synchronous copy have both completed.
+    static readonly NativeArray<byte>[] Readbacks = new NativeArray<byte>[8];
     static readonly AsyncGPUReadbackRequest[] Pending = new AsyncGPUReadbackRequest[5];
     static readonly Stopwatch Timer = new Stopwatch();
     static string output;
@@ -30,7 +34,8 @@ public static class SurroundBudgetCLI
     const int JpegQuality = 85;
     static CameraWorker native;
     static Stream packets;
-    static string kind;
+    static string kind, startupToken;
+    static double startupDeadline;
     static readonly byte[][] Staging = {new byte[320*240*4], new byte[640*480*4]};
 
     static void CloseWorker()
@@ -126,6 +131,11 @@ public static class SurroundBudgetCLI
         camera.targetTexture = rt;
         camera.Render();
         camera.targetTexture = null;
+        if (Readbacks[index].IsCreated)
+        {
+            Pending[view] = AsyncGPUReadback.RequestIntoNativeArray(ref Readbacks[index], rt, 0, TextureFormat.RGBA32);
+            return;
+        }
         // Fence one display pixel only. Sensor passes transfer their complete RGBA images.
         Pending[view] = view == 0
             ? AsyncGPUReadback.Request(rt, 0, 0, 1, 0, 1, 0, 1, TextureFormat.RGBA32)
@@ -137,10 +147,13 @@ public static class SurroundBudgetCLI
         var req = Pending[view];
         req.WaitForCompletion();
         var rt = Buffers[index];
-        if (req.hasError || !req.done || req.GetData<byte>().Length != (view == 0 ? 4 : rt.width*rt.height*4))
+        int expected = view == 0 ? 4 : rt.width*rt.height*4;
+        if (req.hasError || !req.done || req.layerDataSize != expected)
             throw new InvalidOperationException("Missing or truncated readback");
+        var pixels = Readbacks[index].IsCreated ? Readbacks[index] : req.GetData<byte>();
+        if (pixels.Length != expected) throw new InvalidOperationException("Incorrect readback capacity");
         if (sample && view > 0)
-            File.WriteAllBytes(Path.Combine(output, Names[view]+"-"+rt.width+".rgba"), req.GetData<byte>().ToArray());
+            File.WriteAllBytes(Path.Combine(output, Names[view]+"-"+rt.width+".rgba"), pixels.ToArray());
     }
 
     // Exercise the production texture and codec calls on the same sensor readbacks.
@@ -189,9 +202,10 @@ public static class SurroundBudgetCLI
                 for (int i = 1; i < 5; ++i)
                 {
                     if ((mask & (1<<i)) == 0) continue;
-                    int width = Buffers[i == 1 ? 1 : i+extra].width;
+                    int index = i == 1 ? 1 : i+extra;
+                    int width = Buffers[index].width;
                     var scratch = Staging[width == 640 ? 1 : 0];
-                    Pending[i].GetData<byte>().CopyTo(scratch);
+                    Readbacks[index].CopyTo(scratch);
                     native.Submit(i-1, sequence, origin, scratch, width);
                 }
             }
@@ -219,6 +233,9 @@ public static class SurroundBudgetCLI
         log?.Dispose();
         try { CloseWorker(); }
         catch (Exception e) { UnityEngine.Debug.LogException(e); status = 1; }
+        if (Readbacks[1].IsCreated) AsyncGPUReadback.WaitAllRequests();
+        for (int i = 1; i < Readbacks.Length; i++)
+            if (Readbacks[i].IsCreated) Readbacks[i].Dispose();
         foreach (var image in Pixels) if (image != null) Obj.DestroyImmediate(image);
         foreach (var rt in Buffers) if (rt != null) rt.Release();
         ShaderUtil.allowAsyncCompilation = asyncCompilation;
@@ -291,6 +308,9 @@ public static class SurroundBudgetCLI
             for (int i = 0; i < Buffers.Length; i++)
             {
                 int view = i > 4 ? i-3 : i;
+                if (native != null && view > 0)
+                    Readbacks[i] = new NativeArray<byte>(Buffers[i].width*Buffers[i].height*4,
+                        Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
                 Draw(view, i);
                 Finish(view, i, true);
                 if (encode && view > 0)
@@ -307,6 +327,18 @@ public static class SurroundBudgetCLI
             log.WriteLine("trial,mode,second,utc_ms,tick,mask,start_late_ms,submit_ms,wait_ms,work_ms,encode_ms,jpeg_bytes");
             trial = 0;
             block = -1;
+            if (Environment.GetCommandLineArgs().Contains("-budgetObserver"))
+            {
+                if (native == null) throw new ArgumentException("Observer requires a native worker");
+                // Reclaim setup-only assets before the observer and model coexist with the rig.
+                EditorUtility.UnloadUnusedAssetsImmediate();
+                GC.Collect();
+                startupToken = Preview.Arg("-budgetObserver");
+                startupDeadline = EditorApplication.timeSinceStartup + 45;
+                var request = Path.Combine(output, "prime-request.txt");
+                File.WriteAllText(request + ".tmp", startupToken);
+                File.Move(request + ".tmp", request);
+            }
             EditorApplication.update += Advance;
         }
         catch (Exception e) { UnityEngine.Debug.LogException(e); Exit(1); }
@@ -317,6 +349,16 @@ public static class SurroundBudgetCLI
         try
         {
             RequireEditMode();
+            if (startupToken != null)
+            {
+                if (EditorApplication.timeSinceStartup >= startupDeadline)
+                    throw new TimeoutException("Observer readiness timed out before the first exposure");
+                var receipt = Path.Combine(output, "prime-ready.txt");
+                if (!File.Exists(receipt)) return;
+                if (File.ReadAllText(receipt) != startupToken)
+                    throw new InvalidOperationException("Unexpected observer readiness receipt");
+                startupToken = null;
+            }
             // Return to Unity between blocks so completed requests can be
             // retired. Never retain the entire run in one editor frame.
             OneSecond(Sequence[trial], block);

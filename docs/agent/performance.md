@@ -1,5 +1,13 @@
 # AV Stack — Performance Brief
 
+**January 1, 2027 · [Startup and memory](../plans/surround-readiness-2027-01-01.md).**
+The first captured front result arrived in 17.37 ms after three calibration
+calls in the pooled-buffer trial. Staggered producer and front-result p99
+were 3.06 and 18.96 ms. All 4,752 images arrived within 100 ms in each of
+two runs. The pooled capture process peaked at 2,380 MiB. Separate import
+still peaked at 3,260 MiB and host pressure reached warning during capture.
+Stage 2 remains on hold.
+
 **December 31, 2026 · [Bounded camera worker and measured front results](../plans/surround-worker-2026-12-31.md).**
 Matched four-camera C# replay reduced worst-repeat active producer p99
 from 2.59 to 0.44 ms. Private Unity with the small staggered triple measured

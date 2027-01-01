@@ -5,10 +5,14 @@ import argparse
 import ctypes
 from datetime import datetime
 import json
-from pathlib import Path
+import os
+import sys
 import shutil
 import subprocess
 import time
+from contextlib import ExitStack
+from pathlib import Path
+from uuid import uuid4
 
 from tools.benchmarks.surround_budget import HERE, TRACK, SOURCES, audit
 
@@ -39,36 +43,59 @@ def prepare(project: Path, out: Path):
             shutil.copy2(out / source, project / "Assets/Scripts/Editor" / source)
 
 
-def measure(cmd, out: Path, deadline: float):
-    (out / "invocation.json").write_text(json.dumps(cmd, indent=2))
+def stop_owned(child):
+    if child.poll() is None:
+        child.terminate()
+        try:
+            child.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait()
+
+
+def measure(cmd, out: Path, deadline: float, *, observer=None, prefix=""):
+    """Start the observer only when the warmed editor requests a calibration."""
+    (out / (prefix+"invocation.json")).write_text(json.dumps(cmd, indent=2))
     if time.time() >= deadline:
         raise TimeoutError("Launch window closed")
-    with (out / "host.csv").open("x") as stream, subprocess.Popen(cmd) as editor:
-        monitor = None
-        try:
-            monitor = subprocess.Popen([str(out / "monitor"), str(editor.pid)], stdout=stream)
-            while editor.poll() is None:
-                if monitor.poll() is not None and editor.poll() is None:
-                    raise RuntimeError("Monitor ended before the editor")
-                if time.time() >= deadline:
-                    raise RuntimeError("Editor reached cutoff")
-                time.sleep(.25)
-        finally:
-            if editor.poll() is None:
-                editor.terminate()
-                try:
-                    editor.wait(timeout=8)
-                except subprocess.TimeoutExpired:
-                    editor.kill()
-                    editor.wait()
-            if monitor:
-                try:
-                    monitor.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    monitor.kill()
-                    monitor.wait()
-        (out / "exit.json").write_text(json.dumps(
-            {"editor": editor.returncode, "monitor": monitor.returncode}))
+    with ExitStack() as scope:
+        children = {}
+
+        def save_exit():
+            status = {key: child.poll() for key, child in children.items()}
+            (out / (prefix+"exit.json")).write_text(json.dumps(status))
+
+        scope.callback(save_exit)
+
+        def tracked(name, command, log):
+            stream = scope.enter_context((out/log).open("x"))
+            process = subprocess.Popen(command)
+            scope.callback(stop_owned, process)
+            children[name] = process
+            meter = subprocess.Popen([str(out/"monitor"), str(process.pid)], stdout=stream)
+            scope.callback(stop_owned, meter)
+            children["monitor" if name == "editor" else name+"_monitor"] = meter
+
+        tracked("editor", cmd, prefix+"host.csv")
+        while True:
+            if time.time() >= deadline:
+                raise TimeoutError("Probe reached cutoff")
+            if observer and "observer" not in children and (out/"render/prime-request.txt").exists():
+                tracked("observer", observer, "observer-host.csv")
+            status = {key: p.poll() for key, p in children.items()}
+            if any(code not in (None, 0) for code in status.values()):
+                raise RuntimeError(f"Probe process failed {status}")
+            for key in ("editor", "observer"):
+                monitor = "monitor" if key == "editor" else "observer_monitor"
+                if status.get(monitor) == 0 and children[key].poll() is None:
+                    raise RuntimeError(f"{key} monitor stopped early")
+            if observer and status["editor"] == 0 and "observer" not in children:
+                raise RuntimeError("Editor ended without a readiness request")
+            if observer and status.get("observer") == 0 and not (out/"render/finished.txt").exists():
+                raise RuntimeError("Observer stopped early")
+            if all(code == 0 for code in status.values()):
+                break
+            time.sleep(.1)
 
 
 def main():
@@ -82,12 +109,15 @@ def main():
     mode.add_argument("--jpeg", action="store_true")
     mode.add_argument("--worker-library", type=Path)
     mode.add_argument("--serial-library", type=Path)
+    parser.add_argument("--producer-only", action="store_true",
+                        help="explicit codec control, without the lane observer or readiness credit")
     args = parser.parse_args()
+    observe = bool(args.worker_library or args.serial_library) and not args.producer_only
     out = args.out.resolve()
     stop = args.stop_by.timestamp()
     if out.is_relative_to(HERE.parents[1]) or not args.editor.is_file():
         parser.error("Use an external scratch location and the matching Unity Editor executable")
-    if stop - time.time() < 120 + 12 * (args.seconds + 1):
+    if stop - time.time() < (180 if observe else 120) + 12 * (args.seconds + 1):
         parser.error("Insufficient time for import and both passes")
     out.mkdir()
     project = out / "project"
@@ -109,9 +139,27 @@ def main():
         shutil.copy2(library, plugins / "libCameraWorker.dylib")
         shutil.copy2(HERE / "camera_worker.cpp", out / "camera_worker.cpp")
         cmd += ["-budgetNative", "native-worker" if args.worker_library else "native-sync"]
-    measure(cmd, out, min(stop - 15, time.time() + 360))
+    observer = None
+    deadline = min(stop - 15, time.time() + 360)
+    if observe:
+        # Release the import process and its temporary allocations before loading torch.
+        bootstrap = cmd[:cmd.index("-logFile")] + ["-logFile", str(out/"import.log"), "-quit"]
+        measure(bootstrap, out, deadline, prefix="import-")
+        if deadline - time.time() < 60 + 12*(args.seconds+1):
+            raise TimeoutError("Insufficient time after import")
+        token = uuid4().hex
+        cmd += ["-budgetObserver", token]
+        observer = [sys.executable, "-B", "-m", "tools.benchmarks.observe_camera", str(out),
+                    str(plugins / "libCameraWorker.dylib"), "--seconds", str(args.seconds),
+                    "--token", token]
+    measure(cmd, out, deadline, observer=observer)
     result = audit(out, args.seconds)
     (out / "audit.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    if observe:
+        from tools.benchmarks.camera_readiness import review
+        check = review(out, token, os.sysconf("SC_PAGE_SIZE"))
+        (out/"readiness.json").write_text(json.dumps(check, indent=2))
+        print("Startup and memory screen", "PASS" if check["startup_and_memory_pass"] else "HOLD")
     print(out / "audit.json")
 
 
