@@ -5,10 +5,10 @@ stay local to the original filter, even when visual evidence spans a restart.
 """
 from collections import Counter
 from dataclasses import dataclass
-from math import cos, radians, sin, tan
+from math import cos, sin
 
 from perception.image_tracks import MAX_AGE_NS, REAR_RIG, SHAPES
-from perception.surround_fusion import HEIGHT, POSE, VERTICAL, Link, Snapshot, _candidate
+from perception.surround_fusion import HEIGHT, Link, Snapshot, _candidate, optics
 
 MS = 10**6
 PERIOD_MS = 100
@@ -31,13 +31,12 @@ def _edge_hint(now, prior, image, t):
         return False
     dt = (now-image.now_ns+t.age_ns)/1e9
     x, y, vx, vy = prior.state
-    ox, oy, yaw = POSE[image.view]
+    ox, oy, yaw, f = optics(image)
     dx, dy = x-ox-vx*dt, y-oy-vy*dt
-    c, s = cos(radians(yaw)), sin(radians(yaw))
+    c, s = cos(yaw), sin(yaw)
     depth = c*dx+s*dy
     if depth <= .5:
         return False
-    f = h/2/tan(radians(VERTICAL)/2)
     u = w/2+f*(c*dy-s*dx)/depth
     foot = h/2+HEIGHT*f/depth
     if b.y1 == h:

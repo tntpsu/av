@@ -75,10 +75,11 @@ def scans(bodies, scene, arm, draw=0):
     return packets
 
 
-def replay(scene, rows, packets, camera_arm):
+def replay(scene, rows, packets, camera_arm, *, calibration=REAR_RIG, withheld=()):
     """No geometry, asset paths, masks or simulator IDs enter this replay."""
-    tracker = Fusion()
-    incoming = iter((now, f) for now, f, status in deliveries(scene, camera_arm) if status == "received")
+    tracker = Fusion(calibration=calibration)
+    incoming = iter((now, f) for now, f, status in deliveries(scene, camera_arm)
+                    if status == "received" and f.key not in withheld)
     pending = next(incoming, None)
     snapshots = []
     for tick, wire in zip(TICKS_10HZ, packets, strict=True):
@@ -89,7 +90,7 @@ def replay(scene, rows, packets, camera_arm):
         while pending and pending[0] <= now*10**6:
             arrival, frame = pending
             images.append(Observation(frame.view, frame.capture_ns, frame.capture_ns+10**7, arrival,
-                                      tuple(Box(**d) for d in rows[frame.key]["boxes"]), REAR_RIG))
+                                      tuple(Box(**d) for d in rows[frame.key]["boxes"]), calibration))
             pending = next(incoming, None)
         snapshots.append(tracker.step(now, packet, images))
     return snapshots

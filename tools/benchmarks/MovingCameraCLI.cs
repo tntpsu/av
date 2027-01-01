@@ -28,7 +28,10 @@ public static class MovingCameraCLI
     static float bottom;
     static bool transfer, rangeMode, rangeHighway, pairs;
     static StreamWriter stations, bodies;
-    static bool paired, passing;
+    static bool paired, passing, reacquire;
+    static StreamWriter motion;
+    static bool alternate, isolated;
+    const float SideAngle = 92f, SideFov = 112f;
     static Vector3 centerOffset, dimensions;
     static Texture2D largePixels;
     static RenderTexture largeTarget;
@@ -114,6 +117,14 @@ public static class MovingCameraCLI
                     $"{Names[i]},{p.z:R},{p.x:R},{p.y+.797f:R},{yaw:R},{views[i].fieldOfView:R},{views[i].aspect:R}"));
             }
         }
+        if (reacquire)
+        {
+            Directory.CreateDirectory(Path.Combine(output, "wide", "rgb"));
+            Directory.CreateDirectory(Path.Combine(output, "wide", "labels"));
+            Directory.CreateDirectory(Path.Combine(output, "solo", "labels"));
+            motion = new StreamWriter(new FileStream(Path.Combine(output,"motion.csv"), FileMode.CreateNew));
+            motion.WriteLine("episode,tick,yaw_deg");
+        }
         if (!passing) return;
         // Measure the same visual geometry at zero heading in the flat road frame.
         Cars[0].SetPositionAndRotation(Vector3.up*bottom, body);
@@ -156,6 +167,24 @@ public static class MovingCameraCLI
         }
     }
 
+    // All cars are clones with the same mesh and paint. A narrow row of
+    // two passing cars tests occlusion and a laterally moving blocker.
+    static void ReacquisitionLayout(int family, float t, float side, float speed,
+                                    Action<int,float,float,float> actor)
+    {
+        if (family == 0) { PassingLayout(0, t, side, actor); return; }
+        float approach = family == 1 ? 7.1f : 6.6f;
+        float x = (family == 1 ? -60 : -52) + approach*t;
+        float u = Mathf.Clamp01((t - (family == 1 ? .6f : 1.2f))/3.6f);
+        float y = side*Mathf.SmoothStep(0, 1, u);
+        float turn = Mathf.Atan2(side*6*u*(1-u)/3.6f, speed+approach)*Mathf.Rad2Deg;
+        actor(0, x, side, 0);
+        actor(1, x+(family == 1 ? 5.5f : 7f), y, turn);
+        actor(2, 29-5.8f*t, -side, 0);
+        actor(3, 31-.5f*t, 0, 0);
+        actor(4, -65+t, -side, 0);
+    }
+
     // Separate distance fixtures for training and final review. The estimator receives
     // only RGB. Signed road-station offsets are written to evaluator-only metadata.
     static void RangeScene(float t, int family, bool train)
@@ -166,6 +195,8 @@ public static class MovingCameraCLI
                     : new float[]{368, 660, 986, 208}[family];
         if (pairs) start = new float[]{131, 761, 1002, 436}[family];
         if (passing) start = rangeHighway ? 142 : 258;
+        if (reacquire && family != 0)
+            start = rangeHighway ? (family == 1 ? 1480 : 495) : (family == 1 ? 1050 : 943);
         float s = start + speed*t;
         var q = Heading(s);
         ego.SetPositionAndRotation(road.GetPointAtDistance(s) + q *
@@ -173,6 +204,8 @@ public static class MovingCameraCLI
         for (int i = 2; i <= 4; i++)
             views[i].transform.SetPositionAndRotation(ego.position + q * Offset[i], q * Local[i]);
         foreach (var car in Cars) car.gameObject.SetActive(family != 3);
+        if (reacquire && tick%6 == 0 && stations != null)
+            motion.WriteLine(FormattableString.Invariant($"{episode},{tick},{q.eulerAngles.y:R}"));
         if (family == 3) return;
         float side = rangeHighway ? -3.6f : 3.6f;
         void Actor(int i, float delta, float lateral, float yaw = 0)
@@ -181,8 +214,10 @@ public static class MovingCameraCLI
             Pose(i, s+delta, lateral, yaw);
             if (passing && tick%6 == 0 && stations != null)
             {
-                var center = Quaternion.Inverse(q) * (Cars[i].position - ego.position) + centerOffset;
-                if (Quaternion.Angle(q, Heading(s+delta)) > .1f || Mathf.Abs(center.z-delta-centerOffset.z) > .02f)
+                var offset = reacquire ? Heading(s+delta) * Quaternion.Euler(0,yaw,0) * centerOffset : Vector3.zero;
+                var center = Quaternion.Inverse(q) * (Cars[i].position - ego.position + offset);
+                if (!reacquire) center += centerOffset;
+                if (!reacquire && (Quaternion.Angle(q, Heading(s+delta)) > .1f || Mathf.Abs(center.z-delta-centerOffset.z) > .02f))
                     throw new InvalidOperationException("Radar experiment requires a straight road");
                 bodies.WriteLine(FormattableString.Invariant(
                     $"{episode},{tick},{i+3},{center.z:R},{center.x:R},{dimensions.z:R},{dimensions.x:R}"));
@@ -190,6 +225,7 @@ public static class MovingCameraCLI
             stations?.WriteLine(FormattableString.Invariant(
                 $"{episode},{tick},{i+3},{delta:R},{lateral:R}"));
         }
+        if (reacquire) { ReacquisitionLayout(family, t, family == 2 ? -side : side, speed, Actor); return; }
         if (passing) { PassingLayout(family, t, side, Actor); return; }
         // Same-lane queues on either side of ego often touch in image space.
         // Vary the apparent seam orientation, road curvature, order and spacing.
@@ -325,7 +361,9 @@ public static class MovingCameraCLI
         image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
         image.Apply(false);
         RenderTexture.active = old;
-        string path = Path.Combine(large ? Path.Combine(output,"rear640") : output, label ? "labels" : "rgb",
+        var root = isolated ? Path.Combine(output,"solo") : alternate ? Path.Combine(output,"wide")
+                   : large ? Path.Combine(output,"rear640") : output;
+        string path = Path.Combine(root, label ? "labels" : "rgb",
             $"{episode}-{tick:D4}-{Names[i]}" + (label ? ".png" : ".jpg"));
         byte[] b = label ? image.EncodeToPNG() : image.EncodeToJPG(85);
         using (var f = new FileStream(path, FileMode.CreateNew)) f.Write(b, 0, b.Length);
@@ -335,6 +373,29 @@ public static class MovingCameraCLI
     {
         for (int j=0; j<visible.Length; j++) visible[j].sharedMaterials = (label ? labels : rgb)[j];
         for (int i=1; i<=4; i++) if (warm || Due(i)) Render(i, label, warm);
+        if (reacquire)
+        {
+            for (int i=2; i<=3; i++)
+            {
+                if (!warm && !Due(i)) continue;
+                var cam = views[i];
+                var rotation = cam.transform.rotation;
+                float vertical = cam.fieldOfView;
+                try
+                {
+                    alternate = true;
+                    cam.transform.rotation = ego.rotation * Quaternion.Euler(0, i == 2 ? SideAngle : -SideAngle, 0);
+                    cam.fieldOfView = SideFov;
+                    Render(i, label, warm);
+                }
+                finally
+                {
+                    cam.transform.rotation = rotation;
+                    cam.fieldOfView = vertical;
+                    alternate = false;
+                }
+            }
+        }
         if (paired && (warm || Due(4)))
         {
             var small = views[4].targetTexture;
@@ -342,6 +403,22 @@ public static class MovingCameraCLI
             {
                 views[4].targetTexture = largeTarget;
                 Render(4, label, warm, true);
+                if (reacquire && label && !warm && episode != 7)
+                {
+                    // Same exposure without the other cars. Score occlusion
+                    // from visible pixels, never from a detector failure.
+                    try
+                    {
+                        isolated = true;
+                        for (int k=1; k<Cars.Length; k++) Cars[k].gameObject.SetActive(false);
+                        Render(4, true, false, true);
+                    }
+                    finally
+                    {
+                        for (int k=1; k<Cars.Length; k++) Cars[k].gameObject.SetActive(true);
+                        isolated = false;
+                    }
+                }
             }
             finally { views[4].targetTexture = small; }
         }
@@ -365,6 +442,7 @@ public static class MovingCameraCLI
             if (++episode <= last) return;
             stations?.Dispose();
             bodies?.Dispose();
+            motion?.Dispose();
             File.WriteAllText(Path.Combine(output, "finished.txt"), "edit-mode-only");
             EditorApplication.update -= Next;
             EditorApplication.Exit(0);
@@ -380,7 +458,8 @@ public static class MovingCameraCLI
         if (Directory.Exists(output)) throw new ArgumentException("New output required");
         string mode = Preview.Arg("-motionCases");
         transfer = mode == "transfer";
-        passing = mode == "pass-exit" || mode == "pass-highway";
+        reacquire = mode == "rejoin-exit" || mode == "rejoin-highway";
+        passing = reacquire || mode == "pass-exit" || mode == "pass-highway";
         paired = passing || mode == "rear-exit" || mode == "rear-highway";
         rangeHighway = mode == "range-highway" || (paired && mode.EndsWith("-highway"));
         pairs = mode == "range-pairs";
@@ -401,6 +480,9 @@ public static class MovingCameraCLI
         QualitySettings.SetQualityLevel(0, true);
         Rig();
         if (paired) PreparePair();
+        if (reacquire)
+            File.WriteAllText(Path.Combine(output,"wide","rig.csv"),
+                FormattableString.Invariant($"yaw_abs_deg,vertical_deg\n{SideAngle:R},{SideFov:R}\n"));
         Move();
 
         if (rangeMode)

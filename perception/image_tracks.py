@@ -8,7 +8,8 @@ from perception.vehicle_mask import Box
 SHAPE = {"front": (640, 480), "rear": (320, 240), "left": (320, 240), "right": (320, 240)}
 RIG = "moving_lab_v1"
 REAR_RIG = "moving_lab_rear640_v1"
-SHAPES = {RIG: SHAPE, REAR_RIG: dict(SHAPE, rear=(640, 480))}
+WIDE_RIG = "moving_lab_rear640_side112_v1"
+SHAPES = {RIG: SHAPE, REAR_RIG: dict(SHAPE, rear=(640, 480)), WIDE_RIG: dict(SHAPE, rear=(640, 480))}
 MAX_AGE_NS = 100_000_000
 HOLD_NS = 300_000_000
 
@@ -58,6 +59,12 @@ class Snapshot:
     ambiguous_boxes: int
     free_space: str = "unknown"
     command_authority: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class WideSnapshot(Snapshot):
+    """Keep the original snapshot wire format intact for earlier trials."""
+    calibration: str = WIDE_RIG
 
 
 @dataclass
@@ -163,4 +170,5 @@ class ImageTracker:
             else:
                 state = "coasting" if t.confirmed else "unconfirmed_miss"
             estimates.append(Estimate(t.key, t.box, now_ns-t.stamp, state, t.predict(now_ns), t.velocity))
-        return Snapshot(self.view, now_ns, obs is not None, tuple(estimates), ambiguous)
+        kind = WideSnapshot if self.calibration == WIDE_RIG else Snapshot
+        return kind(self.view, now_ns, obs is not None, tuple(estimates), ambiguous)

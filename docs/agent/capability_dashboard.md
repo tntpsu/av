@@ -17,8 +17,8 @@ The frozen 67ad246b candidate uses simulated traffic observations. Offline track
 | Measure | Reference | Result | Meaning | Evidence |
 | --- | --- | --- | --- | --- |
 | Distant rear recall | 83.0% | 97.6% | 320 × 240 to 640 × 480. Cars at least 40 m behind on both highways. | [Rear study](../plans/rear-camera-fusion-2027-01-01.md) |
-| Handoffs with noisy radar | 87% | 93% | Normal cameras. Ten passes repeated with ten new radar noise patterns. | [Handoffs](../plans/visual-continuity-2027-01-01.md) |
-| Handoffs with camera faults | 53% | 54% | Same new noise patterns. Breaks in label history fell from 1,291 to 554. | [Interruptions](../plans/visual-continuity-2027-01-01.md) |
+| Passing on both highways | 62.9% | 85.0% | 88 to 119 of 140 handoffs with noisy radar on straight and curved passes. | [Passing study](../plans/pass-reacquisition-2027-01-01.md) |
+| Brief side-camera outage | 55.7% | 84.3% | 78 to 118 of 140 handoffs with 400 ms of loss. Combined camera and radar outages still disrupted most passes. | [Interruptions](../plans/pass-reacquisition-2027-01-01.md) |
 
 ## Capability register
 
@@ -39,7 +39,7 @@ The frozen 67ad246b candidate uses simulated traffic observations. Offline track
 | P01 | Perception | Multi-camera compute | On hold | Front p99 reached 28.05 ms in the stationary four-view lab. Exact frame agreement remains open. | Measure moving traffic, recording and the larger rear camera together before Stage 2. | [Benchmark](../plans/standalone-lane-pipeline-2027-01-01.md) |
 | P02 | Perception | Moving lane fitting | Offline | On the exit road, p95 fitting error fell from 4.47 to 4.19 px. Worst error stayed at 17.21 px. | Review the curve regression and tail errors on new roads. | [Lane fits](../plans/moving-camera-study-2027-01-01.md) |
 | P03 | Perception | Rear vehicle detection | Offline | 408 of 418 distant observations confirmed at 640 × 480. Two false confirmations on the range routes. | Test varied vehicle shapes and budget the extra 4 ms per image. | [Rear study](../plans/rear-camera-fusion-2027-01-01.md) |
-| P04 | Perception | Camera and radar tracking | Offline | With camera faults and 1 s of radar loss, 7 of 100 handoffs retained a visual label. Every original radar ID expired. | Vary outage timing and test ambiguous passes, turns and occlusion. | [Continuity](../plans/visual-continuity-2027-01-01.md) |
+| P04 | Perception | Camera and radar tracking | Offline | Reconnected 19 of 40 occluded follower histories across four scenes with ten noise patterns. Rear overlap grew but front overlap fell. | Test higher yaw rates, lookalike swaps and longer interruptions. | [Reacquisition](../plans/pass-reacquisition-2027-01-01.md) |
 | L01 | Learning | Event capture and replay | Offline | 87 indexed events from ten development recordings. Qualification evidence is excluded. | Add diverse interactions and keep whole worlds separate by split. | [Replay study](../plans/b05-event-learning-2026-12-31.md) |
 | L02 | Learning | Traffic prediction | Offline | Five-second mean error fell from 3.259 m for math to 3.111 m for v2. Fast rear approaches remain underestimated. | Retain math in driving. Evaluate incomplete sensor histories before v3. | [Forecast study](../plans/b05-traffic-forecast-v2-2026-12-31.md) |
 

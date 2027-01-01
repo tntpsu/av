@@ -1,4 +1,4 @@
-"""Offline, level, nonrotating lab rig. No lane, clearance or vehicle interface.
+"""Offline, level lab rig with short-horizon local constant-velocity projection. No lane, clearance or vehicle interface.
 
 The radar track supplies identity. A bearing can refine its readout once at
 this decision. The radar filter itself stays independent, including on dropout.
@@ -66,6 +66,17 @@ class _Candidate:
                      self.link, tuple(c.link for c in support))
 
 
+def optics(image):
+    """Pixel scale and pose come from the same named image calibration."""
+    ox, oy, deg = POSE[image.view]
+    vertical = VERTICAL
+    if isinstance(image, camera.WideSnapshot) and image.view in ("left", "right"):
+        deg = 92. if image.view == "right" else -92.
+        vertical = 112.
+    height = camera.SHAPES[camera.REAR_RIG][image.view][1]
+    return ox, oy, radians(deg), height/2 / tan(radians(vertical)/2)
+
+
 def _candidate(now_ns, prior, image, track):
     view = image.view
     stamp = image.now_ns-track.age_ns
@@ -76,11 +87,9 @@ def _candidate(now_ns, prior, image, track):
     # the wheels during a pass while leaving both horizontal edges visible.
     if box.x0 == 0 or box.x1 == width or box.y0 == 0:
         return None
-    f = height/2 / tan(radians(VERTICAL)/2)
+    ox, oy, yaw, f = optics(image)
     x, y, vx, vy = prior.state
-    ox, oy, deg = POSE[view]
     dx, dy = x-vx*dt-ox, y-vy*dt-oy
-    yaw = radians(deg)
     depth = cos(yaw)*dx+sin(yaw)*dy
     if depth <= .5:
         return None
@@ -103,9 +112,12 @@ def _candidate(now_ns, prior, image, track):
 
 class Fusion:
     """One instance per episode. Inputs are new, delivered measurements only."""
-    def __init__(self):
+    def __init__(self, *, calibration=camera.REAR_RIG):
+        if calibration not in (camera.REAR_RIG, camera.WIDE_RIG):
+            raise ValueError("Unsupported fusion rig")
+        self._calibration = calibration
         self._radar = radar.Tracker()
-        self._cameras = {v: camera.ImageTracker(v, stable_motion=True, calibration=camera.REAR_RIG)
+        self._cameras = {v: camera.ImageTracker(v, stable_motion=True, calibration=calibration)
                          for v in POSE}
         self._last = {}
         self._now = -1
@@ -118,7 +130,7 @@ class Fusion:
         last = self._last.copy()
         observations = tuple(observations)
         for obs in observations:
-            if (type(obs) is not camera.Observation or obs.calibration != camera.REAR_RIG
+            if (type(obs) is not camera.Observation or obs.calibration != self._calibration
                     or not self._now*10**6 < obs.receipt_ns <= now
                     or obs.receipt_ns-obs.capture_ns >= camera.MAX_AGE_NS
                     or obs.capture_ns <= last.get(obs.view, (-1, -1))[0]

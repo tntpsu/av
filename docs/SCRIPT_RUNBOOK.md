@@ -194,6 +194,21 @@ venv/bin/python -B -m pytest -q tests/test_visual_continuity.py tests/test_surro
 
 Compare draws 0–9 and 100–109 separately in `results.json`. Report handoffs, unchanged radar IDs, lost support, wrong or unverified matches, label changes and camera-only evidence separately. The same images recur across all draws. Preserve the baseline and observer hashes with each review.
 
+## Curved passes and reacquisition
+
+Follow the [private moving-camera procedure](#moving-camera-fixtures-and-visual-track-replay) with the same host lock, stop time and storage reserve. Use `rejoin-exit` with `tracks/exits/o4_heavy_exit.yml` and `rejoin-highway` with `tracks/highway_3lane.yml`. Keep the private Editor copy outside the candidate and never enter Play Mode. Verify Editor and monitor exits and the map digest. Each output includes paired side images under `wide`, a high-resolution rear view, solo labels and a motion table.
+
+For each render root, use the [frozen rear checkpoint](plans/rear-camera-fusion-2027-01-01.md), fresh output folders and the following commands.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.reacquisition_images "$RENDER" "$WEIGHTS" "$IMAGES" --device mps
+venv/bin/python -B -m tools.benchmarks.reacquisition_study "$RENDER" "$IMAGES" "$REVIEW" --draws 10 --first-draw 310
+venv/bin/python -B -m tools.benchmarks.reacquisition_study "$RENDER" "$IMAGES" "$REPEAT" --draws 10 --first-draw 410
+venv/bin/python -B -m pytest -q tests/test_reacquisition.py tests/test_visual_continuity.py tests/test_surround_fusion.py tests/test_image_tracks.py
+```
+
+Compare the four observer and camera combinations in `summary.json`. Separate unchanged radar identity, possible history matches, wrong or unknown joins and the actual occluded targets. Report both ahead and behind coverage and preserve the per-draw files and hashes. The [study](plans/pass-reacquisition-2027-01-01.md) explains the shared scenes. Recreate earlier source-pinned reviews on their original revision.
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).

@@ -18,6 +18,8 @@ The [rear-camera and handoff study](rear-camera-fusion-2027-01-01.md) compares p
 
 The [visual continuity experiment](visual-continuity-2027-01-01.md) keeps labels during some radar interruptions using fresh images. Handoffs remain limited by missing side views. Continue with shifted outages and ambiguous crossings before using history for prediction.
 
+The [curved passing study](pass-reacquisition-2027-01-01.md) tests wider side views and reconnecting visual history after a witnessed occlusion. Rear overlap improved, while front overlap fell. Retain the baseline until broader geometry, dropout and runtime checks are available.
+
 ### Current boundary
 
 * The camera estimates lanes. The existing [forward radar](../../control/radar_sensor.py) serves longitudinal following. Its single selected lead cannot provide multi-object rear coverage.
