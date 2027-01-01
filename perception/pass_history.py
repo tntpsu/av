@@ -8,12 +8,13 @@ from collections import Counter, deque
 from dataclasses import dataclass
 from math import hypot
 
+from perception.blocker_evidence import conflicts, corner_witnesses, witnessed_gap
 from perception.image_tracks import MAX_AGE_NS
 from perception.reacquisition import (HISTORY_MS, MAX_POSITION_M, MAX_VELOCITY_MPS,
                                       VISUAL_WAIT_MS, HistoryLink, Reacquisition,
                                       _projects_into, occludes)
 from perception.surround_radar import RIG
-from perception.visual_continuity import MS, PERIOD_MS, _overlap
+from perception.visual_continuity import MS, PERIOD_MS
 
 # Bound the evidence search, independently of the filters' expiry times.
 MAX_SHADOW_MS = 5000
@@ -40,18 +41,6 @@ def _boxes(image):
     return [t for t in image.tracks if t.status in ("observed", "tentative")]
 
 
-def _conflict(frame, image, target, other):
-    if other is target or not _overlap(target.last_box, other.last_box):
-        return False
-    # A tentative mask fragment near a wheel is not a second plausible
-    # vehicle at this distance. Any confirmed box, projected return or
-    # substantial competing silhouette still vetoes the match.
-    w, h = target.last_box.size
-    u, v = other.last_box.size
-    return (other.status != "tentative" or u*4 >= w or v*4 >= h
-            or any(_projects_into(frame, image, other, p) for p in frame.tracks.values()))
-
-
 def _clear(frame, item):
     """The returning image must be a distinct box with a unique current owner."""
     image = frame.images[item.image.view]
@@ -59,7 +48,7 @@ def _clear(frame, item):
     target = next((t for t in boxes if t.local_id == item.image.local_id), None)
     if (not target or target.status != "observed" or image.ambiguous_boxes
             or image.now_ns-target.age_ns != item.image.capture_ns
-            or any(_conflict(frame, image, target, t) for t in boxes)):
+            or any(conflicts(frame, image, target, t) for t in boxes)):
         return False
     owners = [k for k, p in frame.tracks.items() if _projects_into(frame, image, target, p)]
     return owners == [item.radar_id]
@@ -99,7 +88,7 @@ def _split(frames, item, blocker):
     return False
 
 
-def _shadow(frames, old, lost, start):
+def _shadow(frames, old, lost, start, track_blocker):
     """Identify one occluder during the original coast and follow its live ID."""
     witnesses = Counter()
     for f in frames[lost+1:start]:
@@ -108,12 +97,15 @@ def _shadow(frames, old, lost, start):
         for key, p in f.tracks.items():
             if p.status == "observed" and occludes(f.tracks[old], p):
                 witnesses[key] += 1
-    if len(witnesses) != 1:
+    corners = corner_witnesses(frames[lost+1:start], old) if track_blocker else set()
+    candidates = set(witnesses) | corners
+    if len(candidates) != 1:
         return None
-    blocker, hits = next(iter(witnesses.items()))
+    blocker, = candidates
     first = frames[lost]
     lead = first.tracks.get(blocker)
-    if hits < 2 or not lead or lead.status == "tentative" or lead.age_ms > MAX_AGE_MS:
+    if ((witnesses[blocker] < 2 and blocker not in corners)
+            or not lead or lead.status == "tentative" or lead.age_ms > MAX_AGE_MS):
         return None
     x, _, vx, _ = first.tracks[old].state
     spacing = lead.state[0]-x
@@ -122,9 +114,11 @@ def _shadow(frames, old, lost, start):
     # Renew evidence only from the SAME blocker. No unexplained disappearance,
     # sharp speed change or unobserved handoff across the missing interval.
     seen = []
-    for f in frames[lost:start]:
+    interval = frames[lost:start]
+    for index, f in enumerate(interval):
         b = f.tracks.get(blocker)
-        if not b or b.age_ms > MAX_AGE_MS:
+        if not b or (b.age_ms > MAX_AGE_MS and not (
+                track_blocker and witnessed_gap(interval, index, blocker))):
             return None
         if any(k not in (old, blocker) and hypot(q.state[0]+spacing-b.state[0],
                                                q.state[1]-b.state[1]) <= MAX_POSITION_M
@@ -185,7 +179,7 @@ def _motion(frames, old, new, blocker, spacing, lost, start):
     return pairs == 2
 
 
-def _proposal(frames, item):
+def _proposal(frames, item, track_blocker):
     new = item.radar_id
     last = frames[-1]
     start = len(frames)-1
@@ -213,7 +207,7 @@ def _proposal(frames, item):
                       if first.now_ms-f.now_ms <= PRELUDE_MS and old in f.rear]
             if len(labels) < 2 or len(set(labels)) != 1 or any(labels[0] in f.labels for f in frames[lost+1:]):
                 continue
-            shadow = _shadow(frames, old, lost, start)
+            shadow = _shadow(frames, old, lost, start, track_blocker)
             if not shadow:
                 continue
             blocker, spacing = shadow
@@ -225,7 +219,10 @@ def _proposal(frames, item):
 
 class PassReacquisition:
     """Supplement short occlusions with a separately bounded moving-pair test."""
-    def __init__(self):
+    def __init__(self, *, track_blocker=False):
+        if type(track_blocker) is not bool:
+            raise ValueError("Expected explicit blocker tracking flag")
+        self._track_blocker = track_blocker
         self._short = Reacquisition()
         self._frames = deque(maxlen=1+(PRELUDE_MS+MAX_SHADOW_MS+VISUAL_WAIT_MS+PAIR_WAIT_MS)//PERIOD_MS)
         self._reported = set()
@@ -253,7 +250,7 @@ class PassReacquisition:
         proposals = []
         for q in confirmed:
             if q.radar_id not in self._reported and not normal:
-                proposal = _proposal(list(self._frames), q)
+                proposal = _proposal(list(self._frames), q, self._track_blocker)
                 if proposal:
                     proposals.append(proposal)
         self._reported.update(q.radar_id for q in identities if q.radar_id is not None)

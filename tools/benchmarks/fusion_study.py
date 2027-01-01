@@ -43,19 +43,20 @@ def verify_calibration(path):
                 and abs((float(r["yaw_deg"])-yaw+180) % 360-180) < .001, "unsupported lab rig")
 
 
-def geometry(path):
+def geometry(path, *, actors=5):
+    require(actors in (3, 5), "unsupported actor count")
     samples = defaultdict(dict)
     with path.open() as stream:
         for row in csv.DictReader(stream):
             s, t, k = (int(row[n]) for n in ("episode", "tick", "instance"))
-            require(s in REVIEW and s != 7 and t in TICKS_10HZ and 3 <= k <= 7
+            require(s in REVIEW and s != 7 and t in TICKS_10HZ and 3 <= k < 3+actors
                     and k not in samples[s, t], "unexpected actor geometry")
             samples[s, t][k] = tuple(float(row[n]) for n in ("forward_m", "right_m", "length_m", "width_m"))
     result = {}
     for scene in REVIEW:
         for t in TICKS_10HZ:
             current = samples[scene, t]
-            require(len(current) == (0 if scene == 7 else 5), "missing geometry")
+            require(len(current) == (0 if scene == 7 else actors), "missing geometry")
             result[scene, t] = {}
             for k, (x, y, length, width) in current.items():
                 old = samples[scene, max(0, t-6)][k]

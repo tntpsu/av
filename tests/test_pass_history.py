@@ -72,8 +72,8 @@ def stream(view="rear", *, birth=None, stop=None):
         yield fusion.Snapshot(scan, tuple(images), fused, 0, 0), identities
 
 
-def replay(rows, *, enabled=True):
-    history = History(linker=PassReacquisition()) if enabled else History()
+def replay(rows, *, enabled=True, track_blocker=False):
+    history = History(linker=PassReacquisition(track_blocker=track_blocker)) if enabled else History()
     events = []
     for snap, items in rows:
         updated, links = history.step(snap, items)
@@ -84,11 +84,12 @@ def replay(rows, *, enabled=True):
 
 
 @pytest.mark.parametrize("view", ["rear", "left", "right"])
-def test_rejoin_only_after_an_independently_confirmed_split(view):
+@pytest.mark.parametrize("track_blocker", [False, True])
+def test_rejoin_only_after_an_independently_confirmed_split(view, track_blocker):
     rows = list(stream(view))
     before = [asdict(snap) for snap, _ in rows]
     original, old_links = replay(rows, enabled=False)
-    result, links = replay(rows)
+    result, links = replay(rows, track_blocker=track_blocker)
     assert original.label == 33 and not old_links
     assert result.label == 11 and result.radar_id == 3
     link, = links
@@ -102,7 +103,8 @@ def test_rejoin_only_after_an_independently_confirmed_split(view):
     "no_rear", "missing_radar", "ambiguous", "skipped", "no_fusion", "stale", "early_report",
     "tentative", "no_witness", "prior_neighbor", "crossing", "late_return", "late_image",
 ])
-def test_motion_history_rejects_uncertain_predecessors(fault):
+@pytest.mark.parametrize("track_blocker", [False, True])
+def test_motion_history_rejects_uncertain_predecessors(fault, track_blocker):
     rows = list(stream(birth=61 if fault == "late_return" else 32,
                        stop=51 if fault == "late_image" else None))
     if fault == "skipped":
@@ -153,12 +155,13 @@ def test_motion_history_rejects_uncertain_predecessors(fault):
             elif fault == "tentative":
                 tracks.append(echo(77, -20.8, 3.6, "tentative"))
         rows[i] = replace(snap, radar=replace(scan, tracks=tuple(tracks)), images=images, fused=fused), items
-    item, links = replay(rows)
+    item, links = replay(rows, track_blocker=track_blocker)
     assert not links and item.label == 33
 
 
 @pytest.mark.parametrize("fault", ["merged", "order", "lost", "unrelated", "changed_id", "rival_box"])
-def test_flank_confirmation_needs_a_separate_consistent_leader(fault):
+@pytest.mark.parametrize("track_blocker", [False, True])
+def test_flank_confirmation_needs_a_separate_consistent_leader(fault, track_blocker):
     rows = list(stream("right"))
     i = -2 if fault in ("changed_id", "unrelated") else -1
     snap, items = rows[i]
@@ -178,5 +181,5 @@ def test_flank_confirmation_needs_a_separate_consistent_leader(fault):
     elif fault == "rival_box":
         tracks += (replace(target, local_id=81, status="tentative"),)
     rows[i] = replace(snap, images=(rear, replace(flank, tracks=tracks))), items
-    item, links = replay(rows)
+    item, links = replay(rows, track_blocker=track_blocker)
     assert not links and item.label == 33

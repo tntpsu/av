@@ -109,7 +109,7 @@ class Continuity:
         self._camera = {}
         self._prior = {}
 
-    def step(self, snap: Snapshot):
+    def step(self, snap: Snapshot, *, exclude=()):
         if type(snap) is not Snapshot or snap.radar.now_ms <= self._now:
             raise ValueError("Expected increasing fusion decisions")
         now = snap.radar.now_ms
@@ -122,6 +122,10 @@ class Continuity:
         proposals = []
         prior = {}
         for key, link, rid, mode in _evidence(snap):
+            # A merged box cannot establish ownership or carry the previous
+            # visual chain forward, even if fusion selected a single return.
+            if key in exclude:
+                continue
             old = self._camera.get(key) if mode != "direct" else None
             # The 24 Hz front images are sampled by a 10 Hz consumer. Intervals
             # between selected exposures can exceed a decision period. Require

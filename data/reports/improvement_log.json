@@ -4561,5 +4561,21 @@
     "prevention": "Centralize the actual command and execute the real parser before acquisition in positive and wrong-flag regressions; preserve stopped campaign and require new exact-source readiness/freeze.",
     "detection_method": "Original launch usage/error log; actual parser integration regression plus existing acquisition guards.",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2027-01-01",
+    "commit_summary": "Track blocking vehicles through brief interruptions and grade three-car order changes offline",
+    "issue": "A merged rear silhouette could establish identity before the output veto. The center-only blocker check also missed corner occlusions.",
+    "deduction_eliminated": "Resolved the unverified history join on draw 1017. Recovered 24 of 40 hidden followers on matched passes, up from 18. No driving score change.",
+    "tracks_affected": [
+      "o4_heavy_exit",
+      "highway_3lane"
+    ],
+    "root_cause": "The observer checked visual ownership after updating history and approximated every full-size blocker by its center and width.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "Veto shared boxes before proposing identities. Require corroborated footprint and return evidence, then verify blocker ownership on three-car replays and sensor outages.",
+    "detection_method": "Paired noisy radar replay, original camera association trace and order scoring on both highways.",
+    "detection_delay_iterations": 1
   }
 ]

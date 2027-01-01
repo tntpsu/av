@@ -22,7 +22,9 @@ The [curved passing study](pass-reacquisition-2027-01-01.md) tests wider side vi
 
 The [full-size vehicle and outage study](surround-recovery-2027-01-01.md) corrects the detached car mesh from 1.15 × 1.00 m to 4.43 × 1.80 m. On the revised geometry, the 480 × 240 side views increase both front and rear overlap. A separate restart option confirms more returning vehicles within 300 ms after complete loss. The larger cars block each other for longer, so the old identity and distance figures do not transfer. Test sustained recovery, varied sizes and compute cost before integration.
 
-The [full-size passing follow-up](full-size-pass-history-2027-01-01.md) uses evidence from the nearby blocker to reconnect a returning follower’s history. On new layouts, 18 of 40 hidden followers regained their earlier labels and 106 of 140 passes kept one identity. Blocker evidence remains the largest source of misses. Preserve the distinction between history and fresh observed state.
+The [full-size passing follow-up](full-size-pass-history-2027-01-01.md) uses evidence from the nearby blocker to reconnect a returning follower’s history. On new layouts, 18 of 40 hidden followers regained their earlier labels and 106 of 140 passes kept one identity. Blocker evidence accounted for 12 of the 22 misses. Preserve the distinction between history and fresh observed state.
+
+The [three-car study](three-car-order-2027-01-01.md) improved recovery to 24 of 40 on those passes. When three similar cars changed order, 84 of 140 changes were verified on new noisy replays. The main remaining problem is observing both cars together when a third car overtakes a blocked pair on a bend.
 
 ### Current boundary
 

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from perception.image_tracks import BALANCED_RIG
 from perception.pass_history import PassReacquisition
-from tools.benchmarks import fusion_study as study
+from tools.benchmarks import fusion_study as study, vehicle_order
 from tools.benchmarks.continuity_study import digest, read
 from tools.benchmarks.moving_camera import REVIEW, exposures, save, truth
 from tools.benchmarks.reacquisition_images import BalancedSide, SIDES, inputs
@@ -15,25 +15,36 @@ from tools.benchmarks.review_moving_vehicles import instances
 from tools.benchmarks.surround_budget import require, sha
 
 
-def paired_scores(scene, snapshots, refs, bodies, outage=None):
+def paired_scores(scene, snapshots, refs, bodies, outage=None, *, review="history"):
     result = {}
-    for key, linker in (("baseline", None), ("paired", PassReacquisition())):
-        _, scores, joins = evaluate(scene, snapshots, refs, bodies, outage=outage, linker=linker)
-        require(scores["opportunities"] == {4: 1, 5: 3, 6: 3, 7: 0}[scene], "pass denominator drift")
+    trio = review == "trio"
+    expected = {4: 2 if trio else 1, 5: 3, 6: 3, 7: 0}[scene]
+    old = None if review == "history" else PassReacquisition()
+    revised = PassReacquisition(track_blocker=review != "history")
+    for key, linker in (("baseline", old), ("paired", revised)):
+        reports = []
+        _, scores, joins = evaluate(scene, snapshots, refs, bodies, outage=outage,
+                                    linker=linker, reports=reports, gate_merged=review != "history")
+        require(scores["opportunities"] == expected, "pass denominator drift")
         result[key] = dict(scores=scores, joins=joins)
+        if review != "history":
+            more, details = vehicle_order.grade(scene, snapshots, reports, bodies, refs, joins, trio=trio)
+            scores.update(more)
+            result[key]["order"] = details
     for metric in ("reports", "gaps", "same_radar", "camera_matches", "visual", "fused", "full", "direct"):
         require(result["baseline"]["scores"][metric] == result["paired"]["scores"][metric],
                 "a history association changed sensor support")
     return result
 
 
-def run(root, paired, out, draws=10, first_draw=710):
+def run(root, paired, out, draws=10, first_draw=710, review="history"):
+    require(review in ("history", "blocker", "trio"), "unknown comparison")
     require(draws > 0 and first_draw > 0, "positive draws required")
     out.mkdir()
     base = Path(__file__).resolve().parents[2]
-    files = ["perception/"+n+".py" for n in ("pass_history", "reacquisition", "visual_continuity",
+    files = ["perception/"+n+".py" for n in ("pass_history", "blocker_evidence", "reacquisition", "visual_continuity",
              "surround_fusion", "image_tracks", "surround_radar", "surround_tracking", "vehicle_mask")]
-    files += ["tools/benchmarks/"+n+".py" for n in ("pass_history_study", "recovery_study",
+    files += ["tools/benchmarks/"+n+".py" for n in ("pass_history_study", "vehicle_order", "recovery_study",
               "reacquisition_study", "reacquisition_images", "continuity_study", "fusion_study",
               "moving_camera", "rear_camera_study", "review_moving_vehicles", "surround_budget")]
     files.append("training/surround_sensor.py")
@@ -55,10 +66,10 @@ def run(root, paired, out, draws=10, first_draw=710):
         require(all(sha(base/n) == h for n, h in code.items()), "review code changed")
 
     verify()
-    save(out/"plan.json", dict(code=code, renderer=producer, model=plan["model"], inputs=hashes,
+    save(out/"plan.json", dict(code=code, review=review, renderer=producer, model=plan["model"], inputs=hashes,
                                draws=draws, first_draw=first_draw, map=(root/"map.sha256").read_text().strip()))
     rows = read(paired/"balanced.json")
-    bodies = study.geometry(root/"bodies.csv")
+    bodies = study.geometry(root/"bodies.csv", actors=3 if review == "trio" else 5)
     check_sizes(root, bodies)
     save(out/"geometry.json", visibility(root, bodies))
     refs = {s: study.labels(root, s) for s in REVIEW}
@@ -83,7 +94,7 @@ def run(root, paired, out, draws=10, first_draw=710):
                     packets, withheld = blackout(scene, packets, *outage)
                 snaps = study.replay(scene, rows, packets, "clean", calibration=BALANCED_RIG,
                                      withheld=withheld, restart=True)
-                result = paired_scores(scene, snaps, refs[scene], bodies, outage)
+                result = paired_scores(scene, snaps, refs[scene], bodies, outage, review=review)
                 for key, data in result.items():
                     totals[arm+"_"+key].update(data["scores"])
                 result.update(packet_sha256=digest(packets), lost=sorted(withheld))
@@ -95,7 +106,7 @@ def run(root, paired, out, draws=10, first_draw=710):
     save(out/"hashes.json", {p.name: sha(p) for p in sorted(out.glob("*.json"))})
     for key, counts in totals.items():
         require(not any(counts[k] for k in ("wrong", "wrong_join", "unknown_join", "unverified",
-                                             "reassigned", "empty")), "review identity errors in "+key)
+                                             "reassigned", "empty", "wrong_order", "unverified_blocker")), "review identity errors in "+key)
 
 
 if __name__ == "__main__":
@@ -104,4 +115,5 @@ if __name__ == "__main__":
         parser.add_argument(arg, type=Path)
     parser.add_argument("--draws", type=int, default=10)
     parser.add_argument("--first-draw", type=int, default=710)
+    parser.add_argument("--review", choices=("history", "blocker", "trio"), default="history")
     run(**vars(parser.parse_args()))

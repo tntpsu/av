@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from perception.image_tracks import REAR_RIG, WIDE_RIG
-from perception.reacquisition import History
+from perception.reacquisition import History, contested_boxes
 from perception.visual_continuity import Continuity
 from tools.benchmarks import fusion_study as study
 from tools.benchmarks.continuity_study import identity_score, image_actors, read
@@ -95,15 +95,17 @@ def coverage(scene, snaps, refs, bodies):
     return counts
 
 
-def evaluate(scene, snaps, refs, bodies, *, outage=None, linker=None):
+def evaluate(scene, snaps, refs, bodies, *, outage=None, linker=None, reports=None, gate_merged=False):
     observer, history = Continuity(), History(linker=linker)
     original, updated, events = [], [], []
     for snap in snaps:
-        before = observer.step(snap)
+        before = observer.step(snap, exclude=contested_boxes(snap) if gate_merged else ())
         after, joins = history.step(snap, before)
         original.append(before)
         updated.append(after)
         events.append(joins)
+    if reports is not None:
+        reports.extend(updated)
     if outage is not None:
         start, end = outage
         retired = set()

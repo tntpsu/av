@@ -30,7 +30,7 @@ public static class MovingCameraCLI
     static StreamWriter stations, bodies;
     static bool paired, passing, reacquire;
     static StreamWriter motion;
-    static bool alternate, isolated, scaled, balanced, follow;
+    static bool alternate, isolated, scaled, balanced, follow, trio;
     static Texture2D flankPixels;
     static RenderTexture flankTarget;
     const float BalancedAngle = 86f;
@@ -225,6 +225,15 @@ public static class MovingCameraCLI
         // Independent review: mirror the pass, change closing speed, vary
         // spacing during the maneuver and shift the lead's lane entry.
         if (follow) side = -side;
+        if (trio && family == 0)
+        {
+            // Three parallel approaches reverse the entire longitudinal order.
+            // The center-lane car stays behind ego even at the final exposure.
+            actor(0, -61+8.4f*t, side, 0);
+            actor(1, -48+5.5f*t, -side, 0);
+            actor(2, -30+1.7f*t, 0, 0);
+            return;
+        }
         if (family == 0) { PassingLayout(0, t, side, actor); return; }
         float approach = family == 1 ? 7.1f : 6.6f;
         float x = (family == 1 ? -60 : -52) + approach*t;
@@ -243,6 +252,19 @@ public static class MovingCameraCLI
         float turn = Mathf.Atan2(side*6*u*(1-u)/3.6f, speed+approach+drift)*Mathf.Rad2Deg;
         actor(0, x, side, 0);
         actor(1, x+gap, y, turn);
+        if (trio)
+        {
+            // Keep the lead and hidden follower on the paired paths. The
+            // third clone is overtaken on one bend and overtakes on the other.
+            if (family == 1) actor(2, -38+3.6f*t, -side, 0);
+            else
+            {
+                float v = Mathf.Clamp01((t-.5f)/3.6f);
+                float yaw = Mathf.Atan2(-side*6*v*(1-v)/3.6f, speed+10.1f)*Mathf.Rad2Deg;
+                actor(2, -66+10.1f*t, -side*Mathf.SmoothStep(0, 1, v), yaw);
+            }
+            return;
+        }
         actor(2, 29-5.8f*t, -side, 0);
         actor(3, 31-.5f*t, 0, 0);
         actor(4, -65+t, -side, 0);
@@ -266,7 +288,8 @@ public static class MovingCameraCLI
             new Vector3(passing ? 0 : .26f * Mathf.Sin(.7f*t + family), .797f, 0), q);
         for (int i = 2; i <= 4; i++)
             views[i].transform.SetPositionAndRotation(ego.position + q * Offset[i], q * Local[i]);
-        foreach (var car in Cars) car.gameObject.SetActive(family != 3);
+        for (int i=0; i<Cars.Length; i++)
+            Cars[i].gameObject.SetActive(family != 3 && (!trio || i < 3));
         if (reacquire && tick%6 == 0 && stations != null)
             motion.WriteLine(FormattableString.Invariant($"{episode},{tick},{q.eulerAngles.y:R}"));
         if (family == 3) return;
@@ -500,7 +523,7 @@ public static class MovingCameraCLI
                     }
                     finally
                     {
-                        for (int k=1; k<Cars.Length; k++) Cars[k].gameObject.SetActive(true);
+                        for (int k=1; k<Cars.Length; k++) Cars[k].gameObject.SetActive(!trio || k < 3);
                         isolated = false;
                     }
                 }
@@ -543,7 +566,8 @@ public static class MovingCameraCLI
         if (Directory.Exists(output)) throw new ArgumentException("New output required");
         string mode = Preview.Arg("-motionCases");
         transfer = mode == "transfer";
-        follow = mode == "follow-exit" || mode == "follow-highway";
+        trio = mode == "trio-exit" || mode == "trio-highway";
+        follow = trio || mode == "follow-exit" || mode == "follow-highway";
         scaled = follow || mode == "scaled-exit" || mode == "scaled-highway";
         reacquire = scaled || mode == "rejoin-exit" || mode == "rejoin-highway";
         passing = reacquire || mode == "pass-exit" || mode == "pass-highway";

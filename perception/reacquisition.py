@@ -183,8 +183,8 @@ def _projects_into(scan, image, track, radar):
     return box.x0 <= u < box.x1 and box.y0 <= foot <= box.y1+3
 
 
-def separated(snapshot, identities):
-    """Withhold a merged image box that also contains a recently lost track."""
+def contested_boxes(snapshot):
+    """Detect merged boxes before they can seed an identity or a pending bridge."""
     contested = set()
     for image in snapshot.images:
         for t in image.tracks:
@@ -199,6 +199,12 @@ def separated(snapshot, identities):
                     x, y = other.center_px
                     if box.x0 <= x < box.x1 and box.y0 <= y < box.y1:
                         contested.add((image.view, t.local_id))
+    return contested
+
+
+def separated(snapshot, identities):
+    """Withhold a merged image box that also contains a recently lost track."""
+    contested = contested_boxes(snapshot)
     return tuple(q for q in identities if (q.image.view, q.image.local_id) not in contested)
 
 

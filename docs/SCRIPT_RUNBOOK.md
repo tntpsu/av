@@ -237,6 +237,19 @@ venv/bin/python -B -m pytest -q tests/test_pass_history.py tests/test_reacquisit
 
 Review the paired handoffs, follower links, ambiguity, switches, interruptions and unchanged sensor support. Keep empty-road and complete-loss controls separate. No pre-loss identity may cross the total outage. Review any failed result in place before changing the candidate.
 
+## Tracking three similar cars
+
+Follow [the passing-pair procedure](#tracking-full-size-passing-pairs) for isolated rendering and the same detector. Retain the five-car `follow-exit` and `follow-highway` captures for the matched comparison. Render new `trio-exit` and `trio-highway` scenes on the corresponding maps. Use a separate new output path for each road and run. Never import these scenes into the qualification job.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.pass_history_study "$NEW_RENDER" "$NEW_IMAGES" "$BLOCKER_OUT" --review blocker --draws 10 --first-draw 810
+venv/bin/python -B -m tools.benchmarks.pass_history_study "$TRIO_RENDER" "$TRIO_IMAGES" "$DIAGNOSTIC_OUT" --review trio --draws 10 --first-draw 1010
+venv/bin/python -B -m tools.benchmarks.pass_history_study "$TRIO_RENDER" "$TRIO_IMAGES" "$FINAL_OUT" --review trio --draws 10 --first-draw 1110
+venv/bin/python -B -m pytest -q tests/test_blocker_evidence.py tests/test_pass_history.py tests/test_reacquisition.py tests/test_visual_continuity.py
+```
+
+Both new modes reject merged boxes before updating either identity history. Only the revised observer uses the additional geometry and interrupted-return checks in `perception/blocker_evidence.py`. The default `history` mode preserves the prior study. Check every result inventory, paired report counts, verified blockers and outage controls. Review the per-pair order decisions from `tools/benchmarks/vehicle_order.py` against the [three-car results](plans/three-car-order-2027-01-01.md). Keep missing evidence in the denominator.
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).
