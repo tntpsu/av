@@ -32,21 +32,39 @@ class Box:
         return (self.x1-self.x0, self.y1-self.y0)
 
 
-def vehicle_net():
+def vehicle_net(*, separate=False):
     layers = []
     channels = 3
     # Preserve native resolution for distant vehicles only a few pixels wide.
+    width = 16 if separate else 12
     for dilation in (1, 1, 2, 4, 8, 2, 1):
-        layers += [nn.Conv2d(channels, 12, 3, padding=dilation, dilation=dilation, bias=False),
-                   nn.BatchNorm2d(12), nn.ReLU()]
-        channels = 12
-    return nn.Sequential(*layers, nn.Conv2d(channels, 1, 1))
+        layers += [nn.Conv2d(channels, width, 3, padding=dilation, dilation=dilation, bias=False),
+                   nn.BatchNorm2d(width), nn.ReLU()]
+        channels = width
+    return nn.Sequential(*layers, nn.Conv2d(channels, 2 if separate else 1, 1))
 
 
-def components(scores):
-    if (scores.ndim != 2 or not np.isfinite(scores).all()
-            or scores.min() < 0 or scores.max() > 1):
-        raise ValueError("Expected a finite mask score map")
+def _parts(region, contact):
+    """Split only along a learned contact with two independently supported interiors."""
+    if contact is None or not (region & contact).any():
+        return [region]
+    core = region & ~contact
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(core.astype(np.uint8))
+    parts = [labels == i for i in range(1, len(stats)) if stats[i, cv2.CC_STAT_AREA] >= 6]
+    if len(parts) < 2:
+        return [region]
+    # Return one border pixel only to a unique adjacent interior. Never count
+    # shared pixels twice, grow outside measured foreground or bridge a gap.
+    rims = [cv2.dilate(p.astype(np.uint8), None).astype(bool) & region & contact for p in parts]
+    exclusive = np.sum(rims, axis=0) == 1
+    return [part | (rim & exclusive) for part, rim in zip(parts, rims, strict=True)]
+
+
+def components(scores, contact=None):
+    for image in (scores,) if contact is None else (scores, contact):
+        if (image.ndim != 2 or image.shape != scores.shape or not image.size
+                or not np.isfinite(image).all() or image.min() < 0 or image.max() > 1):
+            raise ValueError("Expected finite, aligned score maps")
     n, labels, boxes, _ = cv2.connectedComponentsWithStats((scores >= .5).astype(np.uint8))
     detections = []
     for index in range(1, n):
@@ -54,15 +72,18 @@ def components(scores):
         if area < 6:
             continue
         region = np.s_[y:y+h, x:x+w]
-        score = float(scores[region][labels[region] == index].mean())
-        detections.append(Box(x, y, x+w, y+h, score))
+        edge = None if contact is None else contact[region] >= .5
+        for part in _parts(labels[region] == index, edge):
+            dx, dy, width, height = cv2.boundingRect(part.astype(np.uint8))
+            score = float(scores[region][part].mean())
+            detections.append(Box(x+dx, y+dy, x+dx+width, y+dy+height, score))
     return tuple(sorted(detections))
 
 
 class VehicleDetector:
-    def __init__(self, weights, device="cpu"):
+    def __init__(self, weights, device="cpu", *, separate=False):
         self.device = device
-        self.model = vehicle_net()
+        self.model = vehicle_net(separate=separate)
         self.model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
         self.model.to(device).eval()
 
@@ -73,4 +94,5 @@ class VehicleDetector:
             raise ValueError("Expected a calibrated RGB image")
         image = torch.from_numpy(np.ascontiguousarray(rgb)).to(self.device)
         tensor = image.permute(2, 0, 1)[None].contiguous().float()/127.5-1
-        return components(self.model(tensor)[0, 0].sigmoid().cpu().numpy())
+        maps = self.model(tensor)[0].sigmoid().cpu().numpy()
+        return components(*maps)

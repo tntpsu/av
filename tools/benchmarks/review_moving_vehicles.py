@@ -15,9 +15,9 @@ from tools.benchmarks.moving_camera import ARMS, REVIEW, deliveries, exposures, 
 from tools.benchmarks.surround_budget import require, sha
 
 
-def track(scene, rows, arm):
+def track(scene, rows, arm, *, stable_motion=False):
     """Independent per-view clocks. Never consult labels or filenames inside the estimator."""
-    trackers = {view: ImageTracker(view) for view in SHAPE}
+    trackers = {view: ImageTracker(view, stable_motion=stable_motion) for view in SHAPE}
     accepted = {f.key: now for now, f, state in deliveries(scene, arm) if state == "received"}
     result = {}
     for f in exposures(scene):
@@ -65,14 +65,14 @@ def add_boxes(totals, prefix, labels, boxes):
     return pairs
 
 
-def evaluate(root, rows, snapshots):
+def evaluate(root, rows, snapshots, *, references=None):
     scores = defaultdict(Counter)
     for scene in REVIEW:
         prior = {}
         prior_ids = {}
         previous = {}
         for f in exposures(scene):
-            labels = instances(truth(root, f))
+            labels = instances(truth(root, f)) if references is None else references[f.key]
             require(scene != 7 or not labels, "unexpected empty-road labels")
             snap = snapshots[f.key]
             stats = scores[f.view]

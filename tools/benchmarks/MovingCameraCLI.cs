@@ -26,7 +26,8 @@ public static class MovingCameraCLI
     static string output;
     static int episode, tick, last, duration, warmup;
     static float bottom;
-    static bool transfer;
+    static bool transfer, rangeMode, rangeHighway, pairs;
+    static StreamWriter stations;
     static Quaternion body;
 
     static Quaternion Heading(float s) => Quaternion.LookRotation(
@@ -86,11 +87,108 @@ public static class MovingCameraCLI
                                        q * Quaternion.Euler(0,yaw,0) * body);
     }
 
+    // Separate distance fixtures for training and final review. The estimator receives
+    // only RGB. Signed road-station offsets are written to evaluator-only metadata.
+    static void RangeScene(float t, int family, bool train)
+    {
+        float speed = train ? 10 : rangeHighway ? 12 : 11;
+        float start = train ? new float[]{247, 527, 945, 792}[family]
+                    : rangeHighway ? new float[]{495, 885, 1720, 1440}[family]
+                    : new float[]{368, 660, 986, 208}[family];
+        if (pairs) start = new float[]{131, 761, 1002, 436}[family];
+        float s = start + speed*t;
+        var q = Heading(s);
+        ego.SetPositionAndRotation(road.GetPointAtDistance(s) + q *
+            new Vector3(.26f * Mathf.Sin(.7f*t + family), .797f, 0), q);
+        for (int i = 2; i <= 4; i++)
+            views[i].transform.SetPositionAndRotation(ego.position + q * Offset[i], q * Local[i]);
+        foreach (var car in Cars) car.gameObject.SetActive(family != 3);
+        if (family == 3) return;
+        float side = rangeHighway ? -3.6f : 3.6f;
+        void Actor(int i, float delta, float lateral, float yaw = 0)
+        {
+            if (s+delta < 2 || s+delta >= road.TotalLength-2) throw new ArgumentOutOfRangeException();
+            Pose(i, s+delta, lateral, yaw);
+            stations?.WriteLine(FormattableString.Invariant(
+                $"{episode},{tick},{i+3},{delta:R},{lateral:R}"));
+        }
+        // Same-lane queues on either side of ego often touch in image space.
+        // Vary the apparent seam orientation, road curvature, order and spacing.
+        if (pairs)
+        {
+            float phase = .43f*t + family;
+            float left = 27 + 8*Mathf.Cos(phase);
+            float right = 32 + 9*Mathf.Sin(phase);
+            Actor(0, left, -side);
+            Actor(1, left + 16 + 6*Mathf.Sin(phase), -side);
+            Actor(2, right, side);
+            Actor(3, right + 21 + 7*Mathf.Cos(phase), side);
+            Actor(4, -44 - 12*Mathf.Cos(phase), 0);
+            return;
+        }
+        if (train)
+        {
+            if (family == 0)
+            {
+                Actor(0, 18+7*Mathf.Sin(.56f*t), 0);
+                Actor(1, 51+1.1f*t, 0);
+                Actor(2, 74-2.8f*t, side);
+                Actor(3, -48+2.8f*t, -side);
+                Actor(4, -65+3.0f*t, 0);
+            }
+            else if (family == 1)
+            {
+                Actor(0, 23+1.9f*t, -side);
+                Actor(1, 67-.8f*t, -side);
+                Actor(2, 68-2*t, 0);
+                Actor(3, -58+3.1f*t, 0);
+                Actor(4, -30+4.2f*t, side);
+            }
+            else
+            {
+                Actor(0, 17+3*Mathf.Sin(.72f*t), 0);
+                Actor(1, 80-2*t, side);
+                Actor(2, 60-2.4f*t, -side);
+                Actor(3, -46+2.6f*t, 0);
+                Actor(4, -55+2.4f*t, -side);
+            }
+            return;
+        }
+        if (family == 0)
+        {
+            Actor(0, 49+1.35f*t, 0);
+            Actor(1, -31+5.5f*t, side);
+            Actor(2, 70-1.8f*t, side);
+            Actor(3, -53+2.6f*t, 0);
+            Actor(4, 14-2.5f*t, -side);
+        }
+        else if (family == 1)
+        {
+            // Near lead moves aside. The distant car can be partially visible first.
+            float u = Mathf.Clamp01((t-3)/5);
+            Actor(0, 21-.75f*t, side*Mathf.SmoothStep(0,1,u),
+                  Mathf.Atan2(side*6*u*(1-u)/5,speed-.75f)*Mathf.Rad2Deg);
+            Actor(1, 57-.6f*t, 0);
+            Actor(2, 62-1.8f*t, -side);
+            Actor(3, -63+3.7f*t, side);
+            Actor(4, -42+2*t, 0);
+        }
+        else
+        {
+            Actor(0, 13+.45f*t, 0);
+            Actor(1, 59+1.2f*t, side);
+            Actor(2, 73-3.4f*t, -side);
+            Actor(3, -52+1.6f*t, 0);
+            Actor(4, -46+5*t, -side);
+        }
+    }
+
     static void Move()
     {
         float time = tick / 60f;
         bool train = episode < 4;
         int family = episode % 4;
+        if (rangeMode) { RangeScene(time, family, train); return; }
         float speed = train ? 10 : 12;
         float s = (family == 2 ? (train ? 940 : 1004) : (train ? 162 : 417) + family*52) + speed*time;
         if (transfer)
@@ -176,6 +274,7 @@ public static class MovingCameraCLI
             if (tick < duration*60) return;
             tick = 0;
             if (++episode <= last) return;
+            stations?.Dispose();
             File.WriteAllText(Path.Combine(output, "finished.txt"), "edit-mode-only");
             EditorApplication.update -= Next;
             EditorApplication.Exit(0);
@@ -191,11 +290,16 @@ public static class MovingCameraCLI
         if (Directory.Exists(output)) throw new ArgumentException("New output required");
         string mode = Preview.Arg("-motionCases");
         transfer = mode == "transfer";
-        if (transfer && Path.GetFileName(Preview.Arg("-budgetTrack")) != "highway_3lane.yml")
+        rangeHighway = mode == "range-highway";
+        pairs = mode == "range-pairs";
+        rangeMode = rangeHighway || pairs || mode == "range-train" || mode == "range-exit";
+        if (rangeMode && !rangeHighway && Path.GetFileName(Preview.Arg("-budgetTrack")) != "o4_heavy_exit.yml")
+            throw new ArgumentException("Expected exit development map");
+        if ((transfer || rangeHighway) && Path.GetFileName(Preview.Arg("-budgetTrack")) != "highway_3lane.yml")
             throw new ArgumentException("Use the independent development map");
-        if (!transfer && mode != "smoke" && mode != "development") throw new ArgumentException(mode);
-        episode = mode == "development" ? 0 : 4;
-        last = mode == "smoke" ? 4 : 7;
+        if (!transfer && !rangeMode && mode != "smoke" && mode != "development") throw new ArgumentException(mode);
+        episode = (pairs || mode == "development" || mode == "range-train") ? 0 : 4;
+        last = mode == "smoke" ? 4 : (pairs || mode == "range-train") ? 3 : 7;
         duration = mode == "smoke" ? 1 : 12;
         Directory.CreateDirectory(Path.Combine(output, "rgb"));
         Directory.CreateDirectory(Path.Combine(output, "labels"));
@@ -206,6 +310,11 @@ public static class MovingCameraCLI
         Rig();
         Move();
 
+        if (rangeMode)
+        {
+            stations = new StreamWriter(new FileStream(Path.Combine(output, "stations.csv"), FileMode.CreateNew));
+            stations.WriteLine("episode,tick,instance,delta_s_m,lateral_m");
+        }
         EditorApplication.update += Next;
     }
 }

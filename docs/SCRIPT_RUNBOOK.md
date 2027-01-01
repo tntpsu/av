@@ -143,6 +143,28 @@ venv/bin/python -B -m pytest -q tests/test_moving_camera.py tests/test_image_tra
 
 Check scene counts, label integrity and both decoder support ranges. Retain each `plan.json`, checkpoint, raw detections, track history and `summary.json`. A missing image must never count as a negative vehicle observation or clear space. Compare exact replays only with the same bytes, device, seeds and weights. Independent Editor renders can differ.
 
+## Distant vehicle detection and track continuity
+
+Use the [moving-camera procedure](#moving-camera-fixtures-and-visual-track-replay) in a private project for the [distance experiment](plans/distant-vehicle-study-2027-01-01.md). Do not add this rig to a driving build. Keep the AV lock, cutoff and qualification storage reservations in force throughout development work. Use unused folders for every output.
+
+1. Use the previous development render root as `DEV` and its original single-output detector checkpoint as `BASE`. Render `range-train` and `range-pairs` separately on `tracks/exits/o4_heavy_exit.yml`, saving their respective render roots in `TRAIN` and `PAIRS`. Both contain only training episodes. Set `OUT` to a fresh parent directory.
+2. Train once and retain the result. Freeze both checkpoints, rig source, models, timing policy, evaluator and maps before rendering review cases. Use the same candidate on both maps.
+3. Generate `range-exit` on the exit map and `range-highway` on `tracks/highway_3lane.yml`. Set `EXIT` and `HIGHWAY` to the new render roots, keeping the independent `stations.csv` labels with each set. The station table never enters estimation. Use `TRANSFER` for the previous three-lane transfer set.
+
+```sh
+venv/bin/python -B -m tools.benchmarks.train_distant_vehicles "$DEV" "$TRAIN" "$PAIRS" "$OUT/model" --device mps
+# After freezing and rendering the review sets
+venv/bin/python -B -m tools.benchmarks.distant_vehicle_study "$EXIT" "$BASE" "$OUT/model/vehicle.pt" "$OUT/exit" --kind distance --device mps
+venv/bin/python -B -m tools.benchmarks.distant_vehicle_study "$HIGHWAY" "$BASE" "$OUT/model/vehicle.pt" "$OUT/highway" --kind distance --device mps
+venv/bin/python -B -m tools.benchmarks.review_distant_tracks "$EXIT" "$OUT/exit" "$OUT/exit-distance.json"
+venv/bin/python -B -m tools.benchmarks.review_distant_tracks "$HIGHWAY" "$OUT/highway" "$OUT/highway-distance.json"
+venv/bin/python -B -m tools.benchmarks.distant_vehicle_study "$DEV" "$BASE" "$OUT/model/vehicle.pt" "$OUT/original-exit" --kind development --device mps
+venv/bin/python -B -m tools.benchmarks.distant_vehicle_study "$TRANSFER" "$BASE" "$OUT/model/vehicle.pt" "$OUT/original-highway" --kind transfer --device mps
+venv/bin/python -B -m pytest -q tests/test_distant_vehicles.py tests/test_image_tracks.py tests/test_moving_camera.py
+```
+
+The comparison writes a plan, detection files, nine separate track histories, a summary and output hashes per root. The `detector` arm uses the previous association and velocity rules with the new boxes. The `candidate` arm also enables the short motion fit. Compare their paired errors on identical exposures. Keep the dropped slots, missed objects, false positives and interruptions in the report. Model weights and rendered inputs stay local.
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).

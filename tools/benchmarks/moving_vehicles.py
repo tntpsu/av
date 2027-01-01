@@ -82,8 +82,8 @@ def train(root, out, device):
                 seed=SEED, steps=STEPS, losses=losses, weights=sha(weights))
 
 
-def infer(root, out, device, weights):
-    detector = VehicleDetector(weights, device)
+def infer(root, out, device, weights, *, separate=False):
+    detector = VehicleDetector(weights, device, separate=separate)
     rows = {}
     for scene in REVIEW:
         for frame in exposures(scene):

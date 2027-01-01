@@ -64,6 +64,7 @@ class _Track:
     stamp: int
     velocity: tuple = (0., 0.)
     confirmed: bool = False
+    history: tuple = ()
 
     def predict(self, stamp):
         dt = (stamp-self.stamp)/1e9
@@ -79,20 +80,37 @@ class _Track:
         dy = (b-y)/max(6, h, v)
         return hypot(dx, dy) + .25*(abs(log(w/u))+abs(log(h/v)))
 
-    def update(self, box, stamp):
+    def update(self, box, stamp, stable_motion):
         weight = .65 if self.confirmed else 1.
         dt = (stamp-self.stamp)/1e9
         self.velocity = tuple(weight*(a-b)/dt + (1-weight)*v
                               for a, b, v in zip(box.center, self.box.center, self.velocity))
+        if stable_motion:
+            # A center rounded to a half-pixel can move by a large fraction of
+            # a distant car's width between ticks. Fit velocity in exposure time,
+            # never by frame index. Only matched measurements enter the fit.
+            samples = self.history or ((self.stamp, self.box),)
+            self.history = tuple((t, b) for t, b in samples[-4:]
+                                 if stamp-t <= 250_000_000) + ((stamp, box),)
+            if len(self.history) >= 3 and all(max(b.size) <= 12 for _, b in self.history):
+                times = [(t-stamp)/1e9 for t, _ in self.history]
+                mean = sum(times)/len(times)
+                centered = [t-mean for t in times]
+                variance = sum(t*t for t in centered)
+                self.velocity = tuple(
+                    sum(t*(b.center[i]-box.center[i])
+                        for t, (_, b) in zip(centered, self.history, strict=True))/variance
+                    for i in (0, 1))
         self.stamp, self.box, self.confirmed = stamp, box, True
 
 
 class ImageTracker:
     """One tracker per camera. Predict from exposure time and never refresh age on a miss."""
-    def __init__(self, view):
+    def __init__(self, view, *, stable_motion=False):
         if view not in SHAPE:
             raise ValueError("Unknown camera")
         self.view = view
+        self._stable_motion = stable_motion
         self._tracks = []
         self._now = self._capture = -1
         self._next = 1
@@ -114,7 +132,7 @@ class ImageTracker:
                 self._tracks.append(_Track(self._next, box, obs.capture_ns))
                 self._next += 1
             elif len(eligible)==1 and choices[eligible[0]] == [j]:
-                self._tracks[eligible[0]].update(box, obs.capture_ns)
+                self._tracks[eligible[0]].update(box, obs.capture_ns, self._stable_motion)
             else:
                 ambiguous += 1
         return ambiguous

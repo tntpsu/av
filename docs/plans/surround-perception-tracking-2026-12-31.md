@@ -12,6 +12,8 @@ This is a parallel research effort. The [behavior roadmap](../agent/capability_r
 
 [Moving-traffic lane fitting and RGB tracking](moving-camera-study-2027-01-01.md) now has a four-view offline prototype. The experiment uses scripted Edit Mode geometry and synthetic camera loss. The native driving path, scene assistance, integrated timing requirements and promotion gates remain unchanged.
 
+The [distant-vehicle follow-up](distant-vehicle-study-2027-01-01.md) improves separation of overlapping boxes and estimates motion from several exposures. Fresh range tests show weaker rear coverage. Keep the work offline pending broader assets, rear-view coverage and integrated timing evidence.
+
 ### Current boundary
 
 * The camera estimates lanes. The existing [forward radar](../../control/radar_sensor.py) serves longitudinal following. Its single selected lead cannot provide multi-object rear coverage.
