@@ -123,6 +123,36 @@ monitor's `editor_bytes` column refers to the monitored PID, here the
 standalone player or its observer. The player process is recorded under
 the shared launcher's `editor` key. Never sum independent peak footprints.
 
+## Standalone perception and recorder benchmark
+
+Use the camera-only player from the previous section. This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).
+The observer runs a private HTTP relay bound to loopback, with only the two camera routes.
+It records actual RGB and front fits with the isolated writer. Vehicle rows are stationary
+placeholders with no controller or motion authority. Auxiliary lane inference exercises
+compute only. Keep these development recordings outside any discovery or qualification pool.
+
+Use a fresh development checkout and separate output folders. Verify the player build, host
+availability, normal memory pressure, disk headroom including all protected reservations, and
+a window long enough for capture and full HDF readback before each launch. Retain the same
+thread limits as the camera worker experiment. Use an absolute local stop time with UTC offset.
+The comparison takes four two-minute observations, each followed by a separate full readback.
+Allow at least 25 minutes on the development Mac. Do not run it during qualification.
+
+```bash
+venv/bin/python -B -m pytest -q tests/test_perception_lane_assignment.py tests/test_camera_shadow.py
+venv/bin/python -B -m tools.benchmarks.run_camera_shadow "$LAB" "$SCRATCH/smoke" "$STORAGE/smoke" --stop-by "$STOP" --smoke
+venv/bin/python -B -m tools.benchmarks.run_camera_shadow "$LAB" "$SCRATCH/paired" "$STORAGE/paired" --stop-by "$STOP"
+venv/bin/python -B -m tools.review_camera_shadow "$LAB" "$SCRATCH/paired" "$SCRATCH/measurements.json"
+venv/bin/python -B -m tools.replay_lane_stability "$SCRATCH/paired" "$SCRATCH/stability.json"
+```
+
+Use existing `SCRATCH` and `STORAGE` parents with fresh output names. The four-process report
+includes Unity, the observer, the bridge and the HDF writer. The original two-process
+measurement in `standalone-checks.json` only covers the player and observer. Check individual
+stale counts, frame coverage, process pressure, swap, render tails and camera age even if
+the process exits successfully. Preserve the exact-reference result. Neither an offline
+replay nor a stationary pass authorizes a driving change.
+
 ## Surround camera compute budget
 
 [Stage 1.5](plans/surround-compute-budget-2026-12-31.md) is a development-only
