@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Current State
 
-**Updated December 31, 2026 · Current-speed exits**
+**Updated January 1, 2027 · Current-speed exits**
+
+C37 passed four awake designs, then stopped in the first independent close-ahead departure. The native monitor attributed a replaced camera command to physics. [C38 evidence](../../data/reports/o4_departure_binding_c38_2027_01_01/README.md) covers the original trace and 332 passing native tests. The single maneuver permission now precedes execution attribution. Keep all prior failures and require fresh qualification.
 
 C36 entered the opening gap and held the lane, and refused a fast rear approach. Its opening drive failed the 200 ms feedback gate at 243.64 and 243.76 s. Preserve both recordings as development evidence. Qualification remains on hold pending fresh C37 checks.
 
