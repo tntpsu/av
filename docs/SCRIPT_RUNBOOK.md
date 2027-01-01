@@ -209,6 +209,20 @@ venv/bin/python -B -m pytest -q tests/test_reacquisition.py tests/test_visual_co
 
 Compare the four observer and camera combinations in `summary.json`. Separate unchanged radar identity, possible history matches, wrong or unknown joins and the actual occluded targets. Report both ahead and behind coverage and preserve the per-draw files and hashes. The [study](plans/pass-reacquisition-2027-01-01.md) explains the shared scenes. Recreate earlier source-pinned reviews on their original revision.
 
+## Full-size traffic and synchronized outages
+
+For the [recovery study](plans/surround-recovery-2027-01-01.md), follow the [private moving-camera procedure](#moving-camera-fixtures-and-visual-track-replay) under the same host lock, stop deadline and disk reserve. Run the two maps sequentially with `scaled-exit` on `tracks/exits/o4_heavy_exit.yml` and `scaled-highway` on `tracks/highway_3lane.yml`. Keep Play Mode off and verify the editor and monitor exits, map hash, `dimensions.csv`, actor yaw and `balanced/rig.csv`. The older `rejoin-*` modes reproduce the undersized fixture.
+
+For each render root use fresh output paths. Check the detector digest against the study before starting. The RGB tool automatically includes the revised side views on scaled inputs.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.reacquisition_images "$RENDER" "$WEIGHTS" "$IMAGES" --device mps
+venv/bin/python -B -m tools.benchmarks.recovery_study "$RENDER" "$IMAGES" "$REVIEW" --draws 10 --first-draw 610
+venv/bin/python -B -m pytest -q tests/test_surround_recovery.py tests/test_reacquisition.py tests/test_visual_continuity.py tests/test_surround_fusion.py
+```
+
+Inspect `geometry.json` and each `draw-*.json` before aggregating `summary.json` across maps. Compare overlap once per scene. Report recovery for all physical vehicles and those with verified support during the preceding 300 ms. Retain misses, ID changes and interruptions. Check wrong and unverified reports, expired IDs, empty roads and the blind interval separately. The review toggles restart only in the offline observer.
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).

@@ -1,5 +1,7 @@
 # Reacquiring a similar vehicle during a pass
 
+> **Vehicle scale correction, January 1.** This study used detached traffic meshes that measured about 1.15 × 1.00 m. Interpret its vehicle results only at that scale. See the [full-size comparison](surround-recovery-2027-01-01.md) for revised pass and outage measurements.
+
 **January 1, 2027 · Unity Edit Mode and offline sensor replay**
 
 A wider flank view gave the observer more time to associate passing cars. Linking histories after a witnessed occlusion recovered additional identities. Both changes are experimental. The original radar track still expires, and the new label supplies no range, predicted motion, free space or permission to drive. The B05 candidate remains frozen.

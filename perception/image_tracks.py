@@ -9,7 +9,10 @@ SHAPE = {"front": (640, 480), "rear": (320, 240), "left": (320, 240), "right": (
 RIG = "moving_lab_v1"
 REAR_RIG = "moving_lab_rear640_v1"
 WIDE_RIG = "moving_lab_rear640_side112_v1"
-SHAPES = {RIG: SHAPE, REAR_RIG: dict(SHAPE, rear=(640, 480)), WIDE_RIG: dict(SHAPE, rear=(640, 480))}
+BALANCED_RIG = "moving_lab_rear640_side480_yaw86_v1"
+SHAPES = {RIG: SHAPE, REAR_RIG: dict(SHAPE, rear=(640, 480)),
+          WIDE_RIG: dict(SHAPE, rear=(640, 480)),
+          BALANCED_RIG: dict(SHAPE, rear=(640, 480), left=(480, 240), right=(480, 240))}
 MAX_AGE_NS = 100_000_000
 HOLD_NS = 300_000_000
 
@@ -65,6 +68,11 @@ class Snapshot:
 class WideSnapshot(Snapshot):
     """Keep the original snapshot wire format intact for earlier trials."""
     calibration: str = WIDE_RIG
+
+
+def dimensions(image):
+    # Old fusion snapshots have no calibration field and use the 640 rear.
+    return SHAPES[getattr(image, "calibration", REAR_RIG)][image.view]
 
 
 @dataclass
@@ -170,5 +178,7 @@ class ImageTracker:
             else:
                 state = "coasting" if t.confirmed else "unconfirmed_miss"
             estimates.append(Estimate(t.key, t.box, now_ns-t.stamp, state, t.predict(now_ns), t.velocity))
-        kind = WideSnapshot if self.calibration == WIDE_RIG else Snapshot
-        return kind(self.view, now_ns, obs is not None, tuple(estimates), ambiguous)
+        args = self.view, now_ns, obs is not None, tuple(estimates), ambiguous
+        if self.calibration in (WIDE_RIG, BALANCED_RIG):
+            return WideSnapshot(*args, calibration=self.calibration)
+        return Snapshot(*args)

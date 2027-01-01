@@ -1,5 +1,7 @@
 # Distant vehicle detection and track continuity
 
+> **Vehicle scale correction, January 1.** This study used detached traffic meshes that measured about 1.15 × 1.00 m. Interpret its vehicle results only at that scale. See the [full-size comparison](surround-recovery-2027-01-01.md) for revised pass and outage measurements.
+
 **January 1, 2027 · Offline development.** On eight new scripted clips across two highways, the revised camera system confirmed 3,677 of 3,766 visible distant vehicle observations with normal delivery. The previous system confirmed 2,180. Combined camera faults reduced the revised count to 3,129. The biggest remaining gap is distant rear traffic. Keep this candidate separate from planning and the frozen exit qualification.
 
 ## Changes

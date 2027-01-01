@@ -16,9 +16,9 @@ The frozen 67ad246b candidate uses simulated traffic observations. Offline track
 
 | Measure | Reference | Result | Meaning | Evidence |
 | --- | --- | --- | --- | --- |
-| Distant rear recall | 83.0% | 97.6% | 320 × 240 to 640 × 480. Cars at least 40 m behind on both highways. | [Rear study](../plans/rear-camera-fusion-2027-01-01.md) |
-| Passing on both highways | 62.9% | 85.0% | 88 to 119 of 140 handoffs with noisy radar on straight and curved passes. | [Passing study](../plans/pass-reacquisition-2027-01-01.md) |
-| Brief side-camera outage | 55.7% | 84.3% | 78 to 118 of 140 handoffs with 400 ms of loss. Combined camera and radar outages still disrupted most passes. | [Interruptions](../plans/pass-reacquisition-2027-01-01.md) |
+| Front and side overlap | 144 | 250 | Confirmed observations of the same car in both views. Rear and side overlap also rose from 111 to 123. | [Camera layouts](../plans/surround-recovery-2027-01-01.md#matching-side-views-to-the-front) |
+| Recovery within 300 ms | 64.0% | 73.4% | 504 to 578 of 788 recently tracked vehicle cases after 1–3 seconds of total loss. Each returning vehicle gets a fresh ID. | [Outage replay](../plans/surround-recovery-2027-01-01.md#what-counts-as-recovery) |
+| Passing on both highways | 75/140 | 75/140 | The two wider layouts tied on full-size cars. Earlier tests used undersized vehicles and overstated continuity. | [Vehicle dimensions](../plans/surround-recovery-2027-01-01.md#vehicle-geometry-changes-the-result) |
 
 ## Capability register
 
@@ -38,8 +38,8 @@ The frozen 67ad246b candidate uses simulated traffic observations. Offline track
 | B12 | Driving | Higher speeds | Deferred | Current-speed tests provide no higher-speed qualification. | Set separate timing, stopping, perception and recovery requirements. | [Scope](../plans/b06-onramp-preparation-2026-12-31.md) |
 | P01 | Perception | Multi-camera compute | On hold | Front p99 reached 28.05 ms in the stationary four-view lab. Exact frame agreement remains open. | Measure moving traffic, recording and the larger rear camera together before Stage 2. | [Benchmark](../plans/standalone-lane-pipeline-2027-01-01.md) |
 | P02 | Perception | Moving lane fitting | Offline | On the exit road, p95 fitting error fell from 4.47 to 4.19 px. Worst error stayed at 17.21 px. | Review the curve regression and tail errors on new roads. | [Lane fits](../plans/moving-camera-study-2027-01-01.md) |
-| P03 | Perception | Rear vehicle detection | Offline | 408 of 418 distant observations confirmed at 640 × 480. Two false confirmations on the range routes. | Test varied vehicle shapes and budget the extra 4 ms per image. | [Rear study](../plans/rear-camera-fusion-2027-01-01.md) |
-| P04 | Perception | Camera and radar tracking | Offline | Reconnected 19 of 40 occluded follower histories across four scenes with ten noise patterns. Rear overlap grew but front overlap fell. | Test higher yaw rates, lookalike swaps and longer interruptions. | [Reacquisition](../plans/pass-reacquisition-2027-01-01.md) |
+| P03 | Perception | Rear vehicle detection | Offline | The 640 × 480 rear camera confirmed 408 of 418 distant observations on the earlier undersized fixture. | Repeat distant recall on correctly sized vehicles with varied shapes. | [Rear study](../plans/rear-camera-fusion-2027-01-01.md) |
+| P04 | Perception | Camera and radar tracking | Offline | Full-size cars obscured each other longer. First confirmation improved but 0 of 40 occluded follower histories reconnected. | Test sustained tracking, lookalike order changes and the cost of 480 × 240 side views. | [Recovery study](../plans/surround-recovery-2027-01-01.md) |
 | L01 | Learning | Event capture and replay | Offline | 87 indexed events from ten development recordings. Qualification evidence is excluded. | Add diverse interactions and keep whole worlds separate by split. | [Replay study](../plans/b05-event-learning-2026-12-31.md) |
 | L02 | Learning | Traffic prediction | Offline | Five-second mean error fell from 3.259 m for math to 3.111 m for v2. Fast rear approaches remain underestimated. | Retain math in driving. Evaluate incomplete sensor histories before v3. | [Forecast study](../plans/b05-traffic-forecast-v2-2026-12-31.md) |
 

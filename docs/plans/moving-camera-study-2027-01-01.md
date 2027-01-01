@@ -1,5 +1,7 @@
 # Moving traffic, lane fitting and four-camera vehicle tracks
 
+> **Vehicle scale correction, January 1.** This study used detached traffic meshes that measured about 1.15 × 1.00 m. Interpret its vehicle results only at that scale. See the [full-size comparison](surround-recovery-2027-01-01.md) for revised pass and outage measurements.
+
 **January 1, 2027 · Offline development only.** The new lane fitter reduced typical error on two sets of moving images. The worst error remained and one curve fit regressed. Keep it opt-in. The first RGB detector and independent per-camera tracks can be replayed without actor data. Keep their outputs disconnected from control and prediction. No change to the queued B05 qualification, sensor sources or thresholds.
 
 ## What was measured

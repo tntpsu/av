@@ -1,5 +1,7 @@
 # Distant rear traffic and cross-camera handoffs
 
+> **Vehicle scale correction, January 1.** This study used detached traffic meshes that measured about 1.15 × 1.00 m. Interpret its vehicle results only at that scale. See the [full-size comparison](surround-recovery-2027-01-01.md) for revised pass and outage measurements.
+
 **January 1, 2027 · Offline design study**
 
 The larger rear image recovered most of the missed distant cars. A radar track also carried identity between rear and side cameras during passes. Camera faults interrupted many handoffs, and a one-second radar outage ended the original tracks. Keep both changes in the lab. The driving stack, timing limits, qualification and post-pass tasks remain unchanged.

@@ -88,9 +88,9 @@ class VehicleDetector:
         self.model.to(device).eval()
 
     @torch.inference_mode()
-    def detect(self, rgb):
+    def detect(self, rgb, *, balanced_side=False):
         if (type(rgb) is not np.ndarray or rgb.dtype != np.uint8
-                or rgb.shape not in ((480, 640, 3), (240, 320, 3))):
+                or rgb.shape not in (((240, 480, 3),) if balanced_side else ((480, 640, 3), (240, 320, 3)))):
             raise ValueError("Expected a calibrated RGB image")
         image = torch.from_numpy(np.ascontiguousarray(rgb)).to(self.device)
         tensor = image.permute(2, 0, 1)[None].contiguous().float()/127.5-1

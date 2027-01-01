@@ -11,7 +11,7 @@ import numpy as np
 
 from perception import image_tracks as camera
 from perception import surround_tracking as radar
-from perception.surround_radar import Packet, clock
+from perception.surround_radar import Packet, RIG, clock
 
 # Forward, right, yaw (degrees). Verified against the exported rig before replay.
 POSE = {"front": (0., 0., 0.), "left": (0., -.9, -75.),
@@ -71,9 +71,10 @@ def optics(image):
     ox, oy, deg = POSE[image.view]
     vertical = VERTICAL
     if isinstance(image, camera.WideSnapshot) and image.view in ("left", "right"):
-        deg = 92. if image.view == "right" else -92.
+        yaw = 86. if image.calibration == camera.BALANCED_RIG else 92.
+        deg = yaw if image.view == "right" else -yaw
         vertical = 112.
-    height = camera.SHAPES[camera.REAR_RIG][image.view][1]
+    height = camera.dimensions(image)[1]
     return ox, oy, radians(deg), height/2 / tan(radians(vertical)/2)
 
 
@@ -81,7 +82,7 @@ def _candidate(now_ns, prior, image, track):
     view = image.view
     stamp = image.now_ns-track.age_ns
     dt = (now_ns-stamp)/1e9
-    width, height = camera.SHAPES[camera.REAR_RIG][view]
+    width, height = camera.dimensions(image)
     box = track.last_box
     # A side edge removes bearing evidence. The lower boundary can crop
     # the wheels during a pass while leaving both horizontal edges visible.
@@ -110,11 +111,79 @@ def _candidate(now_ns, prior, image, track):
     return _Candidate(prior, Link(view, track.local_id, stamp), residual, h, variance, innovation)
 
 
+def _unique_restart_pairs(scan, images):
+    """One-to-one associations, including tentative competitors at both decisions."""
+    if scan.ambiguous_returns or set(scan.healthy) != set(RIG):
+        return set()
+    now = scan.now_ms*10**6
+    pairs = set()
+    for image in images:
+        if image.ambiguous_boxes or not image.available:
+            continue
+        matches = [(p, t) for p in scan.tracks for t in image.tracks
+                   if _candidate(now, p, image, t) is not None]
+        rows = Counter(p.track_id for p, _ in matches)
+        cols = Counter(t.local_id for _, t in matches)
+        for p, t in matches:
+            b = t.last_box
+            if (rows[p.track_id] != 1 or cols[t.local_id] != 1
+                    or p.status not in ("tentative", "observed")
+                    or t.status not in ("tentative", "observed")
+                    or scan.now_ms-p.age_ms != scan.capture_ms
+                    or not 0 <= now-image.now_ns+t.age_ns < camera.MAX_AGE_NS
+                    or any(other is not t and min(b.x1, other.last_box.x1) > max(b.x0, other.last_box.x0)
+                           and min(b.y1, other.last_box.y1) > max(b.y0, other.last_box.y0)
+                           for other in image.tracks)):
+                continue
+            pairs.add((image.view, t.local_id, p.track_id))
+    return pairs
+
+
+class _Restart:
+    """At 10 Hz, a new pair can corroborate only the following decision.
+
+    Never carry a pre-loss association across blindness. The normal filters
+    must independently confirm both tracks before a bearing can be used.
+    """
+    def __init__(self):
+        self.online = False
+        self.missing = 0
+        self.remaining = 0
+        self.pending = set()
+
+    def step(self, previous_ms, scan, images):
+        if scan.now_ms-previous_ms != 100:
+            self.online = False
+            self.missing = self.remaining = 0
+            self.pending.clear()
+        if not scan.healthy and not images:
+            self.missing += 1
+            self.remaining = 0
+            self.pending.clear()
+            return set()
+        if self.online and self.missing >= 10:
+            # Cover staggered first detections for 500 ms after a full second
+            # of blindness. No old association or extra coast time survives.
+            self.remaining = 5
+        self.online = self.online or bool(scan.healthy and images)
+        self.missing = 0
+        if not self.remaining:
+            return set()
+        pairs = _unique_restart_pairs(scan, images)
+        confirmed = self.pending & pairs
+        self.remaining -= 1
+        self.pending = pairs if self.remaining else set()
+        return confirmed
+
+
 class Fusion:
     """One instance per episode. Inputs are new, delivered measurements only."""
-    def __init__(self, *, calibration=camera.REAR_RIG):
-        if calibration not in (camera.REAR_RIG, camera.WIDE_RIG):
+    def __init__(self, *, calibration=camera.REAR_RIG, restart=False):
+        if calibration not in (camera.REAR_RIG, camera.WIDE_RIG, camera.BALANCED_RIG):
             raise ValueError("Unsupported fusion rig")
+        if type(restart) is not bool:
+            raise ValueError("Expected an explicit restart flag")
+        self._restart = _Restart() if restart else None
         self._calibration = calibration
         self._radar = radar.Tracker()
         self._cameras = {v: camera.ImageTracker(v, stable_motion=True, calibration=calibration)
@@ -156,6 +225,8 @@ class Fusion:
     def _associate(self, now, scan, images):
         groups = defaultdict(list)
         ambiguous = pending = 0
+        extra = defaultdict(list)
+        restored = self._restart.step(self._now, scan, images) if self._restart else set()
         old = {k: v for k, v in self._bindings.items() if now-v[1] <= camera.HOLD_NS}
         self._bindings = old.copy()
         for image in images:
@@ -173,8 +244,17 @@ class Fusion:
                     ambiguous += 1
                     continue
                 self._bindings[key] = identity, now
-                if not previous or previous[1] != self._now*10**6:
+                consecutive = previous and previous[1] == self._now*10**6
+                if consecutive:
+                    groups[identity].append(c)
+                elif (*key, identity) in restored:
+                    extra[identity].append(c)
+                else:
                     pending += 1
-                    continue
-                groups[identity].append(c)
+        # Never displace an existing bearing, including in overlapping views.
+        for identity, items in extra.items():
+            if identity not in groups:
+                groups[identity] = items
+            else:
+                pending += len(items)
         return groups, ambiguous, pending

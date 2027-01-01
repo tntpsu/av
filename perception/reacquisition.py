@@ -7,7 +7,7 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from math import cos, hypot, sin
 
-from perception.image_tracks import REAR_RIG, SHAPES
+from perception.image_tracks import dimensions
 from perception.surround_fusion import HEIGHT, optics
 from perception.surround_radar import RIG
 from perception.surround_tracking import Estimate
@@ -170,7 +170,7 @@ class Reacquisition:
 def _projects_into(scan, image, track, radar):
     """A second projected center can veto a label, never establish one."""
     ox, oy, yaw, f = optics(image)
-    width, height = SHAPES[REAR_RIG][image.view]
+    width, height = dimensions(image)
     seconds = (scan.now_ms*10**6-image.now_ns+track.age_ns)/1e9
     x, y, vx, vy = radar.state
     dx, dy = x-ox-vx*seconds, y-oy-vy*seconds

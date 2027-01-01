@@ -1,5 +1,7 @@
 # Tracking through sensor interruptions
 
+> **Vehicle scale correction, January 1.** This study used detached traffic meshes that measured about 1.15 × 1.00 m. Interpret its vehicle results only at that scale. See the [full-size comparison](surround-recovery-2027-01-01.md) for revised pass and outage measurements.
+
 **January 1, 2027 · Offline experiment on two highways**
 
 The new [identity observer](../../perception/visual_continuity.py) keeps a history label while a camera continues to see a car. That substantially reduced interruptions when radar missed a return. A missing side view during the pass remains the main obstacle. No change reached the planner, recorded driving stack or frozen B05 candidate.

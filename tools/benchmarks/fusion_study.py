@@ -75,9 +75,9 @@ def scans(bodies, scene, arm, draw=0):
     return packets
 
 
-def replay(scene, rows, packets, camera_arm, *, calibration=REAR_RIG, withheld=()):
+def replay(scene, rows, packets, camera_arm, *, calibration=REAR_RIG, withheld=(), restart=False):
     """No geometry, asset paths, masks or simulator IDs enter this replay."""
-    tracker = Fusion(calibration=calibration)
+    tracker = Fusion(calibration=calibration, restart=restart)
     incoming = iter((now, f) for now, f, status in deliveries(scene, camera_arm)
                     if status == "received" and f.key not in withheld)
     pending = next(incoming, None)

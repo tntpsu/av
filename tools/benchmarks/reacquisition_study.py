@@ -26,6 +26,14 @@ FAULTS = ("noise", "shift", "loss", "blackout")
 
 
 def characterize(root, bodies):
+    for group in bodies.values():
+        cars = list(group.values())
+        require(all(hypot(a.x-b.x, a.y-b.y) > (hypot(a.length, a.width)+hypot(b.length, b.width))/2
+                    for i, a in enumerate(cars) for b in cars[:i]), "intersecting body bounds")
+    return visibility(root, bodies)
+
+
+def visibility(root, bodies):
     """Check heading and independently measure the target's visible fraction."""
     angles = {}
     with (root/"motion.csv").open() as f:
@@ -42,10 +50,6 @@ def characterize(root, bodies):
         summary[scene] = {"turn_deg": turn}
         if scene == 7:
             continue
-        for t in study.TICKS_10HZ:
-            cars = list(bodies[scene, t].values())
-            require(all(hypot(a.x-b.x, a.y-b.y) > (hypot(a.length, a.width)+hypot(b.length, b.width))/2
-                        for i, a in enumerate(cars) for b in cars[:i]), "intersecting body bounds")
         fractions = {}
         for tick in range(4, study.TICKS, 6):
             f = LargeRear(scene, tick, "rear")
@@ -91,7 +95,7 @@ def coverage(scene, snaps, refs, bodies):
     return counts
 
 
-def evaluate(scene, snaps, refs, bodies):
+def evaluate(scene, snaps, refs, bodies, *, outage=None):
     observer, history = Continuity(), History()
     original, updated, events = [], [], []
     for snap in snaps:
@@ -100,6 +104,17 @@ def evaluate(scene, snaps, refs, bodies):
         original.append(before)
         updated.append(after)
         events.append(joins)
+    if outage is not None:
+        start, end = outage
+        retired = set()
+        for snap, items in zip(snaps, updated, strict=True):
+            ids = {q.label for q in items}
+            if snap.radar.now_ms < start:
+                retired.update(ids)
+            elif snap.radar.now_ms < end:
+                require(not ids, "label during simultaneous loss")
+            else:
+                require(ids.isdisjoint(retired), "pre-outage history reused")
     # Resolve ownership only after all inference. Never expose actor keys to a tracker.
     counts = identity_score(scene, snaps, updated, bodies, refs)
     owners = defaultdict(set)

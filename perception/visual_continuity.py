@@ -7,7 +7,7 @@ from collections import Counter
 from dataclasses import dataclass
 from math import cos, sin
 
-from perception.image_tracks import MAX_AGE_NS, REAR_RIG, SHAPES
+from perception.image_tracks import MAX_AGE_NS, dimensions
 from perception.surround_fusion import HEIGHT, Link, Snapshot, _candidate, optics
 
 MS = 10**6
@@ -25,7 +25,7 @@ class Identity:
 def _edge_hint(now, prior, image, t):
     """One-sided consistency only. Never use a cropped center as a bearing."""
     b = t.last_box
-    w, h = SHAPES[REAR_RIG][image.view]
+    w, h = dimensions(image)
     if (image.view not in ("left", "right") or not b.y0 or b.size[0] < 6
             or (b.x0 == 0) == (b.x1 == w)):
         return False
@@ -96,7 +96,7 @@ def _evidence(snap):
                         and snap.radar.now_ms-p.age_ms == snap.radar.capture_ms)):
                     yield key, link, p.track_id, "first" if full else "hint"
                     continue
-            if t.last_box.x0 > 0 and t.last_box.x1 < SHAPES[REAR_RIG][im.view][0]:
+            if t.last_box.x0 > 0 and t.last_box.x1 < dimensions(im)[0]:
                 yield key, link, None, "visual"
 
 

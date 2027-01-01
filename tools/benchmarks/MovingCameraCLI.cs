@@ -30,7 +30,12 @@ public static class MovingCameraCLI
     static StreamWriter stations, bodies;
     static bool paired, passing, reacquire;
     static StreamWriter motion;
-    static bool alternate, isolated;
+    static bool alternate, isolated, scaled, balanced;
+    static Texture2D flankPixels;
+    static RenderTexture flankTarget;
+    const float BalancedAngle = 86f;
+    // Same footprint as training.surround_sensor.Body and height as LeadVehicle.
+    static readonly Vector3 Sedan = new Vector3(1.80f, 1.50f, 4.43f);
     const float SideAngle = 92f, SideFov = 112f;
     static Vector3 centerOffset, dimensions;
     static Texture2D largePixels;
@@ -39,6 +44,42 @@ public static class MovingCameraCLI
 
     static Quaternion Heading(float s) => Quaternion.LookRotation(
         road.GetPointAtDistance(s+1) - road.GetPointAtDistance(s-1), Vector3.up);
+
+    static Bounds Measure(Transform car)
+    {
+        var pieces = car.GetComponentsInChildren<Renderer>();
+        var bounds = pieces[0].bounds;
+        foreach (var part in pieces) bounds.Encapsulate(part.bounds);
+        return bounds;
+    }
+
+    // The detached CarVisual loses the parent scale. Measure in road axes
+    // before applying a new parent scale, including any prefab rotation.
+    static void SizeTraffic()
+    {
+        using var log = new StreamWriter(Path.Combine(output, "dimensions.csv"));
+        log.WriteLine("instance,old_length,old_width,old_height,length,width,height");
+        for (int i = 0; i < Cars.Length; i++)
+        {
+            var root = new GameObject("Measured traffic").transform;
+            var visual = Cars[i];
+            visual.SetParent(root, false);
+            visual.SetLocalPositionAndRotation(Vector3.zero, body);
+            var bounds = Measure(root);
+            var b = bounds.size;
+            if (Mathf.Min(b.x,b.y,b.z) <= 0) throw new InvalidOperationException("Empty car mesh");
+            visual.localPosition = -bounds.center;
+            root.localScale = new Vector3(Sedan.x/b.x, Sedan.y/b.y, Sedan.z/b.z);
+            var actual = Measure(root);
+            var d = actual.size;
+            if ((d-Sedan).magnitude > .001f || actual.center.magnitude > .001f)
+                throw new InvalidOperationException("Incorrect traffic scale or center");
+            log.WriteLine(FormattableString.Invariant($"{i+3},{b.z:R},{b.x:R},{b.y:R},{d.z:R},{d.x:R},{d.y:R}"));
+            Cars[i] = root;
+        }
+        body = Quaternion.identity;
+        bottom = Sedan.y/2;
+    }
 
     static void Rig()
     {
@@ -67,6 +108,7 @@ public static class MovingCameraCLI
         body = inv * visual.rotation;
         for (int i = 0; i < Cars.Length; i++) Cars[i] = Obj.Instantiate(visual, ego.position, visual.rotation);
         bottom = ego.position.y - Cars[0].GetComponentsInChildren<Renderer>().Min(r => r.bounds.min.y);
+        if (scaled) SizeTraffic();
         var paints = Palette.Select(c => Preview.Material(c, false)).ToArray();
         // An editor repaint can regenerate unrelated scene meshes after setup. Isolate
         // both passes so their white pixels cannot turn into false instance labels.
@@ -125,16 +167,24 @@ public static class MovingCameraCLI
             motion = new StreamWriter(new FileStream(Path.Combine(output,"motion.csv"), FileMode.CreateNew));
             motion.WriteLine("episode,tick,yaw_deg");
         }
+        if (scaled)
+        {
+            flankTarget = new RenderTexture(480,240,24,RenderTextureFormat.ARGB32) {antiAliasing = 1};
+            if (!flankTarget.Create()) throw new InvalidOperationException("Flank target unavailable");
+            flankPixels = new Texture2D(480,240,TextureFormat.RGB24,false);
+            Directory.CreateDirectory(Path.Combine(output, "balanced", "rgb"));
+            Directory.CreateDirectory(Path.Combine(output, "balanced", "labels"));
+            File.WriteAllText(Path.Combine(output,"balanced","rig.csv"),
+                FormattableString.Invariant($"yaw_abs_deg,vertical_deg,width,height\n{BalancedAngle:R},{SideFov:R},{flankTarget.width},{flankTarget.height}\n"));
+        }
         if (!passing) return;
         // Measure the same visual geometry at zero heading in the flat road frame.
         Cars[0].SetPositionAndRotation(Vector3.up*bottom, body);
-        var pieces = Cars[0].GetComponentsInChildren<Renderer>();
-        var bounds = pieces[0].bounds;
-        foreach (var part in pieces) bounds.Encapsulate(part.bounds);
+        var bounds = Measure(Cars[0]);
         centerOffset = bounds.center;
         dimensions = bounds.size;
         bodies = new StreamWriter(new FileStream(Path.Combine(output,"bodies.csv"), FileMode.CreateNew));
-        bodies.WriteLine("episode,tick,instance,forward_m,right_m,length_m,width_m");
+        bodies.WriteLine("episode,tick,instance,forward_m,right_m,length_m,width_m" + (scaled ? ",yaw_deg" : ""));
     }
 
     static void PassingLayout(int family, float t, float side, Action<int,float,float,float> actor)
@@ -219,8 +269,14 @@ public static class MovingCameraCLI
                 if (!reacquire) center += centerOffset;
                 if (!reacquire && (Quaternion.Angle(q, Heading(s+delta)) > .1f || Mathf.Abs(center.z-delta-centerOffset.z) > .02f))
                     throw new InvalidOperationException("Radar experiment requires a straight road");
-                bodies.WriteLine(FormattableString.Invariant(
-                    $"{episode},{tick},{i+3},{center.z:R},{center.x:R},{dimensions.z:R},{dimensions.x:R}"));
+                var row = FormattableString.Invariant(
+                    $"{episode},{tick},{i+3},{center.z:R},{center.x:R},{dimensions.z:R},{dimensions.x:R}");
+                if (scaled)
+                {
+                    float angle = Vector3.SignedAngle(q * Vector3.forward, Cars[i].forward, Vector3.up);
+                    row += FormattableString.Invariant($",{angle:R}");
+                }
+                bodies.WriteLine(row);
             }
             stations?.WriteLine(FormattableString.Invariant(
                 $"{episode},{tick},{i+3},{delta:R},{lateral:R}"));
@@ -357,11 +413,11 @@ public static class MovingCameraCLI
         if (warm) return;
         var old = RenderTexture.active;
         RenderTexture.active = target;
-        var image = large ? largePixels : Pixels[i];
+        var image = balanced ? flankPixels : large ? largePixels : Pixels[i];
         image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
         image.Apply(false);
         RenderTexture.active = old;
-        var root = isolated ? Path.Combine(output,"solo") : alternate ? Path.Combine(output,"wide")
+        var root = balanced ? Path.Combine(output,"balanced") : isolated ? Path.Combine(output,"solo") : alternate ? Path.Combine(output,"wide")
                    : large ? Path.Combine(output,"rear640") : output;
         string path = Path.Combine(root, label ? "labels" : "rgb",
             $"{episode}-{tick:D4}-{Names[i]}" + (label ? ".png" : ".jpg"));
@@ -381,15 +437,31 @@ public static class MovingCameraCLI
                 var cam = views[i];
                 var rotation = cam.transform.rotation;
                 float vertical = cam.fieldOfView;
+                float aspect = cam.aspect;
+                var original = cam.targetTexture;
                 try
                 {
                     alternate = true;
                     cam.transform.rotation = ego.rotation * Quaternion.Euler(0, i == 2 ? SideAngle : -SideAngle, 0);
                     cam.fieldOfView = SideFov;
                     Render(i, label, warm);
+                    if (scaled)
+                    {
+                        balanced = true;
+                        cam.targetTexture = flankTarget;
+                        cam.aspect = (float)flankTarget.width/flankTarget.height;
+                        cam.transform.rotation = ego.rotation * Quaternion.Euler(0, i == 2 ? BalancedAngle : -BalancedAngle, 0);
+                        Render(i, label, warm);
+                    }
                 }
                 finally
                 {
+                    if (scaled)
+                    {
+                        cam.targetTexture = original;
+                        cam.aspect = aspect;
+                        balanced = false;
+                    }
                     cam.transform.rotation = rotation;
                     cam.fieldOfView = vertical;
                     alternate = false;
@@ -458,7 +530,8 @@ public static class MovingCameraCLI
         if (Directory.Exists(output)) throw new ArgumentException("New output required");
         string mode = Preview.Arg("-motionCases");
         transfer = mode == "transfer";
-        reacquire = mode == "rejoin-exit" || mode == "rejoin-highway";
+        scaled = mode == "scaled-exit" || mode == "scaled-highway";
+        reacquire = scaled || mode == "rejoin-exit" || mode == "rejoin-highway";
         passing = reacquire || mode == "pass-exit" || mode == "pass-highway";
         paired = passing || mode == "rear-exit" || mode == "rear-highway";
         rangeHighway = mode == "range-highway" || (paired && mode.EndsWith("-highway"));

@@ -20,6 +20,8 @@ The [visual continuity experiment](visual-continuity-2027-01-01.md) keeps labels
 
 The [curved passing study](pass-reacquisition-2027-01-01.md) tests wider side views and reconnecting visual history after a witnessed occlusion. Rear overlap improved, while front overlap fell. Retain the baseline until broader geometry, dropout and runtime checks are available.
 
+The [full-size vehicle and outage study](surround-recovery-2027-01-01.md) corrects the detached car mesh from 1.15 × 1.00 m to 4.43 × 1.80 m. On the revised geometry, the 480 × 240 side views increase both front and rear overlap. A separate restart option confirms more returning vehicles within 300 ms after complete loss. The larger cars block each other for longer, so the old identity and distance figures do not transfer. Test sustained recovery, varied sizes and compute cost before integration.
+
 ### Current boundary
 
 * The camera estimates lanes. The existing [forward radar](../../control/radar_sensor.py) serves longitudinal following. Its single selected lead cannot provide multi-object rear coverage.
