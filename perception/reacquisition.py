@@ -204,8 +204,8 @@ def separated(snapshot, identities):
 
 class History:
     """Maintain an optional label for analysis. Keep original sensor IDs and sources."""
-    def __init__(self):
-        self._linker = Reacquisition()
+    def __init__(self, *, linker=None):
+        self._linker = Reacquisition() if linker is None else linker
         self._names = {}
 
     def step(self, snapshot, identities):

@@ -223,6 +223,20 @@ venv/bin/python -B -m pytest -q tests/test_surround_recovery.py tests/test_reacq
 
 Inspect `geometry.json` and each `draw-*.json` before aggregating `summary.json` across maps. Compare overlap once per scene. Report recovery for all physical vehicles and those with verified support during the preceding 300 ms. Retain misses, ID changes and interruptions. Check wrong and unverified reports, expired IDs, empty roads and the blind interval separately. The review toggles restart only in the offline observer.
 
+## Tracking full-size passing pairs
+
+Use the [full-size traffic procedure](#full-size-traffic-and-synchronized-outages) in a private Edit Mode copy with the shared host lock, storage reserve and cutoff. The original inputs use `scaled-exit` and `scaled-highway`. For the new layouts use `follow-exit` and `follow-highway` on the corresponding maps. Preserve the actual `MovingCameraCLI.cs` source and `exit.json` with the editor and monitor exit codes alongside each render directory. Verify both maps, the image inventory and the same frozen detector before replay.
+
+For each road use the RGB tool above to create paired detections, or reuse the matching verified ones. Keep separate output directories. The [study](plans/full-size-pass-history-2027-01-01.md) records the layout and noise comparisons.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.pass_history_study "$ORIGINAL_RENDER" "$ORIGINAL_IMAGES" "$ORIGINAL_REVIEW" --draws 10 --first-draw 710
+venv/bin/python -B -m tools.benchmarks.pass_history_study "$NEW_RENDER" "$NEW_IMAGES" "$NEW_REVIEW" --draws 10 --first-draw 810
+venv/bin/python -B -m pytest -q tests/test_pass_history.py tests/test_reacquisition.py tests/test_visual_continuity.py tests/test_surround_recovery.py
+```
+
+Review the paired handoffs, follower links, ambiguity, switches, interruptions and unchanged sensor support. Keep empty-road and complete-loss controls separate. No pre-loss identity may cross the total outage. Review any failed result in place before changing the candidate.
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).

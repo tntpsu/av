@@ -95,8 +95,8 @@ def coverage(scene, snaps, refs, bodies):
     return counts
 
 
-def evaluate(scene, snaps, refs, bodies, *, outage=None):
-    observer, history = Continuity(), History()
+def evaluate(scene, snaps, refs, bodies, *, outage=None, linker=None):
+    observer, history = Continuity(), History(linker=linker)
     original, updated, events = [], [], []
     for snap in snaps:
         before = observer.step(snap)

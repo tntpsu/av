@@ -30,7 +30,7 @@ public static class MovingCameraCLI
     static StreamWriter stations, bodies;
     static bool paired, passing, reacquire;
     static StreamWriter motion;
-    static bool alternate, isolated, scaled, balanced;
+    static bool alternate, isolated, scaled, balanced, follow;
     static Texture2D flankPixels;
     static RenderTexture flankTarget;
     const float BalancedAngle = 86f;
@@ -222,14 +222,27 @@ public static class MovingCameraCLI
     static void ReacquisitionLayout(int family, float t, float side, float speed,
                                     Action<int,float,float,float> actor)
     {
+        // Independent review: mirror the pass, change closing speed, vary
+        // spacing during the maneuver and shift the lead's lane entry.
+        if (follow) side = -side;
         if (family == 0) { PassingLayout(0, t, side, actor); return; }
         float approach = family == 1 ? 7.1f : 6.6f;
         float x = (family == 1 ? -60 : -52) + approach*t;
         float u = Mathf.Clamp01((t - (family == 1 ? .6f : 1.2f))/3.6f);
+        float gap = family == 1 ? 5.5f : 7f;
+        float drift = 0;
+        if (follow)
+        {
+            approach = family == 1 ? 6.8f : 7.3f;
+            x = (family == 1 ? -57 : -55) + approach*t;
+            drift = family == 1 ? .05f : -.06f;
+            gap = (family == 1 ? 6f : 7.7f) + drift*t;
+            u = Mathf.Clamp01((t - (family == 1 ? .9f : 1.0f))/3.6f);
+        }
         float y = side*Mathf.SmoothStep(0, 1, u);
-        float turn = Mathf.Atan2(side*6*u*(1-u)/3.6f, speed+approach)*Mathf.Rad2Deg;
+        float turn = Mathf.Atan2(side*6*u*(1-u)/3.6f, speed+approach+drift)*Mathf.Rad2Deg;
         actor(0, x, side, 0);
-        actor(1, x+(family == 1 ? 5.5f : 7f), y, turn);
+        actor(1, x+gap, y, turn);
         actor(2, 29-5.8f*t, -side, 0);
         actor(3, 31-.5f*t, 0, 0);
         actor(4, -65+t, -side, 0);
@@ -530,7 +543,8 @@ public static class MovingCameraCLI
         if (Directory.Exists(output)) throw new ArgumentException("New output required");
         string mode = Preview.Arg("-motionCases");
         transfer = mode == "transfer";
-        scaled = mode == "scaled-exit" || mode == "scaled-highway";
+        follow = mode == "follow-exit" || mode == "follow-highway";
+        scaled = follow || mode == "scaled-exit" || mode == "scaled-highway";
         reacquire = scaled || mode == "rejoin-exit" || mode == "rejoin-highway";
         passing = reacquire || mode == "pass-exit" || mode == "pass-highway";
         paired = passing || mode == "rear-exit" || mode == "rear-highway";
