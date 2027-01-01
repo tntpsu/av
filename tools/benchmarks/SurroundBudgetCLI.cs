@@ -28,6 +28,21 @@ public static class SurroundBudgetCLI
     static bool asyncCompilation, encode;
     static readonly Texture2D[] Pixels = new Texture2D[8];
     const int JpegQuality = 85;
+    static CameraWorker native;
+    static Stream packets;
+    static string kind;
+    static readonly byte[][] Staging = {new byte[320*240*4], new byte[640*480*4]};
+
+    static void CloseWorker()
+    {
+        if (native == null) return;
+        try
+        {
+            native.Dispose();
+            File.WriteAllText(Path.Combine(output, "worker-counts.csv"), string.Join(",", native.Counts));
+        }
+        finally { packets.Dispose(); native = null; }
+    }
     static StreamWriter log;
     static double Millis => Timer.ElapsedTicks * 1000.0 / Stopwatch.Frequency;
 
@@ -159,6 +174,7 @@ public static class SurroundBudgetCLI
             for (int j = 0; j < n; j++)
                 if (tick%6 == (mode == 4 ? 0 : j*6/n)) mask |= 1<<(j+2);
             double start = Millis;
+            long origin = native == null ? 0 : CameraWorker.Now();
             for (int i = 0; i < 5; i++) if ((mask & (1<<i)) != 0) Draw(i, i < 2 ? i : i+extra);
             double submitted = Millis;
             for (int i = 0; i < 5; i++) if ((mask & (1<<i)) != 0) Finish(i, i < 2 ? i : i+extra, false);
@@ -167,7 +183,20 @@ public static class SurroundBudgetCLI
             if (encode)
                 for (int i = 1; i < 5; i++)
                     if ((mask & (1<<i)) != 0) bytes += Encode(i, i == 1 ? 1 : i+extra);
-            rows[tick,5] = bytes == 0 ? 0 : Millis-done;
+            if (native != null)
+            {
+                int sequence = ((seconds+1)*trial + second + 1)*60 + tick;
+                for (int i = 1; i < 5; ++i)
+                {
+                    if ((mask & (1<<i)) == 0) continue;
+                    int width = Buffers[i == 1 ? 1 : i+extra].width;
+                    var scratch = Staging[width == 640 ? 1 : 0];
+                    Pending[i].GetData<byte>().CopyTo(scratch);
+                    native.Submit(i-1, sequence, origin, scratch, width);
+                }
+            }
+            // For native trials this is handoff time. JPEG sizes are in packets.bin.
+            rows[tick,5] = mask != 1 && (encode || native != null) ? Millis-done : 0;
             rows[tick,6] = bytes;
             rows[tick,0] = mask;
             rows[tick,1] = start-due;
@@ -188,6 +217,8 @@ public static class SurroundBudgetCLI
     {
         EditorApplication.update -= Advance;
         log?.Dispose();
+        try { CloseWorker(); }
+        catch (Exception e) { UnityEngine.Debug.LogException(e); status = 1; }
         foreach (var image in Pixels) if (image != null) Obj.DestroyImmediate(image);
         foreach (var rt in Buffers) if (rt != null) rt.Release();
         ShaderUtil.allowAsyncCompilation = asyncCompilation;
@@ -245,6 +276,17 @@ public static class SurroundBudgetCLI
             ShaderUtil.allowAsyncCompilation = false;
             string track = Preview.Arg("-budgetTrack");
             encode = Environment.GetCommandLineArgs().Contains("-budgetEncode");
+            kind = encode ? "jpeg-85" : "render-only";
+            if (Environment.GetCommandLineArgs().Contains("-budgetNative"))
+            {
+                kind = Preview.Arg("-budgetNative");
+                if (encode || (kind != "native-sync" && kind != "native-worker"))
+                    throw new ArgumentException("Conflicting or invalid codec");
+                packets = new FileStream(Path.Combine(output,"packets.bin"), FileMode.CreateNew,
+                                         FileAccess.Write, FileShare.Read, 1);
+                try { native = new CameraWorker(packets, kind == "native-worker"); }
+                catch { packets.Dispose(); throw; }
+            }
             Setup(track);
             for (int i = 0; i < Buffers.Length; i++)
             {
@@ -283,7 +325,8 @@ public static class SurroundBudgetCLI
             block = -1;
             if (++trial == Sequence.Length)
             {
-                File.WriteAllText(Path.Combine(output,"finished.txt"), encode ? "jpeg-85" : "render-only");
+                CloseWorker();
+                File.WriteAllText(Path.Combine(output,"finished.txt"), kind);
                 Exit(0);
             }
         }

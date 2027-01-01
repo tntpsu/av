@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import math
+import struct
 from pathlib import Path
 from statistics import fmean
 
@@ -17,7 +18,9 @@ NAMES = ("baseline", "right", "flanks", "staggered", "together", "large")
 PHASES = ((0, 0, 0, 0, 0, 0), (4, 0, 0, 0, 0, 0), (4, 0, 0, 8, 0, 0),
           (4, 0, 8, 0, 16, 0), (28, 0, 0, 0, 0, 0), (4, 0, 8, 0, 16, 0))
 FRAME = 1000 / 60
-SOURCES = ("SurroundBudgetCLI.cs", "surround_host.c")
+SOURCES = ("SurroundBudgetCLI.cs", "surround_host.c", "CameraWorker.cs")
+# Exact pre-worker acquisition source, retained to replay its static reference images.
+LEGACY_PROBE = "2d9760d7dd7ab17f4b92dba54e9235644dcc9e9e207d3fb11ddc0426f0792c9a"
 
 
 def require(ok, reason):
@@ -40,7 +43,7 @@ def timings(values):
                 over_frame=sum(v > FRAME for v in values))
 
 
-def check_ticks(rows, seconds, jpeg):
+def check_ticks(rows, seconds, jpeg, native=False):
     require(1 <= seconds <= 10 and len(rows) == 60 * seconds * len(SEQUENCE),
             "incomplete or extra ticks")
     prev = None
@@ -63,7 +66,9 @@ def check_ticks(rows, seconds, jpeg):
         require(all(math.isfinite(v) and v >= 0 for v in (late, submit, wait, work, codec))
                 and work > 0 and abs(submit + wait - work) <= 2e-6, f"invalid duration at {i}")
         size = int(row["jpeg_bytes"])
-        if jpeg and mask != 1:
+        if native and mask != 1:
+            require(size == 0 and codec > 0, "missing native handoff")
+        elif jpeg and mask != 1:
             require(size > 0 and codec > 0, "missing JPEG work")
         else:
             require(size == 0 and codec == 0, "unexpected JPEG work")
@@ -112,16 +117,55 @@ def summarize(ticks, host, ns_per_tick):
                                  and summary["total"]["maximum"] <= FRAME)
     return summary
 
+def verify_native(render, trials, seconds):
+    """Cross-check every delivery including warmup. Only timed rows enter costs."""
+    expected = {}
+    for i, mode in enumerate(SEQUENCE):
+        for tick in range((seconds+1)*60):
+            bits = PHASES[mode][tick % 6] | (2 if tick % 5 in (0, 2) else 0)
+            for v in range(4):
+                if bits & (2 << v):
+                    expected[(v, i*(seconds+1)*60+tick)] = (i, tick-60)
+    counts = list(map(int, (render/"worker-counts.csv").read_text().split(",")))
+    require(counts == [len(expected), 0, 0, 0, 0, len(expected)], "lost native work")
+    ages = []
+    with (render/"packets.bin").open("rb") as f:
+        while header := f.read(4):
+            length, = struct.unpack("!I", header)
+            require(76 <= length <= 640*480*4+72, "bad packet size")
+            frame = f.read(length)
+            require(len(frame) == length and frame[72:74] == b"\xff\xd8" and frame[-2:] == b"\xff\xd9",
+                    "invalid JPEG")
+            v, seq, origin, queued, start, end, w, h, taken = struct.unpack_from("<9q", frame)
+            require((v, seq) in expected, "unexpected or duplicated delivery")
+            trial, tick = expected.pop((v, seq))
+            width = 640 if v == 0 or SEQUENCE[trial] == 5 else 320
+            require((w, h) == (width, width*3//4) and
+                    0 < origin <= queued <= start <= end <= taken < origin + 100_000_000,
+                    "invalid native packet clock or shape")
+            if tick >= 0:
+                trials[trial][tick]["size"] += length - 72
+                ages.append((taken-origin)/1e6)
+    require(not expected, "missing native packets")
+    return dict(counts=counts, through_pickup_ms=timings(ages))
+
+
 def audit(run: Path, seconds: int):
     render = run / "render"
     require(json.loads((run / "exit.json").read_text()) == {"editor": 0, "monitor": 0},
             "failed editor or monitor")
-    for name in SOURCES:
-        require(sha(run / name) == sha(HERE / name), f"changed source {name}")
+    legacy = sha(run / SOURCES[0]) == LEGACY_PROBE
+    sources = SOURCES[:2] if legacy else SOURCES
+    for name in sources:
+        expected = LEGACY_PROBE if legacy and name == SOURCES[0] else sha(HERE / name)
+        require(sha(run / name) == expected, f"changed source {name}")
     label = (render / "finished.txt").read_text().strip()
-    require(label in ("render-only", "jpeg-85"), "invalid receipt")
+    native = label in ("native-sync", "native-worker")
+    require(label in ("render-only", "jpeg-85") or (native and not legacy), "invalid receipt")
     command = json.loads((run / "invocation.json").read_text())
     require("SurroundBudgetCLI.Measure" in command and "-batchmode" in command
+            and ("-budgetNative" in command) == native
+            and (not native or command[command.index("-budgetNative")+1] == label)
             and ("-budgetEncode" in command) == (label == "jpeg-85")
             and command[command.index("-budgetSeconds") + 1] == str(seconds),
             "inconsistent capture settings")
@@ -132,7 +176,7 @@ def audit(run: Path, seconds: int):
     require(all(type(clock[k]) is int and clock[k] > 0 for k in ("numer", "denom")),
             "invalid host timebase")
     scale = clock["numer"] / clock["denom"]
-    inputs = [run / n for n in (*SOURCES, "exit.json", "host.csv", "timebase.json", "invocation.json")]
+    inputs = [run / n for n in (*sources, "exit.json", "host.csv", "timebase.json", "invocation.json")]
     inputs += [render / n for n in ("ticks.csv", "finished.txt", "rig.txt")]
     frames = set()
     for width, height in ((320, 240), (640, 480)):
@@ -147,7 +191,13 @@ def audit(run: Path, seconds: int):
             inputs.append(image)
     require(len(frames) == 7, "duplicated view")
     with (render / "ticks.csv").open() as f:
-        trials = check_ticks(list(csv.DictReader(f)), seconds, label == "jpeg-85")
+        trials = check_ticks(list(csv.DictReader(f)), seconds, label == "jpeg-85", native)
+    native_timing = None
+    if native:
+        require(sha(run/"camera_worker.cpp") == sha(HERE/"camera_worker.cpp"), "changed native source")
+        inputs += [run/"camera_worker.cpp", run/"project/Assets/Plugins/libCameraWorker.dylib",
+                   render/"packets.bin", render/"worker-counts.csv"]
+        native_timing = verify_native(render, trials, seconds)
     with (run / "host.csv").open() as f:
         host = [{k: int(v) for k, v in row.items()} for row in csv.DictReader(f)]
     require(all(-1 <= r["gpu_pct"] <= 100 and r["pressure"] > 0 and r["editor_bytes"] >= 0
@@ -166,7 +216,7 @@ def audit(run: Path, seconds: int):
                           both_pass=all(r["within_screen"] for r in repeats))
     eligible = [name for name in NAMES[3:] if arms["baseline"]["both_pass"]
                 and arms[name]["both_pass"]]
-    return dict(kind=label, rig=rig, seconds=seconds, arms=arms,
+    return dict(kind=label, rig=rig, seconds=seconds, arms=arms, native=native_timing,
                 static_candidates=eligible, swapout_pages=host[-1]["swapout_pages"]-host[0]["swapout_pages"],
                 sha256={str(p.relative_to(run)): sha(p) for p in inputs})
 

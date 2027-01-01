@@ -34,7 +34,9 @@ def prepare(project: Path, out: Path):
                         ignore=shutil.ignore_patterns("AutoPlayScene.cs", "AutoPlayScene.cs.meta"))
     for name in SOURCES:
         shutil.copy2(HERE / name, out / name)
-    shutil.copy2(out / SOURCES[0], project / "Assets/Scripts/Editor" / SOURCES[0])
+    for source in SOURCES:
+        if source.endswith(".cs"):
+            shutil.copy2(out / source, project / "Assets/Scripts/Editor" / source)
 
 
 def measure(cmd, out: Path, deadline: float):
@@ -76,7 +78,10 @@ def main():
     parser.add_argument("--seconds", required=True, type=int, choices=range(1, 11))
     parser.add_argument("--stop-by", required=True, type=datetime.fromisoformat,
                         help="local or offset timestamp before the next protected window")
-    parser.add_argument("--jpeg", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--jpeg", action="store_true")
+    mode.add_argument("--worker-library", type=Path)
+    mode.add_argument("--serial-library", type=Path)
     args = parser.parse_args()
     out = args.out.resolve()
     stop = args.stop_by.timestamp()
@@ -97,6 +102,13 @@ def main():
            "-budgetTrack", str(TRACK)]
     if args.jpeg:
         cmd.append("-budgetEncode")
+    library = args.worker_library or args.serial_library
+    if library:
+        plugins = project / "Assets/Plugins"
+        plugins.mkdir(exist_ok=True)
+        shutil.copy2(library, plugins / "libCameraWorker.dylib")
+        shutil.copy2(HERE / "camera_worker.cpp", out / "camera_worker.cpp")
+        cmd += ["-budgetNative", "native-worker" if args.worker_library else "native-sync"]
     measure(cmd, out, min(stop - 15, time.time() + 360))
     result = audit(out, args.seconds)
     (out / "audit.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")

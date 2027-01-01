@@ -2,6 +2,8 @@
 
 **Purpose.** Determine what the existing Mac can sustain before adding cameras to the driving player. This milestone sits between the radar prototype and Stage 2. It cannot give a vehicle permission to maneuver. The registered B05 qualification, camera feedback path and scheduled two-hop run remain unchanged.
 
+**Follow-up.** See the [native worker and camera-to-lane measurements](surround-worker-2026-12-31.md) for the next experiment. The initial screen and its predeclared criteria below remain the reference.
+
 ## Entry measurements and decision rule
 
 The two C37 development drives on December 31 used one front perception path. Average whole-host CPU load was 28.2% and 28.5%. GPU utilization reached 96% and 73%. The 99th percentiles of image-to-command time were 116.14 and 117.61 ms. The maxima were 162.47 and 155.54 ms, with zero expirations. The tightest observed margin to the 200 ms deadline was 37.53 ms. That margin is a historical observation. It is unavailable as a guaranteed per-camera allocation.

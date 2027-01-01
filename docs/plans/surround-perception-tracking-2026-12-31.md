@@ -103,7 +103,7 @@ The first 240 anchors include startup before confirmation. Even after excluding 
 
 ### Next work in order
 
-1. Resolve the camera compute budget in Stage 1.5. Measure the front baseline, stagger auxiliary views, isolate image processing, and test on a separate shadow path. Preserve the existing timing limits.
+1. Resolve the camera compute budget in Stage 1.5. Review the [isolated worker measurements](surround-worker-2026-12-31.md), then resolve memory pressure and the remaining sensor and transport costs before testing a separate shadow path. Preserve the existing timing limits.
 2. Map the forward flank gaps using fixed calibration targets, curves and overlapping traffic. Record front and flank camera views on an isolated native development source. Prioritize the adjacent-ahead zone and retain direct rear and occlusion controls. Add measured frame age and a sensor-off control for every stream.
 3. Compare camera-only and radar-plus-camera recall by sector on the same new episodes. Include lateral movement, near-parallel cars, close-range overlap, a second follower and full sensor loss. Preserve ambiguity and track age at the predictor interface.
 4. Design a variable-neighbor input with observation masks, elapsed time and separate coasting flags. Measure support through the same full denominator, including cold start. Revisit v3 only after the prediction-readiness checks above.

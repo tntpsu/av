@@ -3,10 +3,11 @@
 **Updated December 31, 2026 · Current-speed exits**
 
 **Surround performance, December 31.** [Stage 1.5 results](../plans/surround-compute-budget-2026-12-31.md).
-Hold Stage 2 native recording. The private Unity render screen favored
-staggering three added views. Synchronous image processing missed the reserve
-even for the front baseline. Measure a bounded worker handoff and end-to-end
-frame age next. No driving or qualification change.
+Hold Stage 2 native recording. The [isolated worker experiment](../plans/surround-worker-2026-12-31.md)
+covers JPEG offload, front lane fits and auxiliary decode. No surrounding
+vehicle detector or camera and radar fusion is available yet. Check memory
+pressure and the actual recording and transport path before promotion.
+No driving or qualification change.
 
 **Surround tracking, December 31.** [Offline radar baseline and plan](../plans/surround-perception-tracking-2026-12-31.md).
 A front and two rear-corner radar emulators feed an anonymous tracker.

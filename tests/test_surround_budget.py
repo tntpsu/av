@@ -157,7 +157,8 @@ def test_private_project_excludes_autoplay_and_cannot_overwrite(tmp_path, monkey
     target = tmp_path / "private"
     runner.prepare(target, tmp_path)
     scripts = target / "Assets/Scripts/Editor"
-    assert sorted(p.name for p in scripts.iterdir()) == ["JunctionPreviewCLI.cs", "SurroundBudgetCLI.cs"]
+    assert sorted(p.name for p in scripts.iterdir()) == [
+        "CameraWorker.cs", "JunctionPreviewCLI.cs", "SurroundBudgetCLI.cs"]
     assert (editor / "AutoPlayScene.cs").read_text() == "test"
     assert not (editor / "SurroundBudgetCLI.cs").exists()
     with pytest.raises(FileExistsError):

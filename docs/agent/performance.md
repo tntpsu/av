@@ -1,5 +1,12 @@
 # AV Stack — Performance Brief
 
+**December 31, 2026 · [Bounded camera worker and measured front results](../plans/surround-worker-2026-12-31.md).**
+Matched four-camera C# replay reduced worst-repeat active producer p99
+from 2.59 to 0.44 ms. Private Unity with the small staggered triple measured
+2.86 ms producer and 18.04 ms render-to-fit p99. Two warmup frames exceeded
+the 100 ms diagnostic and the host swapped about 1.08 GiB. Keep Stage 2 on
+hold until startup, memory and integrated shadow evidence are resolved.
+
 **December 31, 2026 · [Surround camera budget](../plans/surround-compute-budget-2026-12-31.md).**
 Across 11,520 static editor ticks, staggering three 320 × 240 views at 10 Hz
 each gave a worst-repeat p99 of 7.69 ms through readback versus 9.17 ms

@@ -1,5 +1,54 @@
 # Script Runbook
 
+## Camera worker and perception measurements
+
+Use an isolated development checkout. The [worker study](plans/surround-worker-2026-12-31.md)
+uses actual readback files from the [camera budget](#surround-camera-compute-budget).
+Build the native codec and C# replay in an unused local directory. The example uses the
+Apple Silicon Homebrew libjpeg-turbo install and the matching Unity installation.
+No compiled library belongs in the checked-in Unity project.
+
+```bash
+MONO="$(dirname "$UNITY")/../Resources/Scripting/MonoBleedingEdge/bin"
+JPEG=/opt/homebrew/opt/jpeg-turbo
+LIB="$SCRATCH/libCameraWorker.dylib"
+/usr/bin/clang++ -std=c++17 -O2 -Wall -Wextra -Werror -pthread -dynamiclib \
+  -I"$JPEG/include" tools/benchmarks/camera_worker.cpp "$JPEG/lib/libturbojpeg.a" -o "$LIB"
+"$MONO/mcs" -warnaserror -out:"$SCRATCH/WorkerReplay.exe" \
+  tools/benchmarks/CameraWorker.cs tools/benchmarks/CameraWorkerReplay.cs
+venv/bin/python -B -m pytest -q tests/test_camera_worker.py tests/test_surround_budget.py tests/test_surround_tracking.py
+```
+
+First compare the identical images and encoder with and without the worker. The input
+is the eight-second render-only directory. Add `--radar` with an independent
+development `degraded-scans.jsonl.gz` for separate radar cost. Set the BLAS,
+OpenMP and Accelerate thread counts to one. Run only on a host free for the measurement.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.camera_pipeline "$SCRATCH/render" "$LIB" \
+  "$SCRATCH/paired" --seconds 8 --pipeline --mono "$MONO/mono" --adapter "$SCRATCH/WorkerReplay.exe"
+```
+
+For the private Unity comparison, follow the same host checks and cutoff rules
+as the camera budget. Run the following observer and editor in separate processes.
+Start the observer once the output folder exists and before timed blocks start.
+It tails the bounded file and has no route to issue a command. The serial codec
+control uses `--serial-library` in place of `--worker-library` and a new folder.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.run_surround_budget "$SCRATCH/native" \
+  --editor "$UNITY" --seconds 8 --stop-by "$STOP" --worker-library "$LIB"
+venv/bin/python -B -m tools.benchmarks.observe_camera "$SCRATCH/native" "$LIB" --seconds 8
+```
+
+Keep the source, library, timings, packet journal, decoded observations, counters
+and both summaries. Verify matching library hashes, setup frames and scope. The
+native tick column `encode_ms` includes the managed copy and handoff. Read
+the asynchronous encoding and pickup durations from packet timestamps. The
+observer's `pipe_ms` measures file transfer and polling in this mode. Report
+the camera time to lane fits alongside producer timing, warmups, overwritten
+frames, invalid frames and stale results. A static pass cannot promote the worker.
+
 ## Surround camera compute budget
 
 [Stage 1.5](plans/surround-compute-budget-2026-12-31.md) is a development-only
