@@ -1,5 +1,11 @@
 # AV Stack — Performance Brief
 
+**January 1, 2027 · [Standalone camera memory](../plans/standalone-camera-memory-2027-01-01.md).**
+Two reversed pairs measured 798.31 MiB combined median on average with the
+front view and 808.65 MiB with three staggered additional views. Peak with
+four views was 820.10 MiB. Normal pressure and no extra swap-outs during all
+four launches. Hold exact image agreement and integrated driving checks.
+
 **January 1, 2027 · [Startup and memory](../plans/surround-readiness-2027-01-01.md).**
 The first captured front result arrived in 17.37 ms after three calibration
 calls in the pooled-buffer trial. Staggered producer and front-result p99

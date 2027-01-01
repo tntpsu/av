@@ -94,7 +94,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("run", type=Path)
     p.add_argument("library", type=Path)
-    p.add_argument("--seconds", type=int, choices=range(1, 11), required=True)
+    benchmark = p.add_mutually_exclusive_group(required=True)
+    benchmark.add_argument("--seconds", type=int, choices=range(1, 11))
+    benchmark.add_argument("--standalone", action="store_true",
+                           help="single layout, audited by the standalone parent after shutdown")
     p.add_argument("--token", required=True)
     args = p.parse_args()
     clock = ctypes.CDLL(str(args.library.resolve()))
@@ -112,6 +115,9 @@ def main():
     rows = receive(clock, Journal(args.run/"render"), model, None)
     with (args.run/"observations.json").open("x") as stream:
         json.dump(rows, stream, allow_nan=False)
+    if args.standalone:
+        require((folder/"finished.txt").read_text() == "standalone-lab", "unexpected standalone stream")
+        return
     result = report(rows, args.seconds)
     (args.run/"observation-summary.json").write_text(json.dumps(result, indent=2, allow_nan=False))
     print("All fresh", result["all_fresh"])

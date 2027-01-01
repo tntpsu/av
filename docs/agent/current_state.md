@@ -2,6 +2,12 @@
 
 **Updated January 1, 2027 · Current-speed exits**
 
+**Standalone comparison, January 1.** [Four matched player runs](../plans/standalone-camera-memory-2027-01-01.md)
+measured 10.33 MiB added by the three small staggered cameras. Normal host
+pressure, no new swap-outs and all 18,720 images timely. Rendered pixels and
+lane masks varied. Exact parity and sustained integrated evidence remain open.
+No qualifying player, behavior, registration or schedule changed.
+
 **Surround camera startup, January 1.** The [readiness and memory study](../plans/surround-readiness-2027-01-01.md)
 kept all 9,504 images within the static diagnostic across two runs, including
 warmup. The capture editor peak fell to 2,380 MiB with reusable readbacks.

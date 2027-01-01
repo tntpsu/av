@@ -85,6 +85,44 @@ and delays late processing without resetting the stream. Verify the input audit
 digest, image count, stale count, mask matches and pressure alongside the Unity
 run. Do not use replay timings as evidence of live render or transfer latency.
 
+## Standalone camera memory comparison
+
+Use the [standalone protocol](plans/standalone-camera-memory-2027-01-01.md)
+in an isolated development checkout during a free daytime window. Follow
+the [camera worker build instructions](#camera-worker-and-perception-measurements)
+for the library and environment. Use a local scratch disk and an absolute
+ISO timestamp with offset for `STOP`. Confirm the host is available, reserve
+time for the complete sequence, and yield immediately to scheduled jobs.
+No editor or other player should be running during the measurement.
+Never point these commands at the active player, qualification inputs or
+recording directories.
+
+```bash
+LAB="$SCRATCH/lab"
+venv/bin/python -B -m pytest -q tests/test_camera_player_memory.py tests/test_camera_readiness.py tests/test_camera_worker.py tests/test_surround_budget.py tests/test_surround_tracking.py
+venv/bin/python -B -m tools.benchmarks.run_camera_player build "$LAB" \
+  --editor "$UNITY" --library "$LIB" --stop-by "$STOP"
+venv/bin/python -B -m tools.benchmarks.run_camera_player smoke "$LAB" \
+  --out "$SCRATCH/pair-smoke" --stop-by "$STOP"
+venv/bin/python -B -m tools.benchmarks.run_camera_player compare "$LAB" \
+  --out "$SCRATCH/four-processes" --stop-by "$STOP"
+```
+
+The build command copies the project, excludes automatic play, moves the
+adapter into the temporary runtime assembly and bakes an isolated scene.
+Keep the generated app local. Use the same build across both layouts.
+Review `build.json`, `plan.json`, each arm's `result.json` and `comparison.json`.
+Retain the journals, image references, calibration, observer, process samples,
+tick timings, logs and unsuccessful attempts for review.
+
+A smoke pair only validates acquisition. For the full comparison inspect
+`extra_bytes`, `pressure_and_swap_clear`, `decoded_and_timely` and
+`exact_references` separately. `memory_clear` also requires exact frame
+agreement. A completed measurement can still have a hold. The standard
+monitor's `editor_bytes` column refers to the monitored PID, here the
+standalone player or its observer. The player process is recorded under
+the shared launcher's `editor` key. Never sum independent peak footprints.
+
 ## Surround camera compute budget
 
 [Stage 1.5](plans/surround-compute-budget-2026-12-31.md) is a development-only
