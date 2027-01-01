@@ -123,9 +123,29 @@ monitor's `editor_bytes` column refers to the monitored PID, here the
 standalone player or its observer. The player process is recorded under
 the shared launcher's `editor` key. Never sum independent peak footprints.
 
+## Moving-camera fixtures and visual track replay
+
+The [moving camera study](plans/moving-camera-study-2027-01-01.md) is an offline design check. Use a separate graphics-only Editor copy, local fresh output paths, the shared AV host lock, the protected disk reserves and an explicit cutoff before active qualification. Never install these scripts into a driving project or use qualification drives as training material.
+
+1. Use `tools.benchmarks.run_surround_budget.prepare(project, out)` in a fresh external directory. This copies the assets, settings, packages and Editor helpers without automatic playback. Warm the copy once with the Editor in batch mode using `-executeMethod JunctionMountedCameraCLI.FreezeSources -junctionSources <new-pins-file>`. Wait for a successful exit. Then copy `tools/benchmarks/MovingCameraCLI.cs` into the copy's `Assets/Scripts/Editor`.
+2. Use `run_surround_budget.measure` with a fresh monitor directory and the absolute stop time for each batch invocation. Supply the matching Unity executable, `-batchmode -projectPath <private-copy> -logFile <new-log> -executeMethod MovingCameraCLI.Run -budgetTrack <absolute-map-path> -budgetOutput <unused-render-directory> -motionCases <mode>`. Use `smoke` first, then `development`, both with `tracks/exits/o4_heavy_exit.yml`. Use `transfer` with `tracks/highway_3lane.yml` after freezing detector weights. Verify Editor exit, rig, map digest and `finished.txt`. These are scripted poses in Edit Mode. The timeline represents simulated exposure times.
+3. Use the resulting `rgb` and `labels` directories under each render root. Keep them intact for evaluation. The first root contains training episodes 0–3 and review episodes 4–7. The second contains only 4–7 on a different road. Set `DEV`, `TRANSFER` and `OUT` to separate absolute paths outside the repository. Create only the parent `OUT`. Run the following commands serially. Select CPU instead of MPS for a separate CPU experiment.
+
+```sh
+venv/bin/python -B -m tools.benchmarks.moving_lanes "$DEV" "$OUT/lanes"
+venv/bin/python -B -m tools.benchmarks.moving_vehicles "$DEV" "$OUT/detector" --device mps
+venv/bin/python -B -m tools.benchmarks.review_moving_vehicles "$DEV" "$OUT/detector" "$OUT/tracks"
+venv/bin/python -B -m tools.benchmarks.moving_lanes "$TRANSFER" "$OUT/lanes-transfer" --transfer
+venv/bin/python -B -m tools.benchmarks.moving_vehicles "$TRANSFER" "$OUT/detector-transfer" --device mps --frozen "$OUT/detector"
+venv/bin/python -B -m tools.benchmarks.review_moving_vehicles "$TRANSFER" "$OUT/detector-transfer" "$OUT/tracks-transfer"
+venv/bin/python -B -m pytest -q tests/test_moving_camera.py tests/test_image_tracks.py tests/test_perception_lane_assignment.py
+```
+
+Check scene counts, label integrity and both decoder support ranges. Retain each `plan.json`, checkpoint, raw detections, track history and `summary.json`. A missing image must never count as a negative vehicle observation or clear space. Compare exact replays only with the same bytes, device, seeds and weights. Independent Editor renders can differ.
+
 ## Standalone perception and recorder benchmark
 
-Use the camera-only player from the previous section. This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).
+Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).
 The observer runs a private HTTP relay bound to loopback, with only the two camera routes.
 It records actual RGB and front fits with the isolated writer. Vehicle rows are stationary
 placeholders with no controller or motion authority. Auxiliary lane inference exercises
