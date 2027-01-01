@@ -83,14 +83,14 @@ footer{border:0;padding-bottom:48px}
 <header><strong><i aria-hidden="true"></i> AV / Engineering</strong><span>Snapshot · January 1, 2027 · Unity simulation</span></header>
 <h1>Capability dashboard</h1>
 <section class="focus"><div><small>Driving priority</small><h2>B05 · Coordinated traffic exits</h2>
-<p>Finish exits at current speeds before physical on-ramp merges. Higher speeds remain a separate milestone.</p><p>C38 is queued for four display-on design drives. The 24 independent cases depend on all four passing. Exit, recovery and release checks follow. The prior C37 close-ahead failure stays recorded.</p></div></section><p class="scope">This is a dated review of the frozen 67ad246b candidate. The active driving stack still uses simulator assistance for surrounding traffic. Offline studies have no steering or clearance authority.</p>
-<h2>Research signals</h2><section class="signals">
+<p>Finish exits at current speeds before physical on-ramp merges. Higher speeds remain a separate milestone.</p><p>C38 is queued for four display-on design drives. The 24 independent cases depend on all four passing. Exit, recovery and release checks follow. The prior C37 close-ahead failure stays recorded.</p></div></section><p class="scope">The frozen 67ad246b candidate uses simulated traffic observations. Offline tracking has no control over steering or gap decisions.</p>
+<h2>Offline results</h2><section class="signals">
 <article><h3>Distant rear recall</h3><div class="metric">83.0% → <b>97.6%</b></div>
-<p>At least 40 m behind, native labels on both range routes.</p><a href="../plans/rear-camera-fusion-2027-01-01.md">Rear study <span aria-hidden="true">↗</span></a></article>
-<article><h3>Handoffs with noisy radar</h3><div class="metric">100% → <b>82%</b></div>
-<p>Ideal radar versus ten noise draws with normal cameras.</p><a href="../plans/rear-camera-fusion-2027-01-01.md">Handoffs <span aria-hidden="true">↗</span></a></article>
-<article><h3>Handoffs with camera faults</h3><div class="metric">82% → <b>52%</b></div>
-<p>Noisy radar throughout. Ten passes repeated ten times.</p><a href="../plans/rear-camera-fusion-2027-01-01.md">Interruptions <span aria-hidden="true">↗</span></a></article>
+<p>320 × 240 to 640 × 480. Cars at least 40 m behind on both highways.</p><a href="../plans/rear-camera-fusion-2027-01-01.md">Rear study <span aria-hidden="true">↗</span></a></article>
+<article><h3>Handoffs with noisy radar</h3><div class="metric">87% → <b>93%</b></div>
+<p>Normal cameras. Ten passes repeated with ten new radar noise patterns.</p><a href="../plans/visual-continuity-2027-01-01.md">Handoffs <span aria-hidden="true">↗</span></a></article>
+<article><h3>Handoffs with camera faults</h3><div class="metric">53% → <b>54%</b></div>
+<p>Same new noise patterns. Breaks in label history fell from 1,291 to 554.</p><a href="../plans/visual-continuity-2027-01-01.md">Interruptions <span aria-hidden="true">↗</span></a></article>
 </section><section class="controls"><h2>Capability register</h2>
 <div role="group" aria-label="Filter by area">
 <button aria-pressed="true">All</button>
@@ -147,8 +147,8 @@ footer{border:0;padding-bottom:48px}
 <td><span class="badge">Offline</span></td><td>408 of 418 distant observations confirmed at 640 × 480. Two false confirmations on the range routes.<br><a href="../plans/rear-camera-fusion-2027-01-01.md">Rear study <span aria-hidden="true">↗</span></a></td>
 <td><strong>Next step</strong>Test varied vehicle shapes and budget the extra 4 ms per image.</td></tr>
 <tr data-area="Perception"><th scope="row"><small>P04 · Perception</small>Camera and radar tracking</th>
-<td><span class="badge">Offline</span></td><td>Ten clean handoffs succeeded. One second of radar loss broke every original identity.<br><a href="../plans/rear-camera-fusion-2027-01-01.md">Fusion study <span aria-hidden="true">↗</span></a></td>
-<td><strong>Next step</strong>Measure recovery and ambiguous handoffs without extending stale tracks.</td></tr>
+<td><span class="badge">Offline</span></td><td>With camera faults and 1 s of radar loss, 7 of 100 handoffs retained a visual label. Every original radar ID expired.<br><a href="../plans/visual-continuity-2027-01-01.md">Continuity <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Vary outage timing and test ambiguous passes, turns and occlusion.</td></tr>
 <tr data-area="Learning"><th scope="row"><small>L01 · Learning</small>Event capture and replay</th>
 <td><span class="badge">Offline</span></td><td>87 indexed events from ten development recordings. Qualification evidence is excluded.<br><a href="../plans/b05-event-learning-2026-12-31.md">Replay study <span aria-hidden="true">↗</span></a></td>
 <td><strong>Next step</strong>Add diverse interactions and keep whole worlds separate by split.</td></tr>

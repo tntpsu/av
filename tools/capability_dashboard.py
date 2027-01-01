@@ -42,7 +42,7 @@ def render(markdown):
     yield '<h1>Capability dashboard</h1>'
     yield f'<section class="focus"><div><small>Driving priority</small><h2>{title}</h2>'
     yield f'<p>{goal}</p><p>{status}</p></div></section><p class="scope">{scope}</p>'
-    yield '<h2>Research signals</h2><section class="signals">'
+    yield '<h2>Offline results</h2><section class="signals">'
     for measure, before, after, detail, link in signals:
         yield f'<article><h3>{measure}</h3><div class="metric">{before} → <b>{after}</b></div>'
         yield f'<p>{detail}</p>{link}</article>'

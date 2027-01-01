@@ -185,6 +185,15 @@ venv/bin/python -B -m pytest -q tests/test_surround_fusion.py tests/test_surroun
 
 Compare native and shared-label results in the paired summary. Review the frozen packet and output hashes, per-episode transitions in the fusion summary and paired fault samples in `additional_draws.json`. Keep misses, unverified links, incorrect links and ID changes distinct. Reproduce the primary inference with `fusion_study.replay` using only the scene schedule, anonymous packet list, calibrated camera box rows and camera fault mode. Keep imagery, detections and sensor traces outside the repository.
 
+For the [visual identity follow-up](plans/visual-continuity-2027-01-01.md), reuse a completed pass review with ten draws. Keep its files unchanged. Select a new `CONTINUITY` output and repeat separately on the other highway.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.continuity_study "$RENDER" "$PAIRED" "$FUSION" "$CONTINUITY" --extra 10
+venv/bin/python -B -m pytest -q tests/test_visual_continuity.py tests/test_surround_fusion.py tests/test_surround_tracking.py
+```
+
+Compare draws 0–9 and 100–109 separately in `results.json`. Report handoffs, unchanged radar IDs, lost support, wrong or unverified matches, label changes and camera-only evidence separately. The same images recur across all draws. Preserve the baseline and observer hashes with each review.
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).

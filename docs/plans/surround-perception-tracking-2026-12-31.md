@@ -16,6 +16,8 @@ The [distant-vehicle follow-up](distant-vehicle-study-2027-01-01.md) improves se
 
 The [rear-camera and handoff study](rear-camera-fusion-2027-01-01.md) compares paired native rear resolutions and starts camera and simulated radar association on straight passing fixtures. Sensor outages still interrupt identity. Native recording, timing and fusion promotion checks remain open.
 
+The [visual continuity experiment](visual-continuity-2027-01-01.md) keeps labels during some radar interruptions using fresh images. Handoffs remain limited by missing side views. Continue with shifted outages and ambiguous crossings before using history for prediction.
+
 ### Current boundary
 
 * The camera estimates lanes. The existing [forward radar](../../control/radar_sensor.py) serves longitudinal following. Its single selected lead cannot provide multi-object rear coverage.
