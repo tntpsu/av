@@ -1,0 +1,57 @@
+{
+  "schema": "overnight_capture_entrypoint_correction_v1",
+  "original_ci": "366PASS",
+  "original_source": "ec88ef4b6d0fff891bd46d55cca90b9ee356c5ee",
+  "original_frozen_campaign_preserved": true,
+  "original_capture_exit_code": 2,
+  "original_capture_root_exists": false,
+  "independent_drives_completed": 0,
+  "targeted_tests": 74,
+  "corrected_full_readiness": false,
+  "qualification_issued": false,
+  "traffic_exit_goal_complete": false,
+  "archives": [
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-overnight-control-20261221/c31ind20261220_asleep_close_ahead_departure_core-capture.log",
+      "sha256": "8f40ac6e4ea93c1b5739110bd4bca202667c9d920133c6a0d0ba59ebdc3d23cd",
+      "bytes": 537,
+      "archive": "00-c31ind20261220_asleep_close_ahead_departure_core-capture.log.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-overnight-control-20261221/STOP.json",
+      "sha256": "af37b0350d60124aced21f332a267d903de3611b048db16846d24adabdeb6173",
+      "bytes": 422,
+      "archive": "01-STOP.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-overnight-control-20261221/status.json",
+      "sha256": "e183e4d1fb06f9f926fcf4653fbd668f76364bc24e9f400decc86b8668a73012",
+      "bytes": 348,
+      "archive": "02-status.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-overnight-control-20261221/ci.json",
+      "sha256": "67e65073add037e73f1136adbfb9baf566e4444f212c0b38973f55ca28e6b457",
+      "bytes": 19328,
+      "archive": "03-ci.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-overnight-control-20261221/ci-tested-tree.json",
+      "sha256": "d49cfa5573f585101ab15e9a5620ba37729a2144dbb4e00457e7bbcd446b21c6",
+      "bytes": 220,
+      "archive": "04-ci-tested-tree.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-independent-overnight-control-20261221/registration.json.freeze.json",
+      "sha256": "5b870fb87e7306808fdc205ad160619ff30fa3b9047e0d9aa7358a586f6c259e",
+      "bytes": 1203,
+      "archive": "05-registration.json.freeze.json.gz"
+    },
+    {
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-overnight-entrypoint-targeted-r1.log",
+      "sha256": "54009769d617273f941fab48c9444084adf4e7b3b7d70ad232e57ac9886cf6cb",
+      "bytes": 680,
+      "archive": "06-c31-overnight-entrypoint-targeted-r1.log.gz"
+    }
+  ]
+}

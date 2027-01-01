@@ -1,0 +1,38 @@
+{
+  "status": "ALL_REMAINING_DESIGN_CASES_PASS",
+  "completed": [
+    {
+      "case_id": "awake_disabled_c30_native_body",
+      "returncode": 0,
+      "finished_at": "2026-12-18T21:30:03.452110-05:00"
+    },
+    {
+      "case_id": "awake_holding_c30_native_body",
+      "returncode": 0,
+      "finished_at": "2026-12-18T21:34:49.572270-05:00"
+    },
+    {
+      "case_id": "asleep_reachable_c30_native_body",
+      "returncode": 0,
+      "finished_at": "2026-12-18T21:39:45.469636-05:00"
+    },
+    {
+      "case_id": "asleep_late_c30_native_body",
+      "returncode": 0,
+      "finished_at": "2026-12-18T21:44:39.532014-05:00"
+    },
+    {
+      "case_id": "asleep_disabled_c30_native_body",
+      "returncode": 0,
+      "finished_at": "2026-12-18T21:49:33.526823-05:00"
+    },
+    {
+      "case_id": "asleep_holding_c30_native_body",
+      "returncode": 0,
+      "finished_at": "2026-12-18T21:54:24.508863-05:00"
+    }
+  ],
+  "returncode": 0,
+  "independent_qualification_credit": false,
+  "full_B05_complete": false
+}

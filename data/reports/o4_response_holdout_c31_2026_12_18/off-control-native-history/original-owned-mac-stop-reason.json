@@ -1,0 +1,8 @@
+{
+  "schema": "owned_mac_checks_superseded_stop_v1",
+  "source_revision": "1c33370fd870ee222cbd2ba10690bea80ce15366",
+  "pid": 34893,
+  "process_group": 34893,
+  "reason": "Source inspection and original off-control HDF confirm native indication history is omitted when no indication was ever requested. Fix actual same-control-source inactive history before qualifying captures; keep original code checks and logs, no readiness credit.",
+  "signal": "SIGINT"
+}

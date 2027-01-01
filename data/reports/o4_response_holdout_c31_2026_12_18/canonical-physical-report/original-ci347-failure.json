@@ -1,0 +1,128 @@
+{
+  "schema": "verified_exact_head_ci_v1",
+  "head_sha": "7662ac8a14782cf7863c3a453fa69c8a8bd1424e",
+  "query": {
+    "repo_full_name": "tntpsu/av",
+    "commit_sha": "7662ac8a14782cf7863c3a453fa69c8a8bd1424e",
+    "event": "pull_request"
+  },
+  "workflow_run": {
+    "id": 50528537230,
+    "name": "Run Tests",
+    "status": "completed",
+    "conclusion": "failure",
+    "run_number": 347,
+    "jobs_url": "https://api.github.com/repos/tntpsu/av/actions/runs/50528537230/jobs",
+    "logs_url": "https://api.github.com/repos/tntpsu/av/actions/runs/50528537230/logs",
+    "workflow_id": 220490886
+  },
+  "jobs": [
+    {
+      "id": 155909572036,
+      "name": "test",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_id": 50528537230,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install shell test dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Build exact actor motion kernel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Enforce script runbook updates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify platform guards before the full suite",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run tests and coverage",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 9
+        },
+        {
+          "name": "Run solve-timing tests in isolation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Scoring regression check",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11
+        },
+        {
+          "name": "Config change report",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 12
+        },
+        {
+          "name": "Upload coverage to Codecov",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13
+        },
+        {
+          "name": "Post Set up Python",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 25
+        },
+        {
+          "name": "Post Run actions/checkout@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        }
+      ]
+    }
+  ],
+  "observed_at": "2026-12-19T19:27:57.107Z"
+}

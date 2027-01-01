@@ -1,0 +1,55 @@
+"""Supplemental temporal attribution of a retained failure, without driving credit."""
+from pathlib import Path
+import json
+import sys
+import h5py
+import numpy as np
+
+D = Path(__file__).resolve().parent
+sys.path.insert(0, str(D.parent / 'exit-coordination-offline-20261214'))
+import causal_grader as g  # Unchanged submodules; no application entry-point startup.
+from tools.camera_lane_feedback import analyze_camera_lane_feedback
+from tools.camera_clock import direct_physics_clock
+
+base = D / 'artifacts/admission-traffic-exit-c8/awake_enabled'
+record = g.load(base / 'receipt.json')['recordings'][0]
+assert g.sha(record['path']) == record['sha256']
+with h5py.File(record['path'], 'r') as f:
+    camera = analyze_camera_lane_feedback(f)
+    rows = [json.loads(x) for x in f['control/route_intent_json']]
+    feedback = [json.loads(x) for x in f['control/lane_feedback_json']]
+    times = direct_physics_clock(f, 'vehicle')['timestamps']
+    moving = np.asarray(f['vehicle/speed']) > 2
+    live = [(i, r['coordination_decision']) for i, r in enumerate(rows)
+            if (r.get('coordination_decision') or {}).get('source_recording_frame') == i
+            and (r.get('coordination_decision') or {}).get('assessment_wall_ms') is not None]
+    first, last = live[0][0], live[-1][0]
+    bad_native = camera['physics_unavailable_frames']
+    bad_estimator = [i for i in camera['unavailable_frames'] if moving[i]]
+    bad = sorted(set(bad_native) | set(bad_estimator))
+    details = []
+    for i in bad:
+        batch = json.loads(f['vehicle/command_trace_events_json'][i])
+        d = rows[i].get('coordination_decision') or {}
+        details.append(dict(frame=i, physics_time_s=float(times[i]), road_id=rows[i].get('road_id'),
+            physics_mode=batch.get('physics_mode'), estimator_unavailable=i in bad_estimator,
+            estimator_reason=feedback[i].get('reason'), image_reason=feedback[i].get('image_reason'),
+            assessment_result=d.get('result'), assessment_source_frame=d.get('source_recording_frame'),
+            assessment_wall_ms=d.get('assessment_wall_ms')))
+    wall = [d['assessment_wall_ms'] for _, d in live]
+    result = dict(status='DIAGNOSTIC_ONLY', qualification_credit=False, recording=record,
+        original_whole_drive_status='NOT_MET', gate='native_moving_camera_availability',
+        required_availability_pct=99, actual_availability_pct=camera['moving_available_pct'],
+        moving_frames=int(moving.sum()), moving_unavailable_frames=bad,
+        native_unavailable_count=len(bad_native), estimator_unavailable_moving_frames=bad_estimator,
+        camera_contract_failures=camera['failures'], live_assessments=len(live),
+        first_live_assessment_frame=first, last_live_assessment_frame=last,
+        native_misses_in_assessment_span_including_next_pose=sum(first <= i <= last + 1 for i in bad_native),
+        assessment_wall_ms=dict(zip(('minimum', 'p50', 'p95', 'maximum'), map(float, np.quantile(wall, [0, .5, .95, 1])))),
+        attribution_scope='Temporal association only, not proof that all misses were caused by admission computation. No gate, estimator noise, freshness deadline, forecast horizon or scene change.',
+        official_cadence=dict(path=str(D / 'cadence-enabled-c8-20261214.json'),
+                              sha256=g.sha(D / 'cadence-enabled-c8-20261214.json')),
+        helper_sha256=g.sha(Path(__file__)), frames=details)
+assert g.sha(record['path']) == record['sha256']
+g.dump_new(D / 'delivery-diagnosis-c8-20261214.json', result)
+print(json.dumps({k: v for k, v in result.items() if k != 'frames'}, indent=2))

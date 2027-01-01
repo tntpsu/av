@@ -1,0 +1,3641 @@
+{
+  "scope": "read-only derivation from recorded decisions; no new qualification",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-source-history-20261212/enabled-exit-20261213-c1/awake_enabled/recordings/recording_20261213_163135.h5",
+    "sha256": "c563270fd0b7f9663f58b54cbd9c3fa7b02b4c501a0201a805f509f7ae3d4cbd"
+  },
+  "complete_candidates": 77,
+  "passed_candidates": 0,
+  "overlapping_failing_check_counts": [
+    {
+      "check": "target_lane_time",
+      "reason": "unchanged_production_in_lane_ruler_and_bar",
+      "count": 31
+    },
+    {
+      "check": "traffic_braking",
+      "reason": "actor:traffic/11",
+      "count": 7
+    },
+    {
+      "check": "traffic_braking",
+      "reason": "actor:traffic/19",
+      "count": 1
+    },
+    {
+      "check": "traffic_braking",
+      "reason": "actor:traffic/20",
+      "count": 60
+    }
+  ],
+  "decision_counts": [
+    {
+      "result": "blocked",
+      "reason": "complete_candidate_blocked",
+      "count": 77
+    },
+    {
+      "result": "unavailable",
+      "reason": "assessment_unavailable:Current actuator history does not cover model lag",
+      "count": 1
+    },
+    {
+      "result": "unavailable",
+      "reason": "outside_supported_new_admission",
+      "count": 2430
+    },
+    {
+      "result": null,
+      "reason": null,
+      "count": 5
+    }
+  ],
+  "history_sample_count_frequency": {
+    "0": 2426,
+    "1": 21,
+    "2": 58,
+    "4": 4,
+    "3": 4
+  },
+  "image_reason_counts": {
+    "No recent causal own-sensor/localization anchor": 1,
+    "image_updated": 2512
+  },
+  "candidates": [
+    {
+      "frame": 568,
+      "time_s": 26.3999906462585,
+      "station_m": 464.23268534239236,
+      "result": "blocked",
+      "path": {
+        "u0": 464.23268534239236,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 26.3999906462585,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 6.001224559062424,
+        "reference_accel_mps2": -0.001058669767234005,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6262233179880303,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.05000110000000291,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 10.050000000000008,
+        "target_lane_time_s": 7.199999999999982,
+        "minimum_body_gap_lower_m": 8.735373792442743,
+        "minimum_braking_margin_lower_mps2": -0.5829966431782814,
+        "lateral_acceleration_upper_mps2": 0.5706581803238941
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/11",
+          "time_s": 2.0500000000000007
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 7.199999999999982
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 578,
+      "time_s": 26.959990447845804,
+      "station_m": 467.5681228342965,
+      "result": "blocked",
+      "path": {
+        "u0": 467.5681228342965,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 26.959990447845804,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 6.000667654505275,
+        "reference_accel_mps2": -0.0006048698370869381,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6459411308385647,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.05000119999999697,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.950000000000006,
+        "target_lane_time_s": 7.099999999999983,
+        "minimum_body_gap_lower_m": 8.844269895623219,
+        "minimum_braking_margin_lower_mps2": -0.0465204875165961,
+        "lateral_acceleration_upper_mps2": 0.5782061708173291
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 9.299999999999997
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 7.099999999999983
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 587,
+      "time_s": 27.599990221088433,
+      "station_m": 471.31304482925697,
+      "result": "blocked",
+      "path": {
+        "u0": 471.31304482925697,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 27.599990221088433,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 10.971242916631036,
+        "reference_accel_mps2": 0.4166661000000005,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.635325564364335,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.049999299999999636,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.750000000000004,
+        "target_lane_time_s": 6.849999999999984,
+        "minimum_body_gap_lower_m": 9.35426798655949,
+        "minimum_braking_margin_lower_mps2": -0.27522168872044483,
+        "lateral_acceleration_upper_mps2": 0.6372260532489835
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 9.249999999999996
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.849999999999984
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 588,
+      "time_s": 27.699990185657594,
+      "station_m": 471.95093536802085,
+      "result": "blocked",
+      "path": {
+        "u0": 471.95093536802085,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 27.699990185657594,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.022113503005926,
+        "reference_accel_mps2": 0.5500012000000005,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.5957618481078926,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333510000000004,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.750000000000004,
+        "target_lane_time_s": 6.799999999999984,
+        "minimum_body_gap_lower_m": 9.235799844542901,
+        "minimum_braking_margin_lower_mps2": 0.014283887308784937,
+        "lateral_acceleration_upper_mps2": 0.6457592760234316
+      },
+      "failing_checks": {
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.799999999999984
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 589,
+      "time_s": 27.83999013605442,
+      "station_m": 472.8401335134,
+      "result": "blocked",
+      "path": {
+        "u0": 472.8401335134,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 27.83999013605442,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.074501036851824,
+        "reference_accel_mps2": 0.700000799999998,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6398886515722022,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.14999959999999746,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.750000000000004,
+        "target_lane_time_s": 6.749999999999984,
+        "minimum_body_gap_lower_m": 9.114669107733116,
+        "minimum_braking_margin_lower_mps2": -0.4424577317723615,
+        "lateral_acceleration_upper_mps2": 0.6714866658568643
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/11",
+          "time_s": 2.3999999999999995
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.749999999999984
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 595,
+      "time_s": 28.179990015589567,
+      "station_m": 474.8581008343546,
+      "result": "blocked",
+      "path": {
+        "u0": 474.8581008343546,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 28.179990015589567,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.349224877516274,
+        "reference_accel_mps2": 0.05087269241372376,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6811321778562223,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.033334799999998665,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.750000000000004,
+        "target_lane_time_s": 6.799999999999984,
+        "minimum_body_gap_lower_m": 9.16291437599055,
+        "minimum_braking_margin_lower_mps2": -0.0962846791769989,
+        "lateral_acceleration_upper_mps2": 0.6329088564866443
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/11",
+          "time_s": 2.4499999999999993
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.799999999999984
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 596,
+      "time_s": 28.29998997307256,
+      "station_m": 475.62252828629335,
+      "result": "blocked",
+      "path": {
+        "u0": 475.62252828629335,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 28.29998997307256,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.359970278675753,
+        "reference_accel_mps2": 0.1342057924137246,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.5918999788512147,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.08333310000000083,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.750000000000004,
+        "target_lane_time_s": 6.799999999999984,
+        "minimum_body_gap_lower_m": 8.93827053362027,
+        "minimum_braking_margin_lower_mps2": -0.3096529292928216,
+        "lateral_acceleration_upper_mps2": 0.6863264631698436
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/11",
+          "time_s": 2.3499999999999996
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.799999999999984
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 597,
+      "time_s": 28.439989923469387,
+      "station_m": 476.566866788756,
+      "result": "blocked",
+      "path": {
+        "u0": 476.566866788756,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 28.439989923469387,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.393677371529414,
+        "reference_accel_mps2": 0.31754099241372297,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.5609458596713832,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.18333519999999837,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.700000000000003,
+        "target_lane_time_s": 6.749999999999984,
+        "minimum_body_gap_lower_m": 8.772070880988805,
+        "minimum_braking_margin_lower_mps2": -0.5677188079057283,
+        "lateral_acceleration_upper_mps2": 0.7189051530235429
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/11",
+          "time_s": 2.3
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.749999999999984
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 598,
+      "time_s": 28.57998987386621,
+      "station_m": 477.49632991829645,
+      "result": "blocked",
+      "path": {
+        "u0": 477.49632991829645,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 28.57998987386621,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.43542026208941,
+        "reference_accel_mps2": 0.4508722924137248,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6138976135850518,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333130000000182,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.700000000000003,
+        "target_lane_time_s": 6.749999999999984,
+        "minimum_body_gap_lower_m": 9.377432110893597,
+        "minimum_braking_margin_lower_mps2": -0.15119655815114363,
+        "lateral_acceleration_upper_mps2": 0.6705395974685945
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/11",
+          "time_s": 2.499999999999999
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.749999999999984
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 599,
+      "time_s": 28.67998983843537,
+      "station_m": 478.131022200628,
+      "result": "blocked",
+      "path": {
+        "u0": 478.131022200628,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 28.67998983843537,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.48257261710248,
+        "reference_accel_mps2": 0.5508726924137237,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6579965507804186,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.10000039999999899,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.650000000000002,
+        "target_lane_time_s": 6.699999999999984,
+        "minimum_body_gap_lower_m": 9.463329155291667,
+        "minimum_braking_margin_lower_mps2": -0.03866605219088903,
+        "lateral_acceleration_upper_mps2": 0.6609887367722028
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/11",
+          "time_s": 2.5999999999999988
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.699999999999984
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 605,
+      "time_s": 29.079989696712016,
+      "station_m": 480.5127336237656,
+      "result": "blocked",
+      "path": {
+        "u0": 480.5127336237656,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 29.079989696712016,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.572517743268001,
+        "reference_accel_mps2": 0.11666539999999515,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6932238703026194,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.04999869999999973,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.5,
+        "target_lane_time_s": 6.549999999999985,
+        "minimum_body_gap_lower_m": 9.838588311707408,
+        "minimum_braking_margin_lower_mps2": 0.1294173474726481,
+        "lateral_acceleration_upper_mps2": 0.6980352216810808
+      },
+      "failing_checks": {
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.549999999999985
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 607,
+      "time_s": 29.339989604591835,
+      "station_m": 482.2433999705041,
+      "result": "blocked",
+      "path": {
+        "u0": 482.2433999705041,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 29.339989604591835,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.613992804848047,
+        "reference_accel_mps2": 0.349999499999992,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.5739584644483302,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.049999299999999636,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.750000000000004,
+        "target_lane_time_s": 6.8999999999999835,
+        "minimum_body_gap_lower_m": 9.042396936568181,
+        "minimum_braking_margin_lower_mps2": 0.009082968158382165,
+        "lateral_acceleration_upper_mps2": 0.6819043236399479
+      },
+      "failing_checks": {
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.8999999999999835
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 608,
+      "time_s": 29.519989540816326,
+      "station_m": 483.46558921440806,
+      "result": "blocked",
+      "path": {
+        "u0": 483.46558921440806,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 29.519989540816326,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.647733857574323,
+        "reference_accel_mps2": 0.5166673999999958,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6061959324210222,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.16666790000000375,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.349999999999998,
+        "target_lane_time_s": 6.299999999999986,
+        "minimum_body_gap_lower_m": 10.736007100895158,
+        "minimum_braking_margin_lower_mps2": 0.19622360096624591,
+        "lateral_acceleration_upper_mps2": 0.6735885710923253
+      },
+      "failing_checks": {
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.299999999999986
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 609,
+      "time_s": 29.619989505385487,
+      "station_m": 484.11836186846125,
+      "result": "blocked",
+      "path": {
+        "u0": 484.11836186846125,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 29.619989505385487,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.690023176694593,
+        "reference_accel_mps2": 0.6333453999999961,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.653351561337916,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.11667800000000028,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.249999999999996,
+        "target_lane_time_s": 6.249999999999986,
+        "minimum_body_gap_lower_m": 10.97581278806607,
+        "minimum_braking_margin_lower_mps2": 0.04057138283841599,
+        "lateral_acceleration_upper_mps2": 0.6375449079212943
+      },
+      "failing_checks": {
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.249999999999986
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 610,
+      "time_s": 29.75998945578231,
+      "station_m": 484.99093775147895,
+      "result": "blocked",
+      "path": {
+        "u0": 484.99093775147895,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 29.75998945578231,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.738223794232997,
+        "reference_accel_mps2": 0.8000116999999918,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7120269549681244,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.16666629999999572,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.199999999999996,
+        "target_lane_time_s": 6.199999999999986,
+        "minimum_body_gap_lower_m": 11.144813514700386,
+        "minimum_braking_margin_lower_mps2": 0.02955320593094246,
+        "lateral_acceleration_upper_mps2": 0.5742627462370156
+      },
+      "failing_checks": {
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.199999999999986
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 618,
+      "time_s": 30.219989292800452,
+      "station_m": 487.67933167825896,
+      "result": "blocked",
+      "path": {
+        "u0": 487.67933167825896,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 30.219989292800452,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.710793379055064,
+        "reference_accel_mps2": 0.06666740000000004,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6906560549341885,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.04999999999999716,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.149999999999995,
+        "target_lane_time_s": 6.099999999999986,
+        "minimum_body_gap_lower_m": 11.273877262620442,
+        "minimum_braking_margin_lower_mps2": 0.04147262415454911,
+        "lateral_acceleration_upper_mps2": 0.5301142715284972
+      },
+      "failing_checks": {
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.099999999999986
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 619,
+      "time_s": 30.339989250283445,
+      "station_m": 488.47019812377016,
+      "result": "blocked",
+      "path": {
+        "u0": 488.47019812377016,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 30.339989250283445,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.715807807165216,
+        "reference_accel_mps2": 0.1833374000000063,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.619675285443208,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.11667000000000627,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.099999999999994,
+        "target_lane_time_s": 6.0499999999999865,
+        "minimum_body_gap_lower_m": 11.305557118384272,
+        "minimum_braking_margin_lower_mps2": 0.077227355673958,
+        "lateral_acceleration_upper_mps2": 0.5775392548073752
+      },
+      "failing_checks": {
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.0499999999999865
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 620,
+      "time_s": 30.479989200680272,
+      "station_m": 489.41577749414506,
+      "result": "blocked",
+      "path": {
+        "u0": 489.41577749414506,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 30.479989200680272,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.735704969808108,
+        "reference_accel_mps2": 0.31666740000000004,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6296811856338764,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13332999999999373,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.099999999999994,
+        "target_lane_time_s": 6.0499999999999865,
+        "minimum_body_gap_lower_m": 11.308205986961886,
+        "minimum_braking_margin_lower_mps2": 0.1575878643564792,
+        "lateral_acceleration_upper_mps2": 0.5665153575453291
+      },
+      "failing_checks": {
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.0499999999999865
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 621,
+      "time_s": 30.619989151077096,
+      "station_m": 490.3250916239657,
+      "result": "blocked",
+      "path": {
+        "u0": 490.3250916239657,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 30.619989151077096,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.767866257177044,
+        "reference_accel_mps2": 0.4333374000000063,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6853326873935566,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.11667000000000627,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 9.049999999999994,
+        "target_lane_time_s": 6.0499999999999865,
+        "minimum_body_gap_lower_m": 11.69617944515566,
+        "minimum_braking_margin_lower_mps2": -0.01677152498775225,
+        "lateral_acceleration_upper_mps2": 0.5918450541218596
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 7.649999999999981
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 6.0499999999999865
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 622,
+      "time_s": 30.719989115646257,
+      "station_m": 490.9442556604036,
+      "result": "blocked",
+      "path": {
+        "u0": 490.9442556604036,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 30.719989115646257,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.810167322978007,
+        "reference_accel_mps2": 0.583347400000001,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7253220034700365,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.15000999999999465,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.999999999999993,
+        "target_lane_time_s": 5.999999999999987,
+        "minimum_body_gap_lower_m": 11.621897017495465,
+        "minimum_braking_margin_lower_mps2": -0.23764584263869626,
+        "lateral_acceleration_upper_mps2": 0.5801432958200459
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 7.349999999999982
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.999999999999987
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 629,
+      "time_s": 31.139988966836732,
+      "station_m": 493.38753043840404,
+      "result": "blocked",
+      "path": {
+        "u0": 493.38753043840404,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 31.139988966836732,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.940624390351516,
+        "reference_accel_mps2": -0.06666119999999864,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.73564060982564,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.03333279999999661,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.899999999999991,
+        "target_lane_time_s": 5.899999999999987,
+        "minimum_body_gap_lower_m": 11.425557503611724,
+        "minimum_braking_margin_lower_mps2": -0.47225025695841794,
+        "lateral_acceleration_upper_mps2": 0.594420272698412
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 6.449999999999985
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.899999999999987
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 630,
+      "time_s": 31.27998891723356,
+      "station_m": 494.2963516458369,
+      "result": "blocked",
+      "path": {
+        "u0": 494.2963516458369,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 31.27998891723356,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.94202903639701,
+        "reference_accel_mps2": 0.06667399999999901,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.649054636220757,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333519999999766,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.899999999999991,
+        "target_lane_time_s": 5.899999999999987,
+        "minimum_body_gap_lower_m": 11.52764626422752,
+        "minimum_braking_margin_lower_mps2": -0.402537431509701,
+        "lateral_acceleration_upper_mps2": 0.6211273896289863
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 6.499999999999985
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.899999999999987
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 631,
+      "time_s": 31.419988867630384,
+      "station_m": 495.24624810585857,
+      "result": "blocked",
+      "path": {
+        "u0": 495.24624810585857,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 31.419988867630384,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.947871944021106,
+        "reference_accel_mps2": 0.15000600000000475,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6466636244463457,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.08333200000000573,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.649999999999988,
+        "target_lane_time_s": 5.699999999999988,
+        "minimum_body_gap_lower_m": 11.045627107200579,
+        "minimum_braking_margin_lower_mps2": -1.1850334900852406,
+        "lateral_acceleration_upper_mps2": 0.4741064904771204
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 6.999999999999983
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.699999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 632,
+      "time_s": 31.539988825113376,
+      "station_m": 496.0470698402582,
+      "result": "blocked",
+      "path": {
+        "u0": 496.0470698402582,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 31.539988825113376,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.968723166412664,
+        "reference_accel_mps2": 0.28909572975284276,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.67457834592815,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.14999770000000012,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.79999999999999,
+        "target_lane_time_s": 5.799999999999987,
+        "minimum_body_gap_lower_m": 11.256770142612108,
+        "minimum_braking_margin_lower_mps2": -0.7785950482024164,
+        "lateral_acceleration_upper_mps2": 0.5259080594946424
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 7.099999999999983
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.799999999999987
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 637,
+      "time_s": 31.999988662131518,
+      "station_m": 498.8608382065503,
+      "result": "blocked",
+      "path": {
+        "u0": 498.8608382065503,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 31.999988662131518,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.997567913420248,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.729385423803435,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.04999920000000202,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.599999999999987,
+        "target_lane_time_s": 5.649999999999988,
+        "minimum_body_gap_lower_m": 11.049505037852711,
+        "minimum_braking_margin_lower_mps2": -1.2195014611673596,
+        "lateral_acceleration_upper_mps2": 0.49153617412803574
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 6.949999999999983
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.649999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 638,
+      "time_s": 32.09998862670068,
+      "station_m": 499.5074272863292,
+      "result": "blocked",
+      "path": {
+        "u0": 499.5074272863292,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 32.09998862670068,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.99854074805215,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.680671952291699,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.0833320999999998,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.549999999999986,
+        "target_lane_time_s": 5.599999999999988,
+        "minimum_body_gap_lower_m": 10.981096325666737,
+        "minimum_braking_margin_lower_mps2": -1.072201537384383,
+        "lateral_acceleration_upper_mps2": 0.5912042947677579
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.899999999999987
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.599999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 639,
+      "time_s": 32.219988584183675,
+      "station_m": 500.30059364834307,
+      "result": "blocked",
+      "path": {
+        "u0": 500.30059364834307,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 32.219988584183675,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.99912444883129,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6818820023879324,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.1833355999999995,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.549999999999986,
+        "target_lane_time_s": 5.599999999999988,
+        "minimum_body_gap_lower_m": 11.071362421492854,
+        "minimum_braking_margin_lower_mps2": -1.1252023536828943,
+        "lateral_acceleration_upper_mps2": 0.6174411752909585
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 6.149999999999986
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.599999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 640,
+      "time_s": 32.33998854166666,
+      "station_m": 501.06958716716196,
+      "result": "blocked",
+      "path": {
+        "u0": 501.06958716716196,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 32.33998854166666,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.999474669298774,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7208026426730236,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.08332999999999657,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.499999999999986,
+        "target_lane_time_s": 5.599999999999988,
+        "minimum_body_gap_lower_m": 11.042598291218713,
+        "minimum_braking_margin_lower_mps2": -1.0966447302113398,
+        "lateral_acceleration_upper_mps2": 0.7077475362106471
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.949999999999987
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.599999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 645,
+      "time_s": 32.699988414115644,
+      "station_m": 503.23461073807505,
+      "result": "blocked",
+      "path": {
+        "u0": 503.23461073807505,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 32.699988414115644,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.999959150284674,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7499849903564764,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.049999199999994914,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.499999999999986,
+        "target_lane_time_s": 5.599999999999988,
+        "minimum_body_gap_lower_m": 11.04186066931144,
+        "minimum_braking_margin_lower_mps2": -1.0606865066125728,
+        "lateral_acceleration_upper_mps2": 0.5642386433765703
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.99999999999999
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.599999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 646,
+      "time_s": 32.81998837159864,
+      "station_m": 504.00597067370666,
+      "result": "blocked",
+      "path": {
+        "u0": 504.00597067370666,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 32.81998837159864,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.999975490170804,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6817363657214113,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.133334099999999,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.499999999999986,
+        "target_lane_time_s": 5.549999999999988,
+        "minimum_body_gap_lower_m": 11.157128323342537,
+        "minimum_braking_margin_lower_mps2": -0.7562129445846169,
+        "lateral_acceleration_upper_mps2": 0.5022752065759171
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 6.0499999999999865
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.549999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 647,
+      "time_s": 32.95998832199546,
+      "station_m": 504.9529498915182,
+      "result": "blocked",
+      "path": {
+        "u0": 504.9529498915182,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 32.95998832199546,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.999985294102483,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.659525655576359,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.1333323000000064,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.449999999999985,
+        "target_lane_time_s": 5.549999999999988,
+        "minimum_body_gap_lower_m": 11.053337819904005,
+        "minimum_braking_margin_lower_mps2": -1.067853616779912,
+        "lateral_acceleration_upper_mps2": 0.6132100641438507
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 6.399999999999985
+        },
+        "target_lane_time": {
+          "status": "fail",
+          "reason": "unchanged_production_in_lane_ruler_and_bar",
+          "time_s": 5.549999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 648,
+      "time_s": 33.07998827947846,
+      "station_m": 505.7590562992854,
+      "result": "blocked",
+      "path": {
+        "u0": 505.7590562992854,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 33.07998827947846,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.99999117646149,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6776810340344408,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.1166676999999936,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.449999999999985,
+        "target_lane_time_s": 5.4999999999999885,
+        "minimum_body_gap_lower_m": 11.110369251603693,
+        "minimum_braking_margin_lower_mps2": -1.254564622012757,
+        "lateral_acceleration_upper_mps2": 0.6249090574738592
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 7.099999999999983
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 649,
+      "time_s": 33.219988229875284,
+      "station_m": 506.65911895798075,
+      "result": "blocked",
+      "path": {
+        "u0": 506.65911895798075,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 33.219988229875284,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 11.999994705876894,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7263240920483076,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.10000000000000142,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.449999999999985,
+        "target_lane_time_s": 5.4999999999999885,
+        "minimum_body_gap_lower_m": 11.06487513893303,
+        "minimum_braking_margin_lower_mps2": -0.9572271246281545,
+        "lateral_acceleration_upper_mps2": 0.6038064167909611
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.749999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 650,
+      "time_s": 33.31998819444444,
+      "station_m": 507.27796858373927,
+      "result": "blocked",
+      "path": {
+        "u0": 507.27796858373927,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 33.31998819444444,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.751579079815609,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.14999999999999858,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.399999999999984,
+        "target_lane_time_s": 5.4999999999999885,
+        "minimum_body_gap_lower_m": 11.180032365069225,
+        "minimum_braking_margin_lower_mps2": -1.0853660104364966,
+        "lateral_acceleration_upper_mps2": 0.6286300948464159
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.14999999999999
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 657,
+      "time_s": 33.719988052721085,
+      "station_m": 509.5961461945221,
+      "result": "blocked",
+      "path": {
+        "u0": 509.5961461945221,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 33.719988052721085,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7706254097322423,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.05004999999999882,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.299999999999983,
+        "target_lane_time_s": 5.449999999999989,
+        "minimum_body_gap_lower_m": 11.348357784939902,
+        "minimum_braking_margin_lower_mps2": -1.0149612764491334,
+        "lateral_acceleration_upper_mps2": 0.6491092307094821
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.349999999999989
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 658,
+      "time_s": 33.85998800311791,
+      "station_m": 510.489394761963,
+      "result": "blocked",
+      "path": {
+        "u0": 510.489394761963,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 33.85998800311791,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6967698458892722,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.08333439999999825,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.249999999999982,
+        "target_lane_time_s": 5.349999999999989,
+        "minimum_body_gap_lower_m": 11.119595800931886,
+        "minimum_braking_margin_lower_mps2": -0.9490978383705686,
+        "lateral_acceleration_upper_mps2": 0.6128079394721933
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.349999999999989
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 659,
+      "time_s": 34.01998794642857,
+      "station_m": 511.56296631060945,
+      "result": "blocked",
+      "path": {
+        "u0": 511.56296631060945,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 34.01998794642857,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6810821980809607,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333130000000182,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.14999999999998,
+        "target_lane_time_s": 5.249999999999989,
+        "minimum_body_gap_lower_m": 11.186215837652625,
+        "minimum_braking_margin_lower_mps2": -0.9455675384882545,
+        "lateral_acceleration_upper_mps2": 0.6644031247757272
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.1999999999999895
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 660,
+      "time_s": 34.11998791099773,
+      "station_m": 512.2213320967804,
+      "result": "blocked",
+      "path": {
+        "u0": 512.2213320967804,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 34.11998791099773,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.710356053911612,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.1500014999999948,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.249999999999982,
+        "target_lane_time_s": 5.299999999999989,
+        "minimum_body_gap_lower_m": 11.124908941582177,
+        "minimum_braking_margin_lower_mps2": -0.9570250702068694,
+        "lateral_acceleration_upper_mps2": 0.6521719951866127
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.349999999999989
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 661,
+      "time_s": 34.239987868480725,
+      "station_m": 512.9780192244428,
+      "result": "blocked",
+      "path": {
+        "u0": 512.9780192244428,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 34.239987868480725,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7490806233650595,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.09999850000000521,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.199999999999982,
+        "target_lane_time_s": 5.299999999999989,
+        "minimum_body_gap_lower_m": 11.183314506657949,
+        "minimum_braking_margin_lower_mps2": -0.9525112020974351,
+        "lateral_acceleration_upper_mps2": 0.6469696776770734
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.1999999999999895
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 667,
+      "time_s": 34.61998773384354,
+      "station_m": 515.2103545115274,
+      "result": "blocked",
+      "path": {
+        "u0": 515.2103545115274,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 34.61998773384354,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7739685528059113,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.049999199999994914,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.09999999999998,
+        "target_lane_time_s": 5.1999999999999895,
+        "minimum_body_gap_lower_m": 11.27384722013184,
+        "minimum_braking_margin_lower_mps2": -0.9255078083004813,
+        "lateral_acceleration_upper_mps2": 0.6725708398505883
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.99999999999999
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 668,
+      "time_s": 34.739987691326526,
+      "station_m": 515.974570433775,
+      "result": "blocked",
+      "path": {
+        "u0": 515.974570433775,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 34.739987691326526,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.712155595503112,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333520000000476,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.04999999999998,
+        "target_lane_time_s": 5.1999999999999895,
+        "minimum_body_gap_lower_m": 11.249940507083963,
+        "minimum_braking_margin_lower_mps2": -0.9103159535104388,
+        "lateral_acceleration_upper_mps2": 0.6855580786218206
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.09999999999999
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 669,
+      "time_s": 34.899987634637185,
+      "station_m": 517.0292659451088,
+      "result": "blocked",
+      "path": {
+        "u0": 517.0292659451088,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 34.899987634637185,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7129455184259692,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.1500015000000019,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.94999999999998,
+        "target_lane_time_s": 5.09999999999999,
+        "minimum_body_gap_lower_m": 11.371734065162023,
+        "minimum_braking_margin_lower_mps2": -0.900013001575025,
+        "lateral_acceleration_upper_mps2": 0.7365149317492894
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.6499999999999915
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 670,
+      "time_s": 35.01998759212018,
+      "station_m": 517.7929521553624,
+      "result": "blocked",
+      "path": {
+        "u0": 517.7929521553624,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 35.01998759212018,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7499822881495322,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333609999999396,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 8.04999999999998,
+        "target_lane_time_s": 5.14999999999999,
+        "minimum_body_gap_lower_m": 11.295262782173666,
+        "minimum_braking_margin_lower_mps2": -0.9000915414269381,
+        "lateral_acceleration_upper_mps2": 0.7504185517886315
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.899999999999991
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 675,
+      "time_s": 35.3399874787415,
+      "station_m": 519.709541062508,
+      "result": "blocked",
+      "path": {
+        "u0": 519.709541062508,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 35.3399874787415,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.780011509057646,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.050004600000001176,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.89999999999998,
+        "target_lane_time_s": 5.09999999999999,
+        "minimum_body_gap_lower_m": 11.446550681992056,
+        "minimum_braking_margin_lower_mps2": -0.8717718333016142,
+        "lateral_acceleration_upper_mps2": 0.7837382920717277
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.599999999999992
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 676,
+      "time_s": 35.47998742913832,
+      "station_m": 520.5942132041496,
+      "result": "blocked",
+      "path": {
+        "u0": 520.5942132041496,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 35.47998742913832,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7147191762395395,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.0999984999999981,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.89999999999998,
+        "target_lane_time_s": 5.04999999999999,
+        "minimum_body_gap_lower_m": 11.395267257432886,
+        "minimum_braking_margin_lower_mps2": -0.872668184106907,
+        "lateral_acceleration_upper_mps2": 0.7212268176523985
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.6499999999999915
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 677,
+      "time_s": 35.61998737953515,
+      "station_m": 521.5347927972961,
+      "result": "blocked",
+      "path": {
+        "u0": 521.5347927972961,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 35.61998737953515,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6822085980359338,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.1333369000000033,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.89999999999998,
+        "target_lane_time_s": 5.04999999999999,
+        "minimum_body_gap_lower_m": 11.388691517592969,
+        "minimum_braking_margin_lower_mps2": -0.8778119202451888,
+        "lateral_acceleration_upper_mps2": 0.7189852394561806
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.6499999999999915
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 678,
+      "time_s": 35.719987344104304,
+      "station_m": 522.2054723068194,
+      "result": "blocked",
+      "path": {
+        "u0": 522.2054723068194,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 35.719987344104304,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6999883844822883,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.1333867999999967,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.84999999999998,
+        "target_lane_time_s": 4.99999999999999,
+        "minimum_body_gap_lower_m": 11.450250509661416,
+        "minimum_braking_margin_lower_mps2": -0.8472173375890328,
+        "lateral_acceleration_upper_mps2": 0.7898580278830166
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.599999999999992
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 679,
+      "time_s": 35.85998729450113,
+      "station_m": 523.1059428290694,
+      "result": "blocked",
+      "path": {
+        "u0": 523.1059428290694,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 35.85998729450113,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7461857679469028,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.09999840000000404,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.84999999999998,
+        "target_lane_time_s": 4.99999999999999,
+        "minimum_body_gap_lower_m": 11.49008398667483,
+        "minimum_braking_margin_lower_mps2": -0.8902228777285526,
+        "lateral_acceleration_upper_mps2": 0.7585103776296611
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.549999999999992
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 684,
+      "time_s": 36.19998717403628,
+      "station_m": 525.1305478389241,
+      "result": "blocked",
+      "path": {
+        "u0": 525.1305478389241,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 36.19998717403628,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7861456256942312,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.05000000000000426,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.7499999999999805,
+        "target_lane_time_s": 4.94999999999999,
+        "minimum_body_gap_lower_m": 11.491682361849785,
+        "minimum_braking_margin_lower_mps2": -0.8547835277439013,
+        "lateral_acceleration_upper_mps2": 0.8630004910641644
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.749999999999991
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 685,
+      "time_s": 36.29998713860544,
+      "station_m": 525.7552618392102,
+      "result": "blocked",
+      "path": {
+        "u0": 525.7552618392102,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 36.29998713860544,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.734993121669235,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.09999999999999432,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.79999999999998,
+        "target_lane_time_s": 4.94999999999999,
+        "minimum_body_gap_lower_m": 11.557535104310604,
+        "minimum_braking_margin_lower_mps2": -0.8518834100748385,
+        "lateral_acceleration_upper_mps2": 0.7490562179463116
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.599999999999992
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 686,
+      "time_s": 36.419987096088434,
+      "station_m": 526.557400468657,
+      "result": "blocked",
+      "path": {
+        "u0": 526.557400468657,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 36.419987096088434,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6843733132875882,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333390000000378,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.7499999999999805,
+        "target_lane_time_s": 4.94999999999999,
+        "minimum_body_gap_lower_m": 11.572504438259013,
+        "minimum_braking_margin_lower_mps2": -0.8196024688323682,
+        "lateral_acceleration_upper_mps2": 0.7761074643064703
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.599999999999992
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 687,
+      "time_s": 36.57998703939909,
+      "station_m": 527.6417768726666,
+      "result": "blocked",
+      "path": {
+        "u0": 527.6417768726666,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 36.57998703939909,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6972435817913427,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.14999610000000274,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.649999999999981,
+        "target_lane_time_s": 4.849999999999991,
+        "minimum_body_gap_lower_m": 11.717289439319837,
+        "minimum_braking_margin_lower_mps2": -0.8043109577332217,
+        "lateral_acceleration_upper_mps2": 0.9274977759446967
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.699999999999991
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 688,
+      "time_s": 36.71998698979592,
+      "station_m": 528.5494569788577,
+      "result": "blocked",
+      "path": {
+        "u0": 528.5494569788577,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 36.71998698979592,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7441478542569078,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333679999999504,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.649999999999981,
+        "target_lane_time_s": 4.899999999999991,
+        "minimum_body_gap_lower_m": 11.782296382918693,
+        "minimum_braking_margin_lower_mps2": -0.8489327153923498,
+        "lateral_acceleration_upper_mps2": 0.9358766743424707
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.749999999999991
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 689,
+      "time_s": 36.83998694727891,
+      "station_m": 529.2951434503774,
+      "result": "blocked",
+      "path": {
+        "u0": 529.2951434503774,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 36.83998694727891,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7737963310922706,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.09999840000000404,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.649999999999981,
+        "target_lane_time_s": 4.849999999999991,
+        "minimum_body_gap_lower_m": 11.657077622929286,
+        "minimum_braking_margin_lower_mps2": -0.8719118363541609,
+        "lateral_acceleration_upper_mps2": 0.9454015308768141
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.849999999999991
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 695,
+      "time_s": 37.21998681264172,
+      "station_m": 531.5326394057223,
+      "result": "blocked",
+      "path": {
+        "u0": 531.5326394057223,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 37.21998681264172,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7754340744529693,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.04999920000000202,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.549999999999981,
+        "target_lane_time_s": 4.849999999999991,
+        "minimum_body_gap_lower_m": 11.913207676514594,
+        "minimum_braking_margin_lower_mps2": -0.8708149667847156,
+        "lateral_acceleration_upper_mps2": 0.955307086221845
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.04999999999999
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 696,
+      "time_s": 37.41998674178004,
+      "station_m": 532.8485976650866,
+      "result": "blocked",
+      "path": {
+        "u0": 532.8485976650866,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 37.41998674178004,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6999926778887227,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.21667099999999806,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.599999999999981,
+        "target_lane_time_s": 4.849999999999991,
+        "minimum_body_gap_lower_m": 11.924765336137579,
+        "minimum_braking_margin_lower_mps2": -0.8505291701320914,
+        "lateral_acceleration_upper_mps2": 0.8478851672057184
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 4.899999999999991
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 697,
+      "time_s": 37.619986670918365,
+      "station_m": 534.1636149300255,
+      "result": "blocked",
+      "path": {
+        "u0": 534.1636149300255,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 37.619986670918365,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7485078984975266,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.14999770000000012,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.549999999999981,
+        "target_lane_time_s": 4.849999999999991,
+        "minimum_body_gap_lower_m": 11.555262410747465,
+        "minimum_braking_margin_lower_mps2": -0.8986458343581583,
+        "lateral_acceleration_upper_mps2": 0.9581216667852819
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.14999999999999
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 698,
+      "time_s": 37.71998663548753,
+      "station_m": 534.7855867644023,
+      "result": "blocked",
+      "path": {
+        "u0": 534.7855867644023,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 37.71998663548753,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7788816553134759,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333639999999747,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.599999999999981,
+        "target_lane_time_s": 4.849999999999991,
+        "minimum_body_gap_lower_m": 12.081443287212156,
+        "minimum_braking_margin_lower_mps2": -0.8957447706603867,
+        "lateral_acceleration_upper_mps2": 0.9335159180689983
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.04999999999999
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 705,
+      "time_s": 38.139986486678005,
+      "station_m": 537.2381208056346,
+      "result": "blocked",
+      "path": {
+        "u0": 537.2381208056346,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 38.139986486678005,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.781277212629923,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.03333429999999993,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.4499999999999815,
+        "target_lane_time_s": 4.749999999999991,
+        "minimum_body_gap_lower_m": 11.619936640141226,
+        "minimum_braking_margin_lower_mps2": -0.8514785929056794,
+        "lateral_acceleration_upper_mps2": 1.1189017090934585
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 2.6499999999999986
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 706,
+      "time_s": 38.279986437074825,
+      "station_m": 538.1471308134899,
+      "result": "blocked",
+      "path": {
+        "u0": 538.1471308134899,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 38.279986437074825,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.714171936100927,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.1007056999999989,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.4499999999999815,
+        "target_lane_time_s": 4.799999999999991,
+        "minimum_body_gap_lower_m": 11.560028866469302,
+        "minimum_braking_margin_lower_mps2": -0.8544460066468416,
+        "lateral_acceleration_upper_mps2": 0.8357143072432729
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.399999999999989
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 707,
+      "time_s": 38.37998640164399,
+      "station_m": 538.8259055814013,
+      "result": "blocked",
+      "path": {
+        "u0": 538.8259055814013,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 38.37998640164399,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6983869475123883,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.1342299999999952,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.399999999999982,
+        "target_lane_time_s": 4.799999999999991,
+        "minimum_body_gap_lower_m": 11.403694635763644,
+        "minimum_braking_margin_lower_mps2": -0.8088798997573372,
+        "lateral_acceleration_upper_mps2": 0.8510804846099872
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.4999999999999885
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 708,
+      "time_s": 38.51998635204082,
+      "station_m": 539.757012281523,
+      "result": "blocked",
+      "path": {
+        "u0": 539.757012281523,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 38.51998635204082,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7342587080857805,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13538360000000438,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.399999999999982,
+        "target_lane_time_s": 4.749999999999991,
+        "minimum_body_gap_lower_m": 11.276722604436475,
+        "minimum_braking_margin_lower_mps2": -0.8087662903186055,
+        "lateral_acceleration_upper_mps2": 0.9951788515546577
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 2.6999999999999984
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 709,
+      "time_s": 38.65998630243764,
+      "station_m": 540.6404564154037,
+      "result": "blocked",
+      "path": {
+        "u0": 540.6404564154037,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 38.65998630243764,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7767715536102817,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13750079999999798,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.399999999999982,
+        "target_lane_time_s": 4.749999999999991,
+        "minimum_body_gap_lower_m": 11.173925280008183,
+        "minimum_braking_margin_lower_mps2": -0.8074226532449202,
+        "lateral_acceleration_upper_mps2": 0.9968089164707286
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 2.6499999999999986
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 716,
+      "time_s": 39.07998615362812,
+      "station_m": 543.1349795048734,
+      "result": "blocked",
+      "path": {
+        "u0": 543.1349795048734,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 39.07998615362812,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7608870567451265,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.05000000000000426,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.349999999999982,
+        "target_lane_time_s": 4.749999999999991,
+        "minimum_body_gap_lower_m": 10.668354468229136,
+        "minimum_braking_margin_lower_mps2": -0.7248102400613683,
+        "lateral_acceleration_upper_mps2": 0.9021497858052334
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.649999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 717,
+      "time_s": 39.19998611111111,
+      "station_m": 543.9326328898608,
+      "result": "blocked",
+      "path": {
+        "u0": 543.9326328898608,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 39.19998611111111,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.693029200483801,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333800000000195,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.349999999999982,
+        "target_lane_time_s": 4.749999999999991,
+        "minimum_body_gap_lower_m": 10.688824537259103,
+        "minimum_braking_margin_lower_mps2": -0.722121317160787,
+        "lateral_acceleration_upper_mps2": 0.85593024708996
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.649999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 718,
+      "time_s": 39.319986068594105,
+      "station_m": 544.76035011975,
+      "result": "blocked",
+      "path": {
+        "u0": 544.76035011975,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 39.319986068594105,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.68547736238094,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13332739999999887,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.349999999999982,
+        "target_lane_time_s": 4.699999999999991,
+        "minimum_body_gap_lower_m": 10.483585166271455,
+        "minimum_braking_margin_lower_mps2": -0.7102487483804114,
+        "lateral_acceleration_upper_mps2": 0.8680439380920177
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.699999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 719,
+      "time_s": 39.479986011904764,
+      "station_m": 545.831832203546,
+      "result": "blocked",
+      "path": {
+        "u0": 545.831832203546,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 39.479986011904764,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7340119659964268,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333459999999775,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.349999999999982,
+        "target_lane_time_s": 4.749999999999991,
+        "minimum_body_gap_lower_m": 10.344449490366639,
+        "minimum_braking_margin_lower_mps2": -0.6977049689436496,
+        "lateral_acceleration_upper_mps2": 0.9125414856426637
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.699999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 720,
+      "time_s": 39.59998596938775,
+      "station_m": 546.5935857589958,
+      "result": "blocked",
+      "path": {
+        "u0": 546.5935857589958,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 39.59998596938775,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.7706562680834657,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333000000000084,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.349999999999982,
+        "target_lane_time_s": 4.749999999999991,
+        "minimum_body_gap_lower_m": 10.058943419608793,
+        "minimum_braking_margin_lower_mps2": -0.6730653040013328,
+        "lateral_acceleration_upper_mps2": 0.9065929643520265
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.749999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 732,
+      "time_s": 40.23998574263038,
+      "station_m": 550.6463583008245,
+      "result": "blocked",
+      "path": {
+        "u0": 550.6463583008245,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 40.23998574263038,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6206214869674573,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.04999929999999608,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.199999999999982,
+        "target_lane_time_s": 4.6499999999999915,
+        "minimum_body_gap_lower_m": 9.851363420595092,
+        "minimum_braking_margin_lower_mps2": -0.5753790891137447,
+        "lateral_acceleration_upper_mps2": 0.8992276009768325
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.849999999999987
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 733,
+      "time_s": 40.37998569302721,
+      "station_m": 551.6855041810347,
+      "result": "blocked",
+      "path": {
+        "u0": 551.6855041810347,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 40.37998569302721,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.5680553530607555,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.10000300000000095,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.199999999999982,
+        "target_lane_time_s": 4.6499999999999915,
+        "minimum_body_gap_lower_m": 10.051257485309035,
+        "minimum_braking_margin_lower_mps2": -0.5905376730671943,
+        "lateral_acceleration_upper_mps2": 0.860924580178339
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.799999999999987
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 734,
+      "time_s": 40.499985650510204,
+      "station_m": 552.5746723823115,
+      "result": "blocked",
+      "path": {
+        "u0": 552.5746723823115,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 40.499985650510204,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.6070266330910528,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.16666719999999913,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.199999999999982,
+        "target_lane_time_s": 4.6499999999999915,
+        "minimum_body_gap_lower_m": 9.692454296078942,
+        "minimum_braking_margin_lower_mps2": -0.5651855531532415,
+        "lateral_acceleration_upper_mps2": 0.8671377926467274
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/19",
+          "time_s": 2.5999999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 744,
+      "time_s": 41.05998545209751,
+      "station_m": 556.5852212932881,
+      "result": "blocked",
+      "path": {
+        "u0": 556.5852212932881,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 41.05998545209751,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.5250390869830335,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.04999639999999772,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.199999999999982,
+        "target_lane_time_s": 4.599999999999992,
+        "minimum_body_gap_lower_m": 10.259136446256509,
+        "minimum_braking_margin_lower_mps2": -0.6210901937920914,
+        "lateral_acceleration_upper_mps2": 0.871323787646379
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.699999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 745,
+      "time_s": 41.19998540249433,
+      "station_m": 557.6794245130144,
+      "result": "blocked",
+      "path": {
+        "u0": 557.6794245130144,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 41.19998540249433,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.4786188039589827,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.08333590000000157,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.199999999999982,
+        "target_lane_time_s": 4.599999999999992,
+        "minimum_body_gap_lower_m": 10.565981879838233,
+        "minimum_braking_margin_lower_mps2": -0.648368339223079,
+        "lateral_acceleration_upper_mps2": 0.891938662182316
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.649999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 754,
+      "time_s": 41.679985232426304,
+      "station_m": 561.4226030683946,
+      "result": "blocked",
+      "path": {
+        "u0": 561.4226030683946,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 41.679985232426304,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.3901056441092492,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.04999920000000202,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.149999999999983,
+        "target_lane_time_s": 4.549999999999992,
+        "minimum_body_gap_lower_m": 10.69502857417347,
+        "minimum_braking_margin_lower_mps2": -0.658308936203035,
+        "lateral_acceleration_upper_mps2": 0.8379050617355597
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.599999999999988
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 755,
+      "time_s": 41.79998518990929,
+      "station_m": 562.4217623312151,
+      "result": "blocked",
+      "path": {
+        "u0": 562.4217623312151,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 41.79998518990929,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.3189648464029955,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.13333490000000126,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.149999999999983,
+        "target_lane_time_s": 4.499999999999992,
+        "minimum_body_gap_lower_m": 10.960337733380808,
+        "minimum_braking_margin_lower_mps2": -0.6828540505160623,
+        "lateral_acceleration_upper_mps2": 0.8545509980965289
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.4999999999999885
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 757,
+      "time_s": 42.05998509778912,
+      "station_m": 564.568371494105,
+      "result": "blocked",
+      "path": {
+        "u0": 564.568371494105,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 42.05998509778912,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.4320654996439037,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.04999999999999716,
+        "curvature_per_m": 0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.149999999999983,
+        "target_lane_time_s": 4.549999999999992,
+        "minimum_body_gap_lower_m": 10.951495966976955,
+        "minimum_braking_margin_lower_mps2": -0.6923686385918311,
+        "lateral_acceleration_upper_mps2": 0.8937596496674552
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.4999999999999885
+        }
+      },
+      "recovery_result": "conditional_pass"
+    },
+    {
+      "frame": 758,
+      "time_s": 42.19998504818594,
+      "station_m": 565.6747649965378,
+      "result": "blocked",
+      "path": {
+        "u0": 565.6747649965378,
+        "length_m": 61.76562657973865,
+        "y0": 0.0,
+        "y1": 3.6,
+        "from_lane": 1,
+        "to_lane": 2,
+        "design_speed_mps": 12.0,
+        "t0": 42.19998504818594,
+        "slope0": 0.0,
+        "curv0": 0.0
+      },
+      "first_control": {
+        "final_target_mps": 12.0,
+        "reference_accel_mps2": 0.0,
+        "acc_state": "ACC_ACTIVE",
+        "idm_accel_mps2": 1.4425071416855797,
+        "reference_accel_is_idm": false,
+        "estop": false,
+        "control_dt_s": 0.10000000000000142,
+        "curvature_per_m": -0.0,
+        "min_speed_floor_mps": 3.0,
+        "grade_rad": 0.0
+      },
+      "primary_metrics": {
+        "completion_time_s": 7.149999999999983,
+        "target_lane_time_s": 4.549999999999992,
+        "minimum_body_gap_lower_m": 10.931417263757782,
+        "minimum_braking_margin_lower_mps2": -0.6927224141934243,
+        "lateral_acceleration_upper_mps2": 0.8250790819004388
+      },
+      "failing_checks": {
+        "traffic_braking": {
+          "status": "fail",
+          "reason": "actor:traffic/20",
+          "time_s": 5.4999999999999885
+        }
+      },
+      "recovery_result": "conditional_pass"
+    }
+  ]
+}

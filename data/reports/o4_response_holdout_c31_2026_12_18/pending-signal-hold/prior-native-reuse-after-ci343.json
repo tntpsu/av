@@ -1,0 +1,35 @@
+{
+  "schema": "c31_published_native_test_reuse_audit_v1",
+  "created_at": "2026-12-19T09:10:43.244603+00:00",
+  "status": "PASS",
+  "source_revision": "4ffc1ec5f2adc1231de895644e044fdc237433c2",
+  "native_tree": "8c5058ef8789009b7bf3a6b5957cef1dd42710b9",
+  "original_native_test_revision": "9e2e297143a4d7350c434f9ff21d7fa99faf0aa5",
+  "original_documents": {
+    "xml": {
+      "relative_path": "data/reports/o4_response_holdout_c31_2026_12_18/native-gate/native-tests-r5.xml.gz",
+      "sha256": "dafa8efc92d9f989a20c169612cbe63ad7ffecf9a05d37e1850277eacae7f43e",
+      "original_commit": "9e2e297143a4d7350c434f9ff21d7fa99faf0aa5"
+    },
+    "sources": {
+      "relative_path": "data/reports/o4_response_holdout_c31_2026_12_18/native-gate/source-sha256.json",
+      "sha256": "ea30ed254205da4633faa6992e7a6f5fe457afa4e734e1eb759ad563774a11d3",
+      "original_commit": "9e2e297143a4d7350c434f9ff21d7fa99faf0aa5"
+    }
+  },
+  "passed": 219,
+  "failed": 0,
+  "skipped": 0,
+  "all_original_test_cases_checked": true,
+  "original_test_native_source_files": 7,
+  "actual_private_build_native_inputs_checked": 202,
+  "build_input_manifest": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c31-native-build-20261219/native-input-sha256.json",
+    "sha256": "0d1e35b97257c349c9001d6267dea2adbc2610d8a89c3092e86b4b885ca3c15f"
+  },
+  "fresh_native_test_executions": 0,
+  "required_mac_python_checks": "PENDING",
+  "actual_design_drives": 0,
+  "model_qualification_issued": false,
+  "driving_release_complete": false
+}

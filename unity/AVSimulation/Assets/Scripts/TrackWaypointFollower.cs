@@ -65,6 +65,10 @@ public class TrackWaypointFollower : MonoBehaviour
     // ── T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): IDM car-following (the profile's speed is the DESIRED speed v0) ──
     public bool  reactionIdm = false;
     public float idmTimeHeadwayS = 1.5f, idmMinGapM = 2.0f, idmComfortableDecelMps2 = 3.0f, idmMaxAccelMps2 = 2.0f;
+    public DriverGapResponse GapResponse { get; set; }
+    // Observation only: false until the existing first profile/dynamics step.
+    public bool DesiredSpeedInitialized { get; private set; }
+    public float BaseDesiredSpeed { get; private set; }
     public float DesiredSpeed { get; private set; } = 0.0f;
     public float IdmAccel { get; private set; } = 0.0f;
     public float LeaderGapM { get; private set; } = -1.0f;      // bumper gap to the vehicle ahead in this lane (−1 = none)
@@ -158,6 +162,9 @@ public class TrackWaypointFollower : MonoBehaviour
 
         float dt = Time.fixedDeltaTime;
         float speed = _profiler != null ? _profiler.GetSpeed(dt) : 0.0f;
+        BaseDesiredSpeed = speed;
+        DesiredSpeedInitialized = true;
+        if (GapResponse != null && GapResponse.Capable) speed = GapResponse.Step(speed, dt);
         DesiredSpeed = speed;
         if (reactionIdm)
         {

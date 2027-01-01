@@ -1,0 +1,14 @@
+{
+  "schema": "diagnostic_actor_validity_addendum_v1",
+  "original_receipt_sha256": "19974d8e406afc10e3a8a10dab9bce61b96f727ead28b533ae7c2ad1a066f2a9",
+  "raw_sha256": "266446f7ff65179f74455395f53077eef92f62376de7f71c988a12a4478b1b68",
+  "expected_actor_count": 24,
+  "observed_min": 0,
+  "observed_max": 0,
+  "representative_traffic_workload": false,
+  "timing_comparison_usable": false,
+  "original_outputs_preserved": true,
+  "cause": "Native guard refuses response-capable world with lane changes allowed and no departure/qualification owner; actor spawn aborted",
+  "qualification_credit": false,
+  "independent_qualification_issued": false
+}

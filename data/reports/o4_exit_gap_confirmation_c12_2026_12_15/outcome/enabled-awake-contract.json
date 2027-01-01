@@ -1,0 +1,13 @@
+{
+  "status": "FROZEN_BEFORE_ENABLED_CAPTURE",
+  "at": "2026-12-15T05:44:31.072334-05:00",
+  "runtime": "dd5b6cc0e8232998978beab93664d742156459f9",
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-gap-confirmation-c12-20261215/artifacts/admission-traffic-exit-c12/plan.json",
+  "plan_sha256": "8baada646b4d487afa1b38e491bf350f57308e357980ffb3c023b814f7f1da57",
+  "model_qualification_sha256": "d79d36ebf36653cd216d9bc91255707d2ffa93e2d2dbafb81aba7d4796c47574",
+  "source_pins": 1450,
+  "first_cell": "awake_enabled",
+  "duration_s": 120,
+  "traffic_actors": 24,
+  "rule": "First enabled positive must pass every original gate plus prospective current-gap history audit before three matched comparisons; no unchanged functional retry"
+}

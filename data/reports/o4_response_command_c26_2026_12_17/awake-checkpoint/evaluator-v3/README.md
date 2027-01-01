@@ -1,0 +1,5 @@
+# Registered evaluator source archive
+
+These are review copies of the separately registered v3 evaluator. Execute acquisition/grading only from the exact original paths in evaluator-v3-registration.json,against the original frozen source/plan and supplemental hashes. No raw recording or earlier result was overwritten.
+
+The first e3c877f drive remains a real model failure. The first corrected a7c3b16 drive passed original physical and model checks but v2 compared a Python deadline echo directly with native JSON and failed one1ULP difference. V3 keeps original command-clock/freshness checks and binds the signal deadline exactly to same-ID native received,input-copy and physics-input records,including physics epoch/frame;application must also precede the published deadline. Native deadline changes as small as1e-12 still fail the new exact binding tests. No numeric tolerance or model error envelope was added or widened. Startup handling reports an explicitly inactive missing-receipt prefix and rejects later gaps or active prefixes. All earlier assessments/logs remain retained.

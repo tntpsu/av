@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "requested_commit": "54dd337e8f6c3780005d3d4fc939178bcab7c247",
+  "event": "pull_request",
+  "run_id": 49472281968,
+  "job_id": 152295329795,
+  "url": "https://github.com/tntpsu/av/actions/runs/49472281968",
+  "actual_conclusion": "success",
+  "all_steps_success": true,
+  "new_admission_allowed": true,
+  "reason": "Actual CI289 and all six fresh independent C11 models PASS. First enabled awake attempt allowed; stop and retain any failure."
+}

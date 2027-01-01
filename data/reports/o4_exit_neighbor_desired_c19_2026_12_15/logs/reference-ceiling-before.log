@@ -1,0 +1,9 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_matching_reference_release_preserves_existing_acceleration_and_jerk_limits _
+tests/test_exit_yield_reference_ceiling.py:24: in test_matching_reference_release_preserves_existing_acceleration_and_jerk_limits
+    assert released['cap_mps']-previous['cap_mps'] <= .6*.05+1e-9
+E   assert (11.999955925079052 - 7.4) <= ((0.6 * 0.05) + 1e-09)
+=========================== short test summary info ============================
+FAILED tests/test_exit_yield_reference_ceiling.py::test_matching_reference_release_preserves_existing_acceleration_and_jerk_limits
+1 failed in 1.34s

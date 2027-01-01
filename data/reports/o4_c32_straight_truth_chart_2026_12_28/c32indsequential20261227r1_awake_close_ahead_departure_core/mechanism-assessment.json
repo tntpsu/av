@@ -1,0 +1,61 @@
+{
+  "schema": "response_whole_drive_mechanism_v1",
+  "status": "PASS",
+  "failures": [],
+  "commits": [
+    6168
+  ],
+  "completion_frame": 6274,
+  "native_commit_identities": [
+    [
+      "b5b377be8020471a95894791294a2ce1",
+      7483,
+      286.0598986465419
+    ]
+  ],
+  "native_max_samples": 17338,
+  "startup_unavailable_receipt_rows": [],
+  "scored_native_phases": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "required_native_phases": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "scored_roles": [
+    "executed_commit",
+    "executed_continuation",
+    "executed_keep"
+  ],
+  "required_roles": [
+    "executed_commit",
+    "executed_continuation",
+    "executed_keep"
+  ],
+  "coupling": null,
+  "native_private_truth_used_for_audit_only": true,
+  "authority": false,
+  "physical_response_policy": "Original 8s signed 0.25m/s physical effect; holding offset remains zero while coupled IDM motion is independently graded",
+  "native_observation_truth": {
+    "policy": "recorded_vehicle_get_and_post_history_v3",
+    "actual_receipts": 32020,
+    "recorded_receipts": 23973,
+    "recorded_history_observations": 8049,
+    "uninitialized_receipts": 33,
+    "outside_registered_interval_receipts": 2,
+    "first_physics_s": 1.1399995960884353,
+    "last_physics_s": 351.1798755739796,
+    "maximum_gap_s": 0.05999997874152996,
+    "original_camera_rows": 7541,
+    "recording_sha256": "11e4c38b37cc399023a47ed4046b353092852ef4388211494a0745982c230226",
+    "case_id": "c32indsequential20261227r1_awake_close_ahead_departure_core",
+    "registered_interval": "original camera-body first through last epoch",
+    "actual_observations_only": true,
+    "command_authority": false
+  }
+}

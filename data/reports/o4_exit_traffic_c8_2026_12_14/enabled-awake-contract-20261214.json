@@ -1,0 +1,9 @@
+{
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c8-20261213/artifacts/admission-traffic-exit-c8/plan.json",
+  "plan_sha256": "d91e3b8fc15e3b88a87bdeec30bffde0858053b07443991fd2e240f216cf8cc3",
+  "runtime_head": "d8c73cad6af2af12fdee13a79df8a74c4d725b5f",
+  "cell": "awake_enabled",
+  "acquisition_helper_sha256": "799502626ecef354d02ca795d657922e533d6dfcb0d65cb26b3db27271c64335",
+  "grading_helper_sha256": "6bc7fe1051f3153aab25e9c79c6734283b436f9eb57b4ff15ded05468beb3f5a",
+  "policy": "Original frozen capture then original full enabled grader; stop and retain any failure, no functional retry or other capture before actual positive PASS."
+}

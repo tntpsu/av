@@ -1,0 +1,232 @@
+{
+  "schema_version": "coupled_exit_reference_design_v1",
+  "status": "PASS",
+  "scope": "Offline conditional reference assessment; no runtime, admission or driving-policy change",
+  "command_authority": false,
+  "whole_maneuver_feasibility": "not_evaluated",
+  "earlier_driving_feasibility_qualified": false,
+  "avoidable_delay_established": false,
+  "fresh_driving_credit": false,
+  "runtime_imported_or_invoked": false,
+  "model_controller_config_or_numeric_gates_changed": false,
+  "tests": {
+    "new_tests_passed": 38,
+    "affected_passed": 163,
+    "full_passed": 7399,
+    "full_skipped": 16,
+    "full_xfailed": 8,
+    "isolated_passed": 4,
+    "existing_timing_xpass": 1
+  },
+  "analysis": {
+    "status": "ANALYZED",
+    "cells": [
+      {
+        "id": "awake_yield_behind",
+        "counts": {
+          "not_applicable": 7,
+          "unavailable": 1,
+          "blocked": 23,
+          "conditional_pass": 7
+        },
+        "selected_frames": 38,
+        "source_sha256": "b8cef93a505d14258e18321aada38e75a514529588e9eb96083a8839a3327caf",
+        "evidence_scope": "historical_offline_reference_counterfactual"
+      },
+      {
+        "id": "awake_no_request",
+        "counts": {
+          "not_applicable": 3
+        },
+        "selected_frames": 3,
+        "source_sha256": "5fbad32801e1d893b8633eb09278434b609b33fbdc2bdffef815f099a12e48a3",
+        "evidence_scope": "historical_offline_reference_counterfactual"
+      },
+      {
+        "id": "asleep_yield_behind",
+        "counts": {
+          "not_applicable": 7,
+          "unavailable": 1,
+          "blocked": 23,
+          "conditional_pass": 7
+        },
+        "selected_frames": 38,
+        "source_sha256": "c4c99b2a0906538cc46e0f73b94acf89e1a489c34ca14583141c1afe2c63037e",
+        "evidence_scope": "historical_offline_reference_counterfactual"
+      },
+      {
+        "id": "asleep_no_gap",
+        "counts": {
+          "not_applicable": 3
+        },
+        "selected_frames": 3,
+        "source_sha256": "f69366c3c99b1fdf7a4cbd78a6d26c2a773a101d7e349d74bbe19e0aea692a46",
+        "evidence_scope": "historical_offline_reference_counterfactual"
+      }
+    ],
+    "old_frozen_sources_preserved": 1191,
+    "current_frozen_sources": 879,
+    "fresh_driving_credit": false,
+    "whole_maneuver_feasibility": "not_evaluated"
+  },
+  "cells": [
+    {
+      "id": "awake_yield_behind",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261210_154755.h5",
+      "source_sha256": "b8cef93a505d14258e18321aada38e75a514529588e9eb96083a8839a3327caf",
+      "frames": [
+        0,
+        371,
+        393,
+        418,
+        441,
+        464,
+        487,
+        508,
+        534,
+        557,
+        582,
+        601,
+        602,
+        603,
+        604,
+        606,
+        630,
+        654,
+        679,
+        702,
+        704,
+        705,
+        708,
+        711,
+        712,
+        737,
+        760,
+        783,
+        804,
+        826,
+        847,
+        865,
+        887,
+        912,
+        935,
+        958,
+        1059,
+        2118
+      ]
+    },
+    {
+      "id": "awake_no_request",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261210_154940.h5",
+      "source_sha256": "5fbad32801e1d893b8633eb09278434b609b33fbdc2bdffef815f099a12e48a3",
+      "frames": [
+        0,
+        1359,
+        2718
+      ]
+    },
+    {
+      "id": "asleep_yield_behind",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261210_155151.h5",
+      "source_sha256": "c4c99b2a0906538cc46e0f73b94acf89e1a489c34ca14583141c1afe2c63037e",
+      "frames": [
+        0,
+        393,
+        421,
+        448,
+        474,
+        499,
+        524,
+        550,
+        575,
+        601,
+        628,
+        644,
+        645,
+        648,
+        649,
+        651,
+        654,
+        655,
+        681,
+        707,
+        734,
+        761,
+        763,
+        765,
+        766,
+        792,
+        817,
+        843,
+        868,
+        894,
+        920,
+        940,
+        964,
+        990,
+        1016,
+        1041,
+        1161,
+        2322
+      ]
+    },
+    {
+      "id": "asleep_no_gap",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261210_155337.h5",
+      "source_sha256": "f69366c3c99b1fdf7a4cbd78a6d26c2a773a101d7e349d74bbe19e0aea692a46",
+      "frames": [
+        0,
+        1501,
+        3001
+      ]
+    }
+  ],
+  "witnesses": [
+    {
+      "id": "awake_yield_behind",
+      "first_gap_frame": 601,
+      "first_gap_source_time_s": 27.179990369897958,
+      "first_gap_reference_in_lane_s": 5.647320691791842,
+      "later_selected_reference_frame": 737,
+      "later_selected_reference_source_time_s": 32.99998830782313,
+      "later_selected_reference_in_lane_s": 5.4007916462419026,
+      "initial_actual_minus_reference_speed_mps": -0.2928738654858245,
+      "in_time_bar_s": 5.5,
+      "whole_maneuver_feasibility": "not_evaluated",
+      "proves_earlier_driving_feasibility": false
+    },
+    {
+      "id": "asleep_yield_behind",
+      "first_gap_frame": 644,
+      "first_gap_source_time_s": 26.459990625,
+      "first_gap_reference_in_lane_s": 5.647364481313007,
+      "later_selected_reference_frame": 792,
+      "later_selected_reference_source_time_s": 32.27998856292517,
+      "later_selected_reference_in_lane_s": 5.402712255585964,
+      "initial_actual_minus_reference_speed_mps": -0.25977348883120666,
+      "in_time_bar_s": 5.5,
+      "whole_maneuver_feasibility": "not_evaluated",
+      "proves_earlier_driving_feasibility": false
+    }
+  ],
+  "source_closure": {
+    "current_frozen_sources": 879,
+    "prior_unchanged_frozen_sources": 1191,
+    "original_foreign_files_preserved": 18,
+    "baseline": "f057bb2434135ee51d4a7d756b4d010d17a7eb76"
+  },
+  "retained_attempts": [
+    "Initial interval/fixture/test failures and repeated-keyword CLI syntax error.",
+    "Candidate1 exact sources and counterfactuals plus7397passing tests; review found missing overspeed/actor-desired-speed coverage.",
+    "Candidate2 keeps ego free-flow and actor desired speed separate; both new regression witnesses pass."
+  ],
+  "unknowns": [
+    "Future traffic/process bounds",
+    "Actual vehicle speed tracking",
+    "Stronger future ACC/stop/speed caps",
+    "Execution confirmation",
+    "Continuation/recovery safety"
+  ],
+  "next_step": "Validate actual longitudinal prediction and future uncertainty/recovery on the shared assessment before passive runtime integration and admission changes.",
+  "exact_final_head_ci": "Recorded separately after commit/push"
+}

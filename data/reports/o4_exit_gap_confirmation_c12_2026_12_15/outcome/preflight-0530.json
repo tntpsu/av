@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "runtime": "dd5b6cc0e8232998978beab93664d742156459f9",
+  "checked_at": "2026-12-15T05:31:32.883920-05:00",
+  "source_pins": 1440,
+  "all_frozen_bundle_hashes_match": true,
+  "compiled_backend": {
+    "name": "scalar_c_v1",
+    "source_sha256": "2007ef57bea5793b625ffbd334ae38130aebd72917c02455444234fa1a8646d2",
+    "loader_sha256": "2643b61d798d1506bacca4ca80b6a2ebcea55224dd5b0ed3e193c362cc850bd4",
+    "binary_sha256": "e07d75cc5d4eb4ca0bac06cb83ec220d6026afd9036a0f1cd5789392c4aee756"
+  },
+  "storage": {
+    "device": 16777237,
+    "external_free": 380735848448,
+    "internal_free": 196910104576,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  },
+  "protected_window_ended": true,
+  "no_native_capture_preexisting": true
+}

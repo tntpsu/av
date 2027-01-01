@@ -1,0 +1,40 @@
+{
+  "schema": "c32_original_capture_audit_v1",
+  "created_at": "2026-12-28T19:07:31.996915+00:00",
+  "frozen_source_root": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-sequential-exit-preparation-20261227/repo",
+  "registration_sha256": "e22abbc0b79227d87e492b7df04de148752fb2cb1595659fcfc28f95405c7a8d",
+  "acquisition_sha256": "4bd13c1caa4e429a715699af9e9b7703a07aaada92019c7553c9f1b409f0405e",
+  "original_source_closure_pass": true,
+  "original_acquisition_pass": true,
+  "stop_sha256": "c933a06d8dbf94bcbbb3733ce7ab899fb709dbce95d9251075c33e7ff2d636a5",
+  "cases": [
+    {
+      "id": "c32indsequential20261227r1_awake_close_ahead_departure_core",
+      "recording": "/Volumes/KINGSTON/AV/captures/response-holdout-c32-sequential-exit-20261227-r1/c32indsequential20261227r1_awake_close_ahead_departure_core/recordings/recording_20261227_212059.h5",
+      "recording_sha256": "11e4c38b37cc399023a47ed4046b353092852ef4388211494a0745982c230226",
+      "receipt_sha256": "cb21cef212dca9fa60e561e7c25a065719a4bad2259edbb0fa5aaf5e820f27f7",
+      "original_assessment_sha256": "7841fb81bf9ab0425d225a021039c0a71ee4b5f467f976b099a169b932f9f44f",
+      "original_prediction_sha256": "da712e0eb87e117d32b9302f15586d73f2d3d9aa4bbde178f98d861b4998f4c6",
+      "original_mechanism_sha256": "525e416a5a7c596627b56a6d248c1b9c704504a6091f84de0fc936ab16efcf03"
+    },
+    {
+      "id": "c32indsequential20261227r1_awake_close_ahead_keep_core",
+      "recording": "/Volumes/KINGSTON/AV/captures/response-holdout-c32-sequential-exit-20261227-r1/c32indsequential20261227r1_awake_close_ahead_keep_core/recordings/recording_20261227_212930.h5",
+      "recording_sha256": "37456321e044904897930716114c43a1c4beb20c5c43129cfa05c2f712896df4",
+      "receipt_sha256": "57d174bf3167309839438dc566f6e19eba001adc813ffe15f4dce15e94a29f76",
+      "original_assessment_sha256": "346172894e8aca7b6f647c4676297245827e297cc34ddcda7e0e23f4d845caeb",
+      "original_prediction_sha256": "abb16ddb236f0eb0b25998f2a020cf2035f5e5de3e631536e2df8dcd7894f5ee",
+      "original_mechanism_sha256": "f1ea217937a3a37135f1230a4e1cc2921bafe3dd5f8fbc73ab7d322eb2750e25"
+    },
+    {
+      "id": "c32indsequential20261227r1_awake_close_ahead_keep_coupled",
+      "recording": "/Volumes/KINGSTON/AV/captures/response-holdout-c32-sequential-exit-20261227-r1/c32indsequential20261227r1_awake_close_ahead_keep_coupled/recordings/recording_20261227_213756.h5",
+      "recording_sha256": "ace5bc847e7fad19c1fbec517a30c5d617a1a49f29d21002e183cecae43c5e6d",
+      "receipt_sha256": "1badcddf9c3ddce37c2534b3b64eb4ea4b701d57b518ee66fb888ee26cad93ab",
+      "original_assessment_sha256": "b1d21c5a90a590896717accffd2b5b03e56b4ee0b19e855d80ca6f6df857dd0b",
+      "original_prediction_sha256": "87e844c31393c660bc1e66324815a35cfc5c667a0456ea148b8a7b2b2fd42bdc",
+      "original_mechanism_sha256": "5f1ad5a3ddf38db941d0bff69665f54b954c069b87d80b0a7625f38298664a98"
+    }
+  ],
+  "qualification_issued": false
+}

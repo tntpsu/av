@@ -1,0 +1,39 @@
+Production unit fixture; profiler overhead included; no native qualification.
+         357970 function calls (355558 primitive calls) in 0.089 seconds
+
+   Ordered by: internal time
+   List reduced from 200 to 32 due to restriction <32>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      324    0.009    0.000    0.025    0.000 coordinated_assessment.py:154(_assess_timeline)
+      430    0.006    0.000    0.009    0.000 exit_yield.py:95(_validate)
+      432    0.005    0.000    0.009    0.000 pid_controller.py:5042(compute_control)
+        2    0.004    0.002    0.080    0.040 coordinated_prediction.py:278(rollout)
+     5606    0.003    0.000    0.003    0.000 pid_controller.py:17(_clip_scalar)
+      430    0.003    0.000    0.014    0.000 speed_governor.py:203(compute_target_speed)
+      432    0.003    0.000    0.016    0.000 coordinated_prediction.py:242(actor_step)
+    49558    0.003    0.000    0.003    0.000 {built-in method builtins.max}
+    31979    0.003    0.000    0.003    0.000 {built-in method builtins.min}
+     3048    0.003    0.000    0.004    0.000 acc_controller.py:101(idm_acceleration)
+      430    0.003    0.000    0.003    0.000 speed_planner.py:85(step)
+    10800    0.002    0.000    0.008    0.000 coordinated_prediction.py:257(<genexpr>)
+      430    0.002    0.000    0.003    0.000 utils.py:2384(compute_dynamic_effective_horizon)
+      434    0.002    0.000    0.002    0.000 {built-in method behavior._actor_motion_native.validated_actors}
+    12199    0.002    0.000    0.002    0.000 coordinated_prediction.py:27(number)
+    47897    0.002    0.000    0.002    0.000 {built-in method math.isfinite}
+    17216    0.001    0.000    0.001    0.000 {method 'get' of 'dict' objects}
+     2736    0.001    0.000    0.002    0.000 coordinated_assessment.py:75(quadratic_bounds)
+      642    0.001    0.000    0.005    0.000 coordinated_assessment.py:105(geometry_bounds)
+      432    0.001    0.000    0.003    0.000 actor_motion_kernel.py:34(native_step)
+    10800    0.001    0.000    0.001    0.000 coordinated_prediction.py:250(<genexpr>)
+      430    0.001    0.000    0.006    0.000 speed_governor.py:659(_apply_horizon_guardrail)
+        2    0.001    0.000    0.003    0.002 coordinated_prediction.py:90(validate)
+      433    0.001    0.000    0.002    0.000 dataclasses.py:1773(_replace)
+      430    0.001    0.000    0.001    0.000 utils.py:2478(apply_speed_horizon_guardrail)
+      432    0.001    0.000    0.001    0.000 {built-in method behavior._actor_motion_native.step}
+    16836    0.001    0.000    0.001    0.000 {built-in method builtins.abs}
+    10800    0.001    0.000    0.001    0.000 actor_motion_kernel.py:37(<genexpr>)
+     1254    0.001    0.000    0.002    0.000 coordinated_assessment.py:67(enclose)
+    10368    0.001    0.000    0.001    0.000 {method 'add' of 'set' objects}
+     1718    0.001    0.000    0.002    0.000 lane_change_reference.py:122(offset)
+    13913    0.001    0.000    0.001    0.000 {built-in method builtins.isinstance}

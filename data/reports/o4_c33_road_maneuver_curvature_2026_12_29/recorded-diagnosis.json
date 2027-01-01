@@ -1,0 +1,102 @@
+{
+  "schema": "c33_recorded_curvature_source_diagnostic_v1",
+  "recording": "/Volumes/KINGSTON/AV/captures/response-holdout-c32-sequential-exit-20261227-r1/c32indsequential20261227r1_awake_close_ahead_recovery_core/recordings/recording_20261228_234753.h5",
+  "recording_sha256": "9b456675b0bc46d9fec32ccf1eab00b3dc8fdbb60104e1147bf190e49c240f10",
+  "acquisition_valid": true,
+  "world_is_straight": true,
+  "road_speed_limit_mps": 6.5,
+  "map_routing_ceiling": 0.015,
+  "path": {
+    "u0": 2838.0978547359614,
+    "length_m": 33.46809810938359,
+    "y0": 0.0,
+    "y1": 3.6,
+    "from_lane": 1,
+    "to_lane": 2,
+    "design_speed_mps": 6.502276420593262,
+    "t0": 286.0598986465419,
+    "slope0": 0.0,
+    "curv0": 0.0
+  },
+  "observations": [
+    {
+      "row": 6195,
+      "time_s": 286.0598986465419,
+      "speed_mps": 6.502276420593262,
+      "regime": 1,
+      "stanley_active": 0,
+      "curvature_preview_abs": 0.018339375033974648,
+      "physical_lane": 1,
+      "target_lane": 2,
+      "return_reason": "no_current_supported_departure"
+    },
+    {
+      "row": 6200,
+      "time_s": 286.2998985615079,
+      "speed_mps": 6.50222635269165,
+      "regime": 1,
+      "stanley_active": 0,
+      "curvature_preview_abs": 0.018299663439393044,
+      "physical_lane": 1,
+      "target_lane": 2,
+      "return_reason": "outward_motion_not_distinguishable_from_current_uncertainty"
+    },
+    {
+      "row": 6208,
+      "time_s": 286.63989844104304,
+      "speed_mps": 6.501751899719238,
+      "regime": 1,
+      "stanley_active": 0,
+      "curvature_preview_abs": 0.01833375170826912,
+      "physical_lane": 1,
+      "target_lane": 2,
+      "return_reason": "outward_motion_not_distinguishable_from_current_uncertainty"
+    },
+    {
+      "row": 6209,
+      "time_s": 286.6998984197846,
+      "speed_mps": 6.501838207244873,
+      "regime": -1,
+      "stanley_active": 1,
+      "curvature_preview_abs": 0.01832410879433155,
+      "physical_lane": 1,
+      "target_lane": 2,
+      "return_reason": "outward_motion_not_distinguishable_from_current_uncertainty"
+    },
+    {
+      "row": 6210,
+      "time_s": 286.7398984056122,
+      "speed_mps": 6.499431610107422,
+      "regime": -1,
+      "stanley_active": 1,
+      "curvature_preview_abs": 0.01826668344438076,
+      "physical_lane": 1,
+      "target_lane": 2,
+      "return_reason": "Current independently admitted departure owner required"
+    },
+    {
+      "row": 6215,
+      "time_s": 286.97989832057823,
+      "speed_mps": 6.497492790222168,
+      "regime": -1,
+      "stanley_active": 1,
+      "curvature_preview_abs": 0.018340298905968666,
+      "physical_lane": 1,
+      "target_lane": 2,
+      "return_reason": "Current independently admitted departure owner required"
+    },
+    {
+      "row": 6235,
+      "time_s": 288.0198979520975,
+      "speed_mps": 6.499239444732666,
+      "regime": -1,
+      "stanley_active": 1,
+      "curvature_preview_abs": 0.014431184157729149,
+      "physical_lane": 1,
+      "target_lane": 2,
+      "return_reason": "Current independently admitted departure owner required"
+    }
+  ],
+  "raw_unchanged": true,
+  "qualification_issued": false
+}

@@ -1,0 +1,116 @@
+{
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/recordings/recording_20261217_134123.h5",
+    "sha256": "37e98eb57f35d57e36d74771708680e9e352a42326a46ca8a81e6cb06414f10b"
+  },
+  "checks": [
+    {
+      "seq": 1,
+      "checks": {
+        "case": true,
+        "sha": true,
+        "owner": true,
+        "target": true,
+        "eligible": true,
+        "time_order": true,
+        "deadline_equal": true
+      },
+      "input_time": 70.05997517715419,
+      "planned": 70.0,
+      "applied": 70.13997514880953,
+      "feedback_deadline": 70.21997519132653,
+      "native_deadline": 70.21997519132653,
+      "deadline_difference_s": 0.0,
+      "request": {
+        "schema": "lane_indication_request_v1",
+        "target_lane": 2,
+        "side": 1,
+        "lane_count": 3,
+        "experiment_case_id": "c26_handoff_open_behind",
+        "experiment_sha256": "0067906ce50d44caaf9b903086ed65d9d3095a1a86d4961c48a0d1942d2e7a42",
+        "experiment_owner": "signal_only_development"
+      }
+    },
+    {
+      "seq": 2,
+      "checks": {
+        "case": true,
+        "sha": true,
+        "owner": true,
+        "target": true,
+        "eligible": true,
+        "time_order": true,
+        "deadline_equal": true
+      },
+      "input_time": 80.01997164824263,
+      "planned": 80.0,
+      "applied": 80.13997160572562,
+      "feedback_deadline": 80.1999716553288,
+      "native_deadline": 80.1999716553288,
+      "deadline_difference_s": 0.0,
+      "request": {
+        "schema": "lane_indication_request_v1",
+        "target_lane": -1,
+        "side": 0,
+        "lane_count": 3,
+        "experiment_case_id": "c26_handoff_open_behind",
+        "experiment_sha256": "0067906ce50d44caaf9b903086ed65d9d3095a1a86d4961c48a0d1942d2e7a42",
+        "experiment_owner": "signal_only_development"
+      }
+    },
+    {
+      "seq": 3,
+      "checks": {
+        "case": true,
+        "sha": true,
+        "owner": true,
+        "target": true,
+        "eligible": true,
+        "time_order": true,
+        "deadline_equal": true
+      },
+      "input_time": 90.03996809807256,
+      "planned": 90.0,
+      "applied": 90.11996806972789,
+      "feedback_deadline": 90.1999681122449,
+      "native_deadline": 90.1999681122449,
+      "deadline_difference_s": 0.0,
+      "request": {
+        "schema": "lane_indication_request_v1",
+        "target_lane": 2,
+        "side": 1,
+        "lane_count": 3,
+        "experiment_case_id": "c26_handoff_open_behind",
+        "experiment_sha256": "0067906ce50d44caaf9b903086ed65d9d3095a1a86d4961c48a0d1942d2e7a42",
+        "experiment_owner": "signal_only_development"
+      }
+    },
+    {
+      "seq": 4,
+      "checks": {
+        "case": true,
+        "sha": true,
+        "owner": true,
+        "target": true,
+        "eligible": true,
+        "time_order": true,
+        "deadline_equal": false
+      },
+      "input_time": 105.01996279053287,
+      "planned": 105.0,
+      "applied": 105.0999627621882,
+      "feedback_deadline": 105.17996280470521,
+      "native_deadline": 105.1799628047052,
+      "deadline_difference_s": 1.4210854715202004e-14,
+      "request": {
+        "schema": "lane_indication_request_v1",
+        "target_lane": -1,
+        "side": 0,
+        "lane_count": 3,
+        "experiment_case_id": "c26_handoff_open_behind",
+        "experiment_sha256": "0067906ce50d44caaf9b903086ed65d9d3095a1a86d4961c48a0d1942d2e7a42",
+        "experiment_owner": "signal_only_development"
+      }
+    }
+  ]
+}

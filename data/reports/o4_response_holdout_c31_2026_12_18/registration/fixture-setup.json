@@ -1,0 +1,1626 @@
+{
+  "count": 324,
+  "copied_raw_bytes": 0,
+  "entries": [
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260417_173145.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260417_173145.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260417_173342.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260417_173342.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260417_173502.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260417_173502.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260417_181652.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260417_181652.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260418_105316.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260418_105316.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260418_185440.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260418_185440.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260418_195233.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260418_195233.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260419_140403.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260419_140403.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260419_165036.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260419_165036.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260419_165335.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260419_165335.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260419_182847.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260419_182847.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260419_183229.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260419_183229.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260419_234404.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260419_234404.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260420_000022.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260420_000022.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260421_214920.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260421_214920.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260421_224130.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260421_224130.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260421_230013.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260421_230013.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260502_163502.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260502_163502.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260506_042045.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260506_042045.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260506_042710.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260506_042710.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260812_100323.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260812_100323.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260812_100455.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260812_100455.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260812_102123.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260812_102123.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260812_102440.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260812_102440.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260813_184354.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260813_184354.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260815_112837.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260815_112837.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260908_041941.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260908_041941.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260923_040935.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260923_040935.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260926_170112.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260926_170112.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260926_170250.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260926_170250.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260926_170411.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260926_170411.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260926_171857.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260926_171857.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260926_173102.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260926_173102.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20260928_110401.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20260928_110401.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261005_002539.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261005_002539.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261005_002657.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261005_002657.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261005_002831.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261005_002831.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261005_002938.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261005_002938.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261005_003047.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261005_003047.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261005_003154.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261005_003154.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261005_040914.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261005_040914.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261007_195034.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261007_195034.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261007_195140.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261007_195140.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261011_125946.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261011_125946.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261011_133034.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261011_133034.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261011_140140.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261011_140140.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261011_140830.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261011_140830.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261103_040934.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261103_040934.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261103_155350.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261103_155350.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261103_155628.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261103_155628.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261104_204044.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261104_204044.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261105_001121.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261105_001121.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261107_143609.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261107_143609.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261107_144348.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261107_144348.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_115331.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_115331.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_132650.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_132650.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_133821.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_133821.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_163838.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_163838.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_164254.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_164254.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_192326.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_192326.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_192742.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_192742.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_192906.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_192906.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_215325.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_215325.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_215518.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_215518.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_233841.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_233841.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261108_234030.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261108_234030.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261109_223941.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261109_223941.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261109_224054.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261109_224054.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261109_225301.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261109_225301.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261110_102426.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261110_102426.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261110_102543.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261110_102543.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261110_102657.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261110_102657.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261110_205446.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261110_205446.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261110_205613.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261110_205613.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261110_210608.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261110_210608.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_040953.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_040953.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_125107.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_125107.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_130513.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_130513.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_130735.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_130735.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_180212.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_180212.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_180328.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_180328.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_182846.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_182846.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_194752.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_194752.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_194906.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_194906.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_195020.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_195020.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261111_195203.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261111_195203.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261112_040508.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261112_040508.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261112_040718.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261112_040718.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261112_041220.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261112_041220.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261112_182226.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261112_182226.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261112_183139.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261112_183139.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261112_184720.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261112_184720.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_062048.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_062048.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_062300.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_062300.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_093706.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_093706.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_140138.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_140138.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_140815.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_140815.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_141309.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_141309.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_141838.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_141838.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_152735.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_152735.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_153148.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_153148.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_153314.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_153314.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_154049.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_154049.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_194944.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_194944.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_195059.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_195059.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261113_200032.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261113_200032.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261114_112622.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261114_112622.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261115_030228.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261115_030228.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261115_164828.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261115_164828.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261116_030341.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261116_030341.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261116_103050.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261116_103050.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261116_165736.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261116_165736.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261116_171746.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261116_171746.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261116_173132.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261116_173132.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261117_101325.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261117_101325.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261117_103353.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261117_103353.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261117_103735.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261117_103735.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261117_225657.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261117_225657.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261118_010721.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261118_010721.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261118_070406.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261118_070406.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261118_102637.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261118_102637.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261118_111131.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261118_111131.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261118_114733.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261118_114733.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261118_125200.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261118_125200.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261119_174808.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261119_174808.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261119_180116.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261119_180116.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261119_180406.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261119_180406.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261119_180657.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261119_180657.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261119_180802.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261119_180802.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261120_134751.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261120_134751.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261120_135339.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261120_135339.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261120_140250.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261120_140250.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261120_150214.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261120_150214.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261120_150959.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261120_150959.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261120_174457.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261120_174457.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261121_003723.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261121_003723.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261121_165049.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261121_165049.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261121_182413.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261121_182413.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261122_030430.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261122_030430.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261122_030542.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261122_030542.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261122_172928.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261122_172928.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261122_174309.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261122_174309.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261122_220832.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261122_220832.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261123_095337.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261123_095337.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261123_095445.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261123_095445.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261123_095555.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261123_095555.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261123_095705.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261123_095705.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261123_095815.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261123_095815.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261123_095925.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261123_095925.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261125_142649.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261125_142649.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261125_144203.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261125_144203.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261125_144357.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261125_144357.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261205_192517.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261205_192517.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_063214.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_063214.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_063358.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_063358.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_063543.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_063543.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_063728.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_063728.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_063912.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_063912.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_064056.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_064056.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_064244.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_064244.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_064432.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_064432.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_064621.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_064621.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_064809.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_064809.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_064958.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_064958.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_065218.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_065218.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_065402.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_065402.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_065547.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_065547.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_065808.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_065808.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_065952.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_065952.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_070209.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_070209.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_070353.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_070353.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_070505.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_070505.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_070618.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_070618.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_070731.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_070731.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_071420.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_071420.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_072109.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_072109.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_072753.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_072753.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_073443.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_073443.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_075044.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_075044.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261207_075235.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261207_075235.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_102537.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_102537.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_102652.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_102652.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_102808.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_102808.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_102857.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_102857.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_103036.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_103036.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_103125.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_103125.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_103159.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_103159.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_103234.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_103234.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_103415.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_103415.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_103532.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_103532.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_103651.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_103651.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_103742.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_103742.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_103923.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_103923.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_104014.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_104014.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_104050.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_104050.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_104127.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_104127.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_104754.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_104754.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_104838.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_104838.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_105052.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_105052.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_105136.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_105136.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_105349.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_105349.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_105521.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_105521.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_105608.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_105608.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_105826.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_105826.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_105913.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_105913.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_110132.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_110132.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_110450.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_110450.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_110659.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_110659.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_110908.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_110908.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_111047.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_111047.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_111227.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_111227.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_111436.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_111436.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_111616.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_111616.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_111825.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_111825.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_112035.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_112035.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_112214.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_112214.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_112354.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_112354.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_112533.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_112533.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_112712.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_112712.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_112851.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_112851.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_113031.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_113031.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_113210.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_113210.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_113350.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_113350.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_113953.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_113953.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_210309.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_210309.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_210450.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_210450.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_210629.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_210629.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_210808.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_210808.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_211017.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_211017.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_211157.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_211157.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_211336.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_211336.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_211545.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_211545.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_211724.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_211724.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_211933.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_211933.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_212112.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_212112.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_212220.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_212220.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_212329.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_212329.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_212437.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_212437.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_212547.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_212547.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_212656.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_212656.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_212805.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_212805.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_213437.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_213437.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_214110.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_214110.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_214737.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_214737.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_215411.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_215411.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_220045.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_220045.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_220257.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_220257.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_220508.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_220508.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_220649.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_220649.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_220831.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_220831.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_221042.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_221042.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_221223.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_221223.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_221434.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_221434.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_221646.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_221646.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_221829.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_221829.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_222011.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_222011.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_222152.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_222152.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_222333.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_222333.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_222515.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_222515.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_222656.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_222656.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_222837.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_222837.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_223018.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_223018.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_223159.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_223159.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_223343.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_223343.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_223525.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_223525.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_223706.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_223706.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_223850.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_223850.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_224101.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_224101.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_224242.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_224242.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_224423.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_224423.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_224635.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_224635.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_224818.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_224818.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_225029.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_225029.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_225211.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_225211.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_225320.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_225320.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_225431.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_225431.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_225542.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_225542.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_225653.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_225653.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_225804.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_225804.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_225915.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_225915.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_230549.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_230549.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_231226.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_231226.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_231857.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_231857.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_232531.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_232531.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_233234.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_233234.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_233323.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_233323.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_233415.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_233415.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261208_233506.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261208_233506.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_125446.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_125446.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_125612.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_125612.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_125747.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_125747.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_125956.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_125956.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_130903.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_130903.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_131045.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_131045.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_131256.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_131256.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_131423.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_131423.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_131604.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_131604.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_131742.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_131742.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_131954.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_131954.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261209_132206.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261209_132206.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_105237.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_105237.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_105448.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_105448.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_105632.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_105632.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_105842.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_105842.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_110209.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_110209.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_110335.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_110335.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_110547.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_110547.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_110759.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_110759.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_110944.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_110944.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_111156.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_111156.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_111324.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_111324.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_111502.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_111502.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_112341.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_112341.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_112523.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_112523.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_112816.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_112816.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_113027.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_113027.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_113210.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_113210.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_113420.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_113420.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_113555.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_113555.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_113807.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_113807.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_114019.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_114019.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_114205.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_114205.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_114417.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_114417.h5",
+      "same_original_file": true
+    },
+    {
+      "path": "/Users/philtullai/.codex/worktrees/response-holdout-c31-20261218/av/data/recordings/recording_20261210_114554.h5",
+      "target": "/Volumes/KINGSTON/AV/archives/2026-12-13/remaining/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/data/recordings/recording_20261210_114554.h5",
+      "same_original_file": true
+    }
+  ]
+}
