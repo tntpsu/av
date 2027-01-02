@@ -151,3 +151,26 @@ def test_reused_prediction_is_detached_from_callers_and_image_updates(rig):
     updated=rig[3].snapshot(.05)
     assert updated['observation_frame_id']==2
     assert updated['mean'][1]>before['mean'][1]
+
+
+def test_native_speed_step_uses_only_current_measured_speed_and_keeps_station_updates(rig):
+    # Native semi-implicit position uses the speed at the completed step. The
+    # abrupt measured endpoint is the actual failed limit-clamp geometry.
+    station = 850.
+    add(rig, 0., station)
+    estimator = rig[3]
+    assert estimator.observe(pixels(rig, 0., station, 1), rig[2])
+    for i, speed in enumerate([7.715101718902588]*8 + [6.812344074249268]*8, 1):
+        station += speed*.02
+        add(rig, i*.02, station, speed=speed, fid=i+1)
+        observer, _ = estimator._at(i*.02)
+        assert observer.last_station_accepted
+        assert observer.last_station.time_s == pytest.approx(i*.02)
+        assert observer.mean[0] == pytest.approx(station, abs=.001)
+        # Accept this existing image state for the next ordinary prediction.
+        estimator.observer = observer
+    earlier = estimator._at(.32)[0].snapshot()
+    add(rig, .34, station+10., speed=13., fid=30)
+    after = estimator._at(.32)[0].snapshot()
+    assert np.array_equal(earlier['mean'], after['mean'])
+    assert np.array_equal(earlier['covariance'], after['covariance'])

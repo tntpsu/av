@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "runtime_head": "90f0d40ee84f083c0d68ba25fcc811d828ae7b71",
+  "runtime_checkout": "/Users/philtullai/.codex/worktrees/exit-body-lead-c23-20261215/av",
+  "publication_checkout": "/Users/philtullai/.codex/worktrees/exit-body-lead-c23-outcome-20261216/av",
+  "all_tested_executable_sha256_equal": true,
+  "native_tree": "c30bf93ec84adfe8e4a9e43525b742dab519e324",
+  "runtime_checkout_remains_frozen": true,
+  "publication_scope": "Documentation, test/evidence source archive and outcome metadata only",
+  "published_log_transformation": "ANSI color/trailing whitespace removed; original raw logs/hashes retained in runtime workspace"
+}

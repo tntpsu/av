@@ -1,0 +1,213 @@
+{
+  "schema_version": "exit_decision_diagnostics_report_v1",
+  "status": "OBSERVED",
+  "mode": "reconstruct",
+  "source_recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_available_gap/recordings/recording_20261210_113420.h5",
+  "source_sha256": "62facae704275d43fe373e52aba580cd50620e06b47970b72eb883d17c13ae9a",
+  "evidence_scope": "historical_reconstruction_only",
+  "changes_commands": false,
+  "qualifies_new_driving_behavior": false,
+  "analysis_source_sha256": {
+    "tools/decision_diagnostics.py": "b4986b1104e5156a1f884790fbcd30ff5bb55fe674dc13dc124044dbd29c1ede",
+    "av_stack/exit_diagnostics.py": "7f60137b0a06442267248aec8c441f9ccb4a32b9b0539f08ecac7e0d1edb7f26",
+    "route_execution_contract.py": "060a1ecef1acefd012cf22f2202675fc34642199a34819933e036a259cce1fc1"
+  },
+  "frames": 1937,
+  "duration_s": 85.5999696712018,
+  "gate_seconds": {
+    "route_request": {
+      "pass": 85.33996976332199,
+      "fail": 0.0,
+      "not_evaluated": 0.0,
+      "not_applicable": 0.0
+    },
+    "mapped_lane_permission": {
+      "pass": 39.3799860473356,
+      "fail": 0.0,
+      "not_evaluated": 0.0,
+      "not_applicable": 45.95998371598639
+    },
+    "traffic_coverage": {
+      "pass": 39.3799860473356,
+      "fail": 0.0,
+      "not_evaluated": 0.0,
+      "not_applicable": 45.95998371598639
+    },
+    "navigation_admission": {
+      "pass": 5.179998164682537,
+      "fail": 34.19998788265306,
+      "not_evaluated": 0.0,
+      "not_applicable": 45.95998371598639
+    },
+    "mapped_crossing": {
+      "pass": 35.29998749291383,
+      "fail": 0.0,
+      "not_evaluated": 4.0799985544217705,
+      "not_applicable": 45.95998371598639
+    },
+    "remaining_road": {
+      "pass": 35.29998749291383,
+      "fail": 0.0,
+      "not_evaluated": 4.0799985544217705,
+      "not_applicable": 45.95998371598639
+    },
+    "lane_change_current_gap": {
+      "pass": 8.59999695294784,
+      "fail": 0.0,
+      "not_evaluated": 34.19998788265306,
+      "not_applicable": 42.539984927721086
+    },
+    "minimum_speed": {
+      "pass": 1.0999996102607668,
+      "fail": 0.0,
+      "not_evaluated": 41.699985225340136,
+      "not_applicable": 42.539984927721086
+    },
+    "maneuver_time": {
+      "pass": 1.0999996102607668,
+      "fail": 0.0,
+      "not_evaluated": 41.699985225340136,
+      "not_applicable": 42.539984927721086
+    },
+    "control_regime": {
+      "pass": 1.0999996102607668,
+      "fail": 0.0,
+      "not_evaluated": 41.699985225340136,
+      "not_applicable": 42.539984927721086
+    },
+    "confirmation": {
+      "pass": 0.019999992913831477,
+      "fail": 1.0799996173469353,
+      "not_evaluated": 41.699985225340136,
+      "not_applicable": 42.539984927721086
+    },
+    "post_change_dwell": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "not_evaluated": 0.0,
+      "not_applicable": 85.33996976332199
+    }
+  },
+  "unobserved_interval_s": 0.0,
+  "proposal_gap_pass_navigation_wait_s": 0.0,
+  "overlap_interpretation": "Co-occurrence includes speed matching; not proven excess delay.",
+  "whole_profile_not_assessed_s": 85.5999696712018,
+  "excess_complete_maneuver_delay_s": null,
+  "earlier_closed_loop_outcome": "unqualified",
+  "events": [
+    {
+      "frame": 0,
+      "recording_relative_s": 0.0,
+      "outcome": "unavailable",
+      "actual_reason": "recorded_camera_or_route_unavailable",
+      "proposal_gap_status": null,
+      "proposal_state": null,
+      "blockers": [],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 5,
+      "recording_relative_s": 0.21999992205215413,
+      "outcome": "keep",
+      "actual_reason": "not_permitted",
+      "proposal_gap_status": "not_evaluated",
+      "proposal_state": "idle",
+      "blockers": [
+        "navigation_admission"
+      ],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 786,
+      "recording_relative_s": 34.419987804705215,
+      "outcome": "prepare",
+      "actual_reason": "confirming",
+      "proposal_gap_status": "not_evaluated",
+      "proposal_state": "idle",
+      "blockers": [
+        "confirmation"
+      ],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 808,
+      "recording_relative_s": 35.49998742205215,
+      "outcome": "committed",
+      "actual_reason": "committed",
+      "proposal_gap_status": "not_evaluated",
+      "proposal_state": "idle",
+      "blockers": [],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 809,
+      "recording_relative_s": 35.51998741496598,
+      "outcome": "changing",
+      "actual_reason": "changing",
+      "proposal_gap_status": "not_evaluated",
+      "proposal_state": "idle",
+      "blockers": [],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 977,
+      "recording_relative_s": 43.019984757653056,
+      "outcome": "already_in_requested_lane",
+      "actual_reason": "cooldown",
+      "proposal_gap_status": "not_evaluated",
+      "proposal_state": "idle",
+      "blockers": [],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 1089,
+      "recording_relative_s": 48.079982964852604,
+      "outcome": "already_in_requested_lane",
+      "actual_reason": "no_candidate_lane",
+      "proposal_gap_status": "not_evaluated",
+      "proposal_state": "idle",
+      "blockers": [],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 1421,
+      "recording_relative_s": 62.53997784155329,
+      "outcome": "already_in_requested_lane",
+      "actual_reason": "no_candidate_lane",
+      "proposal_gap_status": "not_evaluated",
+      "proposal_state": "unavailable",
+      "blockers": [],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 1423,
+      "recording_relative_s": 62.619977813208614,
+      "outcome": "following_requested_exit",
+      "actual_reason": "not_permitted",
+      "proposal_gap_status": "not_evaluated",
+      "proposal_state": "unavailable",
+      "blockers": [],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 1653,
+      "recording_relative_s": 72.95997414965986,
+      "outcome": "unavailable",
+      "actual_reason": "recorded_camera_or_route_unavailable",
+      "proposal_gap_status": null,
+      "proposal_state": null,
+      "blockers": [],
+      "future_profile_alignment": "not_evaluated"
+    },
+    {
+      "frame": 1654,
+      "recording_relative_s": 72.99997413548752,
+      "outcome": "following_requested_exit",
+      "actual_reason": "not_permitted",
+      "proposal_gap_status": "not_evaluated",
+      "proposal_state": "unavailable",
+      "blockers": [],
+      "future_profile_alignment": "not_evaluated"
+    }
+  ]
+}

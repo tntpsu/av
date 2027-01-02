@@ -1,0 +1,35 @@
+{
+  "schema": "c32_offline_truth_chart_revalidation_v1",
+  "created_at": "2026-12-28T19:10:25.590564+00:00",
+  "id": "c32indsequential20261227r1_awake_close_ahead_departure_core",
+  "scope": "OFFLINE_SCORER_DIAGNOSIS_ONLY",
+  "qualification_issued": false,
+  "original_audit_sha256": "046fc78489d1d45d90a1157c4a9f5058d73610203274574818addca712e75dfa",
+  "original": {
+    "id": "c32indsequential20261227r1_awake_close_ahead_departure_core",
+    "recording": "/Volumes/KINGSTON/AV/captures/response-holdout-c32-sequential-exit-20261227-r1/c32indsequential20261227r1_awake_close_ahead_departure_core/recordings/recording_20261227_212059.h5",
+    "recording_sha256": "11e4c38b37cc399023a47ed4046b353092852ef4388211494a0745982c230226",
+    "receipt_sha256": "cb21cef212dca9fa60e561e7c25a065719a4bad2259edbb0fa5aaf5e820f27f7",
+    "original_assessment_sha256": "7841fb81bf9ab0425d225a021039c0a71ee4b5f467f976b099a169b932f9f44f",
+    "original_prediction_sha256": "da712e0eb87e117d32b9302f15586d73f2d3d9aa4bbde178f98d861b4998f4c6",
+    "original_mechanism_sha256": "525e416a5a7c596627b56a6d248c1b9c704504a6091f84de0fc936ab16efcf03"
+  },
+  "scorer_sources": {
+    "tools/coordinated_prediction_validation.py": "a968b4814f1a666f70c5d4ad5245b18db51b9f49216e050b7122abcbf817d780",
+    "tools/response_prediction_validation.py": "b5dfbf0c9448c7ac011b6ded23bc6c385ae272f8944d17062832abb19915a232"
+  },
+  "unchanged_source_assessment_sha256": "d607cba6c16edabd14cd6622a64cdf24019a9248203a458f9cc76c5b9f5fde19",
+  "unchanged_return_assessment_sha256": "0bfc8e21cc0ddb072340c186b4fd7f42626619785db4bc0e934a0bfa700718af",
+  "prediction_status": "PASS",
+  "mechanism_status": "PASS",
+  "mechanism_failures": [],
+  "scored_future_points": 50003,
+  "envelope_violations": 0,
+  "truth_chart": {
+    "start_m": 0.0,
+    "end_m": 8000.0,
+    "straight_segments": 1
+  },
+  "raw_unchanged": true,
+  "traffic_exit_goal_complete": false
+}

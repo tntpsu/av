@@ -40,6 +40,8 @@ public class ControlTraceBatch
 public class ControlCommandTrace
 {
     public const int Capacity = 64;
+    // Only signal the first recorded, unsuppressed fixed-step use of each copied input.
+    public event Action<string, long, double, double> PhysicsInput;
     private string pendingSession = "";
     private long pendingSeq;
     private string copiedSession = "";
@@ -59,6 +61,13 @@ public class ControlCommandTrace
     public void SetReportingRoad(string roadId,string trackSha) {
         if(batch.reporting_road_id==roadId && batch.connected_track_sha256==trackSha)return;
         batch.reporting_road_id=roadId;batch.connected_track_sha256=trackSha;dirty=true;
+    }
+
+    public bool PhysicsSourceAvailable => batch.physics_source_available;
+    public bool TryGetLastPhysicsSource(out string session,out long sequence,out double physicsTime) {
+        session=batch.active_physics_session;sequence=batch.active_physics_command_seq;physicsTime=batch.latest_physics_time_s;
+        return batch.physics_av_owned&&batch.physics_source_available&&batch.physics_mode=="av"&&
+            !String.IsNullOrEmpty(session)&&sequence>0&&!Double.IsNaN(physicsTime)&&!Double.IsInfinity(physicsTime)&&physicsTime>=0;
     }
 
     public string EventsJson {
@@ -112,9 +121,22 @@ public class ControlCommandTrace
         Add("input_update", session, seq, simulation, physics, frame, fixedStep, steering, throttle, brake, copiedDeadline);
     }
 
+    // A network completion can precede FixedUpdate in the very same frame.
+    // The actuator still owns the previous input until Update calls CopyInput.
+    public bool HasCameraLaunchInput(string session, long seq, double nextPhysicsTime)
+    {
+        return copiedOwns && !String.IsNullOrEmpty(session) && seq > 0 &&
+               session == pendingSession && seq == pendingSeq &&
+               session == copiedSession && seq == copiedSeq &&
+               pendingThrottle > 0.05f && pendingBrake == 0f &&
+               pendingDeadline == copiedDeadline && !Double.IsInfinity(copiedDeadline) &&
+               nextPhysicsTime >= 0 && nextPhysicsTime <= copiedDeadline + 1e-9;
+    }
+
     public void SuppressPhysics()
     {
-        copiedSession = ""; copiedSeq = 0;
+        // Retain the discarded command's cause identity for a later deadline
+        // event. Suppression never grants it physics-source availability.
         suppressionReason = "stale_command_fallback";
     }
 
@@ -133,7 +155,7 @@ public class ControlCommandTrace
     {
         batch.physics_av_owned = copiedOwns;
         batch.physics_source_available = copiedOwns && !String.IsNullOrEmpty(copiedSession) && copiedSeq > 0 &&
-                                         suppressionReason != "camera_feedback_deadline_exceeded";
+                                         String.IsNullOrEmpty(suppressionReason);
         batch.active_physics_session = copiedSession;
         batch.active_physics_command_seq = copiedSeq;
         batch.latest_physics_time_s = physics;
@@ -141,9 +163,11 @@ public class ControlCommandTrace
         batch.physics_mode = !String.IsNullOrEmpty(suppressionReason) ? suppressionReason :
                              (!copiedOwns ? "manual" : (batch.physics_source_available ? "av" : "missing_trace"));
         dirty = true;
-        if (suppressionReason == "camera_feedback_deadline_exceeded") return;
+        if (!String.IsNullOrEmpty(suppressionReason)) return;
         if (physicsSession == copiedSession && physicsSeq == copiedSeq) return;
         physicsSession = copiedSession; physicsSeq = copiedSeq;
         Add("physics_input", copiedSession, copiedSeq, simulation, physics, frame, fixedStep, steering, throttle, brake, copiedDeadline);
+        if (fixedStep && batch.physics_source_available)
+            PhysicsInput?.Invoke(copiedSession, copiedSeq, physics, copiedDeadline);
     }
 }

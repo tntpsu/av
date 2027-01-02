@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c32-grader-continuation-20261228/repo
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 273 items
+
+tests/test_response_grader_continuation.py .................             [  6%]
+tests/test_response_holdout_qualification.py ........................... [ 16%]
+............................................................             [ 38%]
+tests/test_response_native_capture.py .................................. [ 50%]
+.........                                                                [ 53%]
+tests/test_response_holdout_registration.py ............................ [ 64%]
+.................................                                        [ 76%]
+tests/test_response_acquisition_contract.py ............................ [ 86%]
+..............                                                           [ 91%]
+tests/test_coordinated_prediction_validation.py .......................  [100%]
+
+============================= 273 passed in 20.40s =============================

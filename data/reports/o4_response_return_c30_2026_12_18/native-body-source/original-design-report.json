@@ -1,0 +1,78 @@
+{
+  "status": "NOT_MET",
+  "original_physical_status": "NOT_MET",
+  "original_physical_failures": [
+    "recording_lint:['physical_purpose_return']",
+    "scored_layer_below95"
+  ],
+  "model": {
+    "status": "NOT_MET",
+    "evaluation_complete": false,
+    "failures": [
+      "response_validation_prerequisite_or_contract"
+    ],
+    "error": "Complete physical return/continuation proof required",
+    "independent_qualification_credit": false
+  },
+  "signal": {
+    "status": "NOT_MET",
+    "failures": [
+      "Actual independently verified purpose source required for cancellation"
+    ]
+  },
+  "mechanism": {
+    "status": "NOT_MET",
+    "failures": [
+      "registered_response_phases_not_scored",
+      "selected_commit_continuation_settling_not_scored"
+    ],
+    "commits": [
+      3473
+    ],
+    "completion_frame": 3531,
+    "native_commit_identities": [
+      [
+        "5169eb6a08b34c38a978b5a240529837",
+        4270,
+        156.0999446924603
+      ]
+    ],
+    "native_max_samples": 10313,
+    "startup_unavailable_receipt_rows": [],
+    "scored_response_phases": [],
+    "monitored_operating_assumption_not_general_plant_proof": true,
+    "independent_qualification_credit": false,
+    "native_private_truth_used_for_audit_only": true,
+    "new_exit_authority": false
+  },
+  "purpose_return": {
+    "status": "NOT_MET",
+    "failures": [
+      "independent_physical_purpose_audit_not_met",
+      "registered_physical_return_count"
+    ],
+    "physical": {
+      "status": "FAIL",
+      "accepted": [],
+      "declined": [],
+      "failures": [
+        "Actual native outward departure had not begun at the request"
+      ],
+      "physical_return_verified": false,
+      "model_qualified": false,
+      "comfort_policy": "ordinary planned maneuver; no evasive waiver"
+    },
+    "independent_qualification_credit": false
+  },
+  "recording_sha256": "5f3011ccb912b2cca576ed90d4f5982af8a0d2b24c8f33a1afa368c627fe9c96",
+  "purpose": "selective_actual_return_response_prediction_design",
+  "new_exit_authority": false,
+  "independent_qualification_credit": false,
+  "qualifying_full_milestone": false,
+  "grading_provenance": {
+    "runtime_head": "c3be603ec3769ea83f67f508a2d2ba6f4871bda2",
+    "grader_head": "c3be603ec3769ea83f67f508a2d2ba6f4871bda2",
+    "original_acquisition_plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-source-order-driving-20261218/artifacts/return-design/plan.json",
+    "original_assessment_preserved": true
+  }
+}

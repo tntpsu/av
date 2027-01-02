@@ -1,0 +1,90 @@
+{
+  "purpose": "DIAGNOSIS_ONLY",
+  "raw_recording_unmodified": true,
+  "original_first_native_application_seq": 2122,
+  "original_first_application_time_s": 76.31997295918367,
+  "subsequent_native_cancel_seq": 2123,
+  "subsequent_native_cancel_time_s": 76.35997294501134,
+  "commands": [
+    {
+      "command_seq": 2121,
+      "writer": "interframe",
+      "source_time_s": 76.17997300878685,
+      "deadline": 76.31997303004535,
+      "requested_lane": -1,
+      "activation": "inactive",
+      "runtime_failure": null,
+      "replay": "UNAVAILABLE",
+      "reason": "Requested initial role/range not certain through the original application deadline"
+    },
+    {
+      "command_seq": 2122,
+      "writer": "interframe",
+      "source_time_s": 76.21997299461451,
+      "deadline": 76.31997303004535,
+      "requested_lane": 2,
+      "activation": "candidate",
+      "runtime_failure": null,
+      "replay": "ELIGIBLE",
+      "interval": [
+        -4.74802818078019,
+        -0.19402725518548422
+      ]
+    },
+    {
+      "command_seq": 2123,
+      "writer": "camera",
+      "source_time_s": 76.25997298044217,
+      "deadline": 76.39997300170069,
+      "requested_lane": -1,
+      "activation": "inactive",
+      "runtime_failure": null,
+      "replay": "UNAVAILABLE",
+      "reason": "Requested initial role/range not certain through the original application deadline"
+    },
+    {
+      "command_seq": 2124,
+      "writer": "camera",
+      "source_time_s": 76.29997296626983,
+      "deadline": 76.45997298044217,
+      "requested_lane": -1,
+      "activation": "inactive",
+      "runtime_failure": null,
+      "replay": "UNAVAILABLE",
+      "reason": "Requested initial role/range not certain through the original application deadline"
+    },
+    {
+      "command_seq": 2125,
+      "writer": "interframe",
+      "source_time_s": 76.29997296626983,
+      "deadline": 76.45997298044217,
+      "requested_lane": -1,
+      "activation": "inactive",
+      "runtime_failure": null,
+      "replay": "UNAVAILABLE",
+      "reason": "Requested initial role/range not certain through the original application deadline"
+    },
+    {
+      "command_seq": 2126,
+      "writer": "interframe",
+      "source_time_s": 76.35997294501134,
+      "deadline": 76.45997298044217,
+      "requested_lane": -1,
+      "activation": "inactive",
+      "runtime_failure": null,
+      "replay": "UNAVAILABLE",
+      "reason": "Fresh inactive first-episode source within the original native bounds required"
+    },
+    {
+      "command_seq": 2127,
+      "writer": "camera",
+      "source_time_s": 76.399972930839,
+      "deadline": 76.5399729520975,
+      "requested_lane": -1,
+      "activation": "inactive",
+      "runtime_failure": null,
+      "replay": "UNAVAILABLE",
+      "reason": "Fresh inactive first-episode source within the original native bounds required"
+    }
+  ]
+}

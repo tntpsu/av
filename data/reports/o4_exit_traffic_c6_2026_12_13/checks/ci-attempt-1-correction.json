@@ -1,0 +1,14 @@
+{
+  "status": "CANCELLED_AFTER_STALE_LIVE_LOG",
+  "requested_commit": "f4fc34556e6032b392318b7fe14099e04acdde4c",
+  "run_id": 49198316168,
+  "job_id": 151349555344,
+  "attempt": 1,
+  "final_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c6-20261213/ci-attempt-1-final.log",
+  "sha256": "919a527a3ec29a6db4a3106ecaefe62ca9d4802295adcf382a5f71eb35f04773",
+  "actual_progress_pct": 99,
+  "last_test_pass_utc": "2026-12-14T02:47:51.4685441Z",
+  "cancelled_utc": "2026-12-14T02:48:59.6965939Z",
+  "cause_unproven": true,
+  "correction": "Live logs from connector and direct API were delayed at84pct. Final log reveals continued slow progress to99pct. Cancellation was premature; preserve this attempt and use actual attempt2 completion, with no simulator retry or qualification changes."
+}

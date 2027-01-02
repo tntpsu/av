@@ -1,0 +1,55 @@
+"""Offline same-epoch parallel prototype; no runtime or command changes."""
+from pathlib import Path
+import sys,json,pickle,hashlib,time,multiprocessing,concurrent.futures,statistics
+from dataclasses import replace,asdict
+import h5py
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'))
+from behavior.coordinated_prediction import rollout
+from behavior.coordinated_options import evaluate
+from behavior.coordinated_assessment import DepartureAssessment,assess,ErrorEnvelope
+from av_stack.lane_model import lane_center_offset
+from behavior.lane_change import PREDICT_HORIZON_S
+
+def warm():return True
+
+def recovery(blob,arguments):
+ j=pickle.loads(blob);o=j['input'];cfg=j['owners']['lane_cfg'];center=lane_center_offset(o.origin_lane,o.lane_count,o.lane_width_m)
+ back=replace(o.path,y0=center,y1=center,from_lane=o.origin_lane,to_lane=o.origin_lane,slope0=0.,curv0=0.)
+ owners=dict(j['owners'])
+ if owners.get('yield_observation') is not None:owners['yield_observation']=replace(owners['yield_observation'],finished=True)
+ horizon=min(PREDICT_HORIZON_S,max(cfg.max_duration_s+cfg.in_time_margin_s,(o.path.u0+o.path.length_m-o.station_m)/max(.5,cfg.min_speed_ratio*o.free_flow_mps)+cfg.in_time_margin_s))
+ prediction=rollout(replace(o,path=back,origin_lane=back.from_lane,target_lane=back.to_lane),**owners,horizon_s=horizon)
+ prediction.update(path=asdict(back),role='counterfactual_recovery')
+ r=assess(prediction=prediction,path=back,recovery=True,existing_acc_hold=owners.get('yield_observation') is not None,**arguments)
+ return dict(input_sha256=hashlib.sha256(blob).hexdigest(),source_frame=j['source_recording_frame'],source_time_s=o.time_s,assessment=r)
+
+def main():
+ base=D/'artifacts/admission-traffic-exit-c3';r=json.loads((base/'awake_enabled/receipt.json').read_text())['recordings'][0];q=json.loads((D/'artifacts/holdout-traffic-exit-c3/independent-qualification/qualification.json').read_text());refs={}
+ with h5py.File(r['path'],'r') as f:
+  for raw in f['control/route_intent_json'][:]:
+   ref=json.loads(raw).get('coordination_prediction') or {}
+   if ref.get('state')=='shadow' and ref.get('role')=='counterfactual_commit_now':refs[ref['input_sha256']]=ref
+ chosen=[]
+ for ref in refs.values():
+  artifact=Path(r['path']).parent/ref['artifact_relative_path'];saved=json.loads(artifact.read_text())
+  if saved['common_assessment']['primary']['result']=='conditional_pass':chosen.append(ref)
+ assert chosen
+ rows=[]
+ with concurrent.futures.ProcessPoolExecutor(max_workers=2,mp_context=multiprocessing.get_context('spawn')) as pool:
+  warmed=[pool.submit(warm) for _ in range(2)]
+  assert all(f.result(timeout=20) for f in warmed)
+  for ref in chosen:
+   p=Path(r['path']).parent/ref['input_relative_path'];blob=p.read_bytes();assert hashlib.sha256(blob).hexdigest()==ref['input_sha256'];j=pickle.loads(blob);o=j['input'];cfg=j['owners']['lane_cfg'];kw=dict(envelope=ErrorEnvelope(**q['policy']),**j['assessment_context']);args=dict(kw,cfg=cfg,lane_count=o.lane_count,lane_width_m=o.lane_width_m,source_verified=True,free_flow_mps=o.free_flow_mps,straight_road=True)
+   full=evaluate(j,**kw,skip_blocked_recovery=True);assert full['primary']['result']=='conditional_pass'
+   assert pool.submit(recovery,blob,args).result(timeout=10)['assessment']==full['recovery']
+   serial=[];parallel=[]
+   for _ in range(3):
+    t=time.perf_counter();expected=evaluate(j,**kw,skip_blocked_recovery=True);serial.append(1000*(time.perf_counter()-t))
+    t=time.perf_counter();future=pool.submit(recovery,blob,args);incremental=DepartureAssessment(path=o.path,**args);primary=rollout(o,**j['owners'],stop_after_interval=incremental.interval);actual=incremental.finish();back=future.result(timeout=10);parallel.append(1000*(time.perf_counter()-t))
+    assert actual==expected['primary'] and back['assessment']==expected['recovery']
+    assert back['source_frame']==j['source_recording_frame'] and back['source_time_s']==o.time_s and back['input_sha256']==ref['input_sha256']
+    assert primary==expected['prediction']
+   rows.append(dict(frame=j['source_recording_frame'],serial_ms=serial,parallel_ms=parallel,all_results_identical=True,matching_exact_input_and_epoch=True))
+ result=dict(status='PASS',scope='Offline scheduling prototype only; no native/driving/qualification credit',recording=r,cases=rows,serial_median_ms=statistics.median(v for x in rows for v in x['serial_ms']),parallel_median_ms=statistics.median(v for x in rows for v in x['parallel_ms']),all_current_input_and_epoch_bound=True,remaining='Bounded production worker, timeout/stale/fault/closure tests and fresh source qualification required')
+ (D/'artifacts/admission-traffic-exit-c3/parallel-recovery-prototype.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
+if __name__=='__main__':main()

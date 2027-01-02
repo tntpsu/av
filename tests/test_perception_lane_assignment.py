@@ -148,3 +148,14 @@ def test_the_recording_proves_the_decoder_and_completion_arm(tmp_path, cfg, expe
         del snap["perception"]["lane_assignment"]
         f["meta/runtime_config_json"][0] = json.dumps(snap)
         assert "perception.lane_assignment" in il.check_snapshot_arm_keys(f)["value"]["missing"]
+
+
+@pytest.mark.parametrize('stripe', [[0, 3], [0, 2, 5], [0, 1, 4, 5], [0, 1, 2, 6, 7, 9]])
+def test_nearest_pair_uses_true_rank_median_across_holes(stripe):
+    mask = np.zeros((H, W), np.uint8)
+    for base in (210, 430):
+        mask[180:360, base + np.array(stripe)] = 2
+    _, left, right, _ = _decoder('nearest_pair')._mask_to_lane_data(mask, (H, W))
+    for base, points in ((210, left), (430, right)):
+        assert len(points) >= 6
+        assert all(x == base + np.median(stripe) for x, y in points)

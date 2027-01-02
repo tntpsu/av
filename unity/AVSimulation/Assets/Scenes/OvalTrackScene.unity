@@ -37634,7 +37634,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7679419891337924959, guid: 07312818c1bda4953b177e9e29286525, type: 3}
       propertyPath: periodicProfilerLogFrames
-      value: 1
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 9000000000000000002, guid: 07312818c1bda4953b177e9e29286525, type: 3}
       propertyPath: m_LocalPosition.z

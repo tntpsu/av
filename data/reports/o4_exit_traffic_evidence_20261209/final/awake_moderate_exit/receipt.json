@@ -1,0 +1,42 @@
+{
+  "cell": {
+    "id": "awake_moderate_exit",
+    "case": {
+      "id": "moderate_exit",
+      "level": "moderate",
+      "track": "tracks/exits/o4_moderate_exit.yml",
+      "requested": true,
+      "physical_case": "traffic_exit",
+      "expected": "exit",
+      "duration_s": 90,
+      "require_ego_response": true,
+      "declared_initial_insertion_slot_m": 130
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_exit/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/moderate_exit/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_moderate_exit.yml",
+      "track_sha256": "f89a0081fa903ded44494374ff1b5d2d9aba0464f6fe1afe30584063e9c345ef",
+      "surface_sha256": "507eba8930c0fafddb5da4451b029fff65302bdffc34c35f6e44fc1841ecdf50",
+      "geometry_sha256": "5e591bd7fe997a7c185ca67013ea95724a946c7d828e5a6615d36f28cdbd3f7d",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 90
+  },
+  "started_at": "2026-12-09T12:54:44.034480-05:00",
+  "finished_at": "2026-12-09T12:56:06.931157-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_exit/recordings/recording_20261209_125446.h5",
+      "sha256": "fe5d403d738a80436b7e7e120f5b22b1f4256d67bab0195085ea5affb0c6217a"
+    }
+  ],
+  "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+  "qualifying_full_milestone": false
+}

@@ -1,0 +1,9 @@
+{
+  "status": "C31_MECHANISM_AUDITOR_EXTENSION_REQUIRED",
+  "source_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-return-c30-ack-clock-driving-20261218/departure_evidence.py",
+  "source_sha256": "04863ea4dc66df4ca0732b3930cd669d03de3dff8879149d37e9c878e0b8e38d",
+  "current_scope": "ahead/open and hold controlled C30 scenes",
+  "required_scope": "all prospective modes, both actually accepted initial episode roles, actual trajectory and mode-appropriate physical phases",
+  "existing_physical_magnitude_gates_unchanged": true,
+  "qualification": false
+}

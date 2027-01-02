@@ -1,0 +1,330 @@
+{
+  "schema_version": "byte_exact_publication_manifest_v1",
+  "files": [
+    {
+      "file": "qualification.json",
+      "sha256": "c90d1ba0beb7c6ca5439bb6f1d96cd0fdddf89273316d44a8c87b11838c028ae",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/independent-qualification/qualification.json",
+      "bytes": 93106
+    },
+    {
+      "file": "model-plan.json",
+      "sha256": "c34b06972b849c621ad0dbe0483122b1991ad8baf249f2352b9ecc10f9d7cce5",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/plan.json",
+      "bytes": 486617
+    },
+    {
+      "file": "enabled-plan.json",
+      "sha256": "669d36a2d7e1cec384463fc382f515cc4e7f53f164492e2c05f5ede113c4787e",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/admission-source-history-c1/plan.json",
+      "bytes": 350479
+    },
+    {
+      "file": "model/awake_yield_behind/receipt.json",
+      "sha256": "2e0ad6ec3b9647a5431027688e6cabb9e045df5b925eed40d143d8aee51ca05b",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_yield_behind/receipt.json",
+      "bytes": 21447
+    },
+    {
+      "file": "model/awake_yield_behind/physical-report.json",
+      "sha256": "71e9bf6a9b5f7877b98e365739709931356c2986b27a05145bc9727d64b1b171",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_yield_behind/assessment/report.json",
+      "bytes": 9630
+    },
+    {
+      "file": "model/awake_yield_behind/model-causality.json",
+      "sha256": "915b95075316996b18ab69a2b0a94d779441de7fee1509d6bdb8f8fe0658acee",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_yield_behind/model-causality.json",
+      "bytes": 81
+    },
+    {
+      "file": "model/awake_yield_behind/incremental-check.json",
+      "sha256": "5b48a9cd3a8d6627f0ccf1546e56c28750e881e1e63aa8abdb48a8a5e93e6170",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/incremental-checks/awake_yield_behind.json",
+      "bytes": 641
+    },
+    {
+      "file": "model/awake_yield_behind/model-observation/report.json",
+      "sha256": "110b81cc1d61da8b8a75fd1945cffe7328fb8da516312ae0cccb7d609b437aab",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_yield_behind/model-observation/report.json",
+      "bytes": 76299
+    },
+    {
+      "file": "model/awake_available_gap/receipt.json",
+      "sha256": "0bb347026f3c5a9b637c22de02d363308ba7d0b6a36f1594215d61d8bb24ac16",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_available_gap/receipt.json",
+      "bytes": 25836
+    },
+    {
+      "file": "model/awake_available_gap/physical-report.json",
+      "sha256": "3ebec18c1306b5bc3043e5b211c7a8620cbe67217d22160416bdc5e872492d79",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_available_gap/assessment/report.json",
+      "bytes": 9098
+    },
+    {
+      "file": "model/awake_available_gap/model-causality.json",
+      "sha256": "12c2333eff886c167d0ebecf10b46d169649e20ef235522c8ab1c9b14af7e492",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_available_gap/model-causality.json",
+      "bytes": 82
+    },
+    {
+      "file": "model/awake_available_gap/incremental-check.json",
+      "sha256": "59c25f0649954936e591af4ede58de25a0e38fa5f35828c700bc7c0ea8124ccd",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/incremental-checks/awake_available_gap.json",
+      "bytes": 642
+    },
+    {
+      "file": "model/awake_available_gap/model-observation/report.json",
+      "sha256": "4be1dd3766fcef0ea2966889bfb3cc336380a9d4aff5473c975ca622ec20d4f5",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_available_gap/model-observation/report.json",
+      "bytes": 81411
+    },
+    {
+      "file": "model/awake_braking_follow/receipt.json",
+      "sha256": "994600f6d7406c411a1505686c87e10e8ea31e019fbba3d3252d20ccf80b1e69",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_braking_follow/receipt.json",
+      "bytes": 23574
+    },
+    {
+      "file": "model/awake_braking_follow/physical-report.json",
+      "sha256": "eab4370700d869ee332e925d7a9743b7db3eb29b75dc0f48db35b01b7c5d1b95",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_braking_follow/assessment/report.json",
+      "bytes": 9162
+    },
+    {
+      "file": "model/awake_braking_follow/model-causality.json",
+      "sha256": "2f656c7470a72f7bfe58f468bbb4220b939ddd93003e258b9255942229e91f68",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_braking_follow/model-causality.json",
+      "bytes": 137
+    },
+    {
+      "file": "model/awake_braking_follow/incremental-check.json",
+      "sha256": "52d0dbac2d3947fb614b7625f13ef62360e70a411aa56776f49ec4bd5f90ad80",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/incremental-checks/awake_braking_follow.json",
+      "bytes": 641
+    },
+    {
+      "file": "model/awake_braking_follow/model-observation/report.json",
+      "sha256": "173d931426c9911a44fbec233618f66fc1c3487b1a029ec295cfc085f76f107f",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/awake_braking_follow/model-observation/report.json",
+      "bytes": 78919
+    },
+    {
+      "file": "model/asleep_yield_behind/receipt.json",
+      "sha256": "de5b57f6410e87a9c16e787dddfab1019684c1a1860d7ab415e9087419b62c8f",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_yield_behind/receipt.json",
+      "bytes": 21512
+    },
+    {
+      "file": "model/asleep_yield_behind/physical-report.json",
+      "sha256": "e329a2220e4c3018b397d5837c5dd6583146c993934c8aa672070f4f70e64522",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_yield_behind/assessment/report.json",
+      "bytes": 9605
+    },
+    {
+      "file": "model/asleep_yield_behind/model-causality.json",
+      "sha256": "a977ce0d5d3e6ac02fb35db0638b2dee22d50d4c19d2bcdc9b4d14b55bc206e9",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_yield_behind/model-causality.json",
+      "bytes": 81
+    },
+    {
+      "file": "model/asleep_yield_behind/incremental-check.json",
+      "sha256": "5660d8f8beabb552cc95a9263b0dec6b8409a13e31370b020fb03735df8edd8c",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/incremental-checks/asleep_yield_behind.json",
+      "bytes": 641
+    },
+    {
+      "file": "model/asleep_yield_behind/model-observation/report.json",
+      "sha256": "4032cede2557f319c3bc90bd8d569298d22cc04eaac18700c8f3064b7e86b055",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_yield_behind/model-observation/report.json",
+      "bytes": 76305
+    },
+    {
+      "file": "model/asleep_available_gap/receipt.json",
+      "sha256": "bf7701a5192e5ce6a40fdd88f57dbb016799ccea8893126408af8e41651ad66c",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_available_gap/receipt.json",
+      "bytes": 25915
+    },
+    {
+      "file": "model/asleep_available_gap/physical-report.json",
+      "sha256": "83e904af967f901cfce18c1992a30aa59a2fbcd12791306545fb60ab2cb6571b",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_available_gap/assessment/report.json",
+      "bytes": 9096
+    },
+    {
+      "file": "model/asleep_available_gap/model-causality.json",
+      "sha256": "60e0106e87f5bf0b973f97aa15dfb165ed7a8d9f75dc1ce31fde24ed34d75858",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_available_gap/model-causality.json",
+      "bytes": 81
+    },
+    {
+      "file": "model/asleep_available_gap/incremental-check.json",
+      "sha256": "8d4472a944f6159e711fb9a3e062a553454598ad463ab3a9be9543a677180389",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/incremental-checks/asleep_available_gap.json",
+      "bytes": 643
+    },
+    {
+      "file": "model/asleep_available_gap/model-observation/report.json",
+      "sha256": "d031c3c4632a79cea4b0ddf4f30ca494215d1bfb3afa0cf5bd11833a29f186da",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_available_gap/model-observation/report.json",
+      "bytes": 81416
+    },
+    {
+      "file": "model/asleep_braking_follow/receipt.json",
+      "sha256": "a3b35b1c37bcd9b12de79875855d9225afcf8d498d8bbb4b9e250806ca1d2c6c",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_braking_follow/receipt.json",
+      "bytes": 23645
+    },
+    {
+      "file": "model/asleep_braking_follow/physical-report.json",
+      "sha256": "d5d24e74cc32a139049e186f693819b818d9ab3cb95568485ba916253fb99d71",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_braking_follow/assessment/report.json",
+      "bytes": 9161
+    },
+    {
+      "file": "model/asleep_braking_follow/model-causality.json",
+      "sha256": "3ad649ba618e582f8f96db1666371e86fcc9cc4a59a9d55513d0799029657912",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_braking_follow/model-causality.json",
+      "bytes": 138
+    },
+    {
+      "file": "model/asleep_braking_follow/incremental-check.json",
+      "sha256": "a1e89fdb868e809421bb2bd5f63796bbb097f9f395975890c953ff67a8e8ef51",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/incremental-checks/asleep_braking_follow.json",
+      "bytes": 643
+    },
+    {
+      "file": "model/asleep_braking_follow/model-observation/report.json",
+      "sha256": "0cc6cddf7a0a9fe7bd30963f0af65de1b56d68156efaa6bae4a1fece953630b0",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/holdout-source-history-c1/asleep_braking_follow/model-observation/report.json",
+      "bytes": 78941
+    },
+    {
+      "file": "enabled/receipt.json",
+      "sha256": "05335b1a76514dd02405950bf6cd13c81a55eb682e5ab75716af569c76f5061d",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/admission-source-history-c1/awake_enabled/receipt.json",
+      "bytes": 17453
+    },
+    {
+      "file": "enabled/physical-report.json",
+      "sha256": "17b2255ec8591d50814d678ef0cdd90f4eae0de928ec1ec4f552d84b451a9783",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/admission-source-history-c1/awake_enabled/assessment/report.json",
+      "bytes": 8115
+    },
+    {
+      "file": "enabled/coordination-driving-evidence.json",
+      "sha256": "3d454713e7a77ff62263a7bbd55f3cf28904ee4dae186941a2b188ed450f39f3",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/admission-source-history-c1/awake_enabled/coordination-driving-evidence.json",
+      "bytes": 72
+    },
+    {
+      "file": "enabled/offline-replay-diagnosis.json",
+      "sha256": "928d58882cba2c51432f0d33c6fc551964250f7bdee74ff7a9e177b9b52e13d5",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/admission-source-history-c1/offline-replay-diagnosis.json",
+      "bytes": 8455
+    },
+    {
+      "file": "storage/setup-receipt.json",
+      "sha256": "030c5af1578aae2a5ef822dcab1ed498f03bdb4d242f5333d334918b56cd5441",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/ssd-capture-setup-receipt.json",
+      "bytes": 769
+    },
+    {
+      "file": "storage/budget.json",
+      "sha256": "1e901079ceca175fe4ebd753c3b89f77ecfe86e560e01f4e35b0d1b14c30ccb7",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/ssd-capture-budget-20261213.json",
+      "bytes": 2007
+    },
+    {
+      "file": "storage/destination-profile.json",
+      "sha256": "610ae9e9fb3bf45552de265957b22f51196ac0bf8d15cc04ce66a70b5da1585a",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/external-capture-destination-20261213.json",
+      "bytes": 1696
+    },
+    {
+      "file": "storage/private-player-copy-receipt.json",
+      "sha256": "f613f8a00c4d35ee27361fac0db32bfe5262fa336fff6f858a40bc74081194dd",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/private-player-copy-receipt.json",
+      "bytes": 38604
+    },
+    {
+      "file": "helpers/ssd_native_capture.py.txt",
+      "sha256": "799502626ecef354d02ca795d657922e533d6dfcb0d65cb26b3db27271c64335",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/ssd_native_capture.py",
+      "bytes": 11236
+    },
+    {
+      "file": "helpers/verify_ssd_capture_setup.py.txt",
+      "sha256": "9e873014d5eca070c9d684f1ec1a909e4609e3d44dc343bdbb19dade289fc0e1",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/verify_ssd_capture_setup.py",
+      "bytes": 1601
+    },
+    {
+      "file": "helpers/prepare_fresh_model_holdout.py.txt",
+      "sha256": "dba3bfebf41ee4d8028ac59620b40331c5dbfbc23663508958c742fd30e13e7c",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/prepare_fresh_model_holdout.py",
+      "bytes": 8999
+    },
+    {
+      "file": "helpers/prepare_fresh_enabled_exit.py.txt",
+      "sha256": "8a440e8563911c84dfa3240c7150d5928279fb99e49d2f2c06496ce613226b96",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/prepare_fresh_enabled_exit.py",
+      "bytes": 4554
+    },
+    {
+      "file": "helpers/test_ssd_capture_contract.py.txt",
+      "sha256": "7b404309291df1243ec0c0c25c7e6f4f1d616b05d4e55d4fbd83c895386d861f",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/test_ssd_capture_contract.py",
+      "bytes": 2336
+    },
+    {
+      "file": "helpers/assess_holdout.py.txt",
+      "sha256": "c0b18a1ced6c9cb7ccd74fd5c851b285bc337a2c4ea2d3fe24c52bf819610ffe",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/assess_holdout.py",
+      "bytes": 3040
+    },
+    {
+      "file": "helpers/assess_enabled_drive.py.txt",
+      "sha256": "6bc7fe1051f3153aab25e9c79c6734283b436f9eb57b4ff15ded05468beb3f5a",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/assess_enabled_drive.py",
+      "bytes": 3473
+    },
+    {
+      "file": "helpers/check_model_cell.py.txt",
+      "sha256": "dd877b59e9c8dac6781869e22347c83376ed98fedfcac667af811f662eb0bd9f",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/check_model_cell.py",
+      "bytes": 3010
+    },
+    {
+      "file": "logs/storage-guard-tests-20261213.log",
+      "sha256": "7ee37e666ad0dc6fa7a39f91a5f6e36dc2be3c4079308f77e305e1db44a2428c",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/storage-guard-tests-20261213.log",
+      "bytes": 953
+    },
+    {
+      "file": "logs/full-model-qualification-20261213.log",
+      "sha256": "667e6ff11755933218b3c171bb8cd5fcce5ae26430e5624aba0952fe361500eb",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/full-model-qualification-20261213.log",
+      "bytes": 7616
+    },
+    {
+      "file": "logs/enabled-traffic-grade-20261213.log",
+      "sha256": "ed9f53d8fc643e3108d8937431a4555977bc9de21ef41deed7cfa6d0af086cf8",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/enabled-traffic-grade-20261213.log",
+      "bytes": 984
+    },
+    {
+      "file": "enabled/recorded-decision-diagnosis.json",
+      "sha256": "bbe4b2fb723ad3fc710d1b6f697e6e97375274dbf039cfa4f5d6f17f1ab4d3c1",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/artifacts/admission-source-history-c1/recorded-decision-diagnosis.json",
+      "bytes": 110831
+    },
+    {
+      "file": "helpers/derive_enabled_diagnosis_20261213.py.txt",
+      "sha256": "979f3be43c4b2315c55505df1c5eea70f8f9a891bded188c03c193bfe8d2398f",
+      "original_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/derive_enabled_diagnosis_20261213.py",
+      "bytes": 2658
+    }
+  ],
+  "scope": "Raw recordings, complete sidecars, frozen source bundles and apps remain at original guarded SSD/workspace paths. This report copies the listed small evidence byte-for-byte. Diagnostic replay is offline only."
+}

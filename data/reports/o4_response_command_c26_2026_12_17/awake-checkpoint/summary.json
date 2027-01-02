@@ -1,0 +1,234 @@
+{
+  "schema": "c26_actual_command_signal_development_checkpoint_v1",
+  "status": "AWAKE_SIGNAL_ONLY_PASS_ASLEEP_PENDING",
+  "runtime_head": "a7c3b16b818aa1fb5af789124409d9acf112a909",
+  "runtime_ci": {
+    "run_id": 50125708776,
+    "run_number": 312,
+    "status": "PASS"
+  },
+  "cells": [
+    {
+      "id": "awake_open_behind_c26_handoff",
+      "regime": "awake",
+      "truth_branch": "open",
+      "initial_relative_role": -1,
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/recordings/recording_20261217_134123.h5",
+        "sha256": "37e98eb57f35d57e36d74771708680e9e352a42326a46ca8a81e6cb06414f10b"
+      },
+      "scored_future_points": 7440,
+      "envelope_violations": 0,
+      "actual_signal_transitions": 4,
+      "applied_transition_times_s": [
+        70.13997514880953,
+        80.13997160572562,
+        90.11996806972789,
+        105.0999627621882
+      ],
+      "response_episodes": [
+        {
+          "applied_start_s": 70.13997514880953,
+          "role": -1,
+          "actual_actor_speed_change_mps": -1.4973912239074707,
+          "signed_gap_effect_m": 7.671024254287204,
+          "scored_phases": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "applied_start_s": 90.11996806972789,
+          "role": -1,
+          "actual_actor_speed_change_mps": -1.4965300559997559,
+          "signed_gap_effect_m": 7.698992513614257,
+          "scored_phases": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "physical_source_pass": true,
+      "camera_availability_pct": 99.96283909327389,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "assessment_sha256": "27c548ee13b33aa3cd5da9beda4f908e96a178c5e85200b7b8ff283ad65d4b4f",
+      "assessment": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_open_behind_c26_handoff/assessment-v3/design-report.json"
+    },
+    {
+      "id": "awake_hold_behind_c26_handoff",
+      "regime": "awake",
+      "truth_branch": "hold",
+      "initial_relative_role": -1,
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_hold_behind_c26_handoff/recordings/recording_20261217_135047.h5",
+        "sha256": "369f7240849e3683170dd2e2223f0a0d97922f618db2caf5bc7edb902d69b549"
+      },
+      "scored_future_points": 7440,
+      "envelope_violations": 0,
+      "actual_signal_transitions": 4,
+      "applied_transition_times_s": [
+        70.09997516298186,
+        80.11997161281178,
+        90.09996807681405,
+        105.11996275510204
+      ],
+      "response_episodes": [
+        {
+          "applied_start_s": 70.09997516298186,
+          "role": -1,
+          "actual_actor_speed_change_mps": 0.0,
+          "signed_gap_effect_m": -1.0869458906618092,
+          "scored_phases": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "applied_start_s": 90.09996807681405,
+          "role": -1,
+          "actual_actor_speed_change_mps": 0.0,
+          "signed_gap_effect_m": 0.010329806340905634,
+          "scored_phases": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "physical_source_pass": true,
+      "camera_availability_pct": 99.92556754745068,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "assessment_sha256": "8bc7cf68015a79be937aa2f087fbda0d46e5847dcfe50d1dba6b4fff6b81ee1e",
+      "assessment": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_hold_behind_c26_handoff/assessment-v3/design-report.json"
+    },
+    {
+      "id": "awake_close_ahead_c26_handoff",
+      "regime": "awake",
+      "truth_branch": "close",
+      "initial_relative_role": 1,
+      "status": "PASS",
+      "recording": {
+        "path": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_close_ahead_c26_handoff/recordings/recording_20261217_135409.h5",
+        "sha256": "b11bdb1da39483fa9a3835e53b73ba57a7b75de5ccfabf1c9b27646809a61b45"
+      },
+      "scored_future_points": 7200,
+      "envelope_violations": 0,
+      "actual_signal_transitions": 4,
+      "applied_transition_times_s": [
+        70.09997516298186,
+        80.11997161281178,
+        90.09996807681405,
+        105.11996275510204
+      ],
+      "response_episodes": [
+        {
+          "applied_start_s": 70.09997516298186,
+          "role": 1,
+          "actual_actor_speed_change_mps": -1.4973912239074707,
+          "signed_gap_effect_m": 7.169281271984687,
+          "scored_phases": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "applied_start_s": 90.09996807681405,
+          "role": 1,
+          "actual_actor_speed_change_mps": -1.4965300559997559,
+          "signed_gap_effect_m": 7.747684905238884,
+          "scored_phases": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "physical_source_pass": true,
+      "camera_availability_pct": 99.76275207591934,
+      "empirical_three_sigma_pct": {
+        "station": 100.0,
+        "lateral": 100.0,
+        "body": 100.0,
+        "lateral_velocity": 100.0,
+        "course": 100.0
+      },
+      "assessment_sha256": "4a417a7709671019285eb6687cc3064812ec1bb377cc33b6200bc8e1c0023aa5",
+      "assessment": "/Volumes/KINGSTON/AV/captures/response-command-c26-handoff-20261217/signal-design/awake_close_ahead_c26_handoff/assessment-v3/design-report.json"
+    },
+    {
+      "id": "asleep_open_behind_c26_handoff",
+      "regime": "asleep",
+      "status": "UNRUN",
+      "reason": "Active Jump Desktop remote connection;await disconnect for valid screen-off acquisition"
+    },
+    {
+      "id": "asleep_hold_behind_c26_handoff",
+      "regime": "asleep",
+      "status": "UNRUN",
+      "reason": "Active Jump Desktop remote connection;await disconnect for valid screen-off acquisition"
+    },
+    {
+      "id": "asleep_close_ahead_c26_handoff",
+      "regime": "asleep",
+      "status": "UNRUN",
+      "reason": "Active Jump Desktop remote connection;await disconnect for valid screen-off acquisition"
+    }
+  ],
+  "total_correlated_future_points": 22080,
+  "total_envelope_violations": 0,
+  "raw_recording_and_sidecar_hashes_verified": 187,
+  "frozen_source_files": 1545,
+  "source_bundle_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-command-c26-handoff-20261217/artifacts/signal-design/frozen-source-bundle-manifest.json",
+  "source_bundle_manifest_sha256": "e8ae644c92f59a6a46bdd12525ed7335b90d490b1b47129a0af2223da2fe56c4",
+  "original_failure": {
+    "runtime": "e3c877f",
+    "status": "NOT_MET",
+    "scored_points": 26640,
+    "violations": 17434,
+    "signal_transitions": 160,
+    "spurious_fresh_cancellations": 79,
+    "remaining_original_cases": "5UNRUN",
+    "preserved": true
+  },
+  "evaluator": {
+    "revision": 3,
+    "registration_sha256": "4b621eac36220f8bda66144f2712e652cbe564e8c48fe6d7bdb384ed668bbe73",
+    "original_v2_false_echo_mismatch_preserved": true,
+    "first_corrected_recording_reassessed_without_native_retry": true,
+    "native_receive_copy_physics_signal_identity_and_deadline_binding": "exact",
+    "original_command_clock_freshness_checks_unchanged": true,
+    "new_numeric_tolerance": false,
+    "original_model_error_policy_unchanged": true
+  },
+  "native_tests": {
+    "fresh": false,
+    "reused_under_complete_221_input_and_189_player_file_equality": 143
+  },
+  "new_exit_authority": false,
+  "speed_preparation_authority": false,
+  "independent_model_qualification": false,
+  "driving_release_complete": false,
+  "b05_complete": false,
+  "archived_controller_snapshots_loaded": false,
+  "private_truth_used_for_decisions": false,
+  "protected_nightly_jobs_modified": false,
+  "next": "Finish three frozen screen-off cases after Jump Desktop disconnects;then actual lowering-only speed-policy/first-command parity before independent departure/return characterization and holdouts"
+}

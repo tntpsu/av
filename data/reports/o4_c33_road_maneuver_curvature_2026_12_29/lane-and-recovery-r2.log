@@ -1,0 +1,10 @@
+ERROR: file or directory not found: tests/test_lane_change.py
+
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/c33-road-and-maneuver-curvature-20261229/repo
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 0 items
+
+============================ no tests ran in 0.00s =============================

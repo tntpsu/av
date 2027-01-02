@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "bit_exact_projection_cases": 3600,
+  "reused_context_and_signed_zero_exercised": true,
+  "reference_sha256": "94c8c603daa67ac89b75d5068978428adb7f7996943b22c777ba04f2d983d54c",
+  "current_sha256": "3386e9756b2d838e6f6481181f6790d4634eb79c63782c32d75802026340fed5"
+}

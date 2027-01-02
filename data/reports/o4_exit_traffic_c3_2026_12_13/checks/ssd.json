@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "kind": "storage_probe_only_not_a_drive",
+  "at": "2026-12-13T19:21:23.998554-05:00",
+  "probe": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c3-20261213/storage-setup-probe-20261213/storage_probe_only.h5",
+  "sha256": "b37ba3eb87f7c6b74dc7831217b46d9f566aa7c597ecc0a8c8bbee9996c78b8c",
+  "bytes": 8390656,
+  "values_read_back": 1048576,
+  "mount": {
+    "device": 16777237,
+    "external_free": 402207014912,
+    "internal_free": 186005237760,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  },
+  "complete_six_case_reservation_bytes": 3696000000,
+  "reserve_per_volume_bytes": 16106127360,
+  "source_guard_tests": "5 passed",
+  "payload_discovery": "recording_*.h5, excludes exFAT metadata companions",
+  "native_captures": 0
+}

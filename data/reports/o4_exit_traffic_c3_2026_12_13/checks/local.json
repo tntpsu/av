@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "requested_commit": "db7d0539cc62bfbfd0071dd5cf29718f41c23505",
+  "full_python": {
+    "passed": 7560,
+    "skipped": 16,
+    "xfail": 8,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c3-20261213/full-python-final-correct-cwd.log"
+  },
+  "isolated_timing": {
+    "passed": 4,
+    "existing_xpass": 1,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c3-20261213/isolated-timing.log"
+  },
+  "scoring_comfort_passed": 66,
+  "affected_passed": 115,
+  "new_regression_tests": 10,
+  "native": {
+    "reused_passes": 49,
+    "all_129_dependencies_equal": true,
+    "audit": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c3-20261213/artifacts/native-source-reuse-audit.json"
+  },
+  "source_parity": {
+    "snapshots": 27,
+    "status": "PASS",
+    "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c3-20261213/saved-input-parity.json"
+  },
+  "storage_guards_passed": 5,
+  "native_tree": "19543f5e0c117578554727f006907887b2fcc999",
+  "retained_invalid_invocation": {
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c3-20261213/full-python-final-head.log",
+    "reason": "Invoked repo/tests from outside the repository; path-dependent fixture failures. Stopped and rerun correctly; no evidence credit."
+  },
+  "first_full_pass_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-traffic-coordination-c3-20261213/full-python.log"
+}

@@ -1,0 +1,22 @@
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1317: RuntimeWarning: divide by zero encountered in divide
+  a = -(dx2) / (dx1 * (dx1 + dx2))
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1318: RuntimeWarning: divide by zero encountered in divide
+  b = (dx2 - dx1) / (dx1 * dx2)
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1319: RuntimeWarning: divide by zero encountered in divide
+  c = dx1 / (dx2 * (dx1 + dx2))
+/opt/homebrew/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1328: RuntimeWarning: invalid value encountered in add
+  out[tuple(slice1)] = a * f[tuple(slice2)] + b * f[tuple(slice3)] \
+** On entry to DLASCL, parameter number  4 had an illegal value
+** On entry to DLASCL, parameter number  4 had an illegal value
+** On entry to DLASCL, parameter number  4 had an illegal value
+** On entry to DLASCL, parameter number  4 had an illegal value
+** On entry to DLASCL, parameter number  5 had an illegal value
+** On entry to DLASCL, parameter number  4 had an illegal value
+Traceback (most recent call last):
+  File "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-ordinary-gap-c21-20261215/assess_holdout.py", line 21, in <module>
+    else:report=traffic_grade(recording,**kwargs,registry_path=base/'registry.json')
+                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-ordinary-gap-c21-20261215/repo/tools/exit_traffic.py", line 237, in analyze
+    if expected != settings["actor_count"]:
+                   ~~~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'actor_count'

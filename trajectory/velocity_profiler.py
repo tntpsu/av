@@ -27,17 +27,31 @@ G = 9.81  # m/s²
 MPH_TO_MPS = 0.44704
 
 
+def _posted_speed_mps(values: dict, mph_aliases: tuple[str, ...]) -> Optional[float]:
+    # Native TrackLoader accepts both canonical units in authoring order.
+    # Preserve the historical mph aliases when neither canonical key is given.
+    result = None
+    for key, value in values.items():
+        if value is not None and key in ("speed_limit", "speed_limit_mph"):
+            result = float(value) * (MPH_TO_MPS if key == "speed_limit_mph" else 1.0)
+    if result is None:
+        for key in mph_aliases:
+            if values.get(key) is not None:
+                return float(values[key]) * MPH_TO_MPS
+    return result
+
+
 def posted_limits_from_track_config(cfg: dict) -> list[dict]:
     """Per-segment posted speed limits from a track YAML dict, as [{start_m, end_m, v_limit_mps}].
 
     Walks `segments` exactly like the orchestrator's curves loader (arc length = R·rad(angle), straight = length) so
-    stations line up with the curvature list. A segment's `speed_limit_mph` (or `speed_mph` / `target_speed_mph`)
-    overrides the top-level `speed_limit_mph` (or `target_speed_mph` / `default_speed_mph`); a track with neither
-    yields []. Same key fallbacks as tools/analyze/analyze_regime_boundaries.load_track.
+    stations line up with the curvature list. Native canonical `speed_limit` is m/s and
+    `speed_limit_mph` is mph; a positive segment limit overrides the road limit,
+    including mixed units. Historical mph aliases remain supported.
     T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08): until then the posted limit never entered the owner chain.
     """
     cfg = cfg or {}
-    default_mph = cfg.get("speed_limit_mph", cfg.get("target_speed_mph", cfg.get("default_speed_mph", None)))
+    default_limit = _posted_speed_mps(cfg, ("target_speed_mph", "default_speed_mph"))
     limits: list[dict] = []
     cursor = 0.0
     for segment in cfg.get("segments", []) or []:
@@ -49,10 +63,12 @@ def posted_limits_from_track_config(cfg: dict) -> list[dict]:
             seg_len = max(0.0, abs(radius_m) * math.radians(abs(angle_deg)))
         else:
             seg_len = max(0.0, float(seg.get("length_m", seg.get("length", 0.0)) or 0.0))
-        mph = seg.get("speed_limit_mph", seg.get("speed_mph", seg.get("target_speed_mph", default_mph)))
-        if mph is not None and float(mph) > 0.0 and seg_len > 0.0:
+        limit = _posted_speed_mps(seg, ("speed_mph", "target_speed_mph"))
+        if limit is None or limit <= 0.0:
+            limit = default_limit
+        if limit is not None and limit > 0.0 and seg_len > 0.0:
             limits.append({"start_m": float(cursor), "end_m": float(cursor + seg_len),
-                           "v_limit_mps": float(mph) * MPH_TO_MPS})
+                           "v_limit_mps": limit})
         cursor += seg_len
     return limits
 
@@ -71,6 +87,9 @@ class VelocityProfilerConfig:
     # per-station ceiling in Pass 1 (the backward pass then shapes the approach to a lower posted segment at a_lon_brake).
     # False = legacy: the only ceiling is v_max_mps (the config target) and Unity's CarController clamp supplies compliance.
     posted_limit_ceiling: bool = False
+    # Derived from the active SpeedPlanner's existing jerk limits, not a
+    # second comfort setting. Zero preserves the legacy kinematic profile.
+    j_lon_brake_mps3: float = 0.0
 
 
 @dataclass
@@ -124,6 +143,11 @@ class VelocityProfiler:
         # --- Pass 0: build station + curvature arrays ---
         n = max(2, int(math.ceil(total_length_m / ds)) + 1)
         stations = np.linspace(0.0, total_length_m, n)
+        if cfg.posted_limit_ceiling and limits and cfg.j_lon_brake_mps3 > 0.0:
+            # Keep physical limit boundaries even at non-grid stations.
+            boundaries = [float(c[key]) for c in limits for key in ("start_m", "end_m")
+                          if 0.0 <= float(c[key]) <= total_length_m]
+            stations = np.unique(np.r_[stations, boundaries])
         kappa = self._sample_curvature(stations, curves)
 
         # --- Pass 1: curvature-limited speed ---
@@ -141,6 +165,8 @@ class VelocityProfiler:
         if getattr(cfg, "posted_limit_ceiling", False) and limits:
             v_limit = self._sample_limits(stations, limits, cfg.v_max_mps)
             v = np.minimum(v, v_limit)
+            if cfg.j_lon_brake_mps3 > 0.0:
+                v = self._posted_braking_approaches(v, stations, v_limit, total_length_m, is_loop)
 
         # --- Pass 2: backward pass (braking feasibility) ---
         v = self._backward_pass(v, stations, cfg.a_lon_brake_mps2, is_loop)
@@ -163,10 +189,16 @@ class VelocityProfiler:
     # ------------------------------------------------------------------
 
     def lookup_speed(self, profile: VelocityProfile, odometer_m: float) -> float:
-        """Interpolate v_target at a given station.
+        """Interpolate the target speed at the odometer station."""
+        return self.lookup_speed_and_accel(profile, odometer_m)[0]
 
-        Uses np.searchsorted + linear interpolation. O(log N).
-        Loop tracks wrap via modulo.
+    def lookup_speed_and_accel(
+        self, profile: VelocityProfile, odometer_m: float
+    ) -> tuple[float, float]:
+        """Return v(s) and its tangential acceleration v(s) * dv/ds.
+
+        Use the same segment for both, including the outgoing segment at
+        interior knots. Outside the sampled span the speed is constant.
         """
         s = odometer_m
         if profile.is_loop and profile.total_length_m > 0:
@@ -176,17 +208,20 @@ class VelocityProfiler:
         speeds = profile.speeds_mps
 
         # Clamp to profile range
-        if s <= stations[0]:
-            return float(speeds[0])
+        if s < stations[0]:
+            return float(speeds[0]), 0.0
         if s >= stations[-1]:
-            return float(speeds[-1])
+            return float(speeds[-1]), 0.0
 
         # Binary search + linear interpolation
         idx = int(np.searchsorted(stations, s, side="right")) - 1
         s0, s1 = stations[idx], stations[idx + 1]
         v0, v1 = speeds[idx], speeds[idx + 1]
-        t = (s - s0) / (s1 - s0) if s1 > s0 else 0.0
-        return float(v0 + t * (v1 - v0))
+        if s1 <= s0:
+            return float(v0), 0.0
+        t = (s - s0) / (s1 - s0)
+        speed = float(v0 + t * (v1 - v0))
+        return speed, float(speed * (v1 - v0) / (s1 - s0))
 
     def lookup_limit(self, profile: VelocityProfile, odometer_m: float) -> float:
         """Posted-limit ceiling v_lim at a station (NaN when the profile carries none). Step function, no interpolation:
@@ -210,6 +245,8 @@ class VelocityProfiler:
         base_profile: VelocityProfile,
         constraint_station_m: float,
         constraint_speed_mps: float,
+        *,
+        vectorized_open_profile: bool = False,
     ) -> VelocityProfile:
         """Rebuild profile with an additional speed constraint (e.g. lead vehicle).
 
@@ -229,8 +266,24 @@ class VelocityProfiler:
         v[idx] = min(v[idx], max(0.0, constraint_speed_mps))
 
         # Re-run kinematic passes
-        v = self._backward_pass(v, stations, cfg.a_lon_brake_mps2, base_profile.is_loop)
-        v = self._forward_pass(v, stations, cfg.a_lon_accel_mps2, base_profile.is_loop)
+        if vectorized_open_profile:
+            if (base_profile.is_loop or cfg.a_lon_brake_mps2 <= 0
+                    or cfg.a_lon_accel_mps2 <= 0 or len(v) < 2
+                    or not np.all(np.isfinite(stations)) or not np.all(np.diff(stations) > 0)
+                    or not np.all(np.isfinite(v)) or not np.all(v >= 0)):
+                raise ValueError("Vectorized rebuild requires a finite open monotone profile")
+            # The same recurrences in squared speed: a suffix/prefix minimum
+            # propagates every constraint exactly as the scalar passes do.
+            # Use relative stations to reduce cancellation at large odometers.
+            distance = stations - stations[0]
+            brake = 2.0 * cfg.a_lon_brake_mps2 * distance
+            squared = np.minimum.accumulate((v * v + brake)[::-1])[::-1] - brake
+            accel = 2.0 * cfg.a_lon_accel_mps2 * distance
+            squared = np.minimum.accumulate(np.maximum(0.0, squared) - accel) + accel
+            v = np.sqrt(np.maximum(0.0, squared))
+        else:
+            v = self._backward_pass(v, stations, cfg.a_lon_brake_mps2, base_profile.is_loop)
+            v = self._forward_pass(v, stations, cfg.a_lon_accel_mps2, base_profile.is_loop)
 
         return VelocityProfile(
             stations_m=stations.copy(),
@@ -245,6 +298,70 @@ class VelocityProfiler:
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------
+
+    def _posted_braking_approaches(self, speeds, stations, limits, total_length, is_loop):
+        """Lower the existing ceiling on approaches to posted-limit reductions.
+
+        Each approach starts/ends at zero acceleration and uses the existing
+        comfortable deceleration and the planner's guaranteed jerk allowance.
+        Other constraints still take their minimum and the original kinematic
+        passes still run; this is not an independent runtime speed owner.
+        """
+        cfg = self.config
+        if not (math.isfinite(cfg.j_lon_brake_mps3) and cfg.j_lon_brake_mps3 > 0
+                and math.isfinite(cfg.a_lon_brake_mps2) and cfg.a_lon_brake_mps2 > 0):
+            raise ValueError("Posted braking requires finite positive acceleration and jerk limits")
+        result = speeds.copy()
+        drops = [(float(stations[i]), float(limits[i - 1]), float(limits[i]))
+                 for i in range(1, len(stations)) if limits[i] < limits[i - 1]]
+        if is_loop and total_length > 0 and limits[0] < limits[-1]:
+            drops.append((0.0, float(limits[-1]), float(limits[0])))
+        for boundary, before, after in drops:
+            distance = boundary - stations
+            if is_loop and total_length > 0:
+                distance = np.mod(distance, total_length)
+            mask = distance >= 0
+            ceiling = self._braking_approach_speed(before, after, cfg.a_lon_brake_mps2,
+                                                   cfg.j_lon_brake_mps3, distance[mask])
+            result[mask] = np.minimum(result[mask], ceiling)
+        return result
+
+    @staticmethod
+    def _braking_approach_speed(before, after, brake, jerk, distance_remaining):
+        """Invert the analytic three-phase (-jerk, hold, +jerk) braking path."""
+        delta = before - after
+        ramp = min(brake / jerk, math.sqrt(delta / jerk))
+        peak = jerk * ramp
+        hold = max(0.0, delta / peak - ramp)
+        duration = 2 * ramp + hold
+        length = .5 * (before + after) * duration
+        v1 = before - .5 * jerk * ramp ** 2
+        s1 = before * ramp - jerk * ramp ** 3 / 6
+        v2 = v1 - peak * hold
+        s2 = s1 + v1 * hold - .5 * peak * hold ** 2
+
+        def at(time):
+            t1 = np.minimum(time, ramp)
+            t2 = np.clip(time - ramp, 0, hold)
+            t3 = np.clip(time - ramp - hold, 0, ramp)
+            station = (before * t1 - jerk * t1 ** 3 / 6
+                       + v1 * t2 - .5 * peak * t2 ** 2
+                       + v2 * t3 - .5 * peak * t3 ** 2 + jerk * t3 ** 3 / 6)
+            speed = before - .5 * jerk * t1 ** 2 - peak * t2 - peak * t3 + .5 * jerk * t3 ** 2
+            return station, speed
+
+        travelled = np.clip(length - distance_remaining, 0, length)
+        low, high = np.zeros_like(travelled), np.full_like(travelled, duration)
+        # Monotone distance, including a zero-speed endpoint. Forty bisections
+        # keep inversion error below native float station precision.
+        for _ in range(40):
+            mid = .5 * (low + high)
+            below = at(mid)[0] < travelled
+            low = np.where(below, mid, low)
+            high = np.where(below, high, mid)
+        speed = at(.5 * (low + high))[1]
+        return np.where(distance_remaining >= length, before,
+                        np.where(distance_remaining <= 0, after, speed))
 
     @staticmethod
     def _sample_curvature(stations: np.ndarray, curves: list[dict]) -> np.ndarray:

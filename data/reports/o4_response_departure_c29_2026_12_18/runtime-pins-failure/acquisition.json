@@ -1,0 +1,65 @@
+{
+  "cell": {
+    "id": "awake_open_on_c29_runtime_pins",
+    "case": {
+      "id": "response_departure_c29_runtime_pins_open_on",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-runtime-pins-20261218/artifacts/departure-design/open_on.yml",
+      "duration_s": 210,
+      "expected": "mainline",
+      "physical_case": "stay_mainline",
+      "requested": false,
+      "yield_behind": false,
+      "level": "risk3",
+      "request_station_m": 0,
+      "require_ego_response": false,
+      "mode": "open",
+      "response_actor_index": 1,
+      "departure_permission": true,
+      "expected_commits": 1,
+      "families": [
+        "controlled_response_departure_development"
+      ],
+      "initial_relative_role": 1
+    },
+    "regime": "awake",
+    "duration_s": 210,
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-runtime-pins-20261218/artifacts/departure-design/assets-open_on/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-runtime-pins-20261218/artifacts/departure-design/assets-open_on/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-runtime-pins-20261218/artifacts/departure-design/open_on.yml",
+      "track_sha256": "20e6a78c971ea64a7c635d7b97d865a1a4def5e8b451d6196d07ba592ee74dc4",
+      "surface_sha256": "ff4c4dc83dc53069201ed66d5f09d7d833269da5cfdae88ff7cf2896f744f31e",
+      "geometry_sha256": "6b6d9cb69bc991855d6025a76e5b3bb17ec09b5048f535ad91f2558e433dd479",
+      "physical_exit_qualified": false
+    },
+    "validation_case": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-runtime-pins-20261218/artifacts/departure-design/validation-open_on.json",
+    "validation_case_sha256": "5eea8f516759cdbb3c03a7e3ba9a25d65b895353cc90aa193e0bbf7fefc977c9",
+    "experiment_kind": "departure",
+    "experiment_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/response-departure-c29-runtime-pins-20261218/artifacts/departure-design/experiment-open_on.json",
+    "experiment_sha256": "cfddd721a0c19e7495741231a6efd2ceb53b2ef21e2959c00b8360efa85f2298"
+  },
+  "started_at": "2026-12-18T11:26:46.111853-05:00",
+  "finished_at": "2026-12-18T11:30:24.076684-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/response-departure-c29-runtime-pins-20261218/departure-design/awake_open_on_c29_runtime_pins/recordings/recording_20261218_112649.h5",
+      "sha256": "fa66074e20837e0e4af8b1c8130a7b88bb80a1c9758160e54b742c26d2fe426b"
+    }
+  ],
+  "sidecar_artifacts": [],
+  "purpose": "Selective one controlled departure and continuation; no heavy traffic or B05 release credit",
+  "qualifying_full_milestone": false,
+  "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E",
+  "storage_stop_reason": null,
+  "storage_final": {
+    "device": 16777237,
+    "external_free": 325761368064,
+    "internal_free": 188914274304,
+    "volume_uuid": "15561FB0-BAE9-3A7D-90C8-3E00B7E70D5E"
+  }
+}

@@ -220,6 +220,7 @@ class SpeedGovernor:
         local_curve_reference_active: bool = False,
         profile_speed: Optional[float] = None,
         profile_shadow_mode: bool = True,
+        profile_accel_mps2: Optional[float] = None,
     ) -> SpeedGovernorOutput:
         """Compute the target speed for the longitudinal controller.
 
@@ -239,6 +240,7 @@ class SpeedGovernor:
             curve_local_state: Local curve scheduler state.
             curve_local_gate_weight: Local curve relevance weight [0, 1].
             local_curve_reference_active: Whether the local curve reference is authoritative.
+            profile_accel_mps2: Tangential acceleration at the same station as profile_speed.
 
         Returns:
             SpeedGovernorOutput with target speed and diagnostics.
@@ -370,6 +372,7 @@ class SpeedGovernor:
                 hard_upper_speed=(float(cap_tracking_ceiling) if cap_tracking_context_active else None),
                 cap_active=cap_tracking_context_active,
                 cap_reason=cap_tracking_reason,
+                profile_accel_mps2=profile_accel_mps2 if _unified and profile_active_flag else None,
             )
             planned_speed = ps
             planned_accel = pa

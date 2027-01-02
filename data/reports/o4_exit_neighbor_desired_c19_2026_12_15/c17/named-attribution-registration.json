@@ -1,0 +1,11 @@
+{
+  "status": "REGISTERED_BEFORE_CAPTURE",
+  "original_grading_function_asts_unchanged": true,
+  "additional_named_actor_tests_passed": 5,
+  "source_sha256": {
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-fast-lead-gap-c17-20261215/named_rear_attribution.py": "569b98e70efd3d41c4856c40602b99bc0f3d9012d56f9748ae523a25ce9dfd30",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-fast-lead-gap-c17-20261215/assess_safety_with_attribution.py": "f627f677698e806cf8836f3b6fbebabb93c023dfd0bbad13ed925fab200c77ce",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-fast-lead-gap-c17-20261215/test_named_rear_attribution.py": "44c409406a6ae9f8e20deb420622a65ea4a2670096154b42b847d2cec0317612"
+  },
+  "requirement": "Generic future-unsafe veto plus actual fast rear presence cannot establish named-rear causation; require same-source rear/closing and named-actor future body/braking failure on the exact original ego trajectory. Original gates/verdict retained."
+}

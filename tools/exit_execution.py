@@ -12,6 +12,12 @@ from physics_clock_contract import parse_physics_clock
 from perception.lane_state import wrap_angle
 
 
+def body_corners(position,right,forward,width,length=4.43):
+    """Original rotated physical body, shared by exit and return graders."""
+    return np.asarray([position+sx*width/2*right+sz*length/2*forward
+                       for sx,sz in ((-1,-1),(-1,1),(1,1),(1,-1))])
+
+
 def runtime_config(f):
     return json.loads(f['meta/runtime_config_json'][0])
 
@@ -177,7 +183,7 @@ def analyze_exit_execution(f,*,case,surface_path):
     frames=[];gore_entries=[];off_pavement=[];no_cross=[];grades=[]
     moving=speed>2.;root_stations=[];branch_stations=[];contained_exit=[];prepared=[]
     for i,position in enumerate(positions):
-        body=Polygon([(position+sx*width/2*right[i]+sz*length/2*forward[i])[[0,2]] for sx,sz in ((-1,-1),(-1,1),(1,1),(1,-1))])
+        body=Polygon(body_corners(position,right[i],forward[i],width,length)[:,[0,2]])
         if body.difference(pavement).area>1e-8:off_pavement.append(i)
         if body.intersection(gores).area>1e-8:gore_entries.append(i)
         point=position.copy();point[1]=root.frame(0.).point[1]

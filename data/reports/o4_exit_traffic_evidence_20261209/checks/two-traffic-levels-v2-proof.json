@@ -1,0 +1,321 @@
+{
+  "purpose": "Actual recorded simulated traffic presentation; no new qualification credit",
+  "sources": [
+    {
+      "case": "awake_moderate_exit",
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_exit/recordings/recording_20261209_125446.h5",
+      "sha256": "fe5d403d738a80436b7e7e120f5b22b1f4256d67bab0195085ea5affb0c6217a",
+      "start_s": 12,
+      "end_s": 36,
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 12,
+        "moving_preparation_s": 41.25998538123583,
+        "moving_preparation_frames": 928,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 4,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 0.9999999999999998,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          6.0,
+          8.0,
+          12.0,
+          12.0
+        ],
+        "responding_actors": 7,
+        "follower_ego_response_s": 41.25998538123582,
+        "minimum_ego_led_accel_mps2": -0.602109968662262,
+        "minimum_actor_pair_gap_bound_m": 16.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 19.318144379853813
+      }
+    },
+    {
+      "case": "awake_moderate_exit",
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_exit/recordings/recording_20261209_125446.h5",
+      "sha256": "fe5d403d738a80436b7e7e120f5b22b1f4256d67bab0195085ea5affb0c6217a",
+      "start_s": 53,
+      "end_s": 65,
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 12,
+        "moving_preparation_s": 41.25998538123583,
+        "moving_preparation_frames": 928,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 4,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 0.9999999999999998,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          6.0,
+          8.0,
+          12.0,
+          12.0
+        ],
+        "responding_actors": 7,
+        "follower_ego_response_s": 41.25998538123582,
+        "minimum_ego_led_accel_mps2": -0.602109968662262,
+        "minimum_actor_pair_gap_bound_m": 16.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 19.318144379853813
+      }
+    },
+    {
+      "case": "awake_heavy_blocked_exit",
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_blocked_exit/recordings/recording_20261209_125747.h5",
+      "sha256": "f95409b6cbb5042dd5791fc2e0179d1df049f5ea74ada7f138ca6a0018342a57",
+      "start_s": 20,
+      "end_s": 40,
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 53.31998110827664,
+        "moving_preparation_frames": 1208,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          13.0,
+          17.0,
+          18.0,
+          18.0
+        ],
+        "responding_actors": 19,
+        "follower_ego_response_s": 53.31998110827664,
+        "minimum_ego_led_accel_mps2": -0.1083594411611557,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.005946351345294
+      }
+    },
+    {
+      "case": "awake_heavy_exit",
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_exit/recordings/recording_20261209_125612.h5",
+      "sha256": "581faf0d4337718842ce7ac1656b765dad56a9bed67669a3c536ba394643e730",
+      "start_s": 38,
+      "end_s": 55,
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 49.39998249716553,
+        "moving_preparation_frames": 1123,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0000000000000002,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          10.0,
+          12.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 14,
+        "follower_ego_response_s": 49.39998249716554,
+        "minimum_ego_led_accel_mps2": -0.6202674508094788,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.138372322381866
+      }
+    },
+    {
+      "case": "awake_heavy_exit",
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_exit/recordings/recording_20261209_125612.h5",
+      "sha256": "581faf0d4337718842ce7ac1656b765dad56a9bed67669a3c536ba394643e730",
+      "start_s": 66,
+      "end_s": 82,
+      "density": {
+        "status": "PASS",
+        "failures": [],
+        "actor_count": 24,
+        "moving_preparation_s": 49.39998249716553,
+        "moving_preparation_frames": 1123,
+        "nearby_radius_m": 75,
+        "minimum_required_nearby": 10,
+        "nearby_frame_fraction": 1.0,
+        "nearby_time_fraction": 1.0000000000000002,
+        "nearby_all_lanes_fraction": 1.0,
+        "nearby_count_percentiles": [
+          10.0,
+          12.0,
+          15.0,
+          15.0
+        ],
+        "responding_actors": 14,
+        "follower_ego_response_s": 49.39998249716554,
+        "minimum_ego_led_accel_mps2": -0.6202674508094788,
+        "minimum_actor_pair_gap_bound_m": 15.49969482421875,
+        "actor_station_bound_m": 1.0,
+        "evidence_scope": "native_root_preparation_only",
+        "minimum_ego_actor_gap_bound_m": 14.138372322381866
+      }
+    }
+  ],
+  "video_sha256": "a1d3b38d2448b5c238aa550afe90825eabcdc238024c1f2455343f24ec7c38cf",
+  "exporter_sha256": "58689eaf5fda6663af191759097e082ee3a7c81b22c53bc6c04edad14c639bd7",
+  "result": {
+    "schema_version": 1,
+    "output": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/media/two-traffic-levels-v2.mp4",
+    "fps": 30,
+    "frames": 2670,
+    "duration": 89.0,
+    "view": "split",
+    "labels": true,
+    "playback_rate": 1.0,
+    "width": 1280,
+    "height": 480,
+    "clips": [
+      {
+        "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_exit/recordings/recording_20261209_125446.h5",
+        "duration": 75.85018753,
+        "track": "o4_moderate_exit",
+        "time_base": "recorded_verified",
+        "cameras": {
+          "front": {
+            "real_frames": 1702,
+            "capture_fps": 20.0009600460832
+          },
+          "topdown": {
+            "real_frames": 567,
+            "capture_fps": 7.432800054705724
+          }
+        },
+        "maneuvers": [
+          {
+            "start": 13.120000000000001,
+            "end": 22.78,
+            "label": "Lane change 0 to 1"
+          },
+          {
+            "start": 25.35,
+            "end": 35.17,
+            "label": "Lane change 1 to 2"
+          }
+        ],
+        "start": 12,
+        "end": 36,
+        "output_frames": 720,
+        "label": "Moderate: 12 reactive cars | 130 m insertion slots"
+      },
+      {
+        "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_moderate_exit/recordings/recording_20261209_125446.h5",
+        "duration": 75.85018753,
+        "track": "o4_moderate_exit",
+        "time_base": "recorded_verified",
+        "cameras": {
+          "front": {
+            "real_frames": 1702,
+            "capture_fps": 20.0009600460832
+          },
+          "topdown": {
+            "real_frames": 567,
+            "capture_fps": 7.432800054705724
+          }
+        },
+        "maneuvers": [
+          {
+            "start": 13.120000000000001,
+            "end": 22.78,
+            "label": "Lane change 0 to 1"
+          },
+          {
+            "start": 25.35,
+            "end": 35.17,
+            "label": "Lane change 1 to 2"
+          }
+        ],
+        "start": 53,
+        "end": 65,
+        "output_frames": 360,
+        "label": "Moderate: follow the physical exit | simulator traffic"
+      },
+      {
+        "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_blocked_exit/recordings/recording_20261209_125747.h5",
+        "duration": 119.91692342,
+        "track": "o4_heavy_blocked_exit",
+        "time_base": "recorded_verified",
+        "cameras": {
+          "front": {
+            "real_frames": 2691,
+            "capture_fps": 20.001600128013024
+          },
+          "topdown": {
+            "real_frames": 895,
+            "capture_fps": 7.327832573681429
+          }
+        },
+        "maneuvers": [],
+        "start": 20,
+        "end": 40,
+        "output_frames": 600,
+        "label": "Heavy: 24 reactive cars | tight exit lane - stay on highway"
+      },
+      {
+        "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_exit/recordings/recording_20261209_125612.h5",
+        "duration": 85.5751621,
+        "track": "o4_heavy_exit",
+        "time_base": "recorded_verified",
+        "cameras": {
+          "front": {
+            "real_frames": 1947,
+            "capture_fps": 25.36654659834606
+          },
+          "topdown": {
+            "real_frames": 648,
+            "capture_fps": 7.4467427574842
+          }
+        },
+        "maneuvers": [
+          {
+            "start": 32.37,
+            "end": 43.5,
+            "label": "Lane change 1 to 2"
+          }
+        ],
+        "start": 38,
+        "end": 55,
+        "output_frames": 510,
+        "label": "Heavy: 24 reactive cars | 140 m exit-lane slot"
+      },
+      {
+        "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/awake_heavy_exit/recordings/recording_20261209_125612.h5",
+        "duration": 85.5751621,
+        "track": "o4_heavy_exit",
+        "time_base": "recorded_verified",
+        "cameras": {
+          "front": {
+            "real_frames": 1947,
+            "capture_fps": 25.36654659834606
+          },
+          "topdown": {
+            "real_frames": 648,
+            "capture_fps": 7.4467427574842
+          }
+        },
+        "maneuvers": [
+          {
+            "start": 32.37,
+            "end": 43.5,
+            "label": "Lane change 1 to 2"
+          }
+        ],
+        "start": 66,
+        "end": 82,
+        "output_frames": 480,
+        "label": "Heavy: follow the physical exit | fixed-lane reactive cars"
+      }
+    ]
+  },
+  "limits": "Positive exits use explicitly constructed large gaps; fixed-lane IDM and simulator rear/side assistance; no cut-in/tight-gap/real-road qualification."
+}
