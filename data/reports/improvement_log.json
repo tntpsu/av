@@ -4561,5 +4561,20 @@
     "prevention": "Centralize the actual command and execute the real parser before acquisition in positive and wrong-flag regressions; preserve stopped campaign and require new exact-source readiness/freeze.",
     "detection_method": "Original launch usage/error log; actual parser integration regression plus existing acquisition guards.",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2027-01-02",
+    "commit_summary": "Keep braking continuous when driving and prediction reach a falling speed profile (216d0f3f)",
+    "issue": "C38 stopped on 34 ego bound violations from frame 2143 in open_ahead_keep_coupled.",
+    "deduction_eliminated": "Offline paired ego replay fell from 37 violations to zero across 285 windows per version. Original Unity failure preserved. Fresh qualification required.",
+    "tracks_affected": [
+      "B05 current-speed coordinated exits, coupled keep-lane speed reduction"
+    ],
+    "root_cause": "The planner zeroed acceleration on contact with a falling profile. Different pose and control sampling phases moved the reset between live and forecast.",
+    "process_stage": "design",
+    "process_sub": "design/state-discretization",
+    "prevention": "Use the active spatial profile slope at contact. Test both sides of the clamp, clock phase, tighter ceilings, reversal and release.",
+    "detection_method": "C38 independent prediction grading, direct source replay and paired closed-loop sensitivity tests.",
+    "detection_delay_iterations": 1
   }
 ]

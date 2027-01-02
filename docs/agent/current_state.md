@@ -1,5 +1,9 @@
 # AV Stack — Agent Memory: Current State
 
+**Last updated:** 2027-01-02 — C39 braking continuity. Previous: 2027-01-01 — C38 departure binding.
+
+C38 stopped after 18 of 24 independent passes. Drive 19 failed ego prediction at frame 2143. Keep the failure and all earlier evidence separate. [C39 analysis and paired tests](../../data/reports/o4_profile_braking_c39_2027_01_02/README.md) show why the planner released braking early on a falling speed profile. The revised live and forecast logic passed 285 offline comparisons with the original bounds. Fresh Unity design and independent checks remain required.
+
 **Updated January 1, 2027 · Current-speed exits**
 
 C37 passed four awake designs, then stopped in the first independent close-ahead departure. The native monitor attributed a replaced camera command to physics. [C38 evidence](../../data/reports/o4_departure_binding_c38_2027_01_01/README.md) covers the original trace and 332 passing native tests. The single maneuver permission now precedes execution attribution. Keep all prior failures and require fresh qualification.

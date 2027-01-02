@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-27 — C32 sequential exit behavior candidate. Previous: 2026-12-27 — console-property snapshot candidate.
+**Last updated:** 2027-01-02 — C39 profile braking. Previous: 2026-12-27 — C32 sequential exit behavior candidate.
+
+**C39 moving speed target.** The orchestrator and private coordinated rollout query speed and tangential acceleration together on the current active profile. For a binding, tracked, descending unified profile, the planner uses the spatial braking rate within the existing ceiling and preserves bounded deceleration at target contact. A rising request clears that retained braking. Inspect speed owner, profile, planner acceleration and native pose intervals together when comparing different sample clocks. [Mechanism and validation](../../data/reports/o4_profile_braking_c39_2027_01_02/README.md).
 
 **C32 behavior candidate (2026-12-27):** Implemented coordinated lane-by-lane exit preparation: shared adjacent target for yield/signal/admission/path, preserved final exit goal, active-hop ownership, fresh gap search after completion, and staging inside the derived navigation window. Forbidden navigation waits and all qualification/source/three-mode/body/braking/confirmation/dwell gates remain. Final focused63unique (62+1) pass includes36new tests; prior affected146/staging87pass.211native inputs exactly match315-pass evidence. Full current Mac/CI and new source-bound driving are pending; no physical multi-lane exit or old584qualification credit. The user's development-first instruction holds the zero-start older capture worker. [Evidence](../../data/reports/o4_sequential_exit_preparation_c32_2026_12_27/README.md).
 
