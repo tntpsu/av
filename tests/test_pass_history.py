@@ -72,8 +72,9 @@ def stream(view="rear", *, birth=None, stop=None):
         yield fusion.Snapshot(scan, tuple(images), fused, 0, 0), identities
 
 
-def replay(rows, *, enabled=True, track_blocker=False):
-    history = History(linker=PassReacquisition(track_blocker=track_blocker)) if enabled else History()
+def replay(rows, *, enabled=True, track_blocker=False, continuity=False):
+    linker = PassReacquisition(track_blocker=track_blocker, continuity=continuity) if enabled else None
+    history = History(linker=linker)
     events = []
     for snap, items in rows:
         updated, links = history.step(snap, items)
@@ -84,12 +85,12 @@ def replay(rows, *, enabled=True, track_blocker=False):
 
 
 @pytest.mark.parametrize("view", ["rear", "left", "right"])
-@pytest.mark.parametrize("track_blocker", [False, True])
-def test_rejoin_only_after_an_independently_confirmed_split(view, track_blocker):
+@pytest.mark.parametrize("track_blocker,continuity", [(False, False), (True, False), (True, True)])
+def test_rejoin_only_after_an_independently_confirmed_split(view, track_blocker, continuity):
     rows = list(stream(view))
     before = [asdict(snap) for snap, _ in rows]
     original, old_links = replay(rows, enabled=False)
-    result, links = replay(rows, track_blocker=track_blocker)
+    result, links = replay(rows, track_blocker=track_blocker, continuity=continuity)
     assert original.label == 33 and not old_links
     assert result.label == 11 and result.radar_id == 3
     link, = links
@@ -103,8 +104,8 @@ def test_rejoin_only_after_an_independently_confirmed_split(view, track_blocker)
     "no_rear", "missing_radar", "ambiguous", "skipped", "no_fusion", "stale", "early_report",
     "tentative", "no_witness", "prior_neighbor", "crossing", "late_return", "late_image",
 ])
-@pytest.mark.parametrize("track_blocker", [False, True])
-def test_motion_history_rejects_uncertain_predecessors(fault, track_blocker):
+@pytest.mark.parametrize("track_blocker,continuity", [(False, False), (True, False), (True, True)])
+def test_motion_history_rejects_uncertain_predecessors(fault, track_blocker, continuity):
     rows = list(stream(birth=61 if fault == "late_return" else 32,
                        stop=51 if fault == "late_image" else None))
     if fault == "skipped":
@@ -155,13 +156,13 @@ def test_motion_history_rejects_uncertain_predecessors(fault, track_blocker):
             elif fault == "tentative":
                 tracks.append(echo(77, -20.8, 3.6, "tentative"))
         rows[i] = replace(snap, radar=replace(scan, tracks=tuple(tracks)), images=images, fused=fused), items
-    item, links = replay(rows, track_blocker=track_blocker)
+    item, links = replay(rows, track_blocker=track_blocker, continuity=continuity)
     assert not links and item.label == 33
 
 
 @pytest.mark.parametrize("fault", ["merged", "order", "lost", "unrelated", "changed_id", "rival_box"])
-@pytest.mark.parametrize("track_blocker", [False, True])
-def test_flank_confirmation_needs_a_separate_consistent_leader(fault, track_blocker):
+@pytest.mark.parametrize("track_blocker,continuity", [(False, False), (True, False), (True, True)])
+def test_flank_confirmation_needs_a_separate_consistent_leader(fault, track_blocker, continuity):
     rows = list(stream("right"))
     i = -2 if fault in ("changed_id", "unrelated") else -1
     snap, items = rows[i]
@@ -181,5 +182,99 @@ def test_flank_confirmation_needs_a_separate_consistent_leader(fault, track_bloc
     elif fault == "rival_box":
         tracks += (replace(target, local_id=81, status="tentative"),)
     rows[i] = replace(snap, images=(rear, replace(flank, tracks=tracks))), items
-    item, links = replay(rows, track_blocker=track_blocker)
+    item, links = replay(rows, track_blocker=track_blocker, continuity=continuity)
     assert not links and item.label == 33
+
+
+@pytest.mark.parametrize("view", ["left", "right"])
+@pytest.mark.parametrize("fault", [None, "absent", "stale", "id", "coast", "ambiguous", "rival"])
+def test_fusion_can_lag_only_an_uninterrupted_flank_return(view, fault):
+    rows = list(stream(view, birth=51))
+    snap, items = rows[67]
+    rear, side = snap.images
+    target, leader = side.tracks
+    scan = snap.radar
+    if fault == "absent":
+        side = replace(side, available=False)
+    elif fault == "stale":
+        target = replace(target, age_ns=120*MS)
+    elif fault == "id":
+        target = replace(target, local_id=45)
+    elif fault == "ambiguous":
+        side = replace(side, ambiguous_boxes=1)
+    elif fault == "coast":
+        scan = replace(scan, tracks=tuple(replace(t, status="coasting") if t.track_id == 3 else t
+                                          for t in scan.tracks))
+    elif fault == "rival":
+        rival = next(t for t in scan.tracks if t.track_id == 3)
+        scan = replace(scan, tracks=scan.tracks+(replace(rival, track_id=99),))
+    rows[67] = replace(snap, radar=scan, images=(rear, replace(side, tracks=(target, leader)))), items
+    before, old_links = replay(rows, track_blocker=True)
+    assert before.label == 33 and not old_links
+    after, links = replay(rows, track_blocker=True, continuity=True)
+    assert after.label == (33 if fault else 11)
+    assert len(links) == (0 if fault else 1)
+
+
+@pytest.mark.parametrize("fault", [None, "outlier", "coast", "replaced"])
+def test_speed_trend_requires_five_consistent_observations(fault):
+    rows = list(stream())
+    for i in (6, 9):
+        snap, items = rows[i]
+        lead, old = snap.radar.tracks
+        if i == 9:
+            old = replace(old, state=(*old.state[:2], 6.9, 0.))
+        elif fault == "coast":
+            old = replace(old, status="coasting")
+        elif fault == "outlier":
+            old = replace(old, state=(*old.state[:2], 4.9, 0.))
+        elif fault == "replaced":
+            old = replace(old, track_id=88)
+        rows[i] = replace(snap, radar=replace(snap.radar, tracks=(lead, old))), items
+    assert not replay(rows, track_blocker=True)[1]
+    item, links = replay(rows, track_blocker=True, continuity=True)
+    assert item.label == (33 if fault else 11)
+    assert len(links) == (0 if fault else 1)
+
+
+@pytest.mark.parametrize("options", [dict(continuity=True), dict(track_blocker=True, continuity=1)])
+def test_continuity_needs_explicit_blocker_observer(options):
+    with pytest.raises(ValueError, match="Continuity"):
+        PassReacquisition(**options)
+
+
+@pytest.mark.parametrize("dv", [-1.5, 1.5])
+@pytest.mark.parametrize("fault", [None, "constant_leader", "inconsistent_motion", "other_direction", "gap"])
+def test_speed_change_needs_independent_measured_leader_motion(dv, fault):
+    rows = list(stream())
+    for i, (snap, items) in enumerate(rows):
+        # Speed ramp from 1.6 to 3.2 seconds. At the return the original
+        # constant-speed reverse projection misses by over two metres.
+        t = max(0., (i-16)/10)
+        dx = dv*(t*t/3.2 if t < 1.6 else t-.8)
+        change = dv*min(t/1.6, 1.)
+        tracks = []
+        for track in snap.radar.tracks:
+            x, y, vx, vy = track.state
+            offset, speed = dx, change
+            if track.track_id == 2:
+                if fault == "constant_leader":
+                    speed = offset = 0.
+                elif fault == "inconsistent_motion" and 16 < i < 32:
+                    speed = 0.
+                elif fault == "other_direction":
+                    speed = -change
+                elif fault == "gap" and 23 <= i <= 25:
+                    track = replace(track, status="coasting", age_ms=100*(i-22))
+            tracks.append(replace(track, state=(x+offset, y, vx+speed, vy)))
+        if items:
+            owner = next(t for t in tracks if t.track_id == items[0].radar_id)
+            rear = snap.images[0]
+            box = detection(rear, owner, items[0].image.local_id)
+            snap = replace(snap, images=(replace(rear, tracks=(box,)),),
+                           fused=(replace(snap.fused[0], state=owner.state),))
+        rows[i] = replace(snap, radar=replace(snap.radar, tracks=tuple(tracks))), items
+    assert not replay(rows, track_blocker=True)[1]
+    item, links = replay(rows, track_blocker=True, continuity=True)
+    assert item.label == (33 if fault else 11)
+    assert len(links) == (0 if fault else 1)

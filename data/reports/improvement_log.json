@@ -4593,5 +4593,21 @@
     "prevention": "Grade verified joint positions on each side of every physical change in order, compare identical sensor inputs and report altered coverage assumptions separately.",
     "detection_method": "Paired RGB and radar traces on both highways, with camera dropouts, simultaneous loss and five-car controls.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2027-01-01",
+    "commit_summary": "Preserve passing identities through measured interruptions and stress mixed vehicle sizes and speeds",
+    "issue": "A hidden follower sometimes received a new label even after returning with adequate sensor evidence.",
+    "deduction_eliminated": "On identical recorded inputs, 606 of 615 returns kept the prior identity, up from 602. Verified changes in order rose from 123 to 127 of 140. No driving score change.",
+    "tracks_affected": [
+      "o4_heavy_exit",
+      "highway_3lane"
+    ],
+    "root_cause": "Delayed fusion missed already distinct flank evidence. Projecting one terminal speed across an interruption also missed consistent measured motion. A synthetic mixed-height pilot exposed ambiguous front silhouettes.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "Compare identical report streams, require independent split and motion evidence and score every return. Keep unresolved spacing changes and missing observations in the results.",
+    "detection_method": "Paired replays on both roads with new radar noise, outages and five-car controls, plus 48 synthetic layouts and a failing raw front-mask control.",
+    "detection_delay_iterations": 0
   }
 ]

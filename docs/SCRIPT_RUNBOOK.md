@@ -263,6 +263,23 @@ venv/bin/python -B -m pytest -q tests/test_curve_overlap.py tests/test_blocker_e
 
 In `tools/benchmarks/curve_overlap.py`, the baseline arm reproduces the previous blocker observer. The vision arm adds `perception/rear_separation.py` and `perception/pass_overlap.py` on the same radar packets. The wide arm also selects the experimental radar calibration. Check the model and evidence hashes, `changes.json`, shared packet contents and independent scan hashes. Retain both gains and losses in joint support. Review identity errors, interruption counts, side-camera loss and complete blindness separately. Compare the [coverage results](plans/curved-pass-overlap-2027-01-01.md) without changing the qualification rig.
 
+## Identity continuity and mixed vehicle passes
+
+Use the existing [overlap comparison](#camera-and-radar-coverage-on-curves) from each road. Keep the same three-car renders, recorded detections, five-car controls and wide simulated radar. Use fresh output folders in the isolated development checkout. The comparisons run on CPU with no new capture.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.identity_review "$TRIO_RENDER" "$TRIO_IMAGES" "$FRESH_OUT" "$MEASURED"
+venv/bin/python -B -m tools.benchmarks.identity_review "$TRIO_RENDER" "$TRIO_IMAGES" "$FRESH_OUT" "$FRESH_NOISE" --first-draw 1310 --draws 10
+venv/bin/python -B -m tools.benchmarks.identity_review "$NEW_RENDER" "$NEW_IMAGES" "$CONTROL_OUT" "$FIVE"
+venv/bin/python -B -m tools.benchmarks.varied_passes "$TRIO_RENDER" "$TRIO_IMAGES" "$FRESH_OUT" "$MIXED" --first-draw 1510 --draws 5
+venv/bin/python -B -m tools.benchmarks.varied_passes "$TRIO_RENDER" "$TRIO_IMAGES" "$FRESH_OUT" "$GUARDED" --first-draw 1410 --draws 1
+venv/bin/python -B -m pytest -q tests/test_pass_history.py tests/test_varied_passes.py tests/test_curve_overlap.py tests/test_blocker_evidence.py tests/test_visual_continuity.py tests/test_reacquisition.py
+```
+
+The matched arm must reproduce the prior scores, order records, links, dropouts and scan hashes. Compare identical per-decision support across arms. Count the `retained` field in the per-trial `interruptions` records after checking the error totals. Interrupted reports stay missing. Check that no label crosses simultaneous loss. A failed association check writes a diagnostic inventory and exits nonzero.
+
+The separate synthetic study uses `training/pass_variants.py` to change geometry and speeds on the stored paths. Keep the full 48 encounters across both roads. Review the occluded ticks, rejected front components, reports and physical order denominator alongside the [identity results](plans/identity-and-varied-passes-2027-01-01.md). To reproduce the known negative control separately, run the one-draw command with a new output folder and `--raw-front`. Expect an identity error. Preserve the failed result. Never use the synthetic boxes as RGB qualification evidence.
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).
