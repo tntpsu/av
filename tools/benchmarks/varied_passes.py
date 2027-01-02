@@ -16,12 +16,17 @@ from tools.benchmarks.moving_camera import exposures, save
 from tools.benchmarks.recovery_study import check_sizes, disjoint
 from tools.benchmarks.review_moving_vehicles import instances
 from tools.benchmarks.surround_budget import require, sha
-from training.pass_variants import CHANGES, ONSET, RAMP, SIZES, pose_at, synthetic_image, trajectory
+from training.pass_variants import (CHANGES, ONSET, RAMP, SIZES, pose_at, replacement_path,
+                                    synthetic_image, trajectory)
 from training.surround_sensor import Body
 
 
 def fixture(original, headings, scene, sizes, profile, *, raw_front=False):
-    bodies = trajectory(original, headings, scene, sizes, profile)
+    if profile == "replacement":
+        require(sizes == "standard", "replacement requires identical sedans")
+        bodies, headings = replacement_path(original, headings, scene)
+    else:
+        bodies = trajectory(original, headings, scene, sizes, profile)
     rows, refs, blocked = {}, {}, []
     frames = defaultdict(list)
     for f in exposures(scene):
@@ -45,7 +50,7 @@ def fixture(original, headings, scene, sizes, profile, *, raw_front=False):
     return bodies, rows, refs, detail
 
 
-def run(root, paired, reference, out, first_draw=1410, draws=3, raw_front=False):
+def run(root, paired, reference, out, first_draw=1410, draws=3, raw_front=False, slowing=False, challenge=False):
     require(first_draw > 0 and draws > 0, "positive sample range required")
     hashes = read(reference/"hashes.json")
     require(sha(reference/"plan.json") == hashes["plan.json"], "reference plan changed")
@@ -70,21 +75,27 @@ def run(root, paired, reference, out, first_draw=1410, draws=3, raw_front=False)
     with (root/"bodies.csv").open() as stream:
         headings = {(int(r["episode"]), int(r["tick"]), int(r["instance"])): float(r["yaw_deg"])
                     for r in csv.DictReader(stream)}
+    cases = list(product((5, 6), SIZES, CHANGES))
+    if challenge:
+        require(slowing and not raw_front, "use the guarded slowing observer for the challenge")
+        cases = [c for c in cases if c[2] == "fall_back"]+[(s, "standard", "replacement") for s in (5, 6)]
     out.mkdir()
     save(out/"plan.json", dict(reference=hashes["plan.json"], paired=plan["inputs"]["plan.json"],
                                source="synthetic silhouettes on prior Unity paths", code=code, inputs=pins,
                                renderer=plan["renderer"], first_draw=first_draw, draws=draws,
                                sizes={k: [asdict(p) for p in v] for k, v in SIZES.items()},
-                               onset=ONSET, ramp=RAMP, changes=CHANGES, raw_front=raw_front))
+                               onset=ONSET, ramp=RAMP, changes=CHANGES, raw_front=raw_front,
+                               slowing=slowing, cases=cases))
     totals = defaultdict(Counter)
-    for scene, sizes, profile in product((5, 6), SIZES, CHANGES):
+    for scene, sizes, profile in cases:
         bodies, rows, refs, meta = fixture(original, headings, scene, sizes, profile, raw_front=raw_front)
         trials = {}
         for draw in range(first_draw, first_draw+draws):
             packets = study.scans(bodies, scene, "noise", draw, extended=True)
             snaps = study.replay(scene, rows, packets, "clean", calibration=BALANCED_RIG,
                                  restart=True, extended=True)
-            result = compare(scene, snaps, refs, bodies)
+            negative = profile == "replacement"
+            result = compare(scene, snaps, refs, bodies, slowing=slowing, trio=not negative, replacement=negative)
             for key, data in result.items():
                 totals[profile+"_"+key].update(data["scores"])
             result["radar"] = digest(packets)
@@ -94,6 +105,11 @@ def run(root, paired, reference, out, first_draw=1410, draws=3, raw_front=False)
     require(all(sha(root/k) == h for k, h in pins.items()) and all(sha(base/k) == h for k, h in code.items()),
             "input or code drift")
     summarize(out, totals)
+    if challenge:
+        require(totals["replacement_slowing"]["distinct_replacements"] == 2*draws,
+                "replacement unseen or transferred")
+        require(totals["fall_back_slowing"]["occluded_recovered"] >
+                totals["fall_back_continuity"]["occluded_recovered"], "no recovery improvement")
 
 
 if __name__ == "__main__":
@@ -103,4 +119,6 @@ if __name__ == "__main__":
     parser.add_argument("--first-draw", type=int, default=1410)
     parser.add_argument("--draws", type=int, default=3)
     parser.add_argument("--raw-front", action="store_true", help="Reproduce the merged-roof diagnostic")
+    parser.add_argument("--slowing", action="store_true", help="Compare against the previous continuity observer")
+    parser.add_argument("--challenge", action="store_true", help="Slowing and sedan replacement controls only")
     run(**vars(parser.parse_args()))

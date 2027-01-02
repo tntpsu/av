@@ -1,7 +1,7 @@
 """Synthetic stress fixtures around measured curved Unity paths. No driving interface."""
 from dataclasses import asdict, dataclass
 from itertools import product
-from math import cos, hypot, radians, sin
+from math import atan2, copysign, cos, degrees, hypot, radians, sin
 
 import cv2
 import numpy as np
@@ -52,6 +52,38 @@ def trajectory(original, headings, scene, sizes, profile):
             vx, vy = (10*(x-previous.x), 10*(y-previous.y)) if tick else (0., 0.)
             result[scene, tick][actor] = Body(x, y, vx, vy, spec.length, spec.width)
     return result
+
+
+def replacement_path(original, headings, scene):
+    """Two identical sedans exchange longitudinal order without disappearing.
+
+    Approximate the Unity clone challenge in the original follower's road
+    frame. The departing car stays behind ego, the trailing car passes it.
+    """
+    path, angles = {}, dict(headings)
+    side = copysign(3.6, original[scene, 198][3].y)
+    for tick in range(0, 720, 6):
+        t = tick/60
+        turn = min(1., max(0., (t-3.3)/3))
+        across = -side*turn**2*(3-2*turn)
+        elapsed = max(0., t-4.45)
+        ramp = min(elapsed, 2.15)
+        slow = -6.4*ramp/2.15
+        longitudinal = slow*(elapsed-ramp/2)
+        following = -5.65+displacement(t-2.6, -1.65)
+        leader = original[scene, tick][4]
+        source = original[scene, tick][3]
+        bearing = headings[scene, tick, 3]
+        c, s = cos(radians(bearing)), sin(radians(bearing))
+        path[scene, tick] = {4: leader}
+        for key, dx, dy in ((3, longitudinal, across), (5, following, 0.)):
+            x, y = source.x+c*dx-s*dy, source.y+s*dx+c*dy
+            prior = path[scene, tick-6][key] if tick else None
+            vx, vy = (10*(x-prior.x), 10*(y-prior.y)) if tick else (0., 0.)
+            path[scene, tick][key] = Body(x, y, vx, vy)
+            yaw = degrees(atan2(-side*2*turn*(1-turn), 18+slow)) if key == 3 else 0.
+            angles[scene, tick, key] = bearing+yaw
+    return path, angles
 
 
 def pose_at(path, headings, scene, tick):

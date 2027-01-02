@@ -259,7 +259,87 @@ def _motion(frames, old, new, blocker, spacing, lost, start, *, item=None, trend
     return pairs == 2
 
 
-def _proposal(frames, item, track_blocker, continuity):
+def _slower_return(frames, old, new, blocker, spacing, lost, start, item):
+    """Alternative for a braking follower behind a steadily moving blocker.
+
+    Require a continuously witnessed blocker (checked by _shadow), a coherent
+    pre-loss velocity and a separate rear return. Never use a coasting track
+    as evidence of braking. A rival along either possible path vetoes reuse.
+    """
+    if item.image.view != "rear":
+        return False
+    trend = _trend(frames, lost, old)
+    if not trend:
+        return False
+    first = frames[lost]
+    x, y, vx, vy = first.tracks[old].state
+    speed, lateral = trend
+    lead_x = first.tracks[blocker].state[0]
+    if speed <= 0 or abs(y) < MAX_POSITION_M or not first.measured(blocker):
+        return False
+
+    # Exclude competitors throughout the gap, including short-lived tracks
+    # which have already expired when the follower is confirmed again.
+    for f in frames[lost:]:
+        dt = (f.now_ms-first.now_ms)/1000
+        lower = x+(min(vx, speed)-MAX_VELOCITY_MPS)*dt-MAX_POSITION_M
+        upper = x+max(vx, speed)*dt+MAX_POSITION_M
+        for key, p in f.tracks.items():
+            if key in (old, blocker, new):
+                continue
+            a, b = p.state[:2]
+            if lower <= a <= upper and (abs(b-y) <= MAX_POSITION_M or
+                                        abs(b-y-lateral*dt) <= MAX_POSITION_M):
+                return False
+
+    # Use the return sequence, including the current decision, to estimate
+    # the new speed. Require two paired hits within the original deadline.
+    pairs = []
+    for f in frames[start:]:
+        target, lead = f.measured(new), f.measured(blocker)
+        if (blocker not in f.tracks or max(f.tracks[new].age_ms, f.tracks[blocker].age_ms) > MAX_AGE_MS
+                or any(key not in (new, blocker) and
+                       hypot(q.state[0]-f.tracks[new].state[0],
+                             q.state[1]-f.tracks[new].state[1]) <= MAX_POSITION_M
+                       for key, q in f.tracks.items())):
+            return False
+        if pairs and not lead:
+            return False
+        if target and lead:
+            pairs.append((f.now_ms, target.state, lead.state))
+    if (len(pairs) < 3 or pairs[1][0]-frames[start].now_ms > PAIR_WAIT_MS
+            or pairs[1][0]-pairs[0][0] != PERIOD_MS or frames[-1].now_ms-pairs[1][0] > VISUAL_WAIT_MS
+            or [p[0] for p in pairs[-3:]] != [f.now_ms for f in frames[-3:]]):
+        return False
+    va, vb = (median(row[i] for _, row, _ in pairs) for i in (2, 3))
+    if (va <= 0 or min(vx, speed)-va < .75
+            or max(hypot(vx-va, vy-vb), hypot(speed-va, lateral-vb)) > MAX_VELOCITY_MPS):
+        return False
+
+    # Model braking between the last old and first new measurements.
+    # Once measured again, propagate from the return at its *new* speed.
+    # Do not continually refit the hidden interval to later observations.
+    dt = (pairs[0][0]-first.now_ms)/1000
+    for stamp, (a, b, u, v), lead in pairs:
+        elapsed = (stamp-pairs[0][0])/1000
+        gap = lead[0]-a
+        lead_travel = lead[0]-lead_x
+        leader_speed = lead_travel/(dt+elapsed)
+        if (a >= -4 or b*y <= 0 or abs(lead[1]-b) > 1.
+                or abs(leader_speed-speed) > .75 or leader_speed-va < .75
+                or gap-spacing <= MAX_SPACING_ERROR_M
+                or abs(u-va) > 1. or hypot(u-va, v-vb) > MAX_VELOCITY_MPS):
+            return False
+        travel = (speed+va)*dt/2+va*elapsed
+        expected_gap = spacing+lead_travel-travel
+        if (abs(gap-expected_gap) > MAX_SPACING_ERROR_M
+                or hypot(a-x-(vx+va)*dt/2-va*elapsed, b-y-(vy+vb)*dt/2-vb*elapsed) > MAX_POSITION_M
+                or hypot(a-x-travel, b-y-(lateral+vb)*dt/2-vb*elapsed) > MAX_POSITION_M):
+            return False
+    return True
+
+
+def _proposal(frames, item, track_blocker, continuity, slowing):
     new = item.radar_id
     last = frames[-1]
     start = len(frames)-1
@@ -297,6 +377,8 @@ def _proposal(frames, item, track_blocker, continuity):
                 trend = _trend(frames, lost, old)
                 if trend:
                     motion = _motion(*args, item=item, trend=trend)
+            if slowing and not motion:
+                motion = _slower_return(*args, item)
             if motion and _split(frames[start:], item, blocker):
                 candidates.append(HistoryLink(labels[0], item.label, old, new, blocker, first.now_ms, last.now_ms))
     return candidates[0] if len(candidates) == 1 else None
@@ -304,11 +386,14 @@ def _proposal(frames, item, track_blocker, continuity):
 
 class PassReacquisition:
     """Supplement short occlusions with a separately bounded moving-pair test."""
-    def __init__(self, *, track_blocker=False, continuity=False):
+    def __init__(self, *, track_blocker=False, continuity=False, slowing=False):
         if type(track_blocker) is not bool:
             raise ValueError("Expected explicit blocker tracking flag")
         if type(continuity) is not bool or (continuity and not track_blocker):
             raise ValueError("Continuity requires the tracked blocker observer")
+        if type(slowing) is not bool or (slowing and not continuity):
+            raise ValueError("Independent slowing requires the continuity observer")
+        self._slowing = slowing
         self._continuity = continuity
         self._track_blocker = track_blocker
         self._short = Reacquisition()
@@ -338,7 +423,7 @@ class PassReacquisition:
         proposals = []
         for q in confirmed:
             if q.radar_id not in self._reported and not normal:
-                proposal = _proposal(list(self._frames), q, self._track_blocker, self._continuity)
+                proposal = _proposal(list(self._frames), q, self._track_blocker, self._continuity, self._slowing)
                 if proposal:
                     proposals.append(proposal)
         self._reported.update(q.radar_id for q in identities if q.radar_id is not None)

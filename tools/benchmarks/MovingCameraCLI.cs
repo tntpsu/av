@@ -31,6 +31,7 @@ public static class MovingCameraCLI
     static bool paired, passing, reacquire;
     static StreamWriter motion;
     static bool alternate, isolated, scaled, balanced, follow, trio;
+    static bool slowing, replacement;
     static Texture2D flankPixels;
     static RenderTexture flankTarget;
     const float BalancedAngle = 86f;
@@ -217,6 +218,13 @@ public static class MovingCameraCLI
         }
     }
 
+    // Integral of a linear speed change. Both endpoints are continuous.
+    static float SpeedShift(float elapsed, float duration, float delta)
+    {
+        float t = Mathf.Max(0, elapsed);
+        return delta*(t < duration ? t*t/(2*duration) : t-duration/2);
+    }
+
     // All cars are clones with the same mesh and paint. A narrow row of
     // two passing cars tests occlusion and a laterally moving blocker.
     static void ReacquisitionLayout(int family, float t, float side, float speed,
@@ -250,7 +258,22 @@ public static class MovingCameraCLI
         }
         float y = side*Mathf.SmoothStep(0, 1, u);
         float turn = Mathf.Atan2(side*6*u*(1-u)/3.6f, speed+approach+drift)*Mathf.Rad2Deg;
-        actor(0, x, side, 0);
+        if (replacement)
+        {
+            // The original follower moves behind ego and stays in the scene.
+            // Its identical trailing neighbor takes the vacated position.
+            float leave = Mathf.Clamp01((t-3.3f)/3f);
+            float speedDelta = -6.4f*Mathf.Clamp01((t-4.45f)/2.15f);
+            float yaw = Mathf.Atan2(-side*6*leave*(1-leave)/3f,
+                                    speed+approach+speedDelta)*Mathf.Rad2Deg;
+            actor(0, x+SpeedShift(t-4.45f, 2.15f, -6.4f),
+                  side*(1-Mathf.SmoothStep(0, 1, leave)), yaw);
+            actor(1, x+gap, y, turn);
+            actor(2, x-5.65f+SpeedShift(t-5.9f, 1.5f, -1.65f), side, 0);
+            return;
+        }
+        float adjustment = slowing ? SpeedShift(t-3.3f, 1.5f, -1.65f) : 0;
+        actor(0, x+adjustment, side, 0);
         actor(1, x+gap, y, turn);
         if (trio)
         {
@@ -566,7 +589,9 @@ public static class MovingCameraCLI
         if (Directory.Exists(output)) throw new ArgumentException("New output required");
         string mode = Preview.Arg("-motionCases");
         transfer = mode == "transfer";
-        trio = mode == "trio-exit" || mode == "trio-highway";
+        slowing = mode == "slowing-exit" || mode == "slowing-highway";
+        replacement = mode == "replacement-exit" || mode == "replacement-highway";
+        trio = slowing || replacement || mode == "trio-exit" || mode == "trio-highway";
         follow = trio || mode == "follow-exit" || mode == "follow-highway";
         scaled = follow || mode == "scaled-exit" || mode == "scaled-highway";
         reacquire = scaled || mode == "rejoin-exit" || mode == "rejoin-highway";
@@ -585,6 +610,8 @@ public static class MovingCameraCLI
         duration = mode == "smoke" ? 1 : 12;
         Directory.CreateDirectory(Path.Combine(output, "rgb"));
         Directory.CreateDirectory(Path.Combine(output, "labels"));
+        if (slowing || replacement)
+            File.WriteAllText(Path.Combine(output,"follower-case.txt"), mode);
         File.WriteAllText(Path.Combine(output,"map.sha256"),
             RoadJunctionSurface.Sha256(File.ReadAllBytes(Preview.Arg("-budgetTrack"))));
         ShaderUtil.allowAsyncCompilation = false;

@@ -280,6 +280,25 @@ The matched arm must reproduce the prior scores, order records, links, dropouts 
 
 The separate synthetic study uses `training/pass_variants.py` to change geometry and speeds on the stored paths. Keep the full 48 encounters across both roads. Review the occluded ticks, rejected front components, reports and physical order denominator alongside the [identity results](plans/identity-and-varied-passes-2027-01-01.md). To reproduce the known negative control separately, run the one-draw command with a new output folder and `--raw-front`. Expect an identity error. Preserve the failed result. Never use the synthetic boxes as RGB qualification evidence.
 
+## Independent slowing and vehicle replacement
+
+Use the frozen three-car input folders from the [identity replay](#identity-continuity-and-mixed-vehicle-passes). Compare the existing continuity observer against the opt-in slowing observer. Pass a fresh output directory for every road and draw range. The challenge runs the three size combinations on both bends and two same-sedan replacement controls per road.
+
+```bash
+venv/bin/python -B -m pytest -q tests/test_pass_history.py tests/test_follower_study.py tests/test_varied_passes.py tests/test_blocker_evidence.py tests/test_curve_overlap.py
+venv/bin/python -B -m tools.benchmarks.varied_passes "$TRIO_RENDER" "$TRIO_IMAGES" "$FRESH_OUT" "$MATCHED" --slowing --challenge --first-draw 1510 --draws 5
+venv/bin/python -B -m tools.benchmarks.varied_passes "$TRIO_RENDER" "$TRIO_IMAGES" "$FRESH_OUT" "$NEW_NOISE" --slowing --challenge --first-draw 1610 --draws 5
+```
+
+Use the [private moving-camera procedure](#moving-camera-fixtures-and-visual-track-replay) only when the acquisition host is free. Keep the overnight checkout, schedules, display and player unchanged. Use an isolated Editor project without AutoPlayScene or Play Mode. Render the four modes of `MovingCameraCLI.cs` sequentially under the host lock. Use `slowing-exit` and `replacement-exit` on `tracks/exits/o4_heavy_exit.yml`, then `slowing-highway` and `replacement-highway` on `tracks/highway_3lane.yml`. Preserve the renderer source, invocation, logs and exit receipts alongside each new render folder. Run the frozen detector and the grader separately for each mode.
+
+```bash
+venv/bin/python -B -m tools.benchmarks.reacquisition_images "$RENDER" "$WEIGHTS" "$IMAGES" --device mps
+venv/bin/python -B -m tools.benchmarks.follower_study "$RENDER" "$IMAGES" "$WEIGHTS" "$RESULTS" --first-draw 1710 --draws 5
+```
+
+Check the station and pose logs, physical separation, obscured ticks, paired sensor support, errors, and per-trial interruptions. Count replacements only when two consecutive verified joint reports show each car in its own time window. Review lost side views, total sensor loss, straight passes and the empty road separately. Keep failed and unobserved cases. No synthetic layout earns fresh RGB credit. See the [design record](plans/independent-slowing-2027-01-01.md).
+
 ## Standalone perception and recorder benchmark
 
 Use the camera-only player from the [memory comparison](#standalone-camera-memory-comparison). This is [Stage 1.5 development](plans/standalone-lane-pipeline-2027-01-01.md).

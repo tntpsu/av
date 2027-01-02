@@ -43,13 +43,41 @@ def interruptions(snaps, reports, refs):
     return gaps
 
 
-def compare(scene, snaps, refs, bodies, outage=None, *, trio=True):
+def replacement_score(snaps, reports, refs):
+    """Demand actual joint observations of the old and replacement vehicles.
+
+    Only call after every emitted identity has passed the ownership checks.
+    A missed car gets no credit, even if there was no incorrect transfer.
+    """
+    prior, later = set(), set()
+    before, after = set(), set()
+    for snap, items in zip(snaps, reports, strict=True):
+        owners = image_actors(snap, refs)
+        now = snap.radar.now_ms
+        for q in items:
+            if q.radar_id is None:
+                continue
+            im = q.image
+            actor = owners[im.view, im.local_id, im.capture_ns]
+            if actor == 3 and now < 3300:
+                prior.add(q.label)
+                before.add(now)
+            if actor == 5 and now >= 6300:
+                later.add(q.label)
+                after.add(now)
+    seen = all(any(t-PERIOD_MS in group for t in group) for group in (before, after))
+    return int(seen and prior.isdisjoint(later))
+
+
+def compare(scene, snaps, refs, bodies, outage=None, *, trio=True, slowing=False, replacement=False):
     """Observe once per arm. Labels may change, measurements must remain identical."""
     result, previous = {}, None
-    for name, enabled in (("previous", False), ("continuity", True)):
+    names = ("continuity", "slowing") if slowing else ("previous", "continuity")
+    for enabled, name in enumerate(names):
         reports = []
         _, scores, joins = evaluate(scene, snaps, refs, bodies, outage=outage,
-                                    linker=PassReacquisition(track_blocker=True, continuity=enabled),
+                                    linker=PassReacquisition(track_blocker=True, continuity=slowing or bool(enabled),
+                                                             slowing=slowing and bool(enabled)),
                                     reports=reports, gate_merged=True, flank=True)
         more, detail = vehicle_order.grade(scene, snaps, reports, bodies, refs, joins, trio=trio)
         scores.update(more)
@@ -60,8 +88,11 @@ def compare(scene, snaps, refs, bodies, outage=None, *, trio=True):
         if not any(scores[k] for k in ERRORS):
             gaps = interruptions(snaps, reports, refs)
             require(len(gaps) == scores["gaps"], "gap denominator mismatch")
+        if replacement:
+            scores["replacement_trials"] = 1
+            scores["distinct_replacements"] = replacement_score(snaps, reports, refs) if gaps is not None else 0
         result[name] = dict(scores=scores, joins=joins, order=detail, interruptions=gaps)
-    result["previous"]["support"] = result["continuity"]["support"] = digest(
+    result[names[0]]["support"] = result[names[1]]["support"] = digest(
         [[(asdict(link), key, source) for link, key, source in row] for row in previous])
     return result
 

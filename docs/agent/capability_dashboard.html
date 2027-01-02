@@ -83,7 +83,7 @@ footer{border:0;padding-bottom:48px}
 <header><strong><i aria-hidden="true"></i> AV / Engineering</strong><span>Snapshot · January 1, 2027 · Unity simulation</span></header>
 <h1>Capability dashboard</h1>
 <section class="focus"><div><small>Driving priority</small><h2>B05 · Coordinated traffic exits</h2>
-<p>Finish exits at current speeds before physical on-ramp merges. Higher speeds remain a separate milestone.</p><p>C38 is queued for four display-on design drives. The 24 independent cases depend on all four passing. Exit, recovery and release checks follow. The prior C37 close-ahead failure stays recorded.</p></div></section><p class="scope">The frozen 67ad246b candidate uses simulated traffic observations. Offline tracking has no control over steering or gap decisions.</p>
+<p>Finish exits at current speeds before physical on-ramp merges. Higher speeds remain a separate milestone.</p><p>All four C38 display-on design drives passed. The separate 24-case qualification started. Exit, recovery and release checks follow. The prior C37 close-ahead failure stays recorded.</p></div></section><p class="scope">The frozen 67ad246b candidate uses simulated traffic observations. Offline tracking has no control over steering or gap decisions.</p>
 <h2>Offline results</h2><section class="signals">
 <article><h3>Front and side overlap</h3><div class="metric">144 → <b>250</b></div>
 <p>Confirmed observations of the same car in both views. Rear and side overlap also rose from 111 to 123.</p><a href="../plans/surround-recovery-2027-01-01.md#matching-side-views-to-the-front">Camera layouts <span aria-hidden="true">↗</span></a></article>
@@ -114,7 +114,7 @@ footer{border:0;padding-bottom:48px}
 <td><span class="badge">Targeted</span></td><td>Two dense exits passed on C23. This evidence belongs to the earlier source.<br><a href="../plans/traffic-exit-c23-outcome-2026-12-16.md">Exit drives <span aria-hidden="true">↗</span></a></td>
 <td><strong>Next step</strong>Repeat physical exits and safe misses on the current candidate.</td></tr>
 <tr data-area="Driving"><th scope="row"><small>B05 · Driving</small>Coordinated traffic exits</th>
-<td><span class="badge">In progress</span></td><td>C38 queued after a command attribution failure. Prior passes do not transfer.<br><a href="../plans/c31-display-on-qualification-2026-12-26.md">Qualification plan <span aria-hidden="true">↗</span></a></td>
+<td><span class="badge">In progress</span></td><td>C38 passed four design drives. Independent qualification remains open.<br><a href="../plans/c31-display-on-qualification-2026-12-26.md">Qualification plan <span aria-hidden="true">↗</span></a></td>
 <td><strong>Next step</strong>Verify departure and return, independent cases, real follower risk, multi-lane and curved exits.</td></tr>
 <tr data-area="Driving"><th scope="row"><small>B06 · Driving</small>On-ramp merges</th>
 <td><span class="badge">Planned next</span></td><td>12 of 12 advisory scenarios met expectations using simulated traffic. Physical execution remains open.<br><a href="../plans/b06-onramp-preparation-2026-12-31.md">Merge plan <span aria-hidden="true">↗</span></a></td>
@@ -147,8 +147,8 @@ footer{border:0;padding-bottom:48px}
 <td><span class="badge">Offline</span></td><td>The 640 × 480 rear camera confirmed 408 of 418 distant observations on the earlier undersized fixture.<br><a href="../plans/rear-camera-fusion-2027-01-01.md">Rear study <span aria-hidden="true">↗</span></a></td>
 <td><strong>Next step</strong>Repeat distant recall on correctly sized vehicles with varied shapes.</td></tr>
 <tr data-area="Perception"><th scope="row"><small>P04 · Perception</small>Camera and radar tracking</th>
-<td><span class="badge">Offline</span></td><td>Identity held across 606 of 615 gaps in recorded scenes. Synthetic size and speed tests reconnected 42 of 240 hidden followers.<br><a href="../plans/identity-and-varied-passes-2027-01-01.md">Varied passes <span aria-hidden="true">↗</span></a></td>
-<td><strong>Next step</strong>Investigate independent slowing (0/60 reconnected) and similar replacements. Validate with fresh RGB.</td></tr>
+<td><span class="badge">Offline</span></td><td>Synthetic braking recovery improved from 0 to 11 of 120. Both observers distinguished all 40 lookalike replacements.<br><a href="../plans/independent-slowing-2027-01-01.md">Independent slowing <span aria-hidden="true">↗</span></a></td>
+<td><strong>Next step</strong>Validate with fresh RGB and investigate the 109 missed recoveries.</td></tr>
 <tr data-area="Learning"><th scope="row"><small>L01 · Learning</small>Event capture and replay</th>
 <td><span class="badge">Offline</span></td><td>87 indexed events from ten development recordings. Qualification evidence is excluded.<br><a href="../plans/b05-event-learning-2026-12-31.md">Replay study <span aria-hidden="true">↗</span></a></td>
 <td><strong>Next step</strong>Add diverse interactions and keep whole worlds separate by split.</td></tr>

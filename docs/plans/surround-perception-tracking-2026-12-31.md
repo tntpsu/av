@@ -28,7 +28,9 @@ The [three-car study](three-car-order-2027-01-01.md) improved recovery to 24 of 
 
 The [curved-pass coverage study](curved-pass-overlap-2027-01-01.md) verified 88 of 140 order changes with the previous observer on fresh noise, 93 with software alone and 123 with wider simulated radar. Eleven of the remaining misses had enough measured positions but unstable identities.
 
-The [identity continuity replay](identity-and-varied-passes-2027-01-01.md) kept the same identity after 606 of 615 interruptions and verified 127 of 140 changes using the same simulated wide radar. New noise gave 122 of 140. On synthetic mixed-size passes, the revised observer reconnected 42 of 240 hidden followers. None of the 60 followers slowing independently regained their original label. Investigate changing spacing and similar replacements before trying fresh RGB on new curves.
+The [identity continuity replay](identity-and-varied-passes-2027-01-01.md) kept the same identity after 606 of 615 interruptions and verified 127 of 140 changes using the same simulated wide radar. New noise gave 122 of 140. On synthetic mixed-size passes, the revised observer reconnected 42 of 240 hidden followers. None of the 60 followers slowing independently regained their original label.
+
+The [independent slowing comparison](independent-slowing-2027-01-01.md) recovered 11 of 120 braking followers and kept 40 of 40 observed replacement histories distinct in synthetic replay. The remaining 109 misses and fresh RGB validation are open. Only the new offline benchmark can request this association.
 
 ### Current boundary
 

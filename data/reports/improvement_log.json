@@ -4609,5 +4609,21 @@
     "prevention": "Compare identical report streams, require independent split and motion evidence and score every return. Keep unresolved spacing changes and missing observations in the results.",
     "detection_method": "Paired replays on both roads with new radar noise, outages and five-car controls, plus 48 synthetic layouts and a failing raw front-mask control.",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2027-01-01",
+    "commit_summary": "Check a slowing follower against a moving blocker and identical sedan replacements",
+    "issue": "Fixed spacing prevented any of 60 independently slowing followers from regaining an identity.",
+    "deduction_eliminated": "In synthetic replay 6 of 60 matched followers and 5 of 60 with new noise regained an identity. Both observers kept all 40 observed replacements distinct. Fresh RGB is pending. No driving score change.",
+    "tracks_affected": [
+      "o4_heavy_exit",
+      "highway_3lane"
+    ],
+    "root_cause": "A genuine slowdown widens the gap while delayed confirmation and individual radar velocity errors distort endpoint projections.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "Check sustained measured evidence before linking, reject rivals and missing blocker observations and count unseen replacements as misses.",
+    "detection_method": "Paired synthetic slowing and replacement challenges over two highways, two draw ranges and targeted observer negatives.",
+    "detection_delay_iterations": 0
   }
 ]
