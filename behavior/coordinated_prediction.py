@@ -423,7 +423,7 @@ def rollout(
             reading = radar.read_frame(predicted_forward_radar(
                 actors,s,v,offset,o.path.heading_rad(s),o.lane_count,o.lane_width_m,o.target_lane))
             if future is not None:
-                profile_speed = future.profiler.lookup_speed(profile, s)
+                profile_speed, profile_accel_mps2 = future.profiler.lookup_speed_and_accel(profile, s)
                 go = future.governor.compute_target_speed(
                     track_speed_limit=future.track_limit_mps,
                     curvature=0.0,
@@ -432,6 +432,7 @@ def rollout(
                     current_speed=v,
                     timestamp=governor_time + elapsed,
                     profile_speed=profile_speed,
+                    profile_accel_mps2=profile_accel_mps2,
                     profile_shadow_mode=future.profile_shadow,
                 )
                 ceiling, planned = go.target_speed, go.planned_accel

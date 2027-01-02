@@ -189,10 +189,16 @@ class VelocityProfiler:
     # ------------------------------------------------------------------
 
     def lookup_speed(self, profile: VelocityProfile, odometer_m: float) -> float:
-        """Interpolate v_target at a given station.
+        """Interpolate the target speed at the odometer station."""
+        return self.lookup_speed_and_accel(profile, odometer_m)[0]
 
-        Uses np.searchsorted + linear interpolation. O(log N).
-        Loop tracks wrap via modulo.
+    def lookup_speed_and_accel(
+        self, profile: VelocityProfile, odometer_m: float
+    ) -> tuple[float, float]:
+        """Return v(s) and its tangential acceleration v(s) * dv/ds.
+
+        Use the same segment for both, including the outgoing segment at
+        interior knots. Outside the sampled span the speed is constant.
         """
         s = odometer_m
         if profile.is_loop and profile.total_length_m > 0:
@@ -202,17 +208,20 @@ class VelocityProfiler:
         speeds = profile.speeds_mps
 
         # Clamp to profile range
-        if s <= stations[0]:
-            return float(speeds[0])
+        if s < stations[0]:
+            return float(speeds[0]), 0.0
         if s >= stations[-1]:
-            return float(speeds[-1])
+            return float(speeds[-1]), 0.0
 
         # Binary search + linear interpolation
         idx = int(np.searchsorted(stations, s, side="right")) - 1
         s0, s1 = stations[idx], stations[idx + 1]
         v0, v1 = speeds[idx], speeds[idx + 1]
-        t = (s - s0) / (s1 - s0) if s1 > s0 else 0.0
-        return float(v0 + t * (v1 - v0))
+        if s1 <= s0:
+            return float(v0), 0.0
+        t = (s - s0) / (s1 - s0)
+        speed = float(v0 + t * (v1 - v0))
+        return speed, float(speed * (v1 - v0) / (s1 - s0))
 
     def lookup_limit(self, profile: VelocityProfile, odometer_m: float) -> float:
         """Posted-limit ceiling v_lim at a station (NaN when the profile carries none). Step function, no interpolation:

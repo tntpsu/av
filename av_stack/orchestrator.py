@@ -8588,13 +8588,13 @@ class AVStack:
         )
 
         # --- Velocity profile lookup (if available) ---
-        profile_speed = None
+        profile_speed = profile_accel_mps2 = None
         if (
             self._velocity_profiler_enabled
             and self._velocity_profiler is not None
             and self._velocity_profile is not None
         ):
-            profile_speed = self._velocity_profiler.lookup_speed(
+            profile_speed, profile_accel_mps2 = self._velocity_profiler.lookup_speed_and_accel(
                 self._velocity_profile, self._track_odometer_m
             )
         # Posted-limit ceiling at the car's station (NaN when the switch is off or the track posts none).
@@ -8650,6 +8650,7 @@ class AVStack:
                 )
             ),
             profile_speed=profile_speed,
+            profile_accel_mps2=profile_accel_mps2,
             profile_shadow_mode=self._velocity_profiler_shadow_mode,
         )
 

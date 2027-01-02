@@ -4,6 +4,7 @@ Jerk-limited speed planner for AV stack.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
@@ -63,6 +64,7 @@ class SpeedPlanner:
         self._cap_tracking_hold_remaining: int = 0
         self._cap_tracking_recovery_frames: int = 0
         self._last_cap_active: bool = False
+        self._profile_braking_at_target = False
         self.last_cap_tracking_active: bool = False
         self.last_cap_tracking_error_mps: float = 0.0
         self.last_cap_tracking_mode: str = "inactive"
@@ -85,6 +87,7 @@ class SpeedPlanner:
         self._cap_tracking_hold_remaining = 0
         self._cap_tracking_recovery_frames = 0
         self._last_cap_active = False
+        self._profile_braking_at_target = False
         self.last_cap_tracking_active = False
         self.last_cap_tracking_error_mps = 0.0
         self.last_cap_tracking_mode = "inactive"
@@ -98,6 +101,7 @@ class SpeedPlanner:
         hard_upper_speed: Optional[float] = None,
         cap_active: bool = False,
         cap_reason: Optional[str] = None,
+        profile_accel_mps2: Optional[float] = None,
     ) -> Tuple[float, float, float, bool]:
         """Advance planner one step.
 
@@ -115,8 +119,6 @@ class SpeedPlanner:
             desired_speed += speed_adjust
         if desired_speed < self.config.min_speed:
             desired_speed = self.config.min_speed
-
-        _ = cap_reason
 
         cap_limit: Optional[float] = None
         cap_limit_valid = (
@@ -165,7 +167,9 @@ class SpeedPlanner:
         cap_tracking_enabled_now = bool(
             self.config.cap_tracking_enabled and cap_active and cap_limit is not None
         )
+        cap_ceiling = None
         if cap_tracking_enabled_now and self._last_speed is not None and cap_limit is not None:
+            cap_ceiling = cap_limit + max(0.0, float(self.config.cap_tracking_hard_ceiling_epsilon_mps))
             cap_error_pre = max(0.0, float(self._last_speed) - float(cap_limit))
             on = max(0.0, float(self.config.cap_tracking_error_on_mps))
             off = max(0.0, float(self.config.cap_tracking_error_off_mps))
@@ -210,6 +214,11 @@ class SpeedPlanner:
             if self._last_speed is not None and desired_speed > self._last_speed:
                 self._last_accel = max(0.0, self._last_accel)
 
+        # A rebuilt profile can turn upward without ever dropping cap_active.
+        # Discard only the braking retained at the previous moving target.
+        if getattr(self, "_profile_braking_at_target", False) and desired_speed > self._last_speed:
+            self._last_accel = max(0.0, self._last_accel)
+        self._profile_braking_at_target = False
         self._last_cap_active = cap_active
 
         max_accel = self.config.max_accel
@@ -249,6 +258,25 @@ class SpeedPlanner:
         speed_error = desired_speed - self._last_speed
         target_accel = speed_error / max(dt, 1e-3)
         target_accel = max(-max_decel, min(max_accel, target_accel))
+
+        falling_profile = (
+            cap_tracking_enabled_now
+            and cap_reason == "profile"
+            and desired_speed == cap_limit
+            and desired_speed > self.config.min_speed
+            and profile_accel_mps2 is not None
+            and math.isfinite(profile_accel_mps2)
+            and profile_accel_mps2 < 0.0
+        )
+        # On a tracked descent, dividing residual cap error by one sample
+        # overstates the braking needed after the peak. Follow the spatial
+        # rate only if doing so still respects the normal hard ceiling.
+        if (
+            falling_profile
+            and self._cap_tracking_mode == "inactive"
+            and self._last_speed + profile_accel_mps2 * dt <= cap_ceiling
+        ):
+            target_accel = max(target_accel, profile_accel_mps2)
 
         if cap_tracking_enabled_now and cap_limit is not None:
             cap_error_for_accel = max(0.0, float(self._last_speed) - float(cap_limit))
@@ -295,9 +323,16 @@ class SpeedPlanner:
         if desired_speed >= self._last_speed and planned_speed > desired_speed:
             planned_speed = desired_speed
             planned_accel = 0.0
-        elif desired_speed <= self._last_speed and planned_speed < desired_speed:
+        elif planned_speed <= desired_speed <= self._last_speed:
+            # Reaching a falling speed profile does not end braking. Preserve
+            # only the deceleration supported by both the jerk-limited command
+            # and the local spatial slope, independent of the sampling cadence.
+            if falling_profile and planned_accel < 0.0:
+                planned_accel = max(planned_accel, profile_accel_mps2)
+                self._profile_braking_at_target = True
+            elif planned_speed < desired_speed:
+                planned_accel = 0.0
             planned_speed = desired_speed
-            planned_accel = 0.0
 
         if (
             current_speed is not None
@@ -312,8 +347,7 @@ class SpeedPlanner:
             planned_speed = self.config.min_speed
             planned_accel = 0.0
 
-        if cap_tracking_enabled_now and cap_limit is not None:
-            cap_ceiling = float(cap_limit) + max(0.0, float(self.config.cap_tracking_hard_ceiling_epsilon_mps))
+        if cap_ceiling is not None:
             if planned_speed > cap_ceiling:
                 planned_speed = cap_ceiling
                 # The ceiling is an external position clamp, not a commanded decel.
